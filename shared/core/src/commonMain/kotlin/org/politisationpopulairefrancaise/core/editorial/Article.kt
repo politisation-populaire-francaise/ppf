@@ -133,6 +133,18 @@ enum class ArticleType(val tagValue: String) {
      * source; read by `core.elections.scrutins.ElectionResults`.
      */
     RESULTATS_ELECTION("resultats-election"),
+
+    /**
+     * The candidacy of one person to one election, publicly declared then official, or withdrawn, with its date and
+     * the source of the declaration; read by `core.elections.scrutins.Candidacy`.
+     */
+    CANDIDATURE("candidature"),
+
+    /**
+     * One published opinion poll about an election, with the mentions the law asks for (loi n° 77-808); read by
+     * `core.elections.scrutins.PublishedPoll`, shown only through `PollCatalog.visible`.
+     */
+    SONDAGE("sondage"),
     ;
 
     companion object {
