@@ -45,8 +45,19 @@ object PollTags {
     /** The address (https) of the notice of this poll at the Commission des sondages. */
     const val NOTICE = "ppf-poll-notice"
 
-    /** The first publication: `day | medium | page (https, optional)`. */
+    /**
+     * The first publication: `day | medium (optional when the day is the one of the notice) | page (https, optional) |
+     * basis of the day (optional: `notice`, the day of the line of the notice on the list of the Commission des sondages;
+     * the screens then say « date de la notice »)`.
+     */
     const val PUBLISHED = "ppf-poll-published"
+
+    /**
+     * A line of non-response as published (« Ne se prononcent pas », abstention, blank vote): `label as published | value
+     * (percentage, « <1 » accepted) | basis of the calculation as the notice gives it (optional) | hypothesis
+     * (optional)`. Never mixed with the scores nor with the average.
+     */
+    const val NONRESPONSE = "ppf-poll-nonresponse"
 
     /** One tested hypothesis: `identifier | round (1 or 2, optional) | the words of the hypothesis, as published`. */
     const val HYPOTHESIS = "ppf-poll-hypothesis"
@@ -83,19 +94,43 @@ enum class PollMeasure(val tagValue: String) {
  * A percentage as an institute published it, in tenths of a percent (245 is 24,5 %). Copied, never computed: PPF
  * neither rounds, nor corrects, nor combines the figures of a poll.
  */
-data class PollShare(val tenths: Int) : Comparable<PollShare> {
-    /** Between 0 and 1, for the length of a bar. */
+data class PollShare(
+    val tenths: Int,
+    /**
+     * True for a bounded figure published as « <1 » or « <0,5 »: the real value is below [tenths], unknown. It is never
+     * used as a number: never in a sum, a mean or a curve; the screens say « moins de 1 % ».
+     */
+    val below: Boolean = false,
+) : Comparable<PollShare> {
+    /** Between 0 and 1, for the length of a bar; for a bounded figure, its bound, which the screen marks « moins de ». */
     val fraction: Float get() = tenths / 1_000f
 
-    /** « 24,5 % », « 8 % »: as published, with a no-break space before the sign. */
-    fun toFrench(): String = (if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10},${tenths % 10}") + " %"
+    /** A figure that can be added and averaged. */
+    val isNumeric: Boolean get() = !below
 
-    override fun compareTo(other: PollShare): Int = tenths.compareTo(other.tenths)
+    /** « 24,5 % », « 8 % », or « moins de 1 % » for a bounded figure: as published, with a no-break space before the sign. */
+    fun toFrench(): String {
+        val number = (if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10},${tenths % 10}") + " %"
+        return if (below) "moins de $number" else number
+    }
+
+    override fun compareTo(other: PollShare): Int = compareValuesBy(this, other, { it.tenths }, { !it.below })
 
     companion object {
-        /** Reads « 24,5 », « 24.5 » or « 24 »; null for anything else, a negative value or more than 100. */
+        /**
+         * Reads « 24,5 », « 24.5 » or « 24 », and the bounded « <1 » or « <0,5 » as published; null for anything else, a
+         * negative value, more than 100, or a bound of zero.
+         */
         fun parse(text: String?): PollShare? {
-            val value = text?.trim()?.removeSuffix("%")?.trim()?.replace(',', '.') ?: return null
+            var value = text?.trim()?.removeSuffix("%")?.trim()?.replace(',', '.') ?: return null
+            val below = value.startsWith("<")
+            if (below) value = value.removePrefix("<").trim()
+            val number = parseNumber(value) ?: return null
+            if (below && number.tenths == 0) return null
+            return number.copy(below = below)
+        }
+
+        private fun parseNumber(value: String): PollShare? {
             val parts = value.split('.')
             if (parts.size > 2 || parts[0].isEmpty() || parts[0].length > 3 || !parts[0].all { it in '0'..'9' }) return null
             val decimal = parts.getOrNull(1)
@@ -140,6 +175,12 @@ data class PollHypothesis(
         scores.sortedBy { FrenchText.fold(it.displayName(nameOf).removePrefix(VoirCatalog.EXAMPLE_MARKER).trim()) }
 }
 
+/**
+ * A line of non-response as published (« Ne se prononcent pas », abstention, blank vote), often on another basis than the
+ * scores: shown apart, with its basis when the notice gives it, never added to the scores nor averaged.
+ */
+data class PollNonResponse(val label: String, val value: PollShare, val basis: String?, val hypothesis: String?)
+
 /** The score of one candidate in one hypothesis of one poll: what the sheet of a candidate and the comparator show. */
 data class PollCandidateScore(val poll: PublishedPoll, val hypothesis: PollHypothesis, val score: PollScore)
 
@@ -175,12 +216,17 @@ data class PublishedPoll(
     val noticeUrl: String,
     val publishedOn: CivilDate,
     /** The medium of the first publication. */
-    val publishedBy: String,
+    /** The medium of the first publication; null when only the day of the notice is known ([publishedOnIsNoticeDate]). */
+    val publishedBy: String?,
     val publicationUrl: String?,
     val hypotheses: List<PollHypothesis>,
     val sources: List<Source>,
     /** Voting intentions, or a barometer of popularity whose hypotheses are its questions. */
     val measure: PollMeasure = PollMeasure.VOTING_INTENTION,
+    /** True when [publishedOn] is the day of the line of the notice on the list of the Commission des sondages: the screens say « date de la notice ». */
+    val publishedOnIsNoticeDate: Boolean = false,
+    /** The lines of non-response, apart from the scores: never added to them, never averaged. */
+    val nonResponses: List<PollNonResponse> = emptyList(),
 ) {
     val address: ContentAddress? get() = article?.address
 
@@ -194,6 +240,9 @@ data class PublishedPoll(
         hypotheses.mapNotNull { hypothesis -> hypothesis.scoreOf(sheet)?.let { PollCandidateScore(this, hypothesis, it) } }
 
     companion object {
+        /** The basis of the day of publication when it is the day of the notice. */
+        const val NOTICE_DATE: String = "notice"
+
         /** A poll tests a handful of hypotheses; more would be a mistake of entry. */
         const val MAX_HYPOTHESES: Int = 30
 
@@ -227,7 +276,13 @@ data class PublishedPoll(
             val size = sample.at(0)?.filterNot { it == ' ' || it == ' ' || it == ' ' }?.toIntOrNull()?.takeIf { it > 0 } ?: return null
             val published = event.fields(PollTags.PUBLISHED).firstOrNull() ?: return null
             val publishedOn = CivilDate.parseIso(published.at(0)) ?: return null
-            val publishedBy = published.at(1) ?: return null
+            val noticeDate = when (published.at(3)) {
+                null -> false
+                NOTICE_DATE -> true
+                else -> return null
+            }
+            // The medium of the first publication is required, unless the day is the one of the notice.
+            val publishedBy = published.at(1) ?: if (noticeDate) null else return null
             val publicationUrl = published.at(2)?.let { url -> url.takeIf { it.startsWith("https://") } ?: return null }
             if (lastDay < firstDay || publishedOn < lastDay) return null
 
@@ -247,7 +302,8 @@ data class PublishedPoll(
                 val scores = scoreFields.filter { it.first == id }.map { it.second }
                 if (scores.isEmpty()) return null
                 // Voting intentions add up to about 100 %; the questions of a barometer are about each person apart and name no round.
-                if (measure == PollMeasure.VOTING_INTENTION && scores.sumOf { it.share.tenths } > MAX_TOTAL_TENTHS) return null
+                // A bounded « <1 » is not a number: it counts for nothing in this check.
+                if (measure == PollMeasure.VOTING_INTENTION && scores.filter { it.share.isNumeric }.sumOf { it.share.tenths } > MAX_TOTAL_TENTHS) return null
                 if (measure == PollMeasure.POPULARITY && round != null) return null
                 if (scores.mapNotNull { it.candidate }.let { it.distinct().size != it.size }) return null
                 if (scores.filter { it.candidate == null }.map { FrenchText.fold(it.name.orEmpty()) }.let { it.distinct().size != it.size }) return null
@@ -256,6 +312,12 @@ data class PublishedPoll(
             if (hypotheses.isEmpty() || hypotheses.size > MAX_HYPOTHESES || hypotheses.map { it.id }.distinct().size != hypotheses.size) return null
             // A score for a hypothesis the block does not describe: the block is not read.
             if (scoreFields.any { (id, _) -> hypotheses.none { it.id == id } }) return null
+            val nonResponses = event.fields(PollTags.NONRESPONSE).map { f ->
+                val label = f.at(0) ?: return null
+                val value = PollShare.parse(f.at(1)) ?: return null
+                val hypothesis = f.at(3)?.let { id -> id.takeIf { hypotheses.any { it.id == id } } ?: return null }
+                PollNonResponse(label, value, f.at(2), hypothesis)
+            }
             return PublishedPoll(
                 article = article,
                 kind = kind,
@@ -275,6 +337,8 @@ data class PublishedPoll(
                 hypotheses = hypotheses,
                 sources = event.sources(),
                 measure = measure,
+                publishedOnIsNoticeDate = noticeDate,
+                nonResponses = nonResponses,
             )
         }
     }

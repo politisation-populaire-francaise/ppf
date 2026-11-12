@@ -32,6 +32,10 @@ Exemple avec trois sondages fictifs : 25,0 %, 25,0 % et 24,5 % donnent 74,5 divi
 
 À côté de chaque moyenne, l'écran donne le nombre d'instituts qui ont testé le candidat et leurs scores.
 
+**Scores bornés.** Certains sondages publient « <1 » ou « <0,5 » au lieu d'un chiffre. Ce n'est pas un nombre : il n'entre jamais dans une somme ni dans la moyenne, et il n'est jamais tracé sur la ligne de la moyenne. Pour un candidat, la moyenne se calcule sur ses scores chiffrés seulement, à partir de trois instituts ; quand tous ses scores retenus sont bornés, l'écran dit « moins de 1 % dans N sondages » (la plus grande des bornes) ; quand il a moins de trois scores chiffrés et des scores bornés, il n'a pas de moyenne. Les scores bornés restent affichés tels que publiés, à côté.
+
+**Non-réponses.** Les lignes « Ne se prononcent pas », abstention ou vote blanc sont affichées à part, avec leur base de calcul quand la notice la donne ; elles n'entrent jamais dans la moyenne.
+
 ## Le minimum : trois instituts
 
 Un candidat que **moins de trois instituts** ont testé n'a pas de moyenne : sa ligne n'apparaît pas, et l'écran ne laisse rien supposer à sa place. Quand aucun candidat n'atteint ce seuil, l'écran dit : « Pas assez de sondages publiés ». Une moyenne de deux sondages en dirait plus sur un institut que sur les sondages.

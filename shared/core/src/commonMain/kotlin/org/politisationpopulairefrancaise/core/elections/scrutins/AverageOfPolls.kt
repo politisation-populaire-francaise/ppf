@@ -45,8 +45,17 @@ data class AverageLine(
     /** The polls this line rests on, one per institute, the most recent first; each with the hypotheses that tested the candidate. */
     val polls: List<RetainedPoll> = emptyList(),
 ) {
-    /** How many institutes tested this candidate: one poll per institute. */
+    /** How many institutes tested this candidate: one poll per institute, bounded figures included. */
     val instituteCount: Int get() = values.size
+
+    /** How many of them gave a figure, not a bound: the mean rests on these only. */
+    val numericCount: Int get() = values.count { it.isNumeric }
+
+    /**
+     * True when every figure kept for this candidate is bounded (« <1 », « <0,5 »): there is no mean, and the screen says
+     * « moins de 1 % dans N sondages », [mean] being the largest bound and N [instituteCount].
+     */
+    val boundedOnly: Boolean get() = mean.below
 
     fun concerns(sheet: ContentAddress): Boolean = candidate == sheet
 
@@ -188,9 +197,10 @@ object AverageOfPollsMethod {
         days.forEach { day ->
             val average = (averageOn(voting, electionId, day, periodDays, sameCandidatesOnly = false) as? AverageOfPollsResult.Computed)?.averages?.single() ?: return@forEach
             listsDiffer = listsDiffer || average.candidateListsDiffer
-            average.lines.forEach { line ->
+            // A bound is not a value: no point is drawn for it on the line of the average.
+            average.lines.filterNot { it.boundedOnly }.forEach { line ->
                 val key = line.candidate?.toString() ?: ("nom:" + FrenchText.fold(line.name.orEmpty()))
-                pointsByCandidate.getOrPut(key) { mutableListOf() }.add(AveragePoint(day, line.mean, line.instituteCount))
+                pointsByCandidate.getOrPut(key) { mutableListOf() }.add(AveragePoint(day, line.mean, line.numericCount))
                 names.getOrPut(key) { line.candidate to line.name }
             }
         }
@@ -254,14 +264,26 @@ object AverageOfPollsMethod {
         val lines = keys.mapNotNull { key ->
             val kept = tested.getValue(key)
             if (kept.size < MIN_POLLS) return@mapNotNull null
-            // Exact fractions all the way: the figure of a poll is the mean of its hypotheses, and nothing is rounded before the end.
+            // Exact fractions all the way: the figure of a poll is the mean of its figures in its hypotheses, and nothing is
+            // rounded before the end. A bounded « <1 » is never a number: a poll where the candidate has only bounds gives
+            // no figure, and the mean rests on the polls with a figure only.
             val perPoll = kept.map { retained -> retained.hypotheses.map { hypothesis -> hypothesis.scores.first { candidateKey(it) == key } } }
-            var mean = Fraction(0, 1)
-            perPoll.forEach { scores -> mean += Fraction(scores.sumOf { it.share.tenths }.toLong(), scores.size.toLong()) }
+            val numeric = perPoll.map { scores -> scores.filter { it.share.isNumeric } }.filter { it.isNotEmpty() }
+            val mean = when {
+                numeric.size >= MIN_POLLS -> {
+                    var sum = Fraction(0, 1)
+                    numeric.forEach { scores -> sum += Fraction(scores.sumOf { it.share.tenths }.toLong(), scores.size.toLong()) }
+                    PollShare((sum / numeric.size.toLong()).roundedHalfUp())
+                }
+                // Only bounds: « moins de 1 % dans N sondages », never a made-up figure.
+                numeric.isEmpty() -> boundOf(perPoll.flatten().map { it.share })
+                // A few figures and some bounds: too few figures for a mean, and the bounds are not figures.
+                else -> return@mapNotNull null
+            }
             AverageLine(
                 candidate = perPoll.flatten().firstNotNullOfOrNull { it.candidate },
                 name = perPoll.flatten().firstNotNullOfOrNull { it.name },
-                mean = PollShare((mean / kept.size.toLong()).roundedHalfUp()),
+                mean = mean,
                 values = perPoll.map { scores -> meanOf(scores.map { it.share }) },
                 polls = kept,
             )
@@ -287,8 +309,11 @@ object AverageOfPollsMethod {
 
         val averages = enough.map { retained ->
             val keys = retained.first().hypothesis.scores.map(::candidateKey).sorted()
-            val lines = keys.map { key ->
+            val lines = keys.mapNotNull { key ->
                 val scores = retained.map { kept -> kept.hypothesis.scores.first { candidateKey(it) == key } }
+                val numeric = scores.count { it.share.isNumeric }
+                // The mean of the figures, from three of them; only bounds: the bound; otherwise no line.
+                if (numeric in 1 until MIN_POLLS) return@mapNotNull null
                 AverageLine(
                     candidate = scores.firstNotNullOfOrNull { it.candidate },
                     name = scores.firstNotNullOfOrNull { it.name },
@@ -304,11 +329,19 @@ object AverageOfPollsMethod {
         )
     }
 
-    /** The plain mean of [shares], rounded to the tenth of a percent, a half going up. */
+    /**
+     * The plain mean of the figures of [shares], rounded to the tenth of a percent, a half going up. The bounded ones
+     * (« <1 ») are left out; when there are only bounded ones, the largest bound, still bounded.
+     */
     fun meanOf(shares: List<PollShare>): PollShare {
         require(shares.isNotEmpty()) { "a mean needs at least one figure" }
-        return PollShare(Fraction(shares.sumOf { it.tenths }.toLong(), shares.size.toLong()).roundedHalfUp())
+        val numeric = shares.filter { it.isNumeric }
+        if (numeric.isEmpty()) return boundOf(shares)
+        return PollShare(Fraction(numeric.sumOf { it.tenths }.toLong(), numeric.size.toLong()).roundedHalfUp())
     }
+
+    /** The largest bound of bounded figures: « <1 » and « <0,5 » give « moins de 1 % ». */
+    private fun boundOf(shares: List<PollShare>): PollShare = PollShare(shares.maxOf { it.tenths }, below = true)
 
     /** The most recently published first, then the most recent interviews, then a fixed order. */
     private val RECENT_FIRST: Comparator<RetainedPoll> =

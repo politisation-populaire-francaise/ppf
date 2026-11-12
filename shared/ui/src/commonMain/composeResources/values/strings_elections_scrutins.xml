@@ -91,6 +91,13 @@
          sentence is imposed: the average is never called a poll. -->
     <string name="elections_polls_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
     <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il faut qu’au moins %1$d instituts différents aient testé le candidat.</string>
+    <plurals name="elections_polls_average_bounded">
+        <item quantity="one">%1$s dans %2$d sondage</item>
+        <item quantity="other">%1$s dans %2$d sondages</item>
+    </plurals>
+    <string name="elections_polls_notice_date">%1$s (date de la notice)</string>
+    <string name="elections_polls_nonresponse">%1$s : %2$s</string>
+    <string name="elections_polls_nonresponse_basis">%1$s : %2$s, calculé sur %3$s</string>
     <string name="elections_polls_average_lists_differ">Les listes de candidats testées diffèrent d’un sondage à l’autre.</string>
     <plurals name="elections_polls_average_line_institutes">
         <item quantity="one">Moyenne de %1$d institut</item>
