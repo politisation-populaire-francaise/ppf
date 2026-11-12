@@ -186,7 +186,6 @@ class CandidateProfileTest {
         assertEquals(dates.sortedDescending(), dates, "the latest first")
         assertEquals(
             listOf(
-                "candidature-election-exemple",
                 "fait-vote-2026", "fait-parole-2026", "fait-affaire-2024",
                 // The same day: the mandates first (by title: the end of « Maire », the start of « Sénateur »), then the other families.
                 "mandat-2-fin", "mandat-0-debut", "fait-interets-2023",
@@ -208,7 +207,8 @@ class CandidateProfileTest {
         assertEquals(TimelineCategory.STATEMENT to TimelineSubtype.PROMISE_KEPT, entry("fait-promesse-2019").let { it.category to it.subtype })
         assertEquals(TimelineCategory.JUSTICE to TimelineSubtype.ACQUITTAL, entry("fait-affaire-2024").let { it.category to it.subtype })
         assertEquals(TimelineCategory.INTERESTS to TimelineSubtype.INTERESTS_DECLARED, entry("fait-interets-2023").let { it.category to it.subtype })
-        assertEquals(TimelineCategory.ELECTION to TimelineSubtype.CANDIDACY, entry("candidature-election-exemple").let { it.category to it.subtype })
+        // A candidacy known only from the sheet of a comparator has no day of declaration (D-251): it is not on the timeline.
+        assertTrue(timeline.entries.none { it.subtype == TimelineSubtype.CANDIDACY })
         assertEquals(TimelineSubtype.MANDATE_ENDED, entry("mandat-2-fin").subtype)
         // The assembly of a vote is the one where the person sat that day; a mandate has the assembly of its title.
         assertEquals(TimelineAssembly.SENATE, entry("fait-vote-2026").assembly)
@@ -235,7 +235,7 @@ class CandidateProfileTest {
         assertEquals(listOf("fait-affaire-2024"), keys(TimelineSelection(category = TimelineCategory.JUSTICE)))
         assertEquals(listOf("fait-affaire-2024"), keys(TimelineSelection(category = TimelineCategory.JUSTICE, subtype = TimelineSubtype.ACQUITTAL)))
         assertTrue(keys(TimelineSelection(category = TimelineCategory.JUSTICE, subtype = TimelineSubtype.FINAL_CONVICTION)).isEmpty())
-        assertEquals(listOf("candidature-election-exemple", "fait-vote-2026", "fait-parole-2026"), keys(TimelineSelection(period = Lookback.ONE_YEAR)))
+        assertEquals(listOf("fait-vote-2026", "fait-parole-2026"), keys(TimelineSelection(period = Lookback.ONE_YEAR)))
         assertEquals(listOf("fait-vote-2026", "fait-parole-2026", "mandat-0-debut"), keys(TimelineSelection(assembly = TimelineAssembly.SENATE)))
         assertEquals(listOf("fait-promesse-2019"), keys(TimelineSelection(theme = "sante")))
         assertTrue(keys(TimelineSelection(category = TimelineCategory.PARTY)).isEmpty(), "a party without dates gives no point: nothing is invented")
@@ -355,7 +355,8 @@ class CandidateProfileTest {
         val p = profile("alex")
         assertEquals("[EXEMPLE] Parti d'exemple", p.party.valueOrNull?.name)
         assertEquals("Sénateur", p.currentMandate?.title)
-        assertEquals(Candidacy(election, CandidacyStatus.DECLARED, CivilDate(2026, 10, 1)), p.candidacy)
+        // No day without a published declaration: the old request of D-117 no longer dates a candidacy (D-251).
+        assertEquals(Candidacy(election, CandidacyStatus.DECLARED, null), p.candidacy)
         assertEquals("vote-2026", p.lastVote.valueOrNull?.address?.identifier)
         assertEquals("Ma priorité.", p.lastWords.valueOrNull?.text, "the latest words quoted, here from a sourced fact")
         assertEquals(listOf("affaire-2024"), p.cases.map { it.address.identifier })
