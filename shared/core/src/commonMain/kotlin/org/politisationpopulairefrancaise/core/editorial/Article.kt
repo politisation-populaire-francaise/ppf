@@ -157,6 +157,18 @@ enum class ArticleType(val tagValue: String) {
      * comment; read by `core.elections.paroles.PositionChange`.
      */
     CHANGEMENT_POSITION("changement-position"),
+
+    /**
+     * The electoral record of one candidate: their own results in the other ballots, one line each, with the official
+     * source; read by `core.elections.scrutins.ElectoralRecord`.
+     */
+    PARCOURS_ELECTORAL("parcours-electoral"),
+
+    /**
+     * A press mention: what an identified medium wrote about a person on one criterion (medium, day, exact title, page,
+     * short exact quotation); read by `core.elections.paroles.PressMention`.
+     */
+    MENTION_PRESSE("mention-presse"),
     ;
 
     companion object {

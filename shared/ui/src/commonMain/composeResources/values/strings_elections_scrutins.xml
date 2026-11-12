@@ -57,12 +57,14 @@
     <string name="elections_scrutin_search">Chercher un candidat</string>
     <string name="elections_scrutin_search_none">Aucun candidat ne correspond à « %1$s ».</string>
     <string name="elections_scrutin_candidacy_declared">Candidature déclarée le %1$s</string>
+    <string name="elections_scrutin_candidacy_declared_in">Candidature déclarée en %1$s</string>
+    <string name="elections_scrutin_candidacy_known_since">Candidature connue depuis le %1$s (date de la déclaration non trouvée)</string>
     <string name="elections_scrutin_candidacy_official">Candidature officielle depuis le %1$s</string>
     <string name="elections_scrutin_candidacy_withdrawn">Candidature retirée le %1$s</string>
     <string name="elections_scrutin_portraits_note">Photos à venir : en attendant une photo libre de droits pour chacun, la même silhouette pour tous.</string>
     <string name="elections_scrutin_declarations_show">Voir les sources des déclarations</string>
     <string name="elections_scrutin_declarations_hide">Masquer les sources des déclarations</string>
-    <string name="elections_scrutin_declaration_source">%1$s, le %2$s : %3$s</string>
+    <string name="elections_scrutin_declaration_source">%1$s, %2$s : %3$s</string>
     <string name="elections_scrutin_withdrawn_title">Candidatures retirées</string>
     <string name="elections_scrutin_withdrawn_line">%1$s, candidature retirée le %2$s</string>
     <string name="elections_scrutin_candidate_no_party">Parti non indiqué</string>
@@ -88,10 +90,15 @@
     <!-- The average of the published polls (section 10.4 of the contract). Shared by the lots that show it. The first
          sentence is imposed: the average is never called a poll. -->
     <string name="elections_polls_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
-    <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il en faut au moins %1$d, de %1$d instituts différents, sur la même question.</string>
+    <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il faut qu’au moins %1$d instituts différents aient testé le candidat.</string>
+    <string name="elections_polls_average_lists_differ">Les listes de candidats testées diffèrent d’un sondage à l’autre.</string>
+    <plurals name="elections_polls_average_line_institutes">
+        <item quantity="one">Moyenne de %1$d institut</item>
+        <item quantity="other">Moyenne de %1$d instituts</item>
+    </plurals>
     <plurals name="elections_polls_average_method">
-        <item quantity="one">Méthode : le dernier sondage de chaque institut publié du %2$s au %3$s, sur la même question et les mêmes candidats ; moyenne simple, arrondie au dixième. %1$d sondage retenu, calcul du %4$s.</item>
-        <item quantity="other">Méthode : le dernier sondage de chaque institut publié du %2$s au %3$s, sur la même question et les mêmes candidats ; moyenne simple, arrondie au dixième. %1$d sondages retenus, calcul du %4$s.</item>
+        <item quantity="one">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondage retenu, calcul du %4$s.</item>
+        <item quantity="other">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondages retenus, calcul du %4$s.</item>
     </plurals>
     <string name="elections_polls_average_hidden">La veille et le jour du vote, la loi interdit de publier des sondages : cette moyenne est masquée, comme eux.</string>
 </resources>

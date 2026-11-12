@@ -5,6 +5,9 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChange
+import org.politisationpopulairefrancaise.core.elections.paroles.PressMention
+import org.politisationpopulairefrancaise.core.elections.paroles.PressMentionCatalog
+import org.politisationpopulairefrancaise.core.elections.paroles.PressMentionTags
 import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementTags
@@ -14,6 +17,9 @@ import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResults
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectoralRecord
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectoralRecordCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectoralRecordTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.PublishedPoll
@@ -40,7 +46,8 @@ internal const val ELECTIONS_BUNDLE: String = "elections.json"
 internal val ELECTIONS_TYPES: Set<String> =
     setOf(
         ArticleType.SCRUTIN.tagValue, ArticleType.RESULTATS_ELECTION.tagValue, ArticleType.CANDIDATURE.tagValue, ArticleType.SONDAGE.tagValue,
-        ArticleType.DECLARATION.tagValue, ArticleType.CHANGEMENT_POSITION.tagValue,
+        ArticleType.DECLARATION.tagValue, ArticleType.CHANGEMENT_POSITION.tagValue, ArticleType.PARCOURS_ELECTORAL.tagValue,
+        ArticleType.MENTION_PRESSE.tagValue,
     )
 
 /** True for a file of `content/decider/elections` that belongs to this block rather than to « Décider ». */
@@ -55,6 +62,8 @@ internal fun isElectionsDocument(document: Document): Boolean = document.metadat
  * The public statements (`type: declaration`) and the changes of position (`type: changement-position`) of the persons
  * are signed here too: `person: <slug>` names the sheet of the person, `earlier:` and `later:` name the two statements
  * of a change by their slugs. A change of position has no body: no comment is ever signed with it.
+ * The electoral record of a candidate (`type: parcours-electoral`) and the press mentions (`type: mention-presse`) are
+ * signed here too.
  *
  * As for « Décider », every front matter key other than the common ones becomes a `ppf-<key>` tag whose fields are
  * separated by `|`; a key the type does not know is refused. In a `score` line the candidate is written
@@ -131,6 +140,17 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
                 check(example == statement.isExample) { "${document.name}: the title and the quotation disagree on the [EXEMPLE] mark" }
                 if (!example) check(statement.sources.all { it.url != null && it.date != null }) { "${document.name}: every source of a real statement has its address and the day it was read" }
             }
+            ArticleType.PARCOURS_ELECTORAL -> {
+                val record = ElectoralRecord.from(article)
+                    ?: error("${document.name}: the application would not read this electoral record (check candidate, each result line: ballot, day as AAAA, AAAA-MM or AAAA-MM-JJ, round, votes, share, outcome, https source)")
+                checkNotNull(voir.person(record.candidate)) { "${document.name}: candidate without a sheet in Voir: ${record.candidate.identifier}" }
+            }
+            ArticleType.MENTION_PRESSE -> {
+                val mention = PressMention.from(article)
+                    ?: error("${document.name}: the application would not read this press mention (check person, press-criterion, press-article: medium, day, exact title, https page, and press-quote of ${PressMention.MAX_QUOTE_LENGTH} characters at most)")
+                checkNotNull(voir.person(mention.person)) { "${document.name}: person without a sheet in Voir: ${mention.person.identifier}" }
+                check(example == mention.isExample) { "${document.name}: the title and the medium disagree on the [EXEMPLE] mark" }
+            }
             ArticleType.CHANGEMENT_POSITION -> {
                 val change = PositionChange.from(article)
                     ?: error("${document.name}: the application would not read this change of position (check person, change-subject, theme, earlier and later)")
@@ -162,7 +182,8 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
     println(
         "elections: ${ScrutinCatalog.from(articles).all.size} ballot page(s), ${ElectionResultsCatalog.from(articles).all.size} result(s), " +
             "${CandidacyCatalog.from(articles).all.size} candidacy(ies), ${PollCatalog.from(articles).size} poll(s), " +
-            "${statements.statements.size} statement(s), ${statements.changes.size} change(s) of position",
+            "${statements.statements.size} statement(s), ${statements.changes.size} change(s) of position, " +
+            "${ElectoralRecordCatalog.from(articles).all.size} electoral record(s), ${PressMentionCatalog.from(articles).all.size} press mention(s)",
     )
 }
 
@@ -177,7 +198,8 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
     ),
     ArticleType.RESULTATS_ELECTION to setOf(ScrutinTags.KIND, DeciderTags.ELECTION, ScrutinTags.RESULT_ROUND, ScrutinTags.SCORE, VoirTags.SOURCE),
     ArticleType.CANDIDATURE to setOf(
-        ScrutinTags.KIND, DeciderTags.ELECTION, CANDIDATE_KEY, CandidacyTags.STATUS, CandidacyTags.DECLARED, CandidacyTags.OFFICIAL, CandidacyTags.WITHDRAWN, VoirTags.SOURCE,
+        ScrutinTags.KIND, DeciderTags.ELECTION, CANDIDATE_KEY, CandidacyTags.STATUS, CandidacyTags.DECLARED, CandidacyTags.KNOWN_SINCE, CandidacyTags.OFFICIAL,
+        CandidacyTags.WITHDRAWN, CandidacyTags.LABEL, CandidacyTags.QUOTE, CandidacyTags.CONFIRMED, CandidacyTags.CAMPAIGN_SITE, VoirTags.SOURCE,
     ),
     ArticleType.SONDAGE to setOf(
         ScrutinTags.KIND, DeciderTags.ELECTION, PollTags.INSTITUTE, PollTags.SPONSOR, PollTags.FIELDWORK, PollTags.SAMPLE, PollTags.METHOD, PollTags.MARGINS,
@@ -185,6 +207,8 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
     ),
     ArticleType.DECLARATION to setOf(PERSON_KEY, StatementTags.QUOTE, StatementTags.SAID, StatementTags.CONTEXT, DeciderTags.THEME, VoirTags.SOURCE),
     ArticleType.CHANGEMENT_POSITION to setOf(PERSON_KEY, StatementTags.SUBJECT, DeciderTags.THEME, EARLIER_KEY, LATER_KEY),
+    ArticleType.PARCOURS_ELECTORAL to setOf(CANDIDATE_KEY, ElectoralRecordTags.RESULT, ElectoralRecordTags.NONE, VoirTags.SOURCE),
+    ArticleType.MENTION_PRESSE to setOf(PERSON_KEY, PressMentionTags.CRITERION, PressMentionTags.ARTICLE, PressMentionTags.QUOTE, PressMentionTags.AUTHOR),
 )
 
 private const val SHEET_PREFIX = "fiche:"
