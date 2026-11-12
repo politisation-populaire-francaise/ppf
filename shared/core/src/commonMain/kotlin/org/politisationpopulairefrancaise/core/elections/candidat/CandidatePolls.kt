@@ -53,22 +53,17 @@ sealed interface PopularitySummary {
         /** The scores shown on the widget of the dashboard. */
         const val DASHBOARD_POLLS: Int = 2
 
-        fun of(
-            candidate: ContentAddress,
-            catalog: PollCatalog,
-            epochSeconds: Long,
-            rounds: List<ElectionRound>,
-            trends: CandidateTrendSource = CandidateTrendSource.None,
-        ): PopularitySummary {
+        fun of(candidate: ContentAddress, catalog: PollCatalog, epochSeconds: Long, rounds: List<ElectionRound>): PopularitySummary {
             if (PollFreeze.isFrozen(epochSeconds, rounds)) return Frozen
             val scores = catalog.visibleScoresOf(candidate, epochSeconds, rounds)
             if (scores.isEmpty()) return NotPublished
             // One calculation per election the candidate is tested for, by the published method of the ballots lot.
-            val results = scores.map { it.poll.election.id }.distinct().map { AverageOfPollsMethod.compute(catalog, it, epochSeconds, rounds) }
+            val elections = scores.map { it.poll.election.id }.distinct()
+            val results = elections.map { AverageOfPollsMethod.compute(catalog, it, epochSeconds, rounds) }
             val averages = results.filterIsInstance<AverageOfPollsResult.Computed>()
                 .flatMap { computed -> computed.of(candidate).map { (average, line) -> CandidateAverage(average, line) } }
             val notEnough = if (averages.isEmpty()) results.filterIsInstance<AverageOfPollsResult.NotEnough>().firstOrNull() else null
-            return Polls(scores, averages, notEnough, PopularityTrend.build(candidate, scores, trends, epochSeconds, rounds))
+            return Polls(scores, averages, notEnough, PopularityTrend.build(candidate, elections, catalog, epochSeconds, rounds))
         }
     }
 }

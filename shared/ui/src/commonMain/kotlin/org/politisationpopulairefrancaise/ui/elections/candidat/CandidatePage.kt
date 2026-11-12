@@ -46,11 +46,10 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateJusticeSource
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateMoneySource
+import org.politisationpopulairefrancaise.core.elections.argent.MoneyCatalog
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateParliamentSource
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePressSource
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTrendSource
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
@@ -94,9 +93,8 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
  * to the team; [results], [polls], [statements] and [candidacies] replace what is read from the device (tests,
- * previews); [press], [justice] (domains and public accusations) and [trends] (daily line of the average,
- * barometers), [money] (money and interests) and [parliament] (activity, bodies, sanctions) are provisional
- * sources, until the types of content of the ballots lot exist.
+ * previews), as do [accusations] and [money]; [press] (mentions of the press) and [parliament] (bodies, groups,
+ * disciplinary sanctions) are provisional sources, until their types of content exist.
  * [initialTab] opens the sheet on a tab, by its stable identifier (`tableau-de-bord`, `programme`, `votes-publics`,
  * `discours`, `affaires-judiciaires`, `argent-interets`, `parti`, `historique`).
  */
@@ -116,9 +114,8 @@ fun CandidatePage(
     statements: StatementCatalog? = null,
     candidacies: CandidacyCatalog? = null,
     press: CandidatePressSource = CandidatePressSource.None,
-    justice: CandidateJusticeSource = CandidateJusticeSource.Provisional,
-    trends: CandidateTrendSource = CandidateTrendSource.None,
-    money: CandidateMoneySource = CandidateMoneySource.None,
+    accusations: PublicAccusationCatalog? = null,
+    money: MoneyCatalog? = null,
     parliament: CandidateParliamentSource = CandidateParliamentSource.None,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
@@ -136,10 +133,11 @@ fun CandidatePage(
         // The official results of the ballots, only the rounds whose polling stations are closed.
         val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
         // The published polls of the device; their catalog hides them all on the eve and the day of a ballot.
-        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, justice, trends, money, parliament, today) {
+        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, accusations, money, parliament, today) {
             CandidateProfile.build(
                 candidate, catalogs.voir, catalogs.decider, source, today, polls ?: catalogs.polls, now,
-                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press, justice, trends, money, parliament,
+                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press,
+                accusations ?: catalogs.accusations, money ?: catalogs.money, parliament,
             )
         }
         if (profile == null) {
@@ -180,6 +178,8 @@ internal class CandidateCatalogs(
     val polls: PollCatalog,
     val statements: StatementCatalog,
     val candidacies: CandidacyCatalog,
+    val accusations: PublicAccusationCatalog,
+    val money: MoneyCatalog,
 )
 
 /**
@@ -211,7 +211,10 @@ private const val BLOCK_LIMIT = 1_000
 
 private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
     val store = dependencies.contentStore
-        ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY, PollCatalog.EMPTY, StatementCatalog.EMPTY, CandidacyCatalog.EMPTY)
+        ?: return CandidateCatalogs(
+            VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY, PollCatalog.EMPTY,
+            StatementCatalog.EMPTY, CandidacyCatalog.EMPTY, PublicAccusationCatalog.EMPTY, MoneyCatalog.EMPTY,
+        )
     val trust = dependencies.editorialTrust
     fun blocks(types: List<ArticleType>): List<Article> =
         types.flatMap { type -> store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCK_LIMIT) }
@@ -224,6 +227,8 @@ private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
         polls = PollCatalog.from(blocks(PollCatalog.TYPES)),
         statements = StatementCatalog.from(blocks(StatementCatalog.TYPES)),
         candidacies = CandidacyCatalog.from(blocks(CandidacyCatalog.TYPES)),
+        accusations = PublicAccusationCatalog.from(blocks(PublicAccusationCatalog.TYPES)),
+        money = MoneyCatalog.from(blocks(MoneyCatalog.TYPES)),
     )
 }
 

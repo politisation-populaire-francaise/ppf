@@ -24,29 +24,32 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.politisationpopulairefrancaise.core.elections.candidat.AccusationFollowUp
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateCase
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
-import org.politisationpopulairefrancaise.core.elections.candidat.JusticeCase
-import org.politisationpopulairefrancaise.core.elections.candidat.JusticeCounts
-import org.politisationpopulairefrancaise.core.elections.candidat.JusticeDomain
-import org.politisationpopulairefrancaise.core.elections.candidat.JusticeSection
-import org.politisationpopulairefrancaise.core.elections.candidat.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationNature
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationOutcome
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeCount
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeDomain
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeSection
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
 import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.Inset
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
-import org.politisationpopulairefrancaise.ui.voir.SourceLine
+import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 /*
  * The tab « Affaires judiciaires » (owner's decisions of 12 November 2026, contract sections 10.4 and 10.6), by the
- * method M17 of the cahier fonctionnel. Four sections in the same order for everyone: the violences and the sexist
- * and sexual violences first, with their heading, their pictogram and their numbers, then probity and public money,
- * the exercise of the functions, the other offences. Each section gives its four numbers, counted the same way for
- * everyone (never added into a total), then the final convictions with the sentence pronounced and served, the
- * procedures in course with their exact, dated stage, the public accusations (always « allégué », always attributed,
- * with the answer of the person and what became of them), the acquittals, dismissals and cases closed. Being put
- * first is a matter of place: no red, no mark of alert, the stages and statuses in full words.
+ * method M17 of the cahier fonctionnel, on the domains, sections, accusations and numbers of the ballots lot. Four
+ * sections in the same order for everyone: the violences and the sexist and sexual violences first, with their
+ * heading, their pictogram and their numbers, then probity and public money, the exercise of the functions, the
+ * other offences. Each section gives its four numbers, counted the same way for everyone (never added into a total),
+ * then the final convictions with the sentence pronounced and served, the procedures in course with their exact,
+ * dated stage, the public accusations (always « allégué », always attributed, with the answer of the person and what
+ * became of them), the acquittals, dismissals and cases closed. Being put first is a matter of place: no red, no mark
+ * of alert, the stages and statuses in full words.
  */
 internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: CandidateSheetState) {
     item(key = "justice-intro") {
@@ -76,7 +79,7 @@ internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: Candidat
 }
 
 /** The cases of one outcome in one section, under their small heading; nothing when there is none (the numbers say 0). */
-private fun LazyListScope.group(section: JusticeSection, id: String, title: StringResource, cases: List<JusticeCase>, state: CandidateSheetState) {
+private fun LazyListScope.group(section: JusticeSection, id: String, title: StringResource, cases: List<CandidateCase>, state: CandidateSheetState) {
     if (cases.isEmpty()) return
     item(key = "justice-${section.id}-$id-head") { GroupHead(stringResource(title)) }
     items(count = cases.size, key = { "justice-${cases[it].fact.address.identifier}" }) { index -> CaseCard(cases[index], state) }
@@ -84,7 +87,7 @@ private fun LazyListScope.group(section: JusticeSection, id: String, title: Stri
 
 /** The heading of a section: its pictogram, its words, and its four numbers in one sentence. */
 @Composable
-private fun SectionHead(section: JusticeSection, counts: JusticeCounts) {
+private fun SectionHead(section: JusticeSection, counts: JusticeCount) {
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag(CandidateTags.section(section.id))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -103,18 +106,19 @@ private fun GroupHead(text: String) {
 
 /** The four numbers of a section, in the same words for everyone. */
 @Composable
-internal fun countsLine(counts: JusticeCounts): String =
-    stringResource(Res.string.candidat_justice_counts, counts.finalConvictions, counts.ongoing, counts.accusations, counts.endedWithoutConviction)
+internal fun countsLine(counts: JusticeCount): String =
+    stringResource(Res.string.candidat_justice_counts, counts.finalConvictions, counts.ongoingProcedures, counts.publicAccusations, counts.endedWithoutConviction)
 
 /** A judicial case: its date, its domain, its title and stage in words; the sentences in sight; the rest unfolds. */
 @Composable
-private fun CaseCard(case: JusticeCase, state: CandidateSheetState) {
+private fun CaseCard(case: CandidateCase, state: CandidateSheetState) {
     val fact = case.fact
     val key = "justice-${fact.address.identifier}"
+    val domain = case.domain
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
         Text(fact.date.toFrench(), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkSubtle)
         Text(
-            if (case.domainGiven) stringResource(Res.string.candidat_domain_line, stringResource(case.domain.label)) else stringResource(Res.string.candidat_domain_missing),
+            if (domain != null) stringResource(Res.string.candidat_domain_line, stringResource(domain.label)) else stringResource(Res.string.candidat_domain_missing),
             style = MaterialTheme.typography.labelMedium,
             color = PpfTheme.palette.inkSubtle,
         )
@@ -127,13 +131,15 @@ private fun CaseCard(case: JusticeCase, state: CandidateSheetState) {
 }
 
 /**
- * A public accusation: « Allégué », its date and domain, what is alleged, « Selon … », the number of persons who
- * accuse as the source gives it, the public answer of the person, what became of it, the sources. Nothing else, no
+ * A public accusation: « Allégué », its date and domain, its nature, « Selon … » as the source says it, the number of
+ * persons who accuse as the source gives it, the short quotation of the source, the public answer of the person,
+ * what became of it, the source (medium and day on the screen; the exact title stays in the data). Nothing else, no
  * adjective (loi du 29 juillet 1881: only the attribution, the answer and the restraint protect a reproduction).
  */
 @Composable
 private fun AccusationCard(accusation: PublicAccusation, modifier: Modifier) {
     val palette = PpfTheme.palette
+    val open = rememberOpenUrl()
     InfoCard(modifier.fillMaxWidth()) {
         Text(
             listOf(stringResource(Res.string.candidat_accusation_status), accusation.date.toFrench(), stringResource(accusation.domain.label)).joinToString(" · "),
@@ -141,44 +147,65 @@ private fun AccusationCard(accusation: PublicAccusation, modifier: Modifier) {
             color = palette.inkSubtle,
         )
         Spacer(Modifier.height(2.dp))
-        Text(accusation.allegation, style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(Res.string.candidat_accusation_according, accusation.according), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        val accusers = accusation.accusers
+        Text(stringResource(accusation.nature.label), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(Res.string.candidat_accusation_according, accusation.accuser), style = MaterialTheme.typography.bodyMedium)
+        val accusers = accusation.accuserCount
         Text(
             if (accusers != null) pluralStringResource(Res.plurals.candidat_accusation_accusers, accusers, accusers) else stringResource(Res.string.candidat_accusation_accusers_unknown),
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted,
         )
+        accusation.quote?.let { NeutralQuote(accusation.source.medium, it, Modifier.padding(top = 6.dp)) }
         Spacer(Modifier.height(6.dp))
         val response = accusation.response
         if (response != null) {
-            NeutralQuote(stringResource(Res.string.candidat_accusation_response), response)
-            accusation.responseSource?.let { SourceLine(it) }
+            NeutralQuote(stringResource(Res.string.candidat_accusation_response_on, response.day.toFrench()), response.quote)
+            PpfTextButton(onClick = { open(response.url) }, text = stringResource(Res.string.candidat_accusation_response_open))
         } else {
             Text(stringResource(Res.string.candidat_accusation_no_response), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
+        val followUp = accusation.followUp
         Text(
-            accusation.followUp?.let { stringResource(Res.string.candidat_accusation_follow_up, stringResource(it.label)) } ?: stringResource(Res.string.candidat_accusation_follow_up_none),
+            if (followUp.outcome == AccusationOutcome.NONE_KNOWN) {
+                stringResource(Res.string.candidat_accusation_follow_up_none)
+            } else {
+                stringResource(Res.string.candidat_accusation_follow_up, listOfNotNull(stringResource(followUp.outcome.label), followUp.day?.toFrench()).joinToString(", "))
+            },
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted,
             modifier = Modifier.padding(top = 4.dp),
         )
-        SourceLines(accusation.sources, Modifier.padding(top = 4.dp))
+        followUp.url?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_accusation_follow_up_open)) }
+        Text(
+            stringResource(Res.string.candidat_accusation_source_line, accusation.source.medium, accusation.source.publishedOn.toFrench()),
+            style = MaterialTheme.typography.labelMedium,
+            color = palette.inkSubtle,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        PpfTextButton(onClick = { open(accusation.source.url) }, text = stringResource(Res.string.candidat_accusation_source_open))
     }
 }
 
+/** The stable identifier of a section, for the tests and the links. */
+internal val JusticeSection.id: String get() = when (this) {
+    JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE -> "violences-et-vss"
+    JusticeSection.PROBITY -> "probite-et-argent-public"
+    JusticeSection.DUTIES -> "exercice-des-fonctions"
+    JusticeSection.OTHER -> "autres-infractions"
+}
+
 internal val JusticeSection.title: StringResource get() = when (this) {
-    JusticeSection.VIOLENCE -> Res.string.candidat_justice_violence
+    JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE -> Res.string.candidat_justice_violence
     JusticeSection.PROBITY -> Res.string.candidat_justice_probity
-    JusticeSection.OFFICE -> Res.string.candidat_justice_office
+    JusticeSection.DUTIES -> Res.string.candidat_justice_office
     JusticeSection.OTHER -> Res.string.candidat_justice_other
 }
 
 /** The pictogram of a section, in the brand colour like every other: its place says it comes first, not a colour. */
 internal val JusticeSection.icon: ImageVector get() = when (this) {
-    JusticeSection.VIOLENCE -> Lucide.ShieldCheck
+    JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE -> Lucide.ShieldCheck
     JusticeSection.PROBITY -> Lucide.Landmark
-    JusticeSection.OFFICE -> Lucide.ScrollText
+    JusticeSection.DUTIES -> Lucide.ScrollText
     JusticeSection.OTHER -> Lucide.Flag
 }
 
@@ -186,16 +213,23 @@ internal val JusticeDomain.label: StringResource get() = when (this) {
     JusticeDomain.VIOLENCE -> Res.string.candidat_domain_violence
     JusticeDomain.SEXUAL_VIOLENCE -> Res.string.candidat_domain_sexual
     JusticeDomain.PROBITY -> Res.string.candidat_domain_probity
-    JusticeDomain.OFFICE -> Res.string.candidat_domain_office
+    JusticeDomain.DUTIES -> Res.string.candidat_domain_office
     JusticeDomain.OTHER -> Res.string.candidat_domain_other
 }
 
-internal val AccusationFollowUp.label: StringResource get() = when (this) {
-    AccusationFollowUp.COMPLAINT -> Res.string.candidat_follow_complaint
-    AccusationFollowUp.INVESTIGATION -> Res.string.candidat_follow_investigation
-    AccusationFollowUp.NO_FURTHER_ACTION -> Res.string.candidat_follow_no_further_action
-    AccusationFollowUp.DISMISSAL -> Res.string.candidat_follow_dismissal
-    AccusationFollowUp.ACQUITTAL -> Res.string.candidat_follow_acquittal
-    AccusationFollowUp.CONVICTION -> Res.string.candidat_follow_conviction
-    AccusationFollowUp.SLANDER_CONVICTION -> Res.string.candidat_follow_slander
+internal val AccusationNature.label: StringResource get() = when (this) {
+    AccusationNature.PUBLIC_COMPLAINT -> Res.string.candidat_accusation_complaint
+    AccusationNature.PUBLIC_TESTIMONY -> Res.string.candidat_accusation_testimony
+    AccusationNature.PRESS_INVESTIGATION -> Res.string.candidat_accusation_investigation
+}
+
+internal val AccusationOutcome.label: StringResource get() = when (this) {
+    AccusationOutcome.NONE_KNOWN -> Res.string.candidat_follow_none
+    AccusationOutcome.COMPLAINT -> Res.string.candidat_follow_complaint
+    AccusationOutcome.INVESTIGATION -> Res.string.candidat_follow_investigation
+    AccusationOutcome.NO_FURTHER_ACTION -> Res.string.candidat_follow_no_further_action
+    AccusationOutcome.DISMISSAL -> Res.string.candidat_follow_dismissal
+    AccusationOutcome.ACQUITTAL -> Res.string.candidat_follow_acquittal
+    AccusationOutcome.CONVICTION -> Res.string.candidat_follow_conviction
+    AccusationOutcome.FALSE_ACCUSATION_CONVICTION -> Res.string.candidat_follow_slander
 }

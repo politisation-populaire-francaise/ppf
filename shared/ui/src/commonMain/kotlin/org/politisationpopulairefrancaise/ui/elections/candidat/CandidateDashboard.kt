@@ -33,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.argent.AllowanceKind
+import org.politisationpopulairefrancaise.core.elections.argent.AmountBasis
 import org.politisationpopulairefrancaise.core.elections.candidat.Candidacy
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidacyStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
@@ -448,7 +450,7 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
         board.sections.forEach { content ->
             val counts = content.counts
             WidgetLine(
-                stringResource(Res.string.candidat_justice_counts_short, counts.finalConvictions, counts.ongoing, counts.accusations, counts.endedWithoutConviction),
+                stringResource(Res.string.candidat_justice_counts_short, counts.finalConvictions, counts.ongoingProcedures, counts.publicAccusations, counts.endedWithoutConviction),
                 label = stringResource(content.section.title),
             )
         }
@@ -463,21 +465,25 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
 private fun MoneyWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
     val money = profile.money
     DashboardWidget(CandidateWidget.MONEY, state, modifier, emptyReason = stringResource(Res.string.candidat_money_section_none, profile.today.toFrench()).takeIf { money.isEmpty }) {
-        money.currentAllowance?.let { line ->
-            WidgetLine(line.value ?: stringResource(line.state.label), label = stringResource(Res.string.candidat_money_current_allowance), supporting = stringResource(line.state.label))
+        // The allowance of the current mandate, as the official scale gives it (net when the scale gives it).
+        val allowance = money.scale?.items?.let { items ->
+            items.firstOrNull { it.kind == AllowanceKind.ALLOWANCE && it.basis == AmountBasis.NET } ?: items.firstOrNull { it.kind == AllowanceKind.ALLOWANCE }
         }
-        val income = money.income
-        val year = income?.latestYear
-        if (income != null && year != null) {
-            val amounts = income.of(year)
-            val first = amounts.firstOrNull()
+        if (allowance != null) {
+            WidgetLine(allowanceValue(allowance), label = stringResource(Res.string.candidat_money_current_allowance), supporting = stringResource(Res.string.candidat_state_official))
+        }
+        val interests = money.interests
+        val year = money.latestIncomeYear
+        if (interests != null && year != null) {
+            val lines = interests.incomes.filter { it.year == year }
+            val first = lines.firstOrNull()
             WidgetLine(
-                first?.let { "${it.first} : ${it.second}" } ?: stringResource(Res.string.candidat_state_nothing),
+                first?.let { "${it.activity} : ${it.netBeforeTax?.toFrench() ?: stringResource(Res.string.candidat_money_none_word)}" } ?: stringResource(Res.string.candidat_state_nothing),
                 label = stringResource(Res.string.candidat_money_latest_income, year),
-                supporting = stringResource(Res.string.candidat_money_more_activities, amounts.size - 1).takeIf { amounts.size > 1 },
+                supporting = stringResource(Res.string.candidat_money_more_activities, lines.size - 1).takeIf { lines.size > 1 },
             )
         }
-        val holdings = money.holdings.size
+        val holdings = interests?.holdings?.size ?: 0
         WidgetLine(
             if (holdings == 0) stringResource(Res.string.candidat_money_no_holding) else pluralStringResource(Res.plurals.candidat_money_holdings_count, holdings, holdings),
             label = stringResource(Res.string.candidat_money_holdings),

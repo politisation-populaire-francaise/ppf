@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.decider.CandidateParty
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
 import org.politisationpopulairefrancaise.core.decider.PartyBallot
-import org.politisationpopulairefrancaise.core.elections.candidat.ActivityKind
+import org.politisationpopulairefrancaise.core.elections.argent.ActivityKind
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.MandateParticipation
 import org.politisationpopulairefrancaise.core.elections.candidat.OwnVote
@@ -270,6 +270,7 @@ private fun ParticipationCard(detail: MandateParticipation) {
 @Composable
 private fun ActivityBlock(profile: CandidateProfile) {
     val palette = PpfTheme.palette
+    val open = rememberOpenUrl()
     fun n(value: Int) = FrenchNumbers.format(value.toDouble())
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("activite"))) {
         Text(stringResource(Res.string.candidat_activity_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
@@ -281,25 +282,27 @@ private fun ActivityBlock(profile: CandidateProfile) {
         profile.activity.forEach { activity ->
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(Res.string.candidat_activity_period, activity.chamber, activity.from?.toFrench() ?: "?", activity.to?.toFrench() ?: "?"),
+                listOfNotNull(stringResource(activity.assembly.label), activity.from.toFrench() + (activity.to?.let { " · " + it.toFrench() } ?: "")).joinToString(", "),
                 style = MaterialTheme.typography.labelLarge,
                 color = palette.inkMuted,
             )
+            val tabled = activity.count(ActivityKind.AMENDMENTS_TABLED)
+            val adopted = activity.count(ActivityKind.AMENDMENTS_ADOPTED)
             activity.counts.forEach { count ->
-                val adopted = count.adopted
-                Text(
-                    when (count.kind) {
-                        ActivityKind.BILLS -> stringResource(Res.string.candidat_activity_bills, n(count.count))
-                        ActivityKind.AMENDMENTS -> if (adopted != null) stringResource(Res.string.candidat_activity_amendments, n(count.count), n(adopted)) else stringResource(Res.string.candidat_activity_amendments_plain, n(count.count))
-                        ActivityKind.WRITTEN_QUESTIONS -> stringResource(Res.string.candidat_activity_written, n(count.count))
-                        ActivityKind.ORAL_QUESTIONS -> stringResource(Res.string.candidat_activity_oral, n(count.count))
-                        ActivityKind.INTERVENTIONS -> stringResource(Res.string.candidat_activity_interventions, n(count.count))
-                        ActivityKind.REPORTS -> stringResource(Res.string.candidat_activity_reports, n(count.count))
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                val line = when (count.kind) {
+                    ActivityKind.BILLS_TABLED -> stringResource(Res.string.candidat_activity_bills, n(count.count))
+                    ActivityKind.AMENDMENTS_TABLED -> if (adopted != null) stringResource(Res.string.candidat_activity_amendments, n(count.count), n(adopted.count)) else stringResource(Res.string.candidat_activity_amendments_plain, n(count.count))
+                    // Said with the tabled ones when both are given; alone otherwise.
+                    ActivityKind.AMENDMENTS_ADOPTED -> if (tabled != null) null else stringResource(Res.string.candidat_activity_adopted, n(count.count))
+                    ActivityKind.WRITTEN_QUESTIONS -> stringResource(Res.string.candidat_activity_written, n(count.count))
+                    ActivityKind.ORAL_QUESTIONS -> stringResource(Res.string.candidat_activity_oral, n(count.count))
+                    ActivityKind.INTERVENTIONS -> stringResource(Res.string.candidat_activity_interventions, n(count.count))
+                    ActivityKind.REPORTS -> stringResource(Res.string.candidat_activity_reports, n(count.count))
+                } ?: return@forEach
+                Text(line, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.candidat_money_register_read, count.readOn.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
-            activity.source?.let { SourceLine(it) }
+            activity.counts.map { it.url }.distinct().forEach { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_money_source)) }
         }
         Text(stringResource(Res.string.candidat_activity_definitions), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 6.dp))
     }

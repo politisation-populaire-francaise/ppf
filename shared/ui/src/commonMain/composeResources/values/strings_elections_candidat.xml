@@ -236,7 +236,6 @@
         <item quantity="other">%1$d personnes accusent, selon la source</item>
     </plurals>
     <string name="candidat_accusation_accusers_unknown">Nombre de personnes qui accusent non donné par la source</string>
-    <string name="candidat_accusation_response">Sa réponse publique</string>
     <string name="candidat_accusation_no_response">Aucune réponse publique de sa part n’est publiée à ce jour.</string>
     <string name="candidat_accusation_follow_up">Suite connue : %1$s</string>
     <string name="candidat_accusation_follow_up_none">Suite connue : aucune à ce jour.</string>
@@ -313,7 +312,6 @@
     <string name="candidat_money_income_none">Aucune déclaration d’intérêts publiée au %1$s.</string>
     <string name="candidat_money_activity">Activité</string>
     <string name="candidat_money_holdings">Participations dans des sociétés</string>
-    <string name="candidat_money_holdings_none">Aucune participation déclarée.</string>
     <string name="candidat_money_holding_shares">Parts : %1$s</string>
     <string name="candidat_money_holding_percent">Part du capital : %1$s</string>
     <string name="candidat_money_holding_value">Valeur déclarée : %1$s</string>
@@ -333,14 +331,73 @@
     <string name="candidat_state_declared">Montant déclaré</string>
     <string name="candidat_state_nothing">Néant déclaré</string>
     <string name="candidat_state_unchecked">Déclaration non contrôlée par la HATVP</string>
-    <string name="candidat_state_planned">Publication prévue</string>
     <string name="candidat_state_not_public">Non public : la loi interdit sa diffusion</string>
+
+    <!-- Public accusations of the ballots lot -->
+    <string name="candidat_accusation_complaint">Plainte rendue publique</string>
+    <string name="candidat_accusation_testimony">Témoignage public</string>
+    <string name="candidat_accusation_investigation">Enquête de presse</string>
+    <string name="candidat_accusation_response_on">Sa réponse publique, le %1$s</string>
+    <string name="candidat_accusation_response_open">Lire sa réponse</string>
+    <string name="candidat_accusation_follow_up_open">Voir la source de la suite</string>
+    <string name="candidat_accusation_source_line">Source : %1$s, %2$s</string>
+    <string name="candidat_accusation_source_open">Lire la source</string>
+    <string name="candidat_follow_none">aucune connue</string>
+
+    <!-- Money and interests on the catalog of the ballots lot -->
+    <string name="candidat_money_source">Voir la source</string>
+    <string name="candidat_money_gross">bruts</string>
+    <string name="candidat_money_net">nets</string>
+    <string name="candidat_money_per_month">par mois</string>
+    <string name="candidat_money_per_year">par an</string>
+    <string name="candidat_money_not_salary">Ce n’est pas un salaire : ce sont des moyens pour exercer le mandat.</string>
+    <string name="candidat_money_none_word">néant</string>
+    <string name="candidat_money_filed_on">Déclaration déposée le %1$s</string>
+    <string name="candidat_money_declaration_open">Voir la déclaration sur le site de la HATVP</string>
+    <string name="candidat_money_remuneration_of">Rémunération déclarée : %1$s</string>
+    <string name="candidat_money_funds_note">Les placements en fonds (OPCVM) ne figurent pas dans les déclarations d’intérêts.</string>
+    <string name="candidat_money_assets_declaration">Déclaration de patrimoine</string>
+    <string name="candidat_money_prefecture">Consultable à la préfecture ; la loi interdit sa diffusion.</string>
+    <string name="candidat_asset_real_estate">Biens immobiliers</string>
+    <string name="candidat_asset_securities">Valeurs mobilières</string>
+    <string name="candidat_asset_life_insurance">Assurances-vie</string>
+    <string name="candidat_asset_deposits">Comptes et livrets</string>
+    <string name="candidat_asset_vehicles">Véhicules</string>
+    <string name="candidat_asset_businesses">Fonds de commerce</string>
+    <string name="candidat_asset_other">Autres biens</string>
+    <string name="candidat_asset_debts">Dettes</string>
+    <string name="candidat_money_deports">Déports déclarés</string>
+    <string name="candidat_money_gifts">Dons, avantages et invitations reçus</string>
+    <string name="candidat_money_meetings">Réunions déclarées</string>
+    <string name="candidat_money_reconversions">Avis de la HATVP sur une reconversion</string>
+    <string name="candidat_money_register_not_read">Ce registre n’a pas encore été relevé pour cette personne.</string>
+    <string name="candidat_money_register_read">Relevé le %1$s</string>
+    <string name="candidat_money_register_empty">Rien de déclaré au %1$s</string>
+    <string name="candidat_money_deport_on">Déport du %1$s, %2$s</string>
+    <string name="candidat_money_gift_on">Reçu le %1$s</string>
+    <string name="candidat_money_gift_from">De : %1$s</string>
+    <string name="candidat_money_meeting_on">Réunion du %1$s</string>
+    <string name="candidat_money_reconversion_on">Avis du %1$s</string>
+    <string name="candidat_money_incompatible">Incompatibilité</string>
+    <string name="candidat_money_with_reservations">Compatibilité avec réserves</string>
+    <string name="candidat_money_approved">Comptes approuvés</string>
+    <string name="candidat_money_reformed">Comptes approuvés après réformation</string>
+    <string name="candidat_money_rejected">Comptes rejetés</string>
+    <string name="candidat_money_decision_on">Décision de la CNCCFP du %1$s</string>
+    <string name="candidat_money_expenses">Dépenses déclarées : %1$s</string>
+    <string name="candidat_money_refund">Remboursement de l’État : %1$s</string>
+    <string name="candidat_money_ceiling">Plafond légal des dépenses : %1$s</string>
+    <string name="candidat_money_loan_on">Prêt du %1$s</string>
+    <string name="candidat_money_lender">Prêteur : %1$s</string>
+    <string name="candidat_money_flow_in">%1$d, %2$s</string>
+    <string name="candidat_money_flow_note">Solde des flux avec le parti, tel que publié dans ses comptes.</string>
+    <string name="candidat_activity_adopted">Amendements adoptés : %1$s</string>
+    <string name="candidat_trend_institutes">Calculée sur %1$d instituts</string>
 
     <!-- « Activité au Parlement », bodies, groups and sanctions -->
     <string name="candidat_activity_title">Activité au Parlement</string>
     <string name="candidat_activity_note">Nombres bruts tirés des données ouvertes de l’assemblée. Ils ne mesurent ni la qualité ni l’importance d’un travail, et personne n’est classé selon eux.</string>
     <string name="candidat_activity_none">Aucune donnée d’activité au Parlement intégrée au %1$s.</string>
-    <string name="candidat_activity_period">%1$s, du %2$s au %3$s</string>
     <string name="candidat_activity_bills">Propositions de loi déposées : %1$s</string>
     <string name="candidat_activity_amendments">Amendements déposés : %1$s, dont adoptés : %2$s</string>
     <string name="candidat_activity_amendments_plain">Amendements déposés : %1$s</string>

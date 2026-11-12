@@ -16,32 +16,41 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.argent.AllowanceItem
+import org.politisationpopulairefrancaise.core.elections.argent.AllowancePeriod
+import org.politisationpopulairefrancaise.core.elections.argent.AmountBasis
+import org.politisationpopulairefrancaise.core.elections.argent.AssetCategory
+import org.politisationpopulairefrancaise.core.elections.argent.Assembly
+import org.politisationpopulairefrancaise.core.elections.argent.CampaignVerdict
+import org.politisationpopulairefrancaise.core.elections.argent.InterestSection
+import org.politisationpopulairefrancaise.core.elections.argent.InterestsDeclaration
+import org.politisationpopulairefrancaise.core.elections.argent.PersonRegister
+import org.politisationpopulairefrancaise.core.elections.argent.ReconversionVerdict
+import org.politisationpopulairefrancaise.core.elections.argent.RegisterKind
+import org.politisationpopulairefrancaise.core.elections.candidat.AssetsStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
-import org.politisationpopulairefrancaise.core.elections.candidat.Holding
-import org.politisationpopulairefrancaise.core.elections.candidat.IncomeTable
-import org.politisationpopulairefrancaise.core.elections.candidat.MoneyLine
 import org.politisationpopulairefrancaise.core.elections.candidat.MoneySection
-import org.politisationpopulairefrancaise.core.elections.candidat.MoneyState
+import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.InfoCard
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
-import org.politisationpopulairefrancaise.ui.voir.SourceLine
+import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 /*
- * The tab « Argent et intérêts » (contract, section 10.7). Six sections, in the same order for everyone, each one
- * said empty when it is: remunerations, declared incomes, functions and participations, assets, integrity,
- * campaigns. Each line with its value as the source writes it, its state in words, its date and its source. No word
- * of PPF that qualifies, no colour, nothing put forward, no link drawn with a vote: completeness and equal treatment
- * do the work. Never a name of a spouse, an address, an account or a collaborator.
+ * The tab « Argent et intérêts » (contract, section 10.7), on the catalog of the ballots lot. Six sections, in the
+ * same order for everyone, each one said empty when it is: remunerations, declared incomes, functions and
+ * participations, assets, integrity, campaigns. Each line with its value as the source writes it, its state in
+ * words, its date and the link to its source. No word of PPF that qualifies, no colour, nothing put forward, no link
+ * drawn with a vote: completeness and equal treatment do the work. Never a name of a spouse, an address, an account
+ * or a collaborator; the activity of the spouse is not shown while the owner has not decided its form.
  */
 internal fun LazyListScope.moneyTab(profile: CandidateProfile) {
-    val money = profile.money
     item(key = "money-intro") {
         Column(Modifier.fillMaxWidth()) {
             Quiet(stringResource(Res.string.candidat_money_intro))
@@ -53,21 +62,12 @@ internal fun LazyListScope.moneyTab(profile: CandidateProfile) {
             InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.section(section.id))) {
                 BlockTitle(stringResource(section.title))
                 when (section) {
-                    MoneySection.REMUNERATION -> Lines(money.remuneration, profile)
-                    MoneySection.INCOME -> Income(money.income, profile)
-                    MoneySection.FUNCTIONS -> {
-                        FilterTitle(stringResource(Res.string.candidat_money_functions_title))
-                        Lines(money.functions, profile)
-                        Spacer(Modifier.height(8.dp))
-                        FilterTitle(stringResource(Res.string.candidat_money_holdings))
-                        if (money.holdings.isEmpty()) Quiet(stringResource(Res.string.candidat_money_holdings_none)) else money.holdings.forEachIndexed { index, holding ->
-                            if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 6.dp))
-                            HoldingView(holding)
-                        }
-                    }
-                    MoneySection.ASSETS -> Lines(money.assets, profile)
-                    MoneySection.INTEGRITY -> Lines(money.integrity, profile)
-                    MoneySection.CAMPAIGNS -> Lines(money.campaigns, profile)
+                    MoneySection.REMUNERATION -> Remuneration(profile)
+                    MoneySection.INCOME -> Income(profile)
+                    MoneySection.FUNCTIONS -> Functions(profile)
+                    MoneySection.ASSETS -> Assets(profile)
+                    MoneySection.INTEGRITY -> Integrity(profile)
+                    MoneySection.CAMPAIGNS -> Campaigns(profile)
                 }
             }
         }
@@ -83,90 +83,304 @@ internal val MoneySection.title: StringResource get() = when (this) {
     MoneySection.CAMPAIGNS -> Res.string.candidat_money_campaigns
 }
 
-internal val MoneyState.label: StringResource get() = when (this) {
-    MoneyState.OFFICIAL_SCALE -> Res.string.candidat_state_official
-    MoneyState.DECLARED -> Res.string.candidat_state_declared
-    MoneyState.NOTHING_DECLARED -> Res.string.candidat_state_nothing
-    MoneyState.NOT_CHECKED_BY_HATVP -> Res.string.candidat_state_unchecked
-    MoneyState.PUBLICATION_PLANNED -> Res.string.candidat_state_planned
-    MoneyState.NOT_PUBLIC -> Res.string.candidat_state_not_public
-}
-
+/** One line: what it is, its value, a quieter detail (state, date, fixed note), and the link to its source. */
 @Composable
-private fun Lines(lines: List<MoneyLine>, profile: CandidateProfile) {
-    if (lines.isEmpty()) {
-        Quiet(stringResource(Res.string.candidat_money_section_none, profile.today.toFrench()))
-        return
-    }
-    lines.forEachIndexed { index, line ->
-        if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 6.dp))
-        MoneyLineView(line)
-    }
-}
-
-/** One line: what it is, its value as written by the source, its state in words, its date, its fixed note, its source. */
-@Composable
-internal fun MoneyLineView(line: MoneyLine) {
+private fun Line(label: String, value: String?, detail: List<String>, url: String?) {
     val palette = PpfTheme.palette
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
-        Text(line.label, style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-        line.value?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
-        val date = line.date
-        Text(
-            when {
-                line.state == MoneyState.PUBLICATION_PLANNED && date != null -> stringResource(Res.string.candidat_money_planned, date.toFrench())
-                date != null -> stringResource(line.state.label) + " · " + stringResource(Res.string.candidat_money_dated, date.toFrench())
-                else -> stringResource(line.state.label)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.inkMuted,
+    val open = rememberOpenUrl()
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) { }) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
+        value?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+        detail.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+    }
+    url?.let { PpfTextButton(onClick = { open(it) }, text = stringResource(Res.string.candidat_money_source)) }
+}
+
+@Composable
+private fun Divider() {
+    HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 4.dp))
+}
+
+@Composable
+private fun None(profile: CandidateProfile) = Quiet(stringResource(Res.string.candidat_money_section_none, profile.today.toFrench()))
+
+// ---------------------------------------------------------------------------------------------
+// Remunerations: the official scale of the current mandate
+
+@Composable
+private fun Remuneration(profile: CandidateProfile) {
+    val scale = profile.money.scale ?: return None(profile)
+    scale.items.forEachIndexed { index, item ->
+        if (index > 0) Divider()
+        Line(
+            label = item.label,
+            value = allowanceValue(item),
+            detail = listOfNotNull(
+                stringResource(Res.string.candidat_state_official) + " · " + stringResource(Res.string.candidat_money_dated, item.sourceDate.toFrench()),
+                stringResource(Res.string.candidat_money_not_salary).takeIf { item.kind.notASalary },
+            ),
+            url = item.url,
         )
-        line.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
     }
-    line.source?.let { SourceLine(it) }
 }
 
-/** The incomes declared, one row per activity, one column per year, the latest year first; a blank where nothing is declared. */
+/** « 5 953,34 € nets par mois »: the amount as published, its basis and its period, in words. */
 @Composable
-private fun Income(table: IncomeTable?, profile: CandidateProfile) {
+internal fun allowanceValue(item: AllowanceItem): String {
+    val basis = when (item.basis) {
+        AmountBasis.GROSS -> stringResource(Res.string.candidat_money_gross)
+        AmountBasis.NET -> stringResource(Res.string.candidat_money_net)
+        AmountBasis.AS_PUBLISHED -> null
+    }
+    val period = stringResource(if (item.period == AllowancePeriod.MONTH) Res.string.candidat_money_per_month else Res.string.candidat_money_per_year)
+    return listOfNotNull(item.amount.toFrench(), basis, period).joinToString(" ")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Declared incomes: one row per activity, one column per year, the latest year first
+
+@Composable
+private fun Income(profile: CandidateProfile) {
     val palette = PpfTheme.palette
-    if (table == null) {
+    val interests = profile.money.interests
+    if (interests == null) {
         Quiet(stringResource(Res.string.candidat_money_income_none, profile.today.toFrench()))
         return
     }
+    DeclarationHead(interests)
+    if (InterestSection.INCOMES in interests.declaredNone || interests.incomes.isEmpty()) {
+        Text(stringResource(Res.string.candidat_state_nothing), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+        return
+    }
     Text(stringResource(Res.string.candidat_money_income_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-    val years = table.years.sortedDescending()
-    // Five years and their activities may be wider than a phone: the table scrolls sideways, its first column with it.
+    val years = interests.incomes.map { it.year }.distinct().sortedDescending()
+    val activities = interests.incomes.map { it.activity }.distinct()
+    // Five years and their activities may be wider than a phone: the table scrolls sideways.
     Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp).testTag(CandidateTags.block("revenus"))) {
         Row(Modifier.padding(vertical = 4.dp)) {
             Text(stringResource(Res.string.candidat_money_activity), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, modifier = Modifier.width(ACTIVITY))
             years.forEach { Text(it.toString(), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT)) }
         }
-        table.rows.forEach { row ->
+        activities.forEach { activity ->
             HorizontalDivider(color = palette.borderStrong, modifier = Modifier.width(ACTIVITY + AMOUNT * years.size))
             Row(Modifier.padding(vertical = 6.dp).semantics(mergeDescendants = true) { }) {
-                Text(row.activity, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(ACTIVITY))
-                years.forEach { year -> Text(row.byYear[year].orEmpty(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT)) }
+                Text(activity, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(ACTIVITY))
+                years.forEach { year ->
+                    val line = interests.incomes.firstOrNull { it.activity == activity && it.year == year }
+                    // « néant » is written as declared; a blank where the year is not in the declaration for this activity.
+                    val text = when {
+                        line == null -> ""
+                        line.netBeforeTax == null -> stringResource(Res.string.candidat_money_none_word)
+                        else -> line.netBeforeTax!!.toFrench()
+                    }
+                    Text(text, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT))
+                }
             }
         }
     }
-    table.date?.let { Text(stringResource(Res.string.candidat_money_dated, it.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-    table.source?.let { SourceLine(it) }
 }
 
 private val ACTIVITY = 180.dp
-private val AMOUNT = 96.dp
+private val AMOUNT = 104.dp
 
-/** A participation in a company, as declared: the company, the shares, the part of the capital, the value. */
+/** The declaration itself: filed on, updated on, its page, and « non contrôlée » for a candidate's own. */
 @Composable
-private fun HoldingView(holding: Holding) {
+private fun DeclarationHead(interests: InterestsDeclaration) {
     val palette = PpfTheme.palette
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
-        Text(holding.company, style = MaterialTheme.typography.titleSmall)
-        holding.shares?.let { Text(stringResource(Res.string.candidat_money_holding_shares, it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-        holding.percent?.let { Text(stringResource(Res.string.candidat_money_holding_percent, it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-        holding.value?.let { Text(stringResource(Res.string.candidat_money_holding_value, it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-        holding.date?.let { Text(stringResource(Res.string.candidat_money_dated, it.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+    val open = rememberOpenUrl()
+    val declaration = interests.declaration
+    Text(
+        listOfNotNull(
+            stringResource(Res.string.candidat_money_filed_on, declaration.filedOn.toFrench()),
+            declaration.updatedOn?.let { stringResource(Res.string.candidat_money_dated, it.toFrench()) },
+            stringResource(Res.string.candidat_state_unchecked).takeIf { interests.uncheckedByHatvp },
+        ).joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall,
+        color = palette.inkMuted,
+    )
+    PpfTextButton(onClick = { open(declaration.url) }, text = stringResource(Res.string.candidat_money_declaration_open))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Functions and participations
+
+@Composable
+private fun Functions(profile: CandidateProfile) {
+    val interests = profile.money.interests ?: return None(profile)
+    FilterTitle(stringResource(Res.string.candidat_money_functions_title))
+    if (InterestSection.DIRECTORSHIPS in interests.declaredNone || interests.directorships.isEmpty()) {
+        Quiet(stringResource(Res.string.candidat_state_nothing))
+    } else {
+        interests.directorships.forEachIndexed { index, d ->
+            if (index > 0) Divider()
+            Line(
+                label = d.organisation,
+                value = d.function,
+                detail = listOfNotNull(d.period, d.remuneration?.let { stringResource(Res.string.candidat_money_remuneration_of, it.toFrench()) }, stringResource(Res.string.candidat_state_declared)),
+                url = null,
+            )
+        }
     }
-    holding.source?.let { SourceLine(it) }
+    Spacer(Modifier.height(8.dp))
+    FilterTitle(stringResource(Res.string.candidat_money_holdings))
+    if (InterestSection.HOLDINGS in interests.declaredNone || interests.holdings.isEmpty()) {
+        Quiet(stringResource(Res.string.candidat_state_nothing))
+    } else {
+        interests.holdings.forEachIndexed { index, h ->
+            if (index > 0) Divider()
+            Line(
+                label = h.company,
+                value = h.value?.let { stringResource(Res.string.candidat_money_holding_value, it.toFrench()) },
+                detail = listOfNotNull(
+                    h.shares?.let { stringResource(Res.string.candidat_money_holding_shares, FrenchNumbers.format(it.toDouble())) },
+                    h.percentage?.let { stringResource(Res.string.candidat_money_holding_percent, it.toFrench()) },
+                    h.remuneration?.let { stringResource(Res.string.candidat_money_remuneration_of, it.toFrench()) },
+                    stringResource(Res.string.candidat_state_declared),
+                ),
+                url = null,
+            )
+        }
+    }
+    Text(stringResource(Res.string.candidat_money_funds_note), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(top = 6.dp))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Assets: published (ministers, candidates), at the prefecture (members of Parliament), announced, or nothing
+
+@Composable
+private fun Assets(profile: CandidateProfile) {
+    when (val assets = profile.money.assets) {
+        is AssetsStatus.Published -> {
+            val declaration = assets.declaration
+            Text(
+                listOfNotNull(
+                    stringResource(Res.string.candidat_money_filed_on, declaration.declaration.filedOn.toFrench()),
+                    stringResource(Res.string.candidat_state_unchecked).takeIf { declaration.uncheckedByHatvp },
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = PpfTheme.palette.inkMuted,
+            )
+            // The totals by category only, debts included: never the declaration copied or archived by PPF.
+            declaration.totals.entries.forEachIndexed { index, (category, amount) ->
+                if (index > 0) Divider()
+                Line(stringResource(category.label), amount.toFrench(), emptyList(), null)
+            }
+            val open = rememberOpenUrl()
+            PpfTextButton(onClick = { open(declaration.declaration.url) }, text = stringResource(Res.string.candidat_money_declaration_open))
+        }
+        AssetsStatus.AtThePrefecture -> Line(stringResource(Res.string.candidat_money_assets_declaration), stringResource(Res.string.candidat_money_prefecture), listOf(stringResource(Res.string.candidat_state_not_public)), null)
+        is AssetsStatus.Planned -> Line(stringResource(Res.string.candidat_money_assets_declaration), null, listOf(stringResource(Res.string.candidat_money_planned, assets.latest.toFrench())), null)
+        AssetsStatus.None -> None(profile)
+    }
+}
+
+internal val AssetCategory.label: StringResource get() = when (this) {
+    AssetCategory.REAL_ESTATE -> Res.string.candidat_asset_real_estate
+    AssetCategory.SECURITIES -> Res.string.candidat_asset_securities
+    AssetCategory.LIFE_INSURANCE -> Res.string.candidat_asset_life_insurance
+    AssetCategory.BANK_DEPOSITS -> Res.string.candidat_asset_deposits
+    AssetCategory.VEHICLES -> Res.string.candidat_asset_vehicles
+    AssetCategory.BUSINESSES -> Res.string.candidat_asset_businesses
+    AssetCategory.OTHER -> Res.string.candidat_asset_other
+    AssetCategory.DEBTS -> Res.string.candidat_asset_debts
+}
+
+// ---------------------------------------------------------------------------------------------
+// Integrity: the four registers, each read on its day; « rien de déclaré » when read and empty
+
+@Composable
+private fun Integrity(profile: CandidateProfile) {
+    RegisterKind.entries.forEachIndexed { index, kind ->
+        if (index > 0) Divider()
+        FilterTitle(stringResource(kind.title))
+        val register = profile.money.registers[kind]
+        if (register == null) {
+            Quiet(stringResource(Res.string.candidat_money_register_not_read))
+        } else {
+            RegisterLines(register)
+        }
+    }
+}
+
+@Composable
+private fun RegisterLines(register: PersonRegister) {
+    val readOn = stringResource(Res.string.candidat_money_register_read, register.read.readOn.toFrench())
+    if (register.isEmpty) {
+        Line(stringResource(Res.string.candidat_money_register_empty, register.read.readOn.toFrench()), null, emptyList(), register.read.url)
+        return
+    }
+    register.deports.forEach { Line(stringResource(Res.string.candidat_money_deport_on, it.date.toFrench(), stringResource(it.register.label)), it.subject, listOf(readOn), it.url) }
+    register.gifts.forEach { gift ->
+        Line(
+            stringResource(Res.string.candidat_money_gift_on, gift.date.toFrench()),
+            gift.description,
+            listOfNotNull(gift.valueAsPublished, gift.legalPersonDonor?.let { stringResource(Res.string.candidat_money_gift_from, it) }, readOn),
+            gift.url,
+        )
+    }
+    register.meetings.forEach { Line(stringResource(Res.string.candidat_money_meeting_on, it.date.toFrench()), it.organisation, listOfNotNull(it.subject, readOn), it.url) }
+    register.reconversions.forEach {
+        Line(stringResource(Res.string.candidat_money_reconversion_on, it.date.toFrench()), it.activity, listOf(stringResource(it.verdict.label), readOn), it.url)
+    }
+}
+
+internal val RegisterKind.title: StringResource get() = when (this) {
+    RegisterKind.DEPORTS -> Res.string.candidat_money_deports
+    RegisterKind.GIFTS -> Res.string.candidat_money_gifts
+    RegisterKind.MEETINGS -> Res.string.candidat_money_meetings
+    RegisterKind.RECONVERSIONS -> Res.string.candidat_money_reconversions
+}
+
+internal val ReconversionVerdict.label: StringResource get() = when (this) {
+    ReconversionVerdict.INCOMPATIBLE -> Res.string.candidat_money_incompatible
+    ReconversionVerdict.WITH_RESERVATIONS -> Res.string.candidat_money_with_reservations
+}
+
+internal val Assembly.label: StringResource get() = when (this) {
+    Assembly.NATIONAL_ASSEMBLY -> Res.string.candidat_assembly_an
+    Assembly.SENATE -> Res.string.candidat_assembly_senate
+    Assembly.GOVERNMENT -> Res.string.candidat_assembly_government
+    Assembly.EUROPEAN_PARLIAMENT -> Res.string.candidat_assembly_ep
+}
+
+// ---------------------------------------------------------------------------------------------
+// Campaigns: the accounts and the decision of the CNCCFP, the loans, the flows with the party
+
+@Composable
+private fun Campaigns(profile: CandidateProfile) {
+    val money = profile.money
+    val party = money.partyMoney
+    if (money.campaigns.isEmpty() && (party == null || (party.loans.isEmpty() && party.flows.isEmpty()))) return None(profile)
+    var first = true
+    money.campaigns.forEach { accounts ->
+        if (!first) Divider()
+        first = false
+        Line(
+            label = accounts.election.label,
+            value = stringResource(accounts.decision.verdict.label),
+            detail = listOfNotNull(
+                stringResource(Res.string.candidat_money_decision_on, accounts.decision.date.toFrench()),
+                accounts.expenses?.let { stringResource(Res.string.candidat_money_expenses, it.toFrench()) },
+                accounts.refund?.let { stringResource(Res.string.candidat_money_refund, it.toFrench()) },
+                accounts.ceiling?.let { stringResource(Res.string.candidat_money_ceiling, it.toFrench()) },
+            ),
+            url = accounts.decision.url,
+        )
+    }
+    party?.loans?.forEach { loan ->
+        if (!first) Divider()
+        first = false
+        Line(stringResource(Res.string.candidat_money_loan_on, loan.date.toFrench()), loan.amount.toFrench(), listOf(stringResource(Res.string.candidat_money_lender, loan.lender)), loan.url)
+    }
+    party?.flows?.forEach { flow ->
+        if (!first) Divider()
+        first = false
+        Line(stringResource(Res.string.candidat_money_flow_in, flow.year, flow.party), flow.net.toFrench(), listOf(stringResource(Res.string.candidat_money_flow_note)), flow.url)
+    }
+}
+
+internal val CampaignVerdict.label: StringResource get() = when (this) {
+    CampaignVerdict.APPROVED -> Res.string.candidat_money_approved
+    CampaignVerdict.APPROVED_AFTER_REFORMATION -> Res.string.candidat_money_reformed
+    CampaignVerdict.REJECTED -> Res.string.candidat_money_rejected
 }

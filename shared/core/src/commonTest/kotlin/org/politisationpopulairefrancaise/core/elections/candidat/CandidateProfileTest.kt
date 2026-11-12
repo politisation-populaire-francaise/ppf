@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
 import org.politisationpopulairefrancaise.core.decider.CandidateParty
 import org.politisationpopulairefrancaise.core.decider.CandidateRequest
@@ -15,6 +16,20 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
+import org.politisationpopulairefrancaise.core.elections.argent.ActivityKind
+import org.politisationpopulairefrancaise.core.elections.argent.ExampleMoney
+import org.politisationpopulairefrancaise.core.elections.argent.RegisterKind
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationFollowUp
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationNature
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationOutcome
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationResponse
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationSource
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeCount
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeDomain
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeSection
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeTags
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.ExampleStatements
 import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPollsMethod
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExamplePolls
@@ -320,7 +335,7 @@ class CandidateProfileTest {
         assertEquals(PartialDate(2019, 6), PartialDate.parse("2019-06"))
         assertNull(PartialDate.parse("2019-13"))
         assertNull(PartialDate.parse("19"))
-        assertEquals(CivilDate(2024, 2, 29), PartialDate(2024, 2).end)
+        assertEquals(CivilDate(2024, 2, 29), PartialDate(2024, 2).latest)
     }
 
     @Test
@@ -355,9 +370,10 @@ class CandidateProfileTest {
         // A case without a domain goes to « Autres infractions » and says that its domain is not given.
         val other = p.justice.of(JusticeSection.OTHER)
         assertEquals(listOf("affaire-2024"), other.endedWithoutConviction.map { it.fact.address.identifier })
-        assertFalse(other.endedWithoutConviction.single().domainGiven)
-        assertEquals(JusticeCounts(0, 0, 0, 1), other.counts)
-        assertTrue(p.justice.of(JusticeSection.VIOLENCE).counts.isEmpty)
+        assertNull(other.endedWithoutConviction.single().domain, "the domain is not given: said so, never guessed")
+        assertEquals(JusticeCount(endedWithoutConviction = 1), other.counts)
+        assertTrue(p.justice.of(JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE).counts.isEmpty)
+        assertEquals(1, p.justice.summary.unclassifiedCases)
         assertNull(p.memberId, "no official identifier on this sheet")
         assertNull(p.photo)
     }
@@ -523,20 +539,24 @@ class CandidateProfileTest {
     }
 
     @Test
-    fun theCurveDrawsThePublishedFirstRoundFiguresAndItsSources() {
-        val line = listOf(TrendValue(CivilDate(2026, 11, 5), PollShare(248)), TrendValue(CivilDate(2026, 10, 15), PollShare(245)))
-        val barometer = BarometerSeries("[EXEMPLE] Institut A", "[EXEMPLE] Bonnes opinions", listOf(TrendValue(CivilDate(2026, 10, 1), PollShare(310)), TrendValue(CivilDate(2026, 9, 1), PollShare(300))))
-        val source = object : CandidateTrendSource {
-            override fun averageLineOf(candidate: ContentAddress, epochSeconds: Long, rounds: List<ElectionRound>) = line
-            override fun barometersOf(candidate: ContentAddress, epochSeconds: Long, rounds: List<ElectionRound>) = listOf(barometer)
-        }
-        val camille = assertIs<PopularitySummary.Polls>(PopularitySummary.of(camilleSheet, pollCatalog, at(today, 12), ExamplePolls.ROUNDS, source))
-        // Only the first-round hypotheses are points, in the order of the last day of their fieldwork.
-        assertEquals(listOf(CivilDate(2026, 10, 13), CivilDate(2026, 11, 4)), camille.trend.intentions.map { it.poll.fieldworkTo })
-        assertTrue(camille.trend.intentions.all { it.hypothesis.round == 1 })
-        assertEquals(listOf(CivilDate(2026, 10, 15), CivilDate(2026, 11, 5)), camille.trend.average.map { it.date }, "the line of the average in the order of the days")
-        assertEquals(listOf(CivilDate(2026, 9, 1), CivilDate(2026, 10, 1)), camille.trend.barometers.single().values.map { it.date }, "a barometer is its own series")
-        assertTrue(PopularitySummary.of(camilleSheet, pollCatalog, at(today, 12), ExamplePolls.ROUNDS).let { (it as PopularitySummary.Polls).trend.average.isEmpty() })
+    fun theCurveIsTheSeriesOfTheBallotsLotReadForOnePerson() {
+        val camille = assertIs<PopularitySummary.Polls>(PopularitySummary.of(camilleSheet, pollCatalog, at(today, 12), ExamplePolls.ROUNDS))
+        // Only the first-round figures of this person are points, at the last day of their fieldwork.
+        assertEquals(listOf(CivilDate(2026, 10, 13), CivilDate(2026, 11, 4)), camille.trend.points.map { it.day })
+        assertTrue(camille.trend.points.all { it.hypothesis.round == 1 && it.concerns(camilleSheet) })
+        assertTrue(camille.trend.average.isEmpty(), "two institutes only: no line of the average")
+        assertTrue(camille.trend.barometers.isEmpty())
+        // A third institute: the line of the average appears from the day it can be computed.
+        val third = ExamplePolls.polls()[1].copy(
+            institute = "[EXEMPLE] Institut d’exemple C",
+            fieldworkFrom = CivilDate(2026, 11, 6),
+            fieldworkTo = CivilDate(2026, 11, 7),
+            publishedOn = CivilDate(2026, 11, 8),
+            noticeUrl = "https://example.org/exemple/notice-sondage-c",
+        )
+        val three = assertIs<PopularitySummary.Polls>(PopularitySummary.of(alexSheet, PollCatalog.of(ExamplePolls.polls() + third), at(today, 12), ExamplePolls.ROUNDS))
+        assertTrue(three.trend.average.isNotEmpty())
+        assertTrue(three.trend.average.all { it.day >= CivilDate(2026, 11, 8) && it.instituteCount >= AverageOfPollsMethod.MIN_POLLS })
     }
 
     @Test
@@ -594,38 +614,48 @@ class CandidateProfileTest {
 
     @Test
     fun theCasesAreSortedByDomainTheViolencesFirstAndEveryOneCounts() {
-        assertEquals(listOf("violences-et-vss", "probite-et-argent-public", "exercice-des-fonctions", "autres-infractions"), JusticeSection.entries.map { it.id })
-        assertEquals(JusticeSection.VIOLENCE, JusticeSection.of(JusticeDomain.SEXUAL_VIOLENCE), "the sexist and sexual violences are in the first section")
-        assertTrue(JusticeDomain.entries.all { domain -> JusticeSection.entries.count { domain in it.domains } == 1 })
+        assertEquals(JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE, JusticeSection.ORDER.first(), "the violences come first")
+        assertEquals(JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE, JusticeSection.of(JusticeDomain.SEXUAL_VIOLENCE))
         val ongoing = listOf(ProcedureStage.INVESTIGATION, ProcedureStage.INDICTMENT, ProcedureStage.TRIAL, ProcedureStage.FIRST_INSTANCE_CONVICTION, ProcedureStage.APPEAL)
         assertTrue(ongoing.all { CaseOutcome.of(it) == CaseOutcome.ONGOING }, "a conviction that is not final is still a procedure in course")
         assertEquals(CaseOutcome.FINAL_CONVICTION, CaseOutcome.of(ProcedureStage.FINAL_CONVICTION))
         assertTrue(listOf(ProcedureStage.ACQUITTAL, ProcedureStage.DISMISSAL, ProcedureStage.NO_FURTHER_ACTION).all { CaseOutcome.of(it) == CaseOutcome.ENDED_WITHOUT_CONVICTION })
 
-        val domain = CandidateJusticeSource.Provisional.DOMAIN_TAG
+        val domain = JusticeTags.DOMAIN
         val cases = listOf(
-            fact("vss", FactKind.CASE, "2025-01-01", "alex", listOf(VoirTags.PROCEDURE, "condamnation-definitive"), listOf(domain, "violences-sexistes-et-sexuelles"), listOf(VoirTags.SENTENCE, "[EXEMPLE] Un an avec sursis")),
+            fact("vss", FactKind.CASE, "2025-01-01", "alex", listOf(VoirTags.PROCEDURE, "condamnation-definitive"), listOf(domain, "violences-sexistes-sexuelles"), listOf(VoirTags.SENTENCE, "[EXEMPLE] Un an avec sursis")),
             fact("coups", FactKind.CASE, "2024-01-01", "alex", listOf(VoirTags.PROCEDURE, "mise-en-examen"), listOf(domain, "violences")),
-            fact("marche", FactKind.CASE, "2023-01-01", "alex", listOf(VoirTags.PROCEDURE, "relaxe"), listOf(domain, "probite-et-argent-public")),
+            fact("marche", FactKind.CASE, "2023-01-01", "alex", listOf(VoirTags.PROCEDURE, "relaxe"), listOf(domain, "probite")),
         ).map(::parsed)
         val accusation = PublicAccusation(
-            date = CivilDate(2026, 2, 1), domain = JusticeDomain.SEXUAL_VIOLENCE, allegation = "[EXEMPLE] Faits allégués",
-            according = "[EXEMPLE] une enquête du Journal d’exemple", accusers = 3, response = "[EXEMPLE] Je conteste.", responseSource = null,
-            followUp = AccusationFollowUp.INVESTIGATION, sources = emptyList(),
+            article = null,
+            person = address("alex"),
+            domain = JusticeDomain.SEXUAL_VIOLENCE,
+            nature = AccusationNature.PRESS_INVESTIGATION,
+            date = PartialDate(2026, 2),
+            accuser = "[EXEMPLE] trois anciennes collaboratrices, selon le Journal d’exemple",
+            accuserCount = 3,
+            source = AccusationSource("[EXEMPLE] Journal d’exemple", CivilDate(2026, 2, 1), "[EXEMPLE] Titre de l’enquête", "https://example.org/exemple/enquete"),
+            quote = null,
+            response = AccusationResponse(CivilDate(2026, 2, 2), "https://example.org/exemple/reponse", "[EXEMPLE] Je conteste."),
+            followUp = AccusationFollowUp(AccusationOutcome.INVESTIGATION, null, "https://example.org/exemple/enquete-ouverte"),
+            case = null,
         )
-        val source = object : CandidateJusticeSource {
-            override fun domainOf(case: org.politisationpopulairefrancaise.core.voir.Fact) = CandidateJusticeSource.Provisional.domainOf(case)
-            override fun accusationsOf(candidate: ContentAddress) = listOf(accusation)
-        }
-        val board = JusticeBoard.build(cases, source.accusationsOf(address("alex")), source)
-        val violence = board.of(JusticeSection.VIOLENCE)
-        assertEquals(JusticeCounts(finalConvictions = 1, ongoing = 1, accusations = 1, endedWithoutConviction = 0), violence.counts)
+        val board = JusticeBoard.build(cases, listOf(accusation))
+        val violence = board.of(JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE)
+        assertEquals(JusticeCount(finalConvictions = 1, ongoingProcedures = 1, publicAccusations = 1), violence.counts)
         assertEquals("[EXEMPLE] Un an avec sursis", violence.finalConvictions.single().fact.sentence)
-        assertTrue(violence.finalConvictions.single().domainGiven)
-        assertEquals(JusticeCounts(0, 0, 0, 1), board.of(JusticeSection.PROBITY).counts)
-        assertTrue(board.of(JusticeSection.OFFICE).counts.isEmpty && board.of(JusticeSection.OTHER).counts.isEmpty)
+        assertEquals(JusticeDomain.SEXUAL_VIOLENCE, violence.finalConvictions.single().domain)
+        assertEquals(listOf(accusation), violence.accusations)
+        assertEquals(JusticeCount(endedWithoutConviction = 1), board.of(JusticeSection.PROBITY).counts)
+        assertTrue(board.of(JusticeSection.DUTIES).counts.isEmpty && board.of(JusticeSection.OTHER).counts.isEmpty)
         assertEquals(4, board.sections.size, "the four sections are there for everyone, even empty")
+        assertEquals(JusticeSection.ORDER, board.sections.map { it.section })
         assertFalse(board.isEmpty)
+        // Through the profile: the accusations of the catalog of the ballots lot about this person only.
+        val p = assertNotNull(CandidateProfile.build(address("alex"), voir, decider(), CandidateResultsSource.None, today, accusations = PublicAccusationCatalog.of(listOf(accusation))))
+        assertEquals(1, p.justice.of(JusticeSection.VIOLENCE_AND_SEXUAL_VIOLENCE).counts.publicAccusations)
+        assertTrue(assertNotNull(CandidateProfile.build(address("sacha"), voir, decider(), CandidateResultsSource.None, today, accusations = PublicAccusationCatalog.of(listOf(accusation)))).justice.isEmpty)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -666,50 +696,48 @@ class CandidateProfileTest {
     }
 
     @Test
-    fun moneyAndInterestsAreReadAsTheSourceGivesThemTheSameSectionsForEveryone() {
-        val source = Source(SourceKind.REPORT, "[EXEMPLE] Déclaration d’intérêts publiée par la HATVP", "https://example.org/exemple/hatvp", CivilDate(2026, 6, 1))
-        val money = CandidateMoney(
-            remuneration = listOf(
-                MoneyLine("Indemnité de sénateur", "[EXEMPLE] 5 676,12 euros nets par mois", MoneyState.OFFICIAL_SCALE, CivilDate(2026, 1, 1), source),
-                MoneyLine("Frais de mandat", "[EXEMPLE] 7 238,04 euros par mois", MoneyState.OFFICIAL_SCALE, null, source, note = "Ce n’est pas un salaire."),
-            ),
-            income = IncomeTable(
-                years = listOf(2022, 2023, 2024),
-                rows = listOf(IncomeRow("[EXEMPLE] Mandat de maire", mapOf(2022 to "20 000 €", 2023 to "20 400 €")), IncomeRow("[EXEMPLE] Conseil", mapOf(2024 to "3 000 €"))),
-                date = CivilDate(2026, 6, 1),
-                source = source,
-            ),
-            functions = emptyList(),
-            holdings = listOf(Holding("[EXEMPLE] Société d’exemple", "10", null, "1 000 €", CivilDate(2026, 6, 1), source)),
-            assets = listOf(MoneyLine("Déclaration de patrimoine", "Consultable à la préfecture de [EXEMPLE] Exempleville ; la loi interdit sa diffusion", MoneyState.NOT_PUBLIC, null, null)),
-            integrity = emptyList(),
-            campaigns = emptyList(),
+    fun moneyAndInterestsComeFromTheCatalogOfTheBallotsLotTheSameSectionsForEveryone() {
+        val people = listOf(
+            block("camille-exemple", ArticleType.PERSONNE, "[EXEMPLE] Camille Exemple", listOf(VoirTags.ROLE, "depute")),
+            block("sacha-temoin", ArticleType.PERSONNE, "[EXEMPLE] Sacha Témoin", listOf(VoirTags.ROLE, "autre")),
+            block("dominique-fictif", ArticleType.PERSONNE, "[EXEMPLE] Dominique Fictif", listOf(VoirTags.ROLE, "autre")),
         )
+        val catalog = VoirCatalog.from(people)
+        val money = ExampleMoney.catalog(author)
+        fun of(slug: String) = assertNotNull(CandidateProfile.build(address(slug), catalog, DeciderCatalog.EMPTY, CandidateResultsSource.None, today, money = money))
+
+        val camille = of("camille-exemple")
+        assertEquals("depute", camille.money.scale?.mandate, "the official scale of the mandate held today")
+        assertEquals(2023, camille.money.latestIncomeYear)
+        assertEquals(1, camille.money.interests?.holdings?.size)
+        assertEquals(AssetsStatus.AtThePrefecture, camille.money.assets, "a deputy: at the prefecture, never a figure")
+        assertNotNull(camille.money.registers[RegisterKind.DEPORTS])
+        assertNull(camille.money.registers[RegisterKind.MEETINGS], "a register not read for this person is said so")
+        assertEquals(1, camille.money.campaigns.size)
+        assertEquals(4, camille.activity.single().count(ActivityKind.BILLS_TABLED)?.count)
+
+        val sacha = of("sacha-temoin")
+        assertIs<AssetsStatus.Published>(sacha.money.assets, "a presidential candidate: published, with its totals")
+        assertNull(sacha.money.scale, "no mandate, no scale")
+        val dominique = of("dominique-fictif")
+        assertTrue(assertNotNull(dominique.money.registers[RegisterKind.RECONVERSIONS]).isEmpty, "read, and nothing declared")
+        assertEquals(AssetsStatus.None, dominique.money.assets)
+
+        assertEquals(listOf("remunerations", "revenus-declares", "fonctions-et-participations", "patrimoine", "integrite", "campagnes"), MoneySection.entries.map { it.id })
+        assertTrue(profile("alex").money.isEmpty, "without a catalog, every section says it is empty")
+    }
+
+    @Test
+    fun theBodiesAndTheSanctionsEnterTheTimeline() {
         val parliament = object : CandidateParliamentSource {
-            override fun activityOf(candidate: ContentAddress) = listOf(ParliamentActivity("Sénat", CivilDate(2023, 10, 1), null, listOf(ActivityCount(ActivityKind.AMENDMENTS, 40, adopted = 6)), null, null))
             override fun bodiesOf(candidate: ContentAddress) = listOf(
                 ParliamentaryBody(BodyKind.FRIENDSHIP_GROUP, "[EXEMPLE] Groupe d’amitié", "membre", PartialDate(2023, 11), null, null),
                 ParliamentaryBody(BodyKind.EXTRA_PARLIAMENTARY, "[EXEMPLE] Conseil d’exemple", null, PartialDate(2018), PartialDate(2020), null),
             )
             override fun sanctionsOf(candidate: ContentAddress) = listOf(DisciplinarySanction(CivilDate(2025, 3, 3), "Sénat", "[EXEMPLE] Rappel à l’ordre", null, null))
         }
-        val p = assertNotNull(
-            CandidateProfile.build(
-                address("alex"), voir, decider(), CandidateResultsSource.None, today,
-                money = object : CandidateMoneySource { override fun moneyOf(candidate: ContentAddress) = money },
-                parliament = parliament,
-            ),
-        )
-        assertEquals("[EXEMPLE] 5 676,12 euros nets par mois", p.money.currentAllowance?.value)
-        assertEquals(2024, p.money.income?.latestYear)
-        assertEquals(listOf("[EXEMPLE] Conseil" to "3 000 €"), p.money.income?.of(2024), "only what was declared for that year")
-        assertEquals(1, p.money.holdings.size)
-        assertEquals(MoneyState.NOT_PUBLIC, p.money.assets.single().state)
-        assertEquals(listOf("remunerations", "revenus-declares", "fonctions-et-participations", "patrimoine", "integrite", "campagnes"), MoneySection.entries.map { it.id })
-        assertTrue(profile("alex").money.isEmpty, "without a source, every section says it is empty")
-        // The activity at Parliament, the bodies (the current one first) and the sanctions.
-        assertEquals(6, p.activity.single().counts.single().adopted)
-        assertEquals(listOf("[EXEMPLE] Groupe d’amitié", "[EXEMPLE] Conseil d’exemple"), p.bodies.map { it.name })
+        val p = assertNotNull(CandidateProfile.build(address("alex"), voir, decider(), CandidateResultsSource.None, today, parliament = parliament))
+        assertEquals(listOf("[EXEMPLE] Groupe d’amitié", "[EXEMPLE] Conseil d’exemple"), p.bodies.map { it.name }, "the current one first")
         assertEquals(listOf("organisme-0-debut"), p.timeline.filtered(TimelineSelection(category = TimelineCategory.MANDATE, subtype = TimelineSubtype.FRIENDSHIP_GROUP), today).map { it.key })
         assertEquals(listOf("organisme-1-fin", "organisme-1-debut"), p.timeline.filtered(TimelineSelection(category = TimelineCategory.MANDATE, subtype = TimelineSubtype.EXTRA_PARLIAMENTARY), today).map { it.key })
         assertEquals(listOf("sanction-0"), p.timeline.filtered(TimelineSelection(category = TimelineCategory.JUSTICE, subtype = TimelineSubtype.DISCIPLINARY_SANCTION), today).map { it.key })

@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.text.FrenchText
 import org.politisationpopulairefrancaise.core.time.CivilDate
@@ -35,51 +36,13 @@ object CandidateSheetTags {
 /** How precisely a source dates something. */
 enum class DatePrecision { YEAR, MONTH, DAY }
 
-/**
- * A date as its source gives it: a year, a month or a day (owner's decision of 12 November 2026, contract section
- * 10.5: « rien n'est complété »). A year alone is shown as a year, never as the first of January.
- */
-data class PartialDate(val year: Int, val month: Int? = null, val day: Int? = null) : Comparable<PartialDate> {
-    val precision: DatePrecision
-        get() = when {
-            month == null -> DatePrecision.YEAR
-            day == null -> DatePrecision.MONTH
-            else -> DatePrecision.DAY
-        }
-
-    /** The first day the date may mean: used to order, never shown in the place of the date. */
-    val start: CivilDate get() = CivilDate(year, month ?: 1, day ?: 1)
-
-    /** The last day the date may mean. */
-    val end: CivilDate
-        get() = when {
-            month == null -> CivilDate(year, 12, 31)
-            day == null -> CivilDate.fromEpochDays((if (month == 12) CivilDate(year + 1, 1, 1) else CivilDate(year, month + 1, 1)).toEpochDays() - 1)
-            else -> CivilDate(year, month, day)
-        }
-
-    /** « 2019 », « juin 2019 » or « 1er juin 2019 »: as precise as the source, no more. */
-    fun toFrench(): String = when (precision) {
-        DatePrecision.YEAR -> year.toString()
-        DatePrecision.MONTH -> start.monthYearFrench()
-        DatePrecision.DAY -> start.toFrench()
+/** How precisely [PartialDate] dates something: a year alone stays a year. */
+val PartialDate.precision: DatePrecision
+    get() = when {
+        month == null -> DatePrecision.YEAR
+        day == null -> DatePrecision.MONTH
+        else -> DatePrecision.DAY
     }
-
-    override fun compareTo(other: PartialDate): Int = compareValuesBy(this, other, { it.start }, { it.precision.ordinal })
-
-    companion object {
-        /** Reads `2019`, `2019-06` or `2019-06-01`; null for anything else. */
-        fun parse(text: String?): PartialDate? {
-            val value = text?.trim() ?: return null
-            return when (value.length) {
-                4 -> value.toIntOrNull()?.takeIf { value.all { c -> c in '0'..'9' } }?.let { PartialDate(it) }
-                7 -> CivilDate.parseIso("$value-01")?.let { PartialDate(it.year, it.month) }
-                10 -> CivilDate.parseIso(value)?.let { PartialDate(it.year, it.month, it.day) }
-                else -> null
-            }
-        }
-    }
-}
 
 /** A party that files accounts and has a sheet in « Voir », or another movement, named with its source and without a sheet. */
 enum class MembershipKind(val tagValue: String) {
@@ -112,7 +75,7 @@ data class PartyMembership(
     val current: Boolean get() = to == null
 
     /** True when the person was a member on [date]; an unknown start counts as « since always ». */
-    fun covers(date: CivilDate): Boolean = (from == null || date >= from.start) && (to == null || date <= to.end)
+    fun covers(date: CivilDate): Boolean = (from == null || date >= from.earliest) && (to == null || date <= to.latest)
 }
 
 /** The parties of a person, the current one first, then from the latest to the oldest. */
@@ -153,7 +116,7 @@ class PartyHistory(val memberships: List<PartyMembership>) {
             val name = f.at(1) ?: named?.let { voir.party(it)?.name } ?: return null
             val from = f.at(2)?.let { PartialDate.parse(it) ?: return null }
             val to = f.at(3)?.let { PartialDate.parse(it) ?: return null }
-            if (from != null && to != null && to.end < from.start) return null
+            if (from != null && to != null && to.latest < from.earliest) return null
             val source = SourceKind.fromTag(f.at(4))?.let { sourceKind ->
                 f.at(5)?.let { Source(sourceKind, it, f.at(6)?.takeIf(VoirTags::isWebAddress), null) }
             }
@@ -169,8 +132,8 @@ class PartyHistory(val memberships: List<PartyMembership>) {
 
         /** The current party first, then the latest to join first; the same day, by name. */
         private val ORDER: Comparator<PartyMembership> = compareBy<PartyMembership> { !it.current }
-            .thenByDescending { it.to?.end ?: it.from?.start ?: FAR_PAST }
-            .thenByDescending { it.from?.start ?: FAR_PAST }
+            .thenByDescending { it.to?.latest ?: it.from?.earliest ?: FAR_PAST }
+            .thenByDescending { it.from?.earliest ?: FAR_PAST }
             .thenBy { FrenchText.fold(it.name.removePrefix(VoirCatalog.EXAMPLE_MARKER).trim()) }
     }
 }

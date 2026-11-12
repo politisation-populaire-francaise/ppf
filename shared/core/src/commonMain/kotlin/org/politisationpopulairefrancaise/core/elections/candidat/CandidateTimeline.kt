@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.revendications.RevendicationThemes
 import org.politisationpopulairefrancaise.core.text.FrenchText
@@ -330,17 +331,17 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                     val mandate = held.mandate
                     val assembly = TimelineAssembly.of(mandate)
                     // A year or a month alone is placed at its first day (the end at its last) and shown as the source gives it.
-                    held.from?.let { add(TimelineEntry("mandat-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.MandateBegan(mandate), TimelineSubtype.MANDATE_BEGAN, assembly, precision = it.precision)) }
-                    held.to?.let { add(TimelineEntry("mandat-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.MandateEnded(mandate), TimelineSubtype.MANDATE_ENDED, assembly, precision = it.precision)) }
+                    held.from?.let { add(TimelineEntry("mandat-$index-debut", it.earliest, TimelineCategory.MANDATE, TimelineEvent.MandateBegan(mandate), TimelineSubtype.MANDATE_BEGAN, assembly, precision = it.precision)) }
+                    held.to?.let { add(TimelineEntry("mandat-$index-fin", it.latest, TimelineCategory.MANDATE, TimelineEvent.MandateEnded(mandate), TimelineSubtype.MANDATE_ENDED, assembly, precision = it.precision)) }
                 }
                 functions.forEachIndexed { index, function ->
-                    function.from?.let { add(TimelineEntry("fonction-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.FunctionBegan(function), TimelineSubtype.FUNCTION_BEGAN, precision = it.precision)) }
-                    function.to?.let { add(TimelineEntry("fonction-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.FunctionEnded(function), TimelineSubtype.FUNCTION_ENDED, precision = it.precision)) }
+                    function.from?.let { add(TimelineEntry("fonction-$index-debut", it.earliest, TimelineCategory.MANDATE, TimelineEvent.FunctionBegan(function), TimelineSubtype.FUNCTION_BEGAN, precision = it.precision)) }
+                    function.to?.let { add(TimelineEntry("fonction-$index-fin", it.latest, TimelineCategory.MANDATE, TimelineEvent.FunctionEnded(function), TimelineSubtype.FUNCTION_ENDED, precision = it.precision)) }
                 }
                 bodies.forEachIndexed { index, body ->
                     val subtype = if (body.kind == BodyKind.EXTRA_PARLIAMENTARY) TimelineSubtype.EXTRA_PARLIAMENTARY else TimelineSubtype.FRIENDSHIP_GROUP
-                    body.from?.let { add(TimelineEntry("organisme-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.BodyJoined(body), subtype, precision = it.precision)) }
-                    body.to?.let { add(TimelineEntry("organisme-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.BodyLeft(body), subtype, precision = it.precision)) }
+                    body.from?.let { add(TimelineEntry("organisme-$index-debut", it.earliest, TimelineCategory.MANDATE, TimelineEvent.BodyJoined(body), subtype, precision = it.precision)) }
+                    body.to?.let { add(TimelineEntry("organisme-$index-fin", it.latest, TimelineCategory.MANDATE, TimelineEvent.BodyLeft(body), subtype, precision = it.precision)) }
                 }
                 sanctions.forEachIndexed { index, sanction ->
                     add(TimelineEntry("sanction-$index", sanction.date, TimelineCategory.JUSTICE, TimelineEvent.SanctionPronounced(sanction), TimelineSubtype.DISCIPLINARY_SANCTION))
@@ -368,8 +369,8 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                 }
                 memberships.forEachIndexed { index, membership ->
                     // A year or a month alone is placed at its first day (the departure at its last), and shown as the source gives it.
-                    membership.from?.let { add(TimelineEntry("parti-$index-adhesion", it.start, TimelineCategory.PARTY, TimelineEvent.PartyJoined(membership), TimelineSubtype.PARTY_JOINED, precision = it.precision)) }
-                    membership.to?.let { add(TimelineEntry("parti-$index-depart", it.end, TimelineCategory.PARTY, TimelineEvent.PartyLeft(membership), TimelineSubtype.PARTY_LEFT, precision = it.precision)) }
+                    membership.from?.let { add(TimelineEntry("parti-$index-adhesion", it.earliest, TimelineCategory.PARTY, TimelineEvent.PartyJoined(membership), TimelineSubtype.PARTY_JOINED, precision = it.precision)) }
+                    membership.to?.let { add(TimelineEntry("parti-$index-depart", it.latest, TimelineCategory.PARTY, TimelineEvent.PartyLeft(membership), TimelineSubtype.PARTY_LEFT, precision = it.precision)) }
                 }
                 val engagement = constitution?.row?.engagement
                 if (constitution != null && engagement != null) {

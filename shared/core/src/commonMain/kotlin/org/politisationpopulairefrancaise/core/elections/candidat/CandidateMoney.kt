@@ -1,89 +1,37 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.argent.AllowanceScale
+import org.politisationpopulairefrancaise.core.elections.argent.AssetDeclaration
+import org.politisationpopulairefrancaise.core.elections.argent.CampaignAccounts
+import org.politisationpopulairefrancaise.core.elections.argent.DeclarantQuality
+import org.politisationpopulairefrancaise.core.elections.argent.InterestsDeclaration
+import org.politisationpopulairefrancaise.core.elections.argent.MoneyCatalog
+import org.politisationpopulairefrancaise.core.elections.argent.PartyMoney
+import org.politisationpopulairefrancaise.core.elections.argent.PersonRegister
+import org.politisationpopulairefrancaise.core.elections.argent.RegisterKind
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.PublicPerson
+import org.politisationpopulairefrancaise.core.voir.PublicRole
 import org.politisationpopulairefrancaise.core.voir.Source
 
 /*
  * The tab « Argent et intérêts » (owner's request of 12 November 2026, contract section 10.7: « les salaires surtout,
  * très importants, et leurs actions […] ça permet de mettre en lumière sans le dire des conflits d'intérêts »).
  *
- * The same sheet for everyone, « néant » included, copied without any change, each line with its source, its date
- * and its state in words. What makes a conflict of interests visible is the completeness and the equal treatment,
- * never a word of PPF: no « conflit », no colour, nothing put forward, no automatic link with a vote.
+ * What the tab shows is read from the catalog of the ballots lot (`core/elections/argent/`): the official scale of
+ * the current mandate, the latest declaration of interests, the declaration of assets when the law publishes it,
+ * the registers (withdrawals, gifts and advantages, declared meetings, opinions on a new occupation), the campaign
+ * accounts, the loans and flows with the party. The sheet only chooses which of them belong to the person; it adds,
+ * removes and qualifies nothing. Completeness and equal treatment do the work: no « conflit », no colour, nothing put
+ * forward, no automatic link with a vote. The activity of the spouse, read by the ballots lot, is not shown: its form
+ * waits for the owner's decision (contract, section 10.7).
  *
- * Never shown, whatever a source holds: the names of a spouse or of the family, an address, a bank or an account
- * number, the names of the collaborators (their number and the link to the official list suffice). The declaration
- * of assets of a member of Parliament or of a local elected representative is never shown, not even one figure: the
- * law forbids its publication (loi n° 2013-907, article 26 III).
- *
- * The formats belong to the ballots lot (`core/elections/argent/`, to come); the sheet reads them through
- * [CandidateMoneySource] meanwhile.
+ * Never shown: the names of a spouse or of the family, an address, a bank or an account number, the names of the
+ * collaborators; the declaration of assets of a member of Parliament or of a local elected representative (loi
+ * n° 2013-907, article 26 III), not even one figure.
  */
-
-/** The state of a line, in words, the same words for everyone (contract, section 10.7). */
-enum class MoneyState {
-    /** An official scale, the same for every holder of the mandate. */
-    OFFICIAL_SCALE,
-
-    /** An amount the person declared. */
-    DECLARED,
-
-    /** The person declared that there is nothing. */
-    NOTHING_DECLARED,
-
-    /** Published without any check of the HATVP (declarations of assets of the candidates). */
-    NOT_CHECKED_BY_HATVP,
-
-    /** Its publication is planned by law at a later day ([MoneyLine.date] is that day). */
-    PUBLICATION_PLANNED,
-
-    /** Not public: the law forbids its publication ([MoneyLine.value] then names where it can be consulted, if anywhere). */
-    NOT_PUBLIC,
-}
-
-/**
- * One line of the tab: what it is ([label]), its value as the source writes it, its state, its date, its source.
- * [note] is a fixed sentence the line always carries (« ce n'est pas un salaire » for the means of the mandate).
- */
-data class MoneyLine(
-    val label: String,
-    val value: String?,
-    val state: MoneyState,
-    val date: CivilDate?,
-    val source: Source?,
-    val note: String? = null,
-)
-
-/**
- * The incomes declared by activity and by year over five years (déclaration d'intérêts, loi n° 2013-907, article
- * 4): one row per activity, one column per year, the amounts as declared (net, before tax), a blank where nothing
- * is declared for that year.
- */
-data class IncomeTable(
-    val years: List<Int>,
-    val rows: List<IncomeRow>,
-    val date: CivilDate?,
-    val source: Source?,
-) {
-    /** The latest year of the table. */
-    val latestYear: Int? get() = years.maxOrNull()
-
-    /** The amounts declared for [year], activity by activity, in the order of the declaration. */
-    fun of(year: Int): List<Pair<String, String>> = rows.mapNotNull { row -> row.byYear[year]?.let { row.activity to it } }
-}
-
-data class IncomeRow(val activity: String, val byYear: Map<Int, String>)
-
-/** A direct participation in a company, as declared: the company, the number of shares, the percentage when known, the value. */
-data class Holding(
-    val company: String,
-    val shares: String?,
-    val percent: String?,
-    val value: String?,
-    val date: CivilDate?,
-    val source: Source?,
-)
 
 /** The sections of the tab, in this order for everyone. */
 enum class MoneySection(val id: String) {
@@ -95,67 +43,88 @@ enum class MoneySection(val id: String) {
     CAMPAIGNS("campagnes"),
 }
 
-/** Everything the tab shows for one person; an empty list is said empty, never filled in. */
-data class CandidateMoney(
-    /** The allowance of the current mandate and its official scale, the allowances of function and their cap, the means of the mandate. */
-    val remuneration: List<MoneyLine>,
-    /** Null when no declaration of interests is held. */
-    val income: IncomeTable?,
-    /** The managing and advisory functions declared. */
-    val functions: List<MoneyLine>,
-    val holdings: List<Holding>,
-    /** The declaration of assets: a link and the totals by category (ministers, candidates), or where it is held and why it is not shown. */
-    val assets: List<MoneyLine>,
-    /** Withdrawals (« déports »), gifts and advantages received, declared meetings, opinions of the HATVP on a new occupation. */
-    val integrity: List<MoneyLine>,
-    /** Campaign accounts, loans, flows with the party. */
-    val campaigns: List<MoneyLine>,
-) {
-    /** The allowance of the current mandate: the first line of the remunerations. */
-    val currentAllowance: MoneyLine? get() = remuneration.firstOrNull()
+/** Where the declaration of assets of the person stands: published, held at the prefecture, or neither. */
+sealed interface AssetsStatus {
+    /** Published by the HATVP (ministers, presidential candidates): its link and its totals by category. */
+    data class Published(val declaration: AssetDeclaration) : AssetsStatus
 
-    val isEmpty: Boolean get() = remuneration.isEmpty() && income == null && functions.isEmpty() && holdings.isEmpty() && assets.isEmpty() && integrity.isEmpty() && campaigns.isEmpty()
+    /** A member of Parliament: it can be consulted at the prefecture, and the law forbids spreading it. */
+    data object AtThePrefecture : AssetsStatus
 
-    companion object {
-        val EMPTY = CandidateMoney(emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
-    }
+    /** A presidential candidate whose declaration is not published yet: the day the law sets, at the latest. */
+    data class Planned(val latest: CivilDate) : AssetsStatus
+
+    /** Nothing public, nothing announced. */
+    data object None : AssetsStatus
 }
 
-/** Where the sheet reads the money and the interests. The same source for every candidate. */
-interface CandidateMoneySource {
-    fun moneyOf(candidate: ContentAddress): CandidateMoney
+/** Everything the tab shows for one person; an empty part is said empty, never filled in. */
+data class CandidateMoney(
+    /** The official scale of the current mandate, the same for every holder of it. */
+    val scale: AllowanceScale?,
+    /** The latest declaration of interests published by the HATVP. */
+    val interests: InterestsDeclaration?,
+    val assets: AssetsStatus,
+    /** One per register, in the order of the kinds; null where the register was not read for this person. */
+    val registers: Map<RegisterKind, PersonRegister?>,
+    /** The campaign accounts, the latest decision first. */
+    val campaigns: List<CampaignAccounts>,
+    val partyMoney: PartyMoney?,
+) {
+    /** The latest year of the declared incomes, for the widget. */
+    val latestIncomeYear: Int? get() = interests?.incomes?.maxOfOrNull { it.year }
 
-    /** Nothing is integrated yet: every section says so, in the same words for everyone. */
-    object None : CandidateMoneySource {
-        override fun moneyOf(candidate: ContentAddress): CandidateMoney = CandidateMoney.EMPTY
+    val isEmpty: Boolean
+        get() = scale == null && interests == null && assets == AssetsStatus.None && registers.values.all { it == null } && campaigns.isEmpty() && partyMoney == null
+
+    companion object {
+        val EMPTY = CandidateMoney(null, null, AssetsStatus.None, RegisterKind.entries.associateWith { null }, emptyList(), null)
+
+        /**
+         * The day the declarations of assets of the presidential candidates of 2027 are published at the latest:
+         * fifteen days before the first round (contract, section 10.7, read on hatvp.fr on 12 November 2026).
+         */
+        val PRESIDENTIAL_ASSETS_2027: CivilDate = CivilDate(2027, 4, 3)
+
+        /**
+         * Picks what belongs to [person] in [catalog]. The scale is the one of the mandate the person holds today, by
+         * their roles in « Voir » (`depute`, `senateur`, `depute-europeen`, `ministre`); [candidateForPresidency] says
+         * whether the person is a declared candidate to the presidential election (their assets are then announced).
+         */
+        fun of(person: PublicPerson, catalog: MoneyCatalog, candidateForPresidency: Boolean, today: CivilDate): CandidateMoney {
+            val address = person.address
+            val scale = MANDATES.firstNotNullOfOrNull { (role, id) -> if (role in person.roles) catalog.scaleOf(id) else null }
+            val interests = catalog.interestsOf(address).firstOrNull()
+            val published = catalog.assetsOf(address).firstOrNull()
+            val parliamentary = person.roles.any { it == PublicRole.DEPUTY || it == PublicRole.SENATOR || it == PublicRole.MEP } ||
+                interests?.quality == DeclarantQuality.MEMBER_OF_PARLIAMENT || interests?.quality == DeclarantQuality.MEMBER_OF_EUROPEAN_PARLIAMENT
+            val assets = when {
+                published != null -> AssetsStatus.Published(published)
+                candidateForPresidency && today <= PRESIDENTIAL_ASSETS_2027 -> AssetsStatus.Planned(PRESIDENTIAL_ASSETS_2027)
+                parliamentary -> AssetsStatus.AtThePrefecture
+                else -> AssetsStatus.None
+            }
+            return CandidateMoney(
+                scale = scale,
+                interests = interests,
+                assets = assets,
+                registers = RegisterKind.entries.associateWith { catalog.registerOf(address, it) },
+                campaigns = catalog.campaignsOf(address),
+                partyMoney = catalog.partyMoneyOf(address),
+            )
+        }
+
+        private val MANDATES: List<Pair<PublicRole, String>> = listOf(
+            PublicRole.MINISTER to "ministre",
+            PublicRole.DEPUTY to "depute",
+            PublicRole.SENATOR to "senateur",
+            PublicRole.MEP to "depute-europeen",
+        )
     }
 }
 
 // ---------------------------------------------------------------------------------------------
-// The activity at Parliament, the bodies and groups, the disciplinary sanctions (contract, section 10.7)
-
-/** What the activity at Parliament counts, each kind with its published definition on the screen. */
-enum class ActivityKind(val id: String) {
-    BILLS("propositions-de-loi"),
-    AMENDMENTS("amendements"),
-    WRITTEN_QUESTIONS("questions-ecrites"),
-    ORAL_QUESTIONS("questions-orales"),
-    INTERVENTIONS("interventions"),
-    REPORTS("rapports"),
-}
-
-/** One count of the activity: raw numbers only; for the amendments, [adopted] among those tabled. */
-data class ActivityCount(val kind: ActivityKind, val count: Int, val adopted: Int? = null)
-
-/** The activity of the person in one assembly over one mandate, as the open data of the assembly give it. */
-data class ParliamentActivity(
-    val chamber: String,
-    val from: CivilDate?,
-    val to: CivilDate?,
-    val counts: List<ActivityCount>,
-    val date: CivilDate?,
-    val source: Source?,
-)
+// The bodies and groups, the disciplinary sanctions (contract, section 10.7): still read through a provisional source
 
 /** The bodies a member of Parliament sits in besides the assembly, and the groups they join. */
 enum class BodyKind { EXTRA_PARLIAMENTARY, FRIENDSHIP_GROUP, STUDY_GROUP }
@@ -181,14 +150,12 @@ data class DisciplinarySanction(
     val source: Source?,
 )
 
-/** Where the sheet reads the activity, the bodies and the sanctions. The same source for every candidate. */
+/** Where the sheet reads the bodies and the sanctions until their formats exist. The same source for every candidate. */
 interface CandidateParliamentSource {
-    fun activityOf(candidate: ContentAddress): List<ParliamentActivity>
     fun bodiesOf(candidate: ContentAddress): List<ParliamentaryBody>
     fun sanctionsOf(candidate: ContentAddress): List<DisciplinarySanction>
 
     object None : CandidateParliamentSource {
-        override fun activityOf(candidate: ContentAddress): List<ParliamentActivity> = emptyList()
         override fun bodiesOf(candidate: ContentAddress): List<ParliamentaryBody> = emptyList()
         override fun sanctionsOf(candidate: ContentAddress): List<DisciplinarySanction> = emptyList()
     }

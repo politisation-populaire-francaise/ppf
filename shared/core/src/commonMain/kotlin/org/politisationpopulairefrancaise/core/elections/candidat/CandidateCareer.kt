@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.voir.Mandate
 import org.politisationpopulairefrancaise.core.voir.PublicPerson
 import org.politisationpopulairefrancaise.core.voir.Source
@@ -53,9 +54,9 @@ object CandidateCareer {
             val title = f.at(0) ?: return@mapNotNull null
             val from = f.at(2)?.let { PartialDate.parse(it) ?: return@mapNotNull null }
             val to = f.at(3)?.let { PartialDate.parse(it) ?: return@mapNotNull null }
-            if (from != null && to != null && to.end < from.start) return@mapNotNull null
-            CandidateMandate(Mandate(title, f.at(1), from?.start, to?.end), from, to, f.at(4)?.takeIf(VoirTags::isWebAddress))
-        }.sortedWith(compareBy<CandidateMandate> { !it.current }.thenByDescending { it.from?.start })
+            if (from != null && to != null && to.latest < from.earliest) return@mapNotNull null
+            CandidateMandate(Mandate(title, f.at(1), from?.earliest, to?.latest), from, to, f.at(4)?.takeIf(VoirTags::isWebAddress))
+        }.sortedWith(compareBy<CandidateMandate> { !it.current }.thenByDescending { it.from?.earliest })
 
     /** The functions of [person], the current ones first, then the latest started first. */
     fun functionsOf(person: PublicPerson): List<PublicFunction> =
@@ -63,8 +64,8 @@ object CandidateCareer {
             val title = f.at(0) ?: return@mapNotNull null
             val from = f.at(2)?.let { PartialDate.parse(it) ?: return@mapNotNull null }
             val to = f.at(3)?.let { PartialDate.parse(it) ?: return@mapNotNull null }
-            if (from != null && to != null && to.end < from.start) return@mapNotNull null
+            if (from != null && to != null && to.latest < from.earliest) return@mapNotNull null
             val source = SourceKind.fromTag(f.at(4))?.let { kind -> f.at(5)?.let { Source(kind, it, f.at(6)?.takeIf(VoirTags::isWebAddress), null) } }
             PublicFunction(title, f.at(1), from, to, source)
-        }.sortedWith(compareBy<PublicFunction> { !it.current }.thenByDescending { it.from?.start })
+        }.sortedWith(compareBy<PublicFunction> { !it.current }.thenByDescending { it.from?.earliest })
 }

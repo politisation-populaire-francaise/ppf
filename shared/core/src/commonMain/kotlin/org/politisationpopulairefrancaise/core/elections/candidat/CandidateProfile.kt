@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
 import org.politisationpopulairefrancaise.core.decider.CandidatePhoto
 import org.politisationpopulairefrancaise.core.decider.CandidateRow
@@ -9,6 +10,10 @@ import org.politisationpopulairefrancaise.core.decider.Election
 import org.politisationpopulairefrancaise.core.decider.Pacte
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
 import org.politisationpopulairefrancaise.core.decider.Position
+import org.politisationpopulairefrancaise.core.elections.argent.MoneyCatalog
+import org.politisationpopulairefrancaise.core.elections.argent.ParliamentaryActivity
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
@@ -178,8 +183,8 @@ class CandidateProfile(
     val justice: JusticeBoard,
     /** The tab « Argent et intérêts ». */
     val money: CandidateMoney,
-    /** « Activité au Parlement »: raw numbers by assembly and mandate. */
-    val activity: List<ParliamentActivity>,
+    /** « Activité au Parlement »: raw numbers by assembly and mandate, the latest mandate first. */
+    val activity: List<ParliamentaryActivity>,
     /** The bodies besides the assembly and the groups joined, the current ones first. */
     val bodies: List<ParliamentaryBody>,
     /** The disciplinary sanctions pronounced by an assembly, the latest first. */
@@ -240,9 +245,8 @@ class CandidateProfile(
             statements: StatementCatalog = StatementCatalog.EMPTY,
             candidacies: CandidacyCatalog = CandidacyCatalog.EMPTY,
             press: CandidatePressSource = CandidatePressSource.None,
-            justice: CandidateJusticeSource = CandidateJusticeSource.Provisional,
-            trends: CandidateTrendSource = CandidateTrendSource.None,
-            money: CandidateMoneySource = CandidateMoneySource.None,
+            accusations: PublicAccusationCatalog = PublicAccusationCatalog.EMPTY,
+            money: MoneyCatalog = MoneyCatalog.EMPTY,
             parliament: CandidateParliamentSource = CandidateParliamentSource.None,
         ): CandidateProfile? {
             val person = voir.person(candidate) ?: return null
@@ -258,7 +262,7 @@ class CandidateProfile(
             val parties = PartyHistory.of(person, voir)
             val constitution = constitutionOf(candidate, voir, decider, today)
             val speech = CandidateSpeech.build(facts, statements.statementsOf(candidate), statements.changesOf(candidate))
-            val bodies = parliament.bodiesOf(candidate).sortedWith(compareBy<ParliamentaryBody> { it.to != null }.thenByDescending { it.from?.start })
+            val bodies = parliament.bodiesOf(candidate).sortedWith(compareBy<ParliamentaryBody> { it.to != null }.thenByDescending { it.from?.earliest })
             val sanctions = parliament.sanctionsOf(candidate).sortedByDescending { it.date }
             val mandates = CandidateCareer.mandatesOf(person)
             val functions = CandidateCareer.functionsOf(person)
@@ -278,11 +282,15 @@ class CandidateProfile(
                 results = ResultsSummary.of(candidate, results),
                 elections = ResultsSummary.elections(own),
                 // The polls leave their catalog only through its own gate, which hides them on the two silent days of every round known on the device.
-                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider), trends),
+                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider)),
                 speech = speech,
-                justice = JusticeBoard.build(facts.filter { it.kind == FactKind.CASE }, justice.accusationsOf(candidate), justice),
-                money = money.moneyOf(candidate),
-                activity = parliament.activityOf(candidate),
+                justice = JusticeBoard.build(facts.filter { it.kind == FactKind.CASE }, accusations.of(candidate)),
+                money = CandidateMoney.of(
+                    person, money,
+                    candidateForPresidency = candidacies.of(candidate).any { it.kind == ElectionKind.PRESIDENTIELLE && !it.isWithdrawn },
+                    today = today,
+                ),
+                activity = money.activitiesOf(candidate),
                 bodies = bodies,
                 sanctions = sanctions,
                 lastWords = lastWords(facts, programme)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOTHING_PUBLISHED),

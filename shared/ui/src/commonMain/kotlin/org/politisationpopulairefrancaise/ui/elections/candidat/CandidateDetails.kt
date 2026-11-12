@@ -23,6 +23,7 @@ import org.politisationpopulairefrancaise.core.elections.candidat.PopularitySumm
 import org.politisationpopulairefrancaise.core.elections.candidat.PopularityTrend
 import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPollsMethod
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollPoint
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.InfoCard
@@ -83,9 +84,9 @@ private val MARKERS = listOf(TrendMarker.CIRCLE, TrendMarker.SQUARE, TrendMarker
 internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableShown: Boolean) {
     if (trend.isEmpty) return
     Column(Modifier.fillMaxWidth().testTag(CandidateTags.block("courbe"))) {
-        if (trend.intentions.isNotEmpty() || trend.average.isNotEmpty()) {
+        if (trend.points.isNotEmpty() || trend.average.isNotEmpty()) {
             Text(stringResource(Res.string.candidat_trend_intentions), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            val byInstitute = trend.intentions.groupBy { it.poll.institute }
+            val byInstitute = trend.points.groupBy { it.institute }
             val series = byInstitute.entries.mapIndexed { index, (institute, scores) ->
                 TrendSeries(
                     name = institute,
@@ -98,7 +99,9 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
                 trend.average.takeIf { it.isNotEmpty() }?.let { line ->
                     TrendSeries(
                         name = stringResource(Res.string.candidat_trend_average_series),
-                        points = line.map { TrendPoint(it.date, it.share.tenths / 10.0, it.share.toFrench(), listOf(stringResource(Res.string.elections_polls_average_label))) },
+                        points = line.map {
+                            TrendPoint(it.day, it.mean.tenths / 10.0, it.mean.toFrench(), listOf(stringResource(Res.string.elections_polls_average_label), stringResource(Res.string.candidat_trend_institutes, it.instituteCount)))
+                        },
                         line = true,
                         dots = false,
                     )
@@ -106,12 +109,12 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
             )
             TrendChart(
                 series = series,
-                description = stringResource(Res.string.candidat_trend_description, trend.intentions.map { it.poll }.distinct().size),
+                description = stringResource(Res.string.candidat_trend_description, trend.points.map { it.poll }.distinct().size),
                 today = today,
                 tableInitiallyShown = tableShown,
             )
             if (trend.average.isNotEmpty()) Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
-            Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+            if (trend.candidateListsDiffer) Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
         }
         if (trend.barometers.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -120,7 +123,7 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
                 series = trend.barometers.mapIndexed { index, barometer ->
                     TrendSeries(
                         name = stringResource(Res.string.candidat_trend_barometer_series, barometer.institute, barometer.question),
-                        points = barometer.values.map { TrendPoint(it.date, it.share.tenths / 10.0, it.share.toFrench()) },
+                        points = barometer.points.map { pollPoint(it) },
                         marker = MARKERS[index % MARKERS.size],
                     )
                 },
@@ -134,12 +137,12 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
 
 /** One published figure as a point of the curve: at the last day of its fieldwork; touched, it opens its mentions. */
 @Composable
-private fun pollPoint(line: PollCandidateScore): TrendPoint {
+private fun pollPoint(line: PollPoint): TrendPoint {
     val poll = line.poll
     return TrendPoint(
-        date = poll.fieldworkTo,
-        value = line.score.share.tenths / 10.0,
-        valueText = line.score.share.toFrench(),
+        date = line.day,
+        value = line.share.tenths / 10.0,
+        valueText = line.share.toFrench(),
         detail = listOf(
             line.hypothesis.label,
             stringResource(Res.string.candidat_poll_institute, poll.institute),
