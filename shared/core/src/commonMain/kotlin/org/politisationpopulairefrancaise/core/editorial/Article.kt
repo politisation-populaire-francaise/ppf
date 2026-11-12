@@ -121,6 +121,18 @@ enum class ArticleType(val tagValue: String) {
      * to an action; sourced facts or a position of PPF (`ppf-nature`), read by `core.comprendre.CapText`.
      */
     CAP("cap"),
+
+    /**
+     * One kind of ballot of the « Élections » rubric (`docs/integration/elections.md`, section 4): what is elected,
+     * who votes, how, for how long, the last and the next vote; read by `core.elections.scrutins.Scrutin`.
+     */
+    SCRUTIN("scrutin"),
+
+    /**
+     * The official results of a past election, round by round and candidate by candidate, with their official
+     * source; read by `core.elections.scrutins.ElectionResults`.
+     */
+    RESULTATS_ELECTION("resultats-election"),
     ;
 
     companion object {
