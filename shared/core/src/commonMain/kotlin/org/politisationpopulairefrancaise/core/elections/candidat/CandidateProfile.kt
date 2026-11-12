@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.decider.CandidatePhoto
 import org.politisationpopulairefrancaise.core.decider.CandidateRow
 import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
@@ -18,36 +19,49 @@ import org.politisationpopulairefrancaise.core.voir.PublicRole
 import org.politisationpopulairefrancaise.core.voir.RightOfReply
 import org.politisationpopulairefrancaise.core.voir.Source
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
+import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 
 /*
- * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, section 5): the
- * sheet of the person in « Voir », read another way. Nothing is copied and nothing is computed in the person's
+ * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, sections 5 and 10):
+ * the sheet of the person in « Voir », read another way. Nothing is copied and nothing is computed in the person's
  * place: every part is either what « Voir » and « Décider » publish, or empty with its reason. The same parts, in
  * the same order, for every candidate (cahier des charges, 9.2; code électoral, article L. 52-8).
  */
 
-/** The tabs of the sheet, in their order. */
+/** The tabs of the sheet, in the order the owner fixed on 12 November 2026. */
 enum class CandidateTab(val id: String) {
     DASHBOARD("tableau-de-bord"),
     PROGRAMME("programme"),
-    VOTES_AND_WORDS("votes-et-paroles"),
+    PUBLIC_VOTES("votes-publics"),
+    PARTY("parti"),
     HISTORY("historique"),
 }
 
 /**
- * The widgets of the dashboard: the same ones, in this order and at the same size for everyone, never reordered
- * by the reader or by the data. « Popularité » has its place in the design (after the results) but is not listed
- * while the owner has not decided its form: no dead widget is shown.
+ * The pages of detail opened from a widget of the dashboard (owner's decision of 12 November 2026: « les paroles,
+ * promesses, changements de position et la justice s'ouvrent depuis leurs widgets »). What they show is also in the
+ * timeline, behind its filters.
  */
-enum class CandidateWidget(val id: String, val tab: CandidateTab?) {
-    IDENTITY("identite", null),
-    RESULTS("resultats", CandidateTab.HISTORY),
-    PARTY("parti", null),
-    POSITIONS("prises-de-position", CandidateTab.VOTES_AND_WORDS),
-    HISTORY("historique", CandidateTab.HISTORY),
-    PROGRAMME("programme", CandidateTab.PROGRAMME),
-    JUSTICE("justice-et-probite", CandidateTab.HISTORY),
-    TRANSPARENCY("transparence-et-engagements", CandidateTab.PROGRAMME),
+enum class CandidateDetail(val id: String) {
+    WORDS("prises-de-position"),
+    JUSTICE("justice-et-probite"),
+    POPULARITY("popularite"),
+}
+
+/**
+ * The widgets of the dashboard: the same ones, in this order and at the same size for everyone, never reordered
+ * by the reader or by the data. « Voir tout » of a widget opens its tab ([tab]) or its page of detail ([detail]).
+ */
+enum class CandidateWidget(val id: String, val tab: CandidateTab? = null, val detail: CandidateDetail? = null) {
+    IDENTITY("identite"),
+    RESULTS("resultats", tab = CandidateTab.HISTORY),
+    POPULARITY("popularite", detail = CandidateDetail.POPULARITY),
+    PARTY("parti", tab = CandidateTab.PARTY),
+    POSITIONS("prises-de-position", detail = CandidateDetail.WORDS),
+    HISTORY("historique", tab = CandidateTab.HISTORY),
+    PROGRAMME("programme", tab = CandidateTab.PROGRAMME),
+    JUSTICE("justice-et-probite", detail = CandidateDetail.JUSTICE),
+    TRANSPARENCY("transparence-et-engagements", tab = CandidateTab.PROGRAMME),
     ;
 
     companion object {
@@ -111,20 +125,27 @@ data class CitedWords(val text: String, val date: CivilDate, val fact: Fact?, va
 /** The line of the candidate in the public table of the Constitution Citoyenne et Démocratique. */
 data class ConstitutionAnswer(val pacte: Pacte, val row: CandidateRow, val deadlinePassed: Boolean)
 
-/** The families of the tab « Votes et paroles », one shown at a time, with the words of the cahier fonctionnel (M17). */
-enum class WordsFamily(val id: String, val kind: FactKind) {
-    VOTES("votes", FactKind.VOTE),
+/**
+ * The families of the page « Prises de position », one shown at a time, with the words of the cahier fonctionnel
+ * (M17). [kind] is the kind of fact of « Voir » that feeds the family; null for the changes of position, which
+ * « Voir » cannot carry yet: the family is there, empty, and says so.
+ */
+enum class WordsFamily(val id: String, val kind: FactKind?) {
     PROMISES("promesses", FactKind.PROMISE),
     WORDS_AND_VOTES("paroles-et-votes", FactKind.STATEMENT_VS_VOTE),
     CONTRADICTED("declarations-contredites", FactKind.CONTRADICTED_STATEMENT),
+    POSITION_CHANGES("changements-de-position", null),
 }
 
 class CandidateProfile(
     val person: PublicPerson,
+    /** The sheet of the current party in « Voir », when the person's sheet names one. */
     val party: Slot<PoliticalParty>,
-    /** The date the person joined the party: « Voir » does not hold it yet, so it stays null and is said unknown. */
-    val partySince: CivilDate?,
+    /** Every party the person belonged to, the current one first. */
+    val parties: PartyHistory,
     val candidacy: Candidacy?,
+    /** The comparator the person is in, when there is one: its themes, its words, its photos, its parties by period. */
+    val sheet: ComparatorSheet?,
     /** The mandate held today, the first of the sheet (the sheet lists the current ones first). */
     val currentMandate: Mandate?,
     /** Every sourced fact of « Voir » that names the person, the latest first. */
@@ -133,6 +154,7 @@ class CandidateProfile(
     val results: ResultsSummary,
     /** Every election the person stood in whose official results are held, the latest first. */
     val elections: List<ElectionRounds>,
+    val popularity: PopularitySummary,
     val lastWords: Slot<CitedWords>,
     val lastVote: Slot<Fact>,
     val programme: Slot<CandidateProgramme>,
@@ -147,17 +169,22 @@ class CandidateProfile(
     val address: ContentAddress get() = person.address
     val name: String get() = person.name
 
+    /** The date the person joined the current party, when a membership gives it; null is said « non renseignée ». */
+    val partySince: CivilDate? get() = parties.current?.from
+
     val holdsParliamentaryMandate: Boolean get() = person.roles.any { it in PARLIAMENTARY }
+
+    /** The official identifier of the person as a member of an assembly, when the sheet carries one: the key to their nominal votes. */
+    val memberId: String? get() = ParliamentLinks.memberId(person.article.event)
+
+    /** The official photo of the person, with its author, its licence and its source, when the comparator holds one. */
+    val photo: CandidatePhoto? get() = sheet?.photoOf(address)
 
     /** The judicial cases, the latest first: each with the stage of its procedure, never counted. */
     val cases: List<Fact> get() = facts.filter { it.kind == FactKind.CASE }
 
-    /** The facts of one family of « Votes et paroles », the latest first. */
-    fun factsOf(family: WordsFamily): List<Fact> = facts.filter { it.kind == family.kind }
-
-    /** Why a family of « Votes et paroles » is empty for this person. */
-    fun emptyReason(family: WordsFamily): EmptyReason =
-        if (family == WordsFamily.VOTES && !holdsParliamentaryMandate) EmptyReason.NO_PARLIAMENTARY_MANDATE else EmptyReason.NOTHING_PUBLISHED
+    /** The facts of one family of « Prises de position », the latest first. */
+    fun factsOf(family: WordsFamily): List<Fact> = family.kind?.let { kind -> facts.filter { it.kind == kind } }.orEmpty()
 
     companion object {
         private val PARLIAMENTARY = setOf(PublicRole.DEPUTY, PublicRole.SENATOR, PublicRole.MEP)
@@ -171,6 +198,8 @@ class CandidateProfile(
         /**
          * Assembles the sheet of [candidate] from the catalogs of the device; null when « Voir » has no sheet of
          * this person (the page then says so). Nothing is invented: an absent piece of data gives an empty part.
+         * [epochSeconds] tells whether a ballot is being held (the polls are then hidden); null never hides them
+         * (tests of the other parts).
          */
         fun build(
             candidate: ContentAddress,
@@ -178,6 +207,8 @@ class CandidateProfile(
             decider: DeciderCatalog,
             results: CandidateResultsSource,
             today: CivilDate,
+            polls: CandidatePollsSource = CandidatePollsSource.None,
+            epochSeconds: Long? = null,
         ): CandidateProfile? {
             val person = voir.person(candidate) ?: return null
             val facts = voir.factsAbout(candidate)
@@ -187,21 +218,28 @@ class CandidateProfile(
                 decider.grid(s, voir).rows.firstOrNull { it.candidate == candidate }
                     ?.let { row -> CandidateProgramme(s, row.cells.map { ProgrammeTheme(it.theme, it.position) }) }
             }
+            val candidacy = sheet?.let { candidacyOf(candidate, it) }
+            val parties = PartyHistory.of(person, voir)
+            val constitution = constitutionOf(candidate, voir, decider, today)
+            // The eve and the day of a ballot of any election of the comparators: no poll is shown.
+            val frozen = epochSeconds != null && decider.comparators.any { it.frozenRound(epochSeconds) != null }
             return CandidateProfile(
                 person = person,
                 party = voir.partyOf(person)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NO_PARTY),
-                partySince = null,
-                candidacy = sheet?.let { candidacyOf(candidate, it) },
+                parties = parties,
+                candidacy = candidacy,
+                sheet = sheet,
                 currentMandate = person.mandates.firstOrNull { it.current },
                 facts = facts,
-                timeline = CandidateTimeline.build(person.mandates, facts, own),
+                timeline = CandidateTimeline.build(person.mandates, facts, own, parties.memberships, candidacy, constitution),
                 results = ResultsSummary.of(candidate, results),
                 elections = ResultsSummary.elections(own),
+                popularity = PopularitySummary.of(candidate, polls, frozen),
                 lastWords = lastWords(facts, programme)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOTHING_PUBLISHED),
                 lastVote = facts.firstOrNull { it.kind == FactKind.VOTE }?.let { Slot.Filled(it) }
                     ?: Slot.Empty(if (person.roles.any { it in PARLIAMENTARY }) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENTARY_MANDATE),
                 programme = programme?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOT_IN_A_COMPARATOR),
-                constitution = constitutionOf(candidate, voir, decider, today)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.CONSTITUTION_NOT_SENT),
+                constitution = constitution?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.CONSTITUTION_NOT_SENT),
                 interestsDeclaration = (person.sources + facts.filter { it.kind == FactKind.INTERESTS }.flatMap { it.sources }).firstOrNull(::isHatvp),
                 replies = voir.repliesTo(candidate),
                 today = today,

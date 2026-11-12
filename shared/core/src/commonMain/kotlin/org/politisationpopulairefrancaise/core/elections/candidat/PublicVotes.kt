@@ -1,0 +1,135 @@
+package org.politisationpopulairefrancaise.core.elections.candidat
+
+import org.politisationpopulairefrancaise.core.decider.CandidateParty
+import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
+import org.politisationpopulairefrancaise.core.decider.PartyBallot
+import org.politisationpopulairefrancaise.core.decider.ThemeWords
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.text.FrenchText
+import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.Fact
+import org.politisationpopulairefrancaise.core.voir.FactKind
+import org.politisationpopulairefrancaise.core.voir.VotePosition
+import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
+import org.politisationpopulairefrancaise.core.voir.parlement.MemberVote
+import org.politisationpopulairefrancaise.core.voir.parlement.Position
+
+/*
+ * The tab « Votes publics » of the sheet of a candidate (owner's decision of 12 November 2026): « la liste de tous
+ * les votes publics de ce candidat », in two lists, « Votes en tant qu'élu » and « Votes du parti ». Every public
+ * ballot is listed, without any editorial choice; the filters only narrow what is read, on the device. The four
+ * positions (pour, contre, abstention, non-votant) are always offered together, never « contre » alone, and a
+ * party never gets a computed position: its members' votes stay four numbers (D-117).
+ */
+
+/** How far back a list goes: the same choices on the votes and on the timeline, the same for every candidate. */
+enum class Lookback(val id: String, val years: Int?) {
+    ONE_YEAR("1-an", 1),
+    FIVE_YEARS("5-ans", 5),
+    TEN_YEARS("10-ans", 10),
+    ALL("tout", null),
+    ;
+
+    /** True when [date] is within the period that ends on [today] (always for [ALL]; a future date is kept). */
+    fun covers(date: CivilDate, today: CivilDate): Boolean {
+        val back = years ?: return true
+        return date >= CivilDate(today.year - back, today.month, today.day)
+    }
+}
+
+/**
+ * One public vote of the person as an elected member: from the nominal votes of the parliamentary open data
+ * ([member]) or, when the sheet is not linked to them, from a sourced fact of « Voir » ([fact]). [position] is one of
+ * the four positions of a public ballot; null when the fact says « absent », which is not one of them.
+ */
+data class OwnVote(
+    val id: String,
+    val date: CivilDate,
+    val title: String,
+    val chamber: Chamber?,
+    val position: Position?,
+    val member: MemberVote?,
+    val fact: Fact?,
+)
+
+/** What narrows a list of votes. [position] concerns the person's own votes only. */
+data class VoteFilter(
+    val period: Lookback = Lookback.ALL,
+    val theme: String? = null,
+    val chamber: Chamber? = null,
+    val position: Position? = null,
+    val query: String = "",
+) {
+    /** How many filters are set, the search aside: shown on the « Filtres » button. */
+    val count: Int get() = listOf(period != Lookback.ALL, theme != null, chamber != null, position != null).count { it }
+}
+
+/** The parties of a candidate in the history of the assemblies: those of today, and each previous one with its period. */
+class PartyPeriods(val current: List<CandidateParty>, val previous: List<CandidateParty>) {
+    val isEmpty: Boolean get() = current.isEmpty() && previous.isEmpty()
+}
+
+object PublicVotes {
+    /**
+     * The person's own votes, the latest first: the nominal votes of the open data when there are some, otherwise
+     * the votes written as sourced facts in « Voir ». The two are never mixed, so that no ballot is listed twice.
+     */
+    fun own(official: List<MemberVote>, facts: List<Fact>): List<OwnVote> {
+        val votes = if (official.isNotEmpty()) {
+            official.mapNotNull { vote ->
+                val date = CivilDate.parseIso(vote.ballot.date) ?: return@mapNotNull null
+                OwnVote(vote.ballot.id, date, vote.ballot.title, vote.entry.chamber, vote.position, vote, null)
+            }
+        } else {
+            facts.filter { it.kind == FactKind.VOTE }.map { fact ->
+                OwnVote("fait-${fact.address.identifier}", fact.date, fact.title, null, positionOf(fact.vote), null, fact)
+            }
+        }
+        return votes.distinctBy { it.id }.sortedWith(compareByDescending<OwnVote> { it.date }.thenByDescending { it.id })
+    }
+
+    private fun positionOf(vote: VotePosition?): Position? = when (vote) {
+        VotePosition.FOR -> Position.FOR
+        VotePosition.AGAINST -> Position.AGAINST
+        VotePosition.ABSTENTION -> Position.ABSTENTION
+        VotePosition.NOT_VOTING -> Position.NOT_VOTING
+        VotePosition.ABSENT, null -> null
+    }
+
+    /** [votes] narrowed by [filter]; [rules] are the published words of the themes (D-117), [today] ends the period. */
+    fun filterOwn(votes: List<OwnVote>, filter: VoteFilter, rules: List<ThemeWords>, today: CivilDate): List<OwnVote> {
+        val rule = filter.theme?.let { theme -> rules.firstOrNull { it.theme == theme } }
+        return votes.filter { vote ->
+            filter.period.covers(vote.date, today) &&
+                (filter.chamber == null || vote.chamber == filter.chamber) &&
+                (filter.position == null || vote.position == filter.position) &&
+                (filter.theme == null || rule?.matches(vote.title) == true) &&
+                (filter.query.isBlank() || FrenchText.matchesAllWords(vote.title, filter.query))
+        }
+    }
+
+    /** The parties of [candidate] in the history packages, as the sheet of the comparator writes them. */
+    fun partiesOf(sheet: ComparatorSheet?, candidate: ContentAddress): PartyPeriods {
+        val all = sheet?.parties.orEmpty().filter { it.concerns(candidate) }
+        return PartyPeriods(
+            current = all.filter { it.to == null },
+            previous = all.filter { it.to != null }.sortedWith(compareByDescending<CandidateParty> { it.to }.thenByDescending { it.from }.thenBy { it.party }),
+        )
+    }
+
+    /**
+     * The ballots of the candidate's party narrowed by [filter] (its position is not used: a party has four
+     * numbers, not a position). [parties] bounds the list to the periods of membership: the parties of today, or
+     * one previous party during the period the person belonged to it.
+     */
+    fun filterParty(ballots: List<PartyBallot>, parties: List<CandidateParty>, filter: VoteFilter, rules: List<ThemeWords>, today: CivilDate): List<PartyBallot> {
+        val rule = filter.theme?.let { theme -> rules.firstOrNull { it.theme == theme } }
+        return ballots.filter { ballot ->
+            parties.any { it.party == ballot.distribution.party && it.covers(ballot.date) } &&
+                filter.period.covers(ballot.date, today) &&
+                (filter.chamber == null || ballot.chamber == filter.chamber) &&
+                (filter.theme == null || rule?.matches(ballot.ballot.title) == true) &&
+                (filter.query.isBlank() || FrenchText.matchesAllWords(ballot.ballot.title, filter.query))
+        }
+    }
+}
