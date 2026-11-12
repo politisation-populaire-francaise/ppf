@@ -102,9 +102,13 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_line
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_none
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_open
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_title
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_bounded
 import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_label
 import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_method
 import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_not_enough
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_nonresponse
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_nonresponse_basis
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_notice_date
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_leading_method
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_definition
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_unknown
@@ -403,7 +407,7 @@ private fun CellView(
     val emptyWords = if (reading) stringResource(Res.string.elections_cmp_reading) else short.empty
     val name = candidate.name.withoutExample()
     val computed = cell.average as? PollAverage.Computed
-    val averageWords = computed?.let { it.line.mean.toFrench() + ". " + stringResource(Res.string.elections_polls_average_label) }
+    val averageWords = computed?.let { averageText(it) + ". " + stringResource(Res.string.elections_polls_average_label) }
     val spoken = stringResource(Res.string.elections_cmp_cell, name, criterionLabel(cell.criterion), emptyWords ?: listOfNotNull(short.spoken, averageWords).joinToString(". "))
     val hint = stringResource(Res.string.elections_cmp_detail_hint)
     val touch = if (cell.isEmpty) Modifier else Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClickLabel = hint) { onOpen(candidate, cell) }
@@ -424,7 +428,7 @@ private fun CellView(
         // Apart, under the polls, with its exact words: never called a poll.
         computed?.let { average ->
             HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 4.dp))
-            Text(average.line.mean.toFrench(), style = MaterialTheme.typography.labelLarge)
+            Text(averageText(average), style = MaterialTheme.typography.labelLarge)
             Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
     }
@@ -552,7 +556,7 @@ private fun CellDetailDialog(candidate: ComparisonCandidate, cell: ComparisonCel
                         is PollAverage.Computed -> item {
                             // Apart, under the polls: its exact words, then its method. Never called a poll.
                             Column(Modifier.padding(vertical = 8.dp)) {
-                                Text(average.line.mean.toFrench(), style = MaterialTheme.typography.titleSmall)
+                                Text(averageText(average), style = MaterialTheme.typography.titleSmall)
                                 Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall)
                                 Text(
                                     pluralStringResource(
@@ -641,9 +645,22 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
                         ?: stringResource(Res.string.elections_cmp_poll_sample, sample),
                     stringResource(Res.string.elections_cmp_poll_method, poll.method.withoutExample()),
                     stringResource(Res.string.elections_cmp_poll_margin, poll.marginsMention.withoutExample()),
-                    stringResource(Res.string.elections_cmp_poll_published, poll.publishedOn.toFrenchShort(), poll.publishedBy.withoutExample()),
+                    run {
+                        // The day of the notice when the first publication is not known: said as such.
+                        val day = if (poll.publishedOnIsNoticeDate) stringResource(Res.string.elections_polls_notice_date, poll.publishedOn.toFrenchShort()) else poll.publishedOn.toFrenchShort()
+                        poll.publishedBy?.let { stringResource(Res.string.elections_cmp_poll_published, day, it.withoutExample()) } ?: day
+                    },
                 )
                 mentions.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+                // The non-responses, apart from the scores, with their basis: never added to them, never averaged.
+                poll.nonResponses.filter { it.hypothesis == null || it.hypothesis == mark.score.hypothesis.id }.forEach { line ->
+                    Text(
+                        line.basis?.let { stringResource(Res.string.elections_polls_nonresponse_basis, line.label.withoutExample(), line.value.toFrench(), it.withoutExample()) }
+                            ?: stringResource(Res.string.elections_polls_nonresponse, line.label.withoutExample(), line.value.toFrench()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkMuted,
+                    )
+                }
             }
             // The party named is a link to its sheet.
             is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats, is LineMark.PartyIdentity, is LineMark.PartyLeader,
@@ -768,6 +785,16 @@ private fun ChangeDetail(pair: PositionChangePair) {
             }
         }
     }
+}
+
+/**
+ * The average of a candidate: « 24,8 % », or, when every figure of the person was a bound (« <1 »), « moins de 1 % dans
+ * 3 sondages » (the ballots block never turns a bound into a number).
+ */
+@Composable
+private fun averageText(average: PollAverage.Computed): String {
+    val line = average.line
+    return if (line.mean.below) pluralStringResource(Res.plurals.elections_polls_average_bounded, line.values.size, line.mean.toFrench(), line.values.size) else line.mean.toFrench()
 }
 
 /** The one line under the title of a card that says what it measures; null when it needs none. */

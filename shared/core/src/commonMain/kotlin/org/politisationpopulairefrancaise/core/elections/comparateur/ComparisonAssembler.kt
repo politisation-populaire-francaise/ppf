@@ -241,8 +241,6 @@ object ComparisonAssembler {
             -> pending(candidate, criterion)
             CriterionKind.PARLIAMENT_ACTIVITY -> activity(candidate, criterion)
             CriterionKind.ASSETS_DECLARATION -> pending(candidate, criterion) { AssetsRule.apply(it) }
-            // Not shown, for anyone, until the owner decides.
-            CriterionKind.SPOUSE_ACTIVITY -> empty(candidate, criterion, EmptyReason.AWAITING_DECISION)
             CriterionKind.MANAGEMENT_MANDATE -> managementMandate(candidate, criterion)
             CriterionKind.LOBBYING -> filled(candidate, criterion, facts(candidate, FactKind.LOBBYING).map(::factLine))
             CriterionKind.PUBLIC_MONEY -> filled(candidate, criterion, facts(candidate, FactKind.PUBLIC_MONEY).map(::factLine))

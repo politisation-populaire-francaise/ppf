@@ -113,7 +113,6 @@ enum class CriterionKind {
     DIRECTORSHIPS,
     SHAREHOLDINGS,
     RECUSALS,
-    SPOUSE_ACTIVITY,
     GIFTS,
     DECLARED_MEETINGS,
     HATVP_OPINIONS,
@@ -246,7 +245,6 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val SHAREHOLDINGS: String = "argent:participations"
         const val RECUSALS: String = "argent:deports"
         const val ASSETS: String = "argent:declaration-de-patrimoine"
-        const val SPOUSE_ACTIVITY: String = "argent:activite-du-conjoint"
         const val GIFTS: String = "argent:dons-avantages-invitations"
         const val DECLARED_MEETINGS: String = "argent:reunions-declarees"
         const val HATVP_OPINIONS: String = "argent:avis-hatvp-reconversions"
@@ -397,7 +395,6 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(SHAREHOLDINGS, money, CriterionKind.SHAREHOLDINGS),
                         fixed(RECUSALS, money, CriterionKind.RECUSALS),
                         fixed(ASSETS, money, CriterionKind.ASSETS_DECLARATION),
-                        fixed(SPOUSE_ACTIVITY, money, CriterionKind.SPOUSE_ACTIVITY),
                         fixed(GIFTS, money, CriterionKind.GIFTS),
                         fixed(DECLARED_MEETINGS, money, CriterionKind.DECLARED_MEETINGS),
                         fixed(HATVP_OPINIONS, money, CriterionKind.HATVP_OPINIONS),

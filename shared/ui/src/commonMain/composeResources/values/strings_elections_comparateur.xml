@@ -242,7 +242,6 @@
     <string name="elections_cmp_directorships">Fonctions dirigeantes et activités de conseil</string>
     <string name="elections_cmp_shareholdings">Participations dans des sociétés</string>
     <string name="elections_cmp_recusals">Déports déclarés</string>
-    <string name="elections_cmp_spouse_activity">Activité professionnelle du conjoint</string>
     <string name="elections_cmp_gifts">Dons, avantages et invitations reçus</string>
     <string name="elections_cmp_declared_meetings">Réunions déclarées</string>
     <string name="elections_cmp_hatvp_opinions">Avis de la HATVP sur les reconversions</string>
@@ -267,7 +266,6 @@
     <string name="elections_cmp_state_not_public">Non public : la loi interdit sa diffusion</string>
     <string name="elections_cmp_state_prefecture">Consultable à la préfecture de %1$s ; la loi interdit sa diffusion</string>
     <string name="elections_cmp_state_prefecture_unknown">Consultable en préfecture ; la loi interdit sa diffusion</string>
-    <string name="elections_cmp_empty_awaiting">Pas encore affiché : en attente d’une décision, pour tous</string>
     <string name="elections_cmp_empty_only_ministers">Concerne les membres du Gouvernement</string>
     <string name="elections_cmp_management_mention">Mandat de gestion obligatoire : pendant leurs fonctions, les membres du Gouvernement font gérer leurs instruments financiers sans aucun droit de regard (loi n° 2013-907 du 11 octobre 2013, article 8).</string>
     <string name="elections_cmp_note_money">Recopié sans retouche des déclarations et des sources officielles, avec leur date. La même fiche pour tous, néant compris.</string>

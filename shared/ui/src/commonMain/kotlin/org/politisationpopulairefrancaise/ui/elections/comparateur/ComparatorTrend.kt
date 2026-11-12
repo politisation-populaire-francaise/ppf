@@ -181,10 +181,12 @@ private fun TrendChartSlot(series: List<Pair<ComparisonCandidate, CandidateTrend
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = palette.ink)
     val axisStyle = MaterialTheme.typography.labelSmall.copy(color = palette.inkMuted)
     val description = stringResource(Res.string.elections_cmp_trend_chart)
-    val days = series.flatMap { (_, t) -> t.polls.map { it.date.toEpochDays() } + t.average.map { it.date.toEpochDays() } }
+    // A bounded figure (« moins de 1 % ») is not a number: listed in the table, never drawn.
+    val drawn = series.map { (c, t) -> c to t.copy(polls = t.polls.filter { it.share.isNumeric }, average = t.average.filter { it.share.isNumeric }) }
+    val days = drawn.flatMap { (_, t) -> t.polls.map { it.date.toEpochDays() } + t.average.map { it.date.toEpochDays() } }
     val first = days.minOrNull() ?: return
     val last = days.maxOrNull() ?: return
-    val highest = series.maxOf { (_, t) -> maxOf(t.polls.maxOfOrNull { it.share.tenths } ?: 0, t.average.maxOfOrNull { it.share.tenths } ?: 0) }
+    val highest = drawn.maxOf { (_, t) -> maxOf(t.polls.maxOfOrNull { it.share.tenths } ?: 0, t.average.maxOfOrNull { it.share.tenths } ?: 0) }
     val top = ((highest / 100) + 1) * 100
     Canvas(Modifier.fillMaxWidth().height(200.dp).semantics { contentDescription = description }) {
         val left = 36.dp.toPx()
@@ -199,7 +201,7 @@ private fun TrendChartSlot(series: List<Pair<ComparisonCandidate, CandidateTrend
             drawText(measurer, "${tick / 10} %", Offset(0f, y(tick) - 6.dp.toPx()), axisStyle)
         }
         val ends = mutableListOf<Pair<Float, String>>()
-        series.forEachIndexed { index, (candidate, trend) ->
+        drawn.forEachIndexed { index, (candidate, trend) ->
             val colour = colours[index]
             if (trend.average.size > 1) {
                 val path = Path()
@@ -215,7 +217,7 @@ private fun TrendChartSlot(series: List<Pair<ComparisonCandidate, CandidateTrend
                 drawCircle(palette.surface2, radius = 6.dp.toPx(), center = centre)
                 drawCircle(colour, radius = 4.dp.toPx(), center = centre)
             }
-            val end = trend.average.lastOrNull()?.share?.tenths ?: trend.polls.last().share.tenths
+            val end = trend.average.lastOrNull()?.share?.tenths ?: trend.polls.lastOrNull()?.share?.tenths ?: return@forEachIndexed
             ends += y(end) to candidate.name.withoutExample()
         }
         // The names at the end of the lines, moved apart so that they never cover each other.

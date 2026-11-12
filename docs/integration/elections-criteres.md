@@ -380,7 +380,6 @@ Règles de la famille :
 | Participations dans des sociétés | déclaration d'intérêts | idem | société, nombre de parts, pourcentage s'il est connu, valeur déclarée ; les placements en fonds n'y figurent pas | idem | idem |
 | Déports déclarés | registres des déports (Assemblée, Sénat, Gouvernement) | parlementaires, ministres | le sujet et la date, tels que publiés, juste après les participations | idem | idem |
 | Déclaration de patrimoine | HATVP | ministres en fonction, candidats à la présidentielle | lien et courte citation des totaux par catégorie, dettes comprises, « Déclaration non contrôlée par la HATVP » ou « Publication prévue au plus tard le 3 avril 2027 » ; pour un parlementaire : « Consultable à la préfecture de … ; la loi interdit sa diffusion » ; pour un élu local : « Non public : la loi interdit sa diffusion » | idem | idem |
-| Activité professionnelle du conjoint | déclaration d'intérêts (jamais le nom) | idem | en attente de la décision de la propriétaire | « Pas encore affiché : en attente d'une décision, pour tous » | prototype |
 | Dons, avantages et invitations reçus | registres de l'Assemblée et du Sénat (plus de 150 euros) | parlementaires | tels que publiés, avec leur date | « Rien de publié au … » | prototype, format du lot 2 attendu |
 | Réunions déclarées | Parlement européen | députés européens | telles que publiées | idem | idem |
 | Avis de la HATVP sur les reconversions | HATVP (seuls les avis d'incompatibilité ou avec réserves sont publics) | anciens ministres et responsables visés | l'avis, sa date, son lien | idem | idem |
@@ -392,7 +391,7 @@ Règles de la famille :
 | Rencontres avec des représentants d'intérêts | faits « influence » de Voir | tous | tels que relevés | idem | prototype |
 | Usage de l'argent public | faits « argent public » de Voir | tous | tels que relevés | idem | prototype |
 
-Les seize critères de la section 10.7 sont les seize premières lignes ; les trois dernières sont les lignes de Voir déjà codées, gardées pour ne rien perdre (à confirmer).
+« Activité professionnelle du conjoint » est retirée (réponse de la propriétaire : « Non », contrat `fd33feda`) : il reste quinze critères de la section 10.7, les quinze premières lignes ; les trois dernières sont les lignes de Voir déjà codées, gardées pour ne rien perdre (à confirmer).
 
 Écartés, et pourquoi : frais de mandat individuels (non publiés), noms des donateurs particuliers (des tiers), pensions individuelles (non publiques), questionnaires d'organisations (sélection inégale).
 

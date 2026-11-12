@@ -565,9 +565,10 @@ class ElectionsComparatorTest {
         // « Néant déclaré » is a line like any other, never an empty cell.
         assertEquals(EntryState.NOTHING_DECLARED, entryOf(CriteriaTree.SHAREHOLDINGS, "zoe").state)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.SHAREHOLDINGS, "alex").empty)
-        // Not published yet, for anyone; the spouse waits for the owner whatever the source says.
+        // Not published yet, for anyone.
         slugs.forEach { assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell(CriteriaTree.GIFTS, it).empty) }
-        slugs.forEach { assertEquals(EmptyReason.AWAITING_DECISION, c.cell(CriteriaTree.SPOUSE_ACTIVITY, it).empty) }
+        // The professional activity of a spouse is not a criterion (owner's answer « Non »).
+        assertTrue(CriteriaTree.of(sheet, null).all.none { "conjoint" in it.id })
         // The fixed mention concerns the members of the Government only.
         assertEquals(LineMark.ManagementMandate, c.cell(CriteriaTree.MANAGEMENT_MANDATE, "dominique").lines.single().mark)
         assertEquals(EmptyReason.ONLY_MINISTERS, c.cell(CriteriaTree.MANAGEMENT_MANDATE, "alex").empty)

@@ -49,9 +49,6 @@ enum class EmptyReason {
     /** The official data of the person's assembly do not give this. */
     NOT_IN_OFFICIAL_DATA,
 
-    /** PPF does not show it yet, for anyone, while the owner has not decided (the professional activity of a spouse). */
-    AWAITING_DECISION,
-
     /** Concerns the members of the Government only. */
     ONLY_MINISTERS,
 
