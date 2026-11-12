@@ -24,7 +24,7 @@ import org.politisationpopulairefrancaise.core.voir.FinancingKind
 import org.politisationpopulairefrancaise.core.voir.PoliticalParty
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
 import org.politisationpopulairefrancaise.ui.components.InfoCard
-import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.components.WidgetLine
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.SourceLine
@@ -38,23 +38,26 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  * récent au plus ancien », each one a link to its sheet. On a phone the second card goes under the first. The same
  * lines for every party, in the same order; a member's facts never appear here (no guilt by association).
  */
-internal fun LazyListScope.partyTab(profile: CandidateProfile, voir: VoirCatalog, wide: Boolean, onOpenParty: (ContentAddress) -> Unit) {
+internal fun LazyListScope.partyTab(profile: CandidateProfile, voir: VoirCatalog, wide: Boolean, state: CandidateSheetState, onOpenParty: (ContentAddress) -> Unit) {
     item(key = "party") {
         if (wide) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                 PartyToday(profile, voir, onOpenParty, Modifier.weight(1.4f))
-                PartyCareer(profile, onOpenParty, Modifier.weight(1f))
+                PartyCareer(profile, state, onOpenParty, Modifier.weight(1f))
             }
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PartyToday(profile, voir, onOpenParty, Modifier.fillMaxWidth())
-                PartyCareer(profile, onOpenParty, Modifier.fillMaxWidth())
+                PartyCareer(profile, state, onOpenParty, Modifier.fillMaxWidth())
             }
         }
     }
 }
 
-/** The party of today in a few lines: what it is, its financing, the public aid, its seats, who leads it. */
+/**
+ * The party of today in a few lines: its name as the one link to its sheet, then what it is, its financing, the
+ * public aid, its seats and who leads it, each as a label and its value.
+ */
 @Composable
 private fun PartyToday(profile: CandidateProfile, voir: VoirCatalog, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier) {
     val current = profile.parties.current
@@ -64,51 +67,62 @@ private fun PartyToday(profile: CandidateProfile, voir: VoirCatalog, onOpenParty
             Quiet(stringResource(Res.string.candidat_party_none))
             return@InfoCard
         }
-        PartyLink(current.name, current.party, onOpenParty, supporting = membershipPeriod(current), movement = current.kind == MembershipKind.MOVEMENT)
+        // A period the sheet does not give is said once, in « Ses partis au fil de sa carrière », not here as well.
+        val known = current.from != null || current.to != null
+        PartyLink(current.name, current.party, onOpenParty, supporting = membershipPeriod(current).takeIf { known }, movement = current.kind == MembershipKind.MOVEMENT)
         current.source?.let { SourceLine(it) }
         // The sheet of this party in « Voir », when it has one: the lines below are read from it, not copied.
         val party = current.party?.let(voir::party) ?: return@InfoCard
         Spacer(Modifier.height(6.dp))
-        party.article.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        party.article.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.ink) }
         PartyFacts(party, voir)
-        PpfTextButton(onClick = { onOpenParty(party.address) }, text = stringResource(Res.string.candidat_party_open))
     }
 }
 
 @Composable
 private fun PartyFacts(party: PoliticalParty, voir: VoirCatalog) {
-    val lines = buildList {
-        party.founded?.let { add(stringResource(Res.string.voir_party_founded, it.toFrench())) }
-        add(
-            stringResource(Res.string.voir_party_financing) + " : " + stringResource(
-                if (party.financing.kind == FinancingKind.ASSOCIATION) Res.string.voir_party_financing_association else Res.string.voir_party_financing_agent,
-            ),
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        party.founded?.let { WidgetLine(it.toFrench(), label = stringResource(Res.string.candidat_party_label_founded)) }
+        WidgetLine(
+            stringResource(if (party.financing.kind == FinancingKind.ASSOCIATION) Res.string.voir_party_financing_association else Res.string.voir_party_financing_agent),
+            label = stringResource(Res.string.voir_party_financing),
         )
         val aid = party.publicFunding.firstOrNull()
-        add(if (aid != null) stringResource(Res.string.candidat_party_aid, aid.year, euros(aid.amountCents)) else stringResource(Res.string.candidat_party_aid_none))
+        WidgetLine(
+            if (aid != null) stringResource(Res.string.candidat_party_aid_value, euros(aid.amountCents), aid.year) else stringResource(Res.string.candidat_party_aid_none),
+            label = stringResource(Res.string.candidat_party_label_aid),
+        )
         val seats = party.chambers.mapNotNull { chamber -> party.referenceSeats(chamber)?.let { stringResource(Res.string.voir_party_seats_line, stringResource(chamber.label), it.count) } }
-        add(if (seats.isEmpty()) stringResource(Res.string.candidat_party_seats_none) else seats.joinToString(" · "))
-        party.europeanParty?.let { add(stringResource(Res.string.voir_party_european_party, it)) }
-        party.europeanGroup?.let { add(stringResource(Res.string.voir_party_european_group, it)) }
+        WidgetLine(
+            if (seats.isEmpty()) stringResource(Res.string.candidat_party_seats_none) else seats.joinToString(" · "),
+            label = stringResource(Res.string.candidat_party_label_seats),
+            maxLines = 4,
+        )
+        party.europeanParty?.let { WidgetLine(it, label = stringResource(Res.string.candidat_party_label_european_party)) }
+        party.europeanGroup?.let { WidgetLine(it, label = stringResource(Res.string.candidat_party_label_european_group)) }
         val leaders = voir.leadersOf(party).map { it.name.withoutExample() }
-        if (leaders.isNotEmpty()) add(stringResource(Res.string.candidat_party_leaders, leaders.joinToString(", ")))
-    }
-    Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.ink) }
+        if (leaders.isNotEmpty()) WidgetLine(leaders.joinToString(", "), label = stringResource(Res.string.candidat_party_label_leaders), maxLines = 3)
     }
 }
 
 /** Every party of the person, the current one first, then from the latest to the oldest: each a link to its sheet. */
 @Composable
-private fun PartyCareer(profile: CandidateProfile, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier) {
+private fun PartyCareer(profile: CandidateProfile, state: CandidateSheetState, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier) {
     val memberships = profile.parties.memberships
     InfoCard(modifier.testTag(CandidateTags.PARTY_HISTORY)) {
-        BlockTitle(stringResource(Res.string.candidat_party_history))
+        val title = stringResource(Res.string.candidat_party_history)
+        BlockTitle(title)
         if (memberships.isEmpty()) {
             Quiet(stringResource(Res.string.candidat_party_history_none, profile.today.toFrench()))
             return@InfoCard
         }
-        Quiet(stringResource(Res.string.candidat_party_history_note))
+        ReadingNotes(
+            listOf(stringResource(Res.string.candidat_party_history_note)),
+            state,
+            key = "lecture-partis",
+            showLabel = stringResource(Res.string.candidat_reading_part_show),
+            description = stringResource(Res.string.candidat_reading_part_named, title),
+        )
         memberships.forEachIndexed { index, membership ->
             if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 4.dp)) else Spacer(Modifier.height(4.dp))
             val period = listOfNotNull(membershipPeriod(membership), stringResource(Res.string.candidat_membership_current).takeIf { membership.current }).joinToString(" · ")

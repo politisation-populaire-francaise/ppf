@@ -96,6 +96,13 @@ class MenuTreeTest {
             for (color in listOf(palette.accent, palette.ink, palette.inkMuted)) {
                 assertTrue(contrast(color, palette.surface0) >= 4.5, "contrast ${contrast(color, palette.surface0)} of $color on ${palette.surface0}")
             }
+            // The line of the screen on view alone takes the tint of « you are here »; its label, red or ink, stays readable on it.
+            assertEquals(palette.brandTint, subRubricBackground(palette, current = true))
+            assertEquals(Color.Transparent, subRubricBackground(palette, current = false))
+            for (emphasis in MenuEmphasis.entries) {
+                val color = subRubricColor(palette, current = true, soon = false, emphasis = emphasis)
+                assertTrue(contrast(color, palette.brandTint) >= 4.5, "contrast ${contrast(color, palette.brandTint)} of $color on ${palette.brandTint}")
+            }
         }
     }
 

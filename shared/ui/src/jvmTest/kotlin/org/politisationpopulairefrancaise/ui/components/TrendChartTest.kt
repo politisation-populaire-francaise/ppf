@@ -63,6 +63,25 @@ class TrendChartTest {
     }
 
     @Test
+    fun theAxisSpansThePeriodChosenSoThatChangingItChangesTheSpan() {
+        val todayDays = today.toEpochDays()
+        val values = listOf(institute("[EXEMPLE] A", 10, 40, 400))
+        assertEquals(todayDays - 91 to todayDays, trendAxisDays(values, TrendPeriod.THREE_MONTHS, today))
+        assertEquals(todayDays - 183 to todayDays, trendAxisDays(values, TrendPeriod.SIX_MONTHS, today))
+        assertEquals(todayDays - 366 to todayDays, trendAxisDays(values, TrendPeriod.ONE_YEAR, today))
+        assertEquals(todayDays - 400 to todayDays, trendAxisDays(values, TrendPeriod.ALL, today), "« Tout » from the first value to today")
+        assertEquals(TrendPeriod.entries.size, TrendPeriod.entries.map { trendAxisDays(values, it, today) }.toSet().size, "the same values, another span for each period")
+        // Two values close together still span the whole period, not only the days between them.
+        assertEquals(todayDays - 183 to todayDays, trendAxisDays(listOf(institute("[EXEMPLE] B", 3, 5)), TrendPeriod.SIX_MONTHS, today))
+        // A value after today widens the end, so that it stays in the drawing.
+        val later = TrendSeries("[EXEMPLE] C", listOf(TrendPoint(CivilDate.fromEpochDays(todayDays + 2), 10.0, "10 %")))
+        assertEquals(todayDays + 2, trendAxisDays(listOf(later), TrendPeriod.THREE_MONTHS, today).second)
+        // Without any value the span is never empty.
+        val (first, last) = trendAxisDays(emptyList(), TrendPeriod.ALL, today)
+        assertTrue(last > first)
+    }
+
+    @Test
     fun theRowsOfTheTableComeTheLatestFirst() {
         val rows = trendRows(listOf(institute("[EXEMPLE] A", 20, 2), institute("[EXEMPLE] B", 2, 9)))
         assertEquals(listOf(day(2) to 0, day(2) to 1, day(9) to 1, day(20) to 0), rows.map { it.second.date to it.first })

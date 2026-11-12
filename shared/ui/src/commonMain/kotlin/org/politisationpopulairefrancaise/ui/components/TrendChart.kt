@@ -1,19 +1,26 @@
 package org.politisationpopulairefrancaise.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -58,6 +66,7 @@ import org.politisationpopulairefrancaise.ui.resources.trend_period_1y
 import org.politisationpopulairefrancaise.ui.resources.trend_period_3m
 import org.politisationpopulairefrancaise.ui.resources.trend_period_6m
 import org.politisationpopulairefrancaise.ui.resources.trend_period_all
+import org.politisationpopulairefrancaise.ui.resources.trend_period_choice
 import org.politisationpopulairefrancaise.ui.resources.trend_point_line
 import org.politisationpopulairefrancaise.ui.resources.trend_table_date
 import org.politisationpopulairefrancaise.ui.resources.trend_table_hide
@@ -177,6 +186,20 @@ internal fun openingPeriod(series: List<TrendSeries>, today: CivilDate, preferre
         .firstOrNull { period -> series.any { s -> s.points.any { period.covers(it.date, today) } } }
         ?: preferred
 
+/**
+ * The days the horizontal axis spans, as epoch days, first and last: the whole of a bounded period, from its number
+ * of days before [today] to [today]; for « Tout », from the first value to [today]. Only the values of the period
+ * count, and one after [today] widens the end, so that no point leaves the drawing. The same values thus give
+ * another span for each period: the choice of a period always shows on the curve.
+ */
+internal fun trendAxisDays(series: List<TrendSeries>, period: TrendPeriod, today: CivilDate): Pair<Long, Long> {
+    val todayDays = today.toEpochDays()
+    val days = series.flatMap { s -> s.points.filter { period.covers(it.date, today) }.map { it.date.toEpochDays() } }
+    val end = max(todayDays, days.maxOrNull() ?: todayDays)
+    val start = period.days?.let { todayDays - it } ?: (days.minOrNull() ?: end)
+    return start to max(end, start + 1)
+}
+
 /** The rows of the table: every point of every series, the latest first, then in the order of the series. */
 internal fun trendRows(series: List<TrendSeries>): List<Pair<Int, TrendPoint>> =
     series.flatMapIndexed { index, s -> s.points.map { index to it } }
@@ -199,7 +222,6 @@ private data class TrendSelection(val series: Int, val point: TrendPoint, val fr
  * @param onPointClick called when a point is touched, in the drawing or in the table, after its detail opens.
  * @param compact a lower drawing, for a widget of a dashboard: the periods, the legend and the table stay.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TrendChart(
     series: List<TrendSeries>,
@@ -229,27 +251,18 @@ fun TrendChart(
     }
 
     Column(modifier.fillMaxWidth()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            TrendPeriod.entries.forEach { choice ->
-                PpfSelectableChip(
-                    label = stringResource(choice.label),
-                    selected = period == choice,
-                    onClick = {
-                        period = choice
-                        // The detail and the rows shown belong to the period left: a point may no longer be in it.
-                        selected = null
-                        rows = TREND_TABLE_STEP
-                    },
-                    modifier = Modifier.testTag(TrendChartTags.period(choice.id)),
-                )
-            }
+        TrendPeriodChoice(period) { choice ->
+            period = choice
+            // The detail and the rows shown belong to the period left: a point may no longer be in it.
+            selected = null
+            rows = TREND_TABLE_STEP
         }
         if (shown.all { it.points.isEmpty() }) {
             Text(stringResource(Res.string.trend_empty_period), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.padding(vertical = 8.dp))
             return@Column
         }
         if (styles != null) {
-            TrendCanvas(shown, styles, ring, axisLabel, compact, description) { index, point -> select(TrendSelection(index, point, fromTable = false)) }
+            TrendCanvas(shown, styles, ring, axisLabel, compact, description, period, today) { index, point -> select(TrendSelection(index, point, fromTable = false)) }
             TrendLegend(shown, styles, ring)
         } else {
             Text(
@@ -287,6 +300,74 @@ private val TrendPeriod.label get() = when (this) {
     TrendPeriod.ALL -> Res.string.trend_period_all
 }
 
+/**
+ * The rail of the periods is drawn this far inside the band of touch, above and below: about 32 dp seen for 48 dp
+ * to touch. The chosen segment is drawn [PERIOD_SEGMENT_INSET] inside the rail.
+ */
+private val PERIOD_RAIL_INSET = 8.dp
+private val PERIOD_SEGMENT_INSET = 3.dp
+
+/** From this size of text on, the periods go on two rows of two, so that a label never needs more than two lines. */
+private const val PERIODS_ON_TWO_ROWS = 1.5f
+
+/**
+ * The periods (owner's remark of 12 November 2026: the buttons were « trop gros »): a compact segmented rail, quieter
+ * than the curve it serves, one segment per period of equal width, on one row at the normal size of text and on two
+ * rows of two when the text is enlarged; a label goes to a second line rather than being cut. The chosen period
+ * takes the tint, the brand colour and a rule, so that it is never told by a colour only. Screen readers hear a
+ * group of radio buttons, each one with its state.
+ */
+@Composable
+private fun TrendPeriodChoice(period: TrendPeriod, onChoose: (TrendPeriod) -> Unit) {
+    val palette = PpfTheme.palette
+    val touch = PpfTheme.dimens.touchTarget
+    val railShape = MaterialTheme.shapes.small
+    val segmentShape = MaterialTheme.shapes.extraSmall
+    val perRow = if (LocalDensity.current.fontScale >= PERIODS_ON_TWO_ROWS) 2 else TrendPeriod.entries.size
+    val segmentInset = PERIOD_RAIL_INSET + PERIOD_SEGMENT_INSET
+    val groupLabel = stringResource(Res.string.trend_period_choice)
+    Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        // The rail, behind the segments and as high as they are, less its inset above and below. Its own surface
+        // (lighter than a card in light, darker in dark) sets it apart; its rule stays quiet.
+        Box(Modifier.fillMaxSize().padding(vertical = PERIOD_RAIL_INSET).background(palette.surface2, railShape).border(1.dp, palette.border, railShape))
+        Column(Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = groupLabel }) {
+            TrendPeriod.entries.chunked(perRow).forEach { line ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    line.forEach { choice ->
+                        val active = choice == period
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .clip(segmentShape)
+                                .selectable(selected = active, role = Role.RadioButton, onClick = { onChoose(choice) })
+                                .heightIn(min = touch)
+                                .padding(vertical = segmentInset, horizontal = PERIOD_SEGMENT_INSET)
+                                .testTag(TrendChartTags.period(choice.id)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = touch - segmentInset * 2)
+                                    .then(if (active) Modifier.background(palette.brandTint, segmentShape).border(1.dp, palette.brand, segmentShape) else Modifier)
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    stringResource(choice.label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (active) palette.brand else palette.inkMuted,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** The heights of the drawing at the normal size of text; they grow with an enlarged text, up to [MAX_HEIGHT_SCALE]. */
 private val CHART_HEIGHT = 220.dp
 private val COMPACT_HEIGHT = 160.dp
@@ -300,7 +381,8 @@ private val MIN_PLOT_WITH_NAMES = 220.dp
  * The drawing itself. Its semantics are the [description]: the values are read in the table that follows. The margin
  * on the left is the widest value of the axis, measured, so that an enlarged text never leaves the card; the names
  * are written at the end of the lines only when each holds on one line and the drawing keeps room for them (the
- * legend under the curve always says them in full).
+ * legend under the curve always says them in full). The horizontal axis spans the whole [period] ([trendAxisDays]),
+ * with its first and last day written under it, and its middle day when there is room.
  */
 @Composable
 private fun TrendCanvas(
@@ -310,6 +392,8 @@ private fun TrendCanvas(
     axisLabel: (Double) -> String,
     compact: Boolean,
     description: String,
+    period: TrendPeriod,
+    today: CivilDate,
     onSelect: (Int, TrendPoint) -> Unit,
 ) {
     val palette = PpfTheme.palette
@@ -317,8 +401,7 @@ private fun TrendCanvas(
     val small = MaterialTheme.typography.labelMedium
     val colors = styles.map { it.colorOf(palette) }
     val all = series.flatMap { it.points }
-    val firstDay = all.minOf { it.date.toEpochDays() }
-    val lastDay = all.maxOf { it.date.toEpochDays() }
+    val (firstDay, lastDay) = trendAxisDays(series, period, today)
     val span = max(1L, lastDay - firstDay)
     val top = niceTop(all.maxOf { it.value })
     val height = (if (compact) COMPACT_HEIGHT else CHART_HEIGHT) * LocalDensity.current.fontScale.coerceIn(1f, MAX_HEIGHT_SCALE)
@@ -341,17 +424,26 @@ private fun TrendCanvas(
             },
     ) {
         val gap = 6.dp.toPx()
-        // Measured first: the values of the three rules (zero, half, top), the first and the last day, the names.
+        // Measured first: the values of the three rules (zero, half, top), the first, the middle and the last day of
+        // the axis, the names.
         val rules = listOf(0.0, top / 2, top)
         val ruleTexts = rules.map { measurer.measure(axisLabel(it), small.copy(color = palette.inkSubtle)) }
-        val dayTexts = listOf(firstDay, lastDay).distinct().map { day -> day to measurer.measure(CivilDate.fromEpochDays(day).toFrenchShort(), small.copy(color = palette.inkSubtle)) }
+        fun dayText(day: Long) = measurer.measure(CivilDate.fromEpochDays(day).toFrenchShort(), small.copy(color = palette.inkSubtle))
+        val startText = dayText(firstDay)
+        val endText = dayText(lastDay)
+        val middleDay = firstDay + (lastDay - firstDay) / 2
+        val middleText = dayText(middleDay)
         val names = series.withIndex().filter { it.value.points.isNotEmpty() }.map { (index, s) -> index to measurer.measure(s.name, small.copy(color = palette.ink)) }
         val left = ruleTexts.maxOf { it.size.width } + gap
         val nameColumn = NAME_COLUMN.toPx()
         val namesShown = names.all { it.second.size.width <= nameColumn - gap } && size.width - left - nameColumn >= MIN_PLOT_WITH_NAMES.toPx()
         val right = if (namesShown) nameColumn else gap
-        val bottomRoom = (dayTexts.maxOfOrNull { it.second.size.height } ?: 0) + 4.dp.toPx()
-        val plot = Rect(left, 8.dp.toPx(), size.width - right, size.height - bottomRoom)
+        // The dates begin under the value of the zero rule, which is centred on its line: « 0 % » never meets them.
+        val dateGap = max(4.dp.toPx(), ruleTexts.first().size.height / 2f + 2.dp.toPx())
+        // The first and the last day on one line, or on two when they would meet (an enlarged text in a narrow card).
+        val stacked = startText.size.width + gap + endText.size.width > size.width - left - right
+        val datesHeight = if (stacked) startText.size.height + endText.size.height + 2.dp.toPx() else max(startText.size.height, endText.size.height).toFloat()
+        val plot = Rect(left, 8.dp.toPx(), size.width - right, size.height - dateGap - datesHeight)
         fun x(day: Long) = plot.left + plot.width * (day - firstDay) / span
         fun y(value: Double) = plot.bottom - plot.height * (value / top).toFloat()
 
@@ -360,9 +452,17 @@ private fun TrendCanvas(
             drawLine(palette.border, Offset(plot.left, ry), Offset(plot.right, ry), strokeWidth = 1.dp.toPx())
             drawText(text, topLeft = Offset((plot.left - text.size.width - gap / 2).coerceAtLeast(0f), (ry - text.size.height / 2f).coerceAtLeast(0f)))
         }
-        dayTexts.forEach { (day, text) ->
-            val tx = (x(day) - text.size.width / 2f).coerceAtMost(size.width - text.size.width).coerceAtLeast(0f)
-            drawText(text, topLeft = Offset(tx, plot.bottom + 4.dp.toPx()))
+        // The first day from the start of the axis, the last one up to its end, so that neither leaves the drawing.
+        val dateTop = plot.bottom + dateGap
+        drawText(startText, topLeft = Offset(plot.left, dateTop))
+        val endTop = if (stacked) dateTop + startText.size.height + 2.dp.toPx() else dateTop
+        drawText(endText, topLeft = Offset((plot.right - endText.size.width).coerceAtLeast(0f), endTop))
+        // The middle day, centred under its place, only where it meets neither the first nor the last.
+        if (!stacked && middleDay != firstDay && middleDay != lastDay) {
+            val middleLeft = x(middleDay) - middleText.size.width / 2f
+            if (middleLeft >= plot.left + startText.size.width + gap && middleLeft + middleText.size.width <= plot.right - endText.size.width - gap) {
+                drawText(middleText, topLeft = Offset(middleLeft, dateTop))
+            }
         }
 
         placed.clear()

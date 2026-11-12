@@ -57,7 +57,7 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     val speech = profile.speech
 
     // 1. Contradictions
-    item(key = "speech-contradictions") { BlockHead(SpeechBlock.CONTRADICTIONS, Lucide.ArrowUpDown, stringResource(Res.string.candidat_speech_contradictions_note)) }
+    item(key = "speech-contradictions") { BlockHead(SpeechBlock.CONTRADICTIONS, Lucide.ArrowUpDown, stringResource(Res.string.candidat_speech_contradictions_note), state) }
     if (speech.hasNoContradiction) {
         item(key = "speech-contradictions-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_speech_contradictions_none, profile.today.toFrench())) } }
     }
@@ -74,7 +74,7 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     }
 
     // 2. Commitments and promises
-    item(key = "speech-commitments") { BlockHead(SpeechBlock.COMMITMENTS, Lucide.ListChecks, stringResource(Res.string.candidat_promises_note)) }
+    item(key = "speech-commitments") { BlockHead(SpeechBlock.COMMITMENTS, Lucide.ListChecks, stringResource(Res.string.candidat_promises_note), state) }
     item(key = "speech-constitution") {
         InfoCard(Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.candidat_constitution), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
@@ -93,7 +93,7 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     }
 
     // 3. Positions by theme
-    item(key = "speech-positions") { BlockHead(SpeechBlock.POSITIONS, Lucide.MessageSquare, null) }
+    item(key = "speech-positions") { BlockHead(SpeechBlock.POSITIONS, Lucide.MessageSquare, null, state) }
     if (speech.byTheme.isEmpty()) {
         item(key = "speech-positions-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_speech_positions_none, profile.today.toFrench())) } }
     }
@@ -129,17 +129,26 @@ private fun <T> LazyListScope.speechGroup(
     }
 }
 
-/** The head of a block: its pictogram, its title (a heading), and what the reader must know before reading it. */
+/** The head of a block: its pictogram, its title (a heading), and how to read it one touch away. */
 @Composable
-private fun BlockHead(block: SpeechBlock, icon: ImageVector, note: String?) {
+private fun BlockHead(block: SpeechBlock, icon: ImageVector, note: String?, state: CandidateSheetState) {
     val palette = PpfTheme.palette
+    val title = stringResource(block.title)
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).testTag(CandidateTags.block(block.id))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(block.title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(title, style = MaterialTheme.typography.titleLarge, color = palette.ink, modifier = Modifier.semantics { heading() })
         }
-        if (note != null) Quiet(note, Modifier.padding(top = 4.dp))
+        if (note != null) {
+            ReadingNotes(
+                listOf(note),
+                state,
+                key = "lecture-${block.id}",
+                showLabel = stringResource(Res.string.candidat_reading_part_show),
+                description = stringResource(Res.string.candidat_reading_part_named, title),
+            )
+        }
     }
 }
 
@@ -163,7 +172,8 @@ private fun TwoSidedFact(fact: Fact, key: String, state: CandidateSheetState, si
         Spacer(Modifier.height(8.dp))
         sides()
         Spacer(Modifier.height(4.dp))
-        FactStatusWords(fact)
+        // The vote is already in the panel « Ce qui a été voté »: not said a second time under it.
+        FactStatusWords(fact, showVote = false)
         val unfolded = state.isUnfolded(key)
         UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
         AnimatedVisibility(unfolded) { FactDetails(fact, showQuote = false) }

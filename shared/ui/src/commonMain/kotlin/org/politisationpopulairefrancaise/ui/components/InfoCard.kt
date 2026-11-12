@@ -31,8 +31,8 @@ internal val LocalInsideInfoCard = staticCompositionLocalOf { false }
  * The ink colours, the brand and the accent keep a contrast of 4.5:1 at least on this surface (WCAG 2.2, 1.4.3).
  * Inside it, a quieter panel is an [Inset] (page colour), never another tinted box.
  *
- * When the card is forced to a height (a row of a [WidgetGrid]), its column takes the whole of it: a
- * `Spacer(Modifier.weight(1f))` in the content then sends what follows to the bottom.
+ * The card takes the height of its content, also in a row of a [WidgetGrid] (aligned at the top, never stretched to
+ * the height of its neighbour): no empty frame under a short content.
  *
  * @param selected a card that can be chosen (a candidate to compare): chosen, its rule turns to the brand colour and
  *   2 dp; the caller keeps a check mark in the content (a checkbox), so that the choice is never told by a colour only.

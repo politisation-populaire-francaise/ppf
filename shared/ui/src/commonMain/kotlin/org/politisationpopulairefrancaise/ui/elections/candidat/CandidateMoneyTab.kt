@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
@@ -53,11 +54,17 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
  * drawn with a vote: completeness and equal treatment do the work. Never a name of a spouse, an address, an account
  * or a collaborator; never the activity of the spouse either (owner's answer of 12 November 2026: « Non »).
  */
-internal fun LazyListScope.moneyTab(profile: CandidateProfile) {
+internal fun LazyListScope.moneyTab(profile: CandidateProfile, state: CandidateSheetState) {
+    // One short sentence in sight; the method, the acronyms and what is never shown one touch away.
     item(key = "money-intro") {
         Column(Modifier.fillMaxWidth()) {
             Quiet(stringResource(Res.string.candidat_money_intro))
-            Text(stringResource(Res.string.candidat_money_never_shown), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(top = 4.dp))
+            ReadingNotes(
+                listOf(stringResource(Res.string.candidat_money_method), stringResource(Res.string.candidat_money_never_shown)),
+                state,
+                key = "lecture-argent",
+                showLabel = stringResource(Res.string.candidat_reading_page_show),
+            )
         }
     }
     MoneySection.entries.forEach { section ->
@@ -88,15 +95,16 @@ internal val MoneySection.title: StringResource get() = when (this) {
 
 /**
  * One line: what it is, its value, a quieter detail (state, date, fixed note), and the link to its source, short on
- * screen and named for screen readers (« Voir la source : Indemnité parlementaire »).
+ * screen and named for screen readers (« Voir la source : Indemnité parlementaire »). [valueStyle] lets a value that
+ * is a sentence, not a figure, read at the size of the text.
  */
 @Composable
-private fun Line(label: String, value: String?, detail: List<String>, url: String?) {
+private fun Line(label: String, value: String?, detail: List<String>, url: String?, valueStyle: TextStyle = MaterialTheme.typography.titleSmall) {
     val palette = PpfTheme.palette
     val open = rememberOpenUrl()
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) { }) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-        value?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+        value?.let { Text(it, style = valueStyle, color = palette.ink) }
         detail.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
     }
     url?.let {
@@ -110,8 +118,9 @@ private fun Divider() {
     HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 4.dp))
 }
 
+/** An empty section: under its title, « Rien de publié au 12 nov. 2026 » on one line, the same for everyone. */
 @Composable
-private fun None(profile: CandidateProfile) = Quiet(stringResource(Res.string.candidat_money_section_none, profile.today.toFrench()))
+private fun None(profile: CandidateProfile) = Quiet(nothingOn(profile.today))
 
 // ---------------------------------------------------------------------------------------------
 // Remunerations: the official scale of the current mandate
@@ -153,7 +162,7 @@ private fun Income(profile: CandidateProfile) {
     val palette = PpfTheme.palette
     val interests = profile.money.interests
     if (interests == null) {
-        Quiet(stringResource(Res.string.candidat_money_income_none, profile.today.toFrench()))
+        Quiet(stringResource(Res.string.candidat_money_income_none, profile.today.toFrenchShort()))
         return
     }
     DeclarationHead(interests)
@@ -290,7 +299,14 @@ private fun Assets(profile: CandidateProfile) {
             val open = rememberOpenUrl()
             PpfTextButton(onClick = { open(declaration.declaration.url) }, text = stringResource(Res.string.candidat_money_declaration_open))
         }
-        AssetsStatus.AtThePrefecture -> Line(stringResource(Res.string.candidat_money_assets_declaration), stringResource(Res.string.candidat_money_prefecture), listOf(stringResource(Res.string.candidat_state_not_public)), null)
+        // The words of the line already say why it is not shown here (« la loi interdit sa diffusion »): said once.
+        AssetsStatus.AtThePrefecture -> Line(
+            stringResource(Res.string.candidat_money_assets_declaration),
+            stringResource(Res.string.candidat_money_prefecture),
+            emptyList(),
+            null,
+            valueStyle = MaterialTheme.typography.bodyMedium,
+        )
         is AssetsStatus.Planned -> Line(stringResource(Res.string.candidat_money_assets_declaration), null, listOf(stringResource(Res.string.candidat_money_planned, assets.latest.toFrench())), null)
         AssetsStatus.None -> None(profile)
     }
@@ -312,6 +328,11 @@ internal val AssetCategory.label: StringResource get() = when (this) {
 
 @Composable
 private fun Integrity(profile: CandidateProfile) {
+    // None of the four read yet: said once, not four times (the title of the section names them).
+    if (RegisterKind.entries.all { profile.money.registers[it] == null }) {
+        Quiet(stringResource(Res.string.candidat_money_registers_not_read))
+        return
+    }
     RegisterKind.entries.forEachIndexed { index, kind ->
         if (index > 0) Divider()
         FilterTitle(stringResource(kind.title))

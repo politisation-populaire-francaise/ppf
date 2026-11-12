@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -78,7 +77,7 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  * lists. « Votes en tant qu'élu »: the person's own nominal votes, with their participation in the public ballots
  * (the rate, the raw numbers and the definition of « Voir », D-065). « Votes du parti »: one accordion per party,
  * the party of today open first, then the previous ones from the latest to the oldest, each bounded to the period
- * of membership; on each ballot the four numbers of the party's members and, beside them, the most numerous
+ * of membership; on each ballot the four numbers of the party's members and, beside them, the most frequent
  * position in a word. Nothing is ranked or sorted by a figure. Nothing is asked of the server about one candidate:
  * the history of the assemblies is downloaded once, for every party, and read on the device (D-066, D-117).
  */
@@ -120,8 +119,11 @@ internal fun LazyListScope.votesTab(
         }
         // Where the nominal votes of the mandate stand on this device, said first: being read, unavailable, not linked
         // to the sheet, or not downloaded. Never a list that looks empty, as if an elected member had never voted.
-        if (official.isEmpty() && (profile.holdsParliamentaryMandate || memberId != null)) {
-            item(key = "votes-own-status") { OwnVotesStatus(status, linked = memberId != null, onOpenVoir = onOpenVoir) }
+        // A sheet not linked to them that still lists votes from sourced facts says so under the count instead, never
+        // in a card above that would contradict the list.
+        val linked = memberId != null
+        if (official.isEmpty() && (profile.holdsParliamentaryMandate || linked) && (linked || own.isEmpty())) {
+            item(key = "votes-own-status") { OwnVotesStatus(status, linked = linked, onOpenVoir = onOpenVoir) }
         }
         // The participation in the public ballots of the mandate (owner's words: « on affiche tout en détail »): the
         // total, the votes and the non-votes with the definition in sight, the rest one touch away; under the figures,
@@ -148,6 +150,7 @@ internal fun LazyListScope.votesTab(
                 ),
                 state = state,
                 notesKey = "lecture-elu",
+                linkNote = stringResource(Res.string.candidat_votes_facts_not_linked).takeIf { !linked && profile.holdsParliamentaryMandate },
             )
         }
         val shown = listed.take(state.votesShown(OWN_LIST))
@@ -240,7 +243,7 @@ private const val OWN_LIST = "elu"
 private fun VoteFilterBar(state: CandidateSheetState, themes: List<String>, withPosition: Boolean) {
     val filter = state.voteFilter
     Column(Modifier.fillMaxWidth()) {
-        FilterTitle(stringResource(Res.string.candidat_search_votes_label))
+        // The field says what it searches; its name for screen readers is « Rechercher un scrutin ».
         VotesSearchField(filter.query, onChange = { state.filterVotes(filter.copy(query = it.take(80))) })
         FiltersButton(if (withPosition) filter.count else filter.copy(position = null).count, onClick = { state.voteFiltersOpen = !state.voteFiltersOpen })
         AnimatedVisibility(state.voteFiltersOpen) {
@@ -249,7 +252,11 @@ private fun VoteFilterBar(state: CandidateSheetState, themes: List<String>, with
                 if (themes.isNotEmpty()) {
                     ChoiceRow(stringResource(Res.string.candidat_filter_theme), "theme", themes, filter.theme, { themeLabel(it) }, { it }, onSelect = { state.filterVotes(filter.copy(theme = it)) })
                 }
-                ChoiceRow(stringResource(Res.string.candidat_filter_assembly), "assemblee", Chamber.entries, filter.chamber, { stringResource(it.label) }, { it.name.lowercase() }, onSelect = { state.filterVotes(filter.copy(chamber = it)) })
+                ChoiceRow(
+                    stringResource(Res.string.candidat_filter_assembly), "assemblee", Chamber.entries, filter.chamber, { stringResource(it.label) }, { it.name.lowercase() },
+                    onSelect = { state.filterVotes(filter.copy(chamber = it)) },
+                    anyLabel = stringResource(Res.string.candidat_filter_any_feminine),
+                )
                 if (withPosition) {
                     // The four positions of a public ballot, always offered together: never « contre » alone.
                     ChoiceRow(stringResource(Res.string.candidat_filter_position), "position", Position.entries, filter.position, { stringResource(it.label) }, { it.name.lowercase() }, onSelect = { state.filterVotes(filter.copy(position = it)) })
@@ -270,6 +277,7 @@ private fun VoteFilterBar(state: CandidateSheetState, themes: List<String>, with
 private fun VotesSearchField(value: String, onChange: (String) -> Unit) {
     val palette = PpfTheme.palette
     val hint = stringResource(Res.string.candidat_search_votes)
+    val name = stringResource(Res.string.candidat_search_votes_label)
     val shape = MaterialTheme.shapes.small
     BasicTextField(
         value = value,
@@ -277,7 +285,7 @@ private fun VotesSearchField(value: String, onChange: (String) -> Unit) {
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.ink),
         cursorBrush = SolidColor(palette.brand),
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag(CandidateTags.VOTES_SEARCH).semantics { contentDescription = hint },
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag(CandidateTags.VOTES_SEARCH).semantics { contentDescription = name },
         decorationBox = { inner ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = PpfTheme.dimens.touchTarget)
@@ -479,13 +487,16 @@ private fun PressBlock(profile: CandidateProfile) {
  * touch away. An empty list says why: « ces filtres » only when a filter or a search is set.
  */
 @Composable
-private fun ListHead(count: Int, filtered: Boolean, today: CivilDate, themeRule: Boolean, notes: List<String>, state: CandidateSheetState, notesKey: String) {
+private fun ListHead(count: Int, filtered: Boolean, today: CivilDate, themeRule: Boolean, notes: List<String>, state: CandidateSheetState, notesKey: String, linkNote: String? = null) {
     Column(Modifier.fillMaxWidth()) {
         Text(
             pluralStringResource(Res.plurals.candidat_ballots_count, count, FrenchNumbers.format(count.toDouble())),
             style = MaterialTheme.typography.titleSmall,
+            color = PpfTheme.palette.ink,
             modifier = Modifier.semantics { heading() },
         )
+        // Where the votes listed come from, always in sight when the official ones are not linked yet.
+        if (linkNote != null) Text(linkNote, style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
         if (themeRule) Text(stringResource(Res.string.candidat_votes_theme_rule), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
         ReadingNotes(notes, state, notesKey)
         if (count == 0) {
@@ -493,23 +504,6 @@ private fun ListHead(count: Int, filtered: Boolean, today: CivilDate, themeRule:
                 if (filtered) stringResource(Res.string.candidat_votes_none) else stringResource(Res.string.candidat_votes_none_on_device, today.toFrench()),
                 Modifier.padding(top = 8.dp),
             )
-        }
-    }
-}
-
-/** The notes for reading a list, behind one button « Comment lire ces chiffres », which says whether it is open. */
-@Composable
-private fun ColumnScope.ReadingNotes(notes: List<String>, state: CandidateSheetState, key: String) {
-    val open = state.isUnfolded(key)
-    val described = stringResource(if (open) Res.string.candidat_year_open else Res.string.candidat_year_folded)
-    PpfTextButton(
-        onClick = { state.toggle(key) },
-        text = stringResource(if (open) Res.string.candidat_reading_hide else Res.string.candidat_reading_show),
-        modifier = Modifier.testTag(CandidateTags.details(key)).semantics { stateDescription = described },
-    )
-    AnimatedVisibility(open) {
-        Column(Modifier.fillMaxWidth()) {
-            notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted) }
         }
     }
 }
@@ -565,7 +559,8 @@ private fun OwnVoteCard(vote: OwnVote, state: CandidateSheetState) {
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key)), contentPadding = PaddingValues(12.dp)) {
         Text(listOfNotNull(vote.date.toFrenchShort(), vote.chamber?.let { stringResource(it.label) }).joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
         Spacer(Modifier.height(2.dp))
-        Text(vote.title, style = MaterialTheme.typography.bodyMedium)
+        // The official title as the assembly writes it, with a capital at the start of the line (the data stay as they are).
+        Text(vote.title.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium)
         val position = vote.position?.let { stringResource(it.label) }
         val member = vote.member
         if (position == null && vote.fact?.vote != VotePosition.ABSENT) {
@@ -603,7 +598,7 @@ private fun OwnVoteCard(vote: OwnVote, state: CandidateSheetState) {
 
 /**
  * One ballot of the party: date, assembly, official title, result, the four numbers of its members' votes and,
- * beside them, the most numerous position in a word (« partagés » when two positions tie).
+ * beside them, the most frequent position in a word (« partagés » when two positions tie).
  */
 @Composable
 private fun PartyBallotCard(item: PartyBallot) {
@@ -614,7 +609,7 @@ private fun PartyBallotCard(item: PartyBallot) {
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry("scrutin-${ballot.id}")), contentPadding = PaddingValues(12.dp)) {
         Text("${item.date.toFrenchShort()} · ${stringResource(item.chamber.label)}", style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
         Spacer(Modifier.height(2.dp))
-        Text(ballot.title.withoutExample(), style = MaterialTheme.typography.bodyMedium)
+        Text(ballot.title.withoutExample().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium)
         ballot.adopted?.let { adopted ->
             Text(stringResource(if (adopted) Res.string.decider_votes_result_adopted else Res.string.decider_votes_result_rejected), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
@@ -630,10 +625,11 @@ private fun PartyBallotCard(item: PartyBallot) {
                 },
                 style = MaterialTheme.typography.titleSmall,
             )
-            // The four numbers always stay beside the word: pour, contre, abstention, non-votants.
+            // The four numbers always stay beside the word: pour, contre, abstention, non-votants; « 1 membre », « 2 membres ».
             Text(
-                stringResource(
-                    Res.string.decider_votes_split,
+                pluralStringResource(
+                    Res.plurals.candidat_party_counts,
+                    split.members,
                     partyName,
                     FrenchNumbers.format(split.inFavour.toDouble()),
                     FrenchNumbers.format(split.against.toDouble()),

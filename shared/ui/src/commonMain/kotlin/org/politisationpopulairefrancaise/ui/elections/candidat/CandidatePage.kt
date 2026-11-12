@@ -22,9 +22,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.WindowHeightClass
@@ -52,6 +56,7 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.argent.MoneyCatalog
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateParliamentSource
 import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
@@ -65,6 +70,7 @@ import org.politisationpopulairefrancaise.core.elections.candidat.ScrutinResults
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
@@ -80,6 +86,7 @@ import org.politisationpopulairefrancaise.ui.components.widgetColumns
 import org.politisationpopulairefrancaise.ui.decider.PastVotesState
 import org.politisationpopulairefrancaise.ui.decider.rememberComparatorPhotosState
 import org.politisationpopulairefrancaise.ui.decider.rememberPastVotesState
+import org.politisationpopulairefrancaise.ui.elections.scrutin.ScrutinContentsLoader
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -133,6 +140,9 @@ fun CandidatePage(
     val follow = rememberCandidateFollow(dependencies, candidate)
     val photos = rememberComparatorPhotosState(dependencies)
     val pastVotes = rememberPastVotesState(dependencies)
+    // The ink of the page is set here, not left to the shell: a text without its own colour stays legible on the
+    // page colour in light and dark modes, whoever hosts the sheet (the shell, a preview, a screenshot).
+    CompositionLocalProvider(LocalContentColor provides PpfTheme.palette.ink) {
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(CandidateTags.PAGE)) {
         if (catalogs == null) {
             Notice(stringResource(Res.string.candidat_loading), onBack)
@@ -181,6 +191,7 @@ fun CandidatePage(
             state = state,
         )
     }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -203,20 +214,39 @@ internal class CandidateCatalogs(
  * only, as the content library of the shell does. Nothing is asked of the server: which candidate is read never
  * leaves the device (contract, section 1). Null while reading. When the sheet is not there yet (the bundled
  * contents are imported at the first launch), the reading is tried again for a few seconds.
+ *
+ * The signed contents of the rubric shipped with the application (candidacies declared in public, statements,
+ * accusations, money, results) are read from its bundled file as well, as the pages of the ballots read them: the
+ * shell does not import that file into the local copy, and a candidacy listed on the page of a ballot is then the
+ * same on the sheet (D-251).
  */
 @Composable
 internal fun rememberCandidateCatalogs(dependencies: AppDependencies, candidate: ContentAddress): CandidateCatalogs? {
     val state = produceState<CandidateCatalogs?>(null, dependencies, candidate) {
-        var catalogs = withContext(Dispatchers.Default) { readCatalogs(dependencies) }
+        val bundled = withContext(Dispatchers.Default) { readBundledRubric(dependencies.editorialTrust) }
+        var catalogs = withContext(Dispatchers.Default) { readCatalogs(dependencies, bundled) }
         var tries = 0
         while (catalogs.voir.person(candidate) == null && tries < IMPORT_TRIES) {
             delay(IMPORT_WAIT_MILLIS)
-            catalogs = withContext(Dispatchers.Default) { readCatalogs(dependencies) }
+            catalogs = withContext(Dispatchers.Default) { readCatalogs(dependencies, bundled) }
             tries++
         }
         value = catalogs
     }
     return state.value
+}
+
+private val BUNDLE_JSON = Json { ignoreUnknownKeys = true }
+
+/**
+ * The contents of the bundled file of « Élections », signed by a trusted editorial author with a valid signature;
+ * empty when the file cannot be read (the local copy is then read alone, as before).
+ */
+private suspend fun readBundledRubric(trust: EditorialTrust): List<Article> {
+    val bytes = runCatching { Res.readBytes(ScrutinContentsLoader.BUNDLE) }.getOrNull() ?: return emptyList()
+    val events = runCatching { BUNDLE_JSON.decodeFromString(ListSerializer(SignedEvent.serializer()), bytes.decodeToString()) }.getOrNull()
+        ?: return emptyList()
+    return events.filter { trust.isTrusted(it.pubkey) && it.verify() }.mapNotNull(Article::from)
 }
 
 private const val IMPORT_TRIES = 10
@@ -225,26 +255,27 @@ private const val IMPORT_WAIT_MILLIS = 500L
 /** At most this many blocks of each type are read (the limit of the content library). */
 private const val BLOCK_LIMIT = 1_000
 
-private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
+private fun readCatalogs(dependencies: AppDependencies, bundled: List<Article>): CandidateCatalogs {
     val store = dependencies.contentStore
-        ?: return CandidateCatalogs(
-            VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY, PollCatalog.EMPTY,
-            StatementCatalog.EMPTY, CandidacyCatalog.EMPTY, PublicAccusationCatalog.EMPTY, MoneyCatalog.EMPTY,
-        )
     val trust = dependencies.editorialTrust
-    fun blocks(types: List<ArticleType>): List<Article> =
-        types.flatMap { type -> store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCK_LIMIT) }
+    fun blocks(types: List<ArticleType>): List<Article> {
+        val local = store ?: return emptyList()
+        return types.flatMap { type -> local.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCK_LIMIT) }
             .filter { trust.isTrusted(it.pubkey) }
             .mapNotNull(Article::from)
+    }
+    // The blocks of the rubric: those of the local copy and those shipped with the application, each exact content once.
+    fun rubric(types: List<ArticleType>): List<Article> =
+        (blocks(types) + bundled.filter { it.type in types }).distinctBy { it.event.id }
     return CandidateCatalogs(
-        voir = VoirCatalog.from(blocks(VoirCatalog.TYPES)),
-        decider = DeciderCatalog.from(blocks(DeciderCatalog.TYPES)),
-        results = ElectionResultsCatalog.from(blocks(ElectionResultsCatalog.TYPES)),
-        polls = PollCatalog.from(blocks(PollCatalog.TYPES)),
-        statements = StatementCatalog.from(blocks(StatementCatalog.TYPES)),
-        candidacies = CandidacyCatalog.from(blocks(CandidacyCatalog.TYPES)),
-        accusations = PublicAccusationCatalog.from(blocks(PublicAccusationCatalog.TYPES)),
-        money = MoneyCatalog.from(blocks(MoneyCatalog.TYPES)),
+        voir = if (store == null) VoirCatalog.EMPTY else VoirCatalog.from(blocks(VoirCatalog.TYPES)),
+        decider = if (store == null) DeciderCatalog.EMPTY else DeciderCatalog.from(blocks(DeciderCatalog.TYPES)),
+        results = ElectionResultsCatalog.from(rubric(ElectionResultsCatalog.TYPES)),
+        polls = PollCatalog.from(rubric(PollCatalog.TYPES)),
+        statements = StatementCatalog.from(rubric(StatementCatalog.TYPES)),
+        candidacies = CandidacyCatalog.from(rubric(CandidacyCatalog.TYPES)),
+        accusations = PublicAccusationCatalog.from(rubric(PublicAccusationCatalog.TYPES)),
+        money = MoneyCatalog.from(rubric(MoneyCatalog.TYPES)),
     )
 }
 
@@ -383,9 +414,9 @@ internal fun CandidateSheet(
                         tab == CandidateTab.PROGRAMME -> programmeTab(profile, state)
                         tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes, onOpenParty, onOpenVoir = onNavigate?.let { navigate -> { navigate(Space.VOIR) } })
                         tab == CandidateTab.SPEECH -> speechTab(profile, state, wide)
-                        tab == CandidateTab.JUSTICE -> justiceTab(profile, state)
-                        tab == CandidateTab.MONEY -> moneyTab(profile)
-                        tab == CandidateTab.PARTY -> partyTab(profile, voir, wide, onOpenParty)
+                        tab == CandidateTab.JUSTICE -> justiceTab(profile, state, wide)
+                        tab == CandidateTab.MONEY -> moneyTab(profile, state)
+                        tab == CandidateTab.PARTY -> partyTab(profile, voir, wide, state, onOpenParty)
                         else -> historyTab(profile, state, years, onOpenParty)
                     }
                     item(key = "foot") { SheetFoot(profile, actions) }
@@ -405,7 +436,7 @@ private fun SheetHeader(profile: CandidateProfile, padding: Dp, onBack: () -> Un
     Row(Modifier.fillMaxWidth().padding(horizontal = padding - 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.candidat_back), onClick = onBack, modifier = Modifier.testTag(CandidateTags.BACK), tint = palette.ink)
         Spacer(Modifier.width(4.dp))
-        Text(profile.name.withoutExample(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(profile.name.withoutExample(), style = MaterialTheme.typography.titleMedium, color = palette.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (profile.name.isExample()) {
             Spacer(Modifier.width(8.dp))
             ExampleBadge()

@@ -5,10 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -86,8 +85,10 @@ internal fun <T> packWidgetRows(items: List<T>, columns: Int, spanOf: (T) -> Int
 }
 
 /**
- * The grid: [columns] columns of equal width ([widgetColumns]), the widgets of a row at the same height. It is
- * not lazy: a dashboard holds a handful of cards.
+ * The grid: [columns] columns of equal width ([widgetColumns]). Each widget takes the height of its content and the
+ * widgets of a row are aligned at the top (owner's remark of 12 November 2026, « trop chargé »: a card stretched to
+ * the height of its neighbour left a large empty frame). The place of each widget stays the same for everyone: its
+ * row and its column follow from the order alone. It is not lazy: a dashboard holds a handful of cards.
  */
 @Composable
 fun WidgetGrid(columns: Int, modifier: Modifier = Modifier, spacing: Dp = 12.dp, content: WidgetGridScope.() -> Unit) {
@@ -102,10 +103,10 @@ fun WidgetGrid(columns: Int, modifier: Modifier = Modifier, spacing: Dp = 12.dp,
         val cell = (maxWidth - spacing * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
             packWidgetRows(items, columns) { it.span }.forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = Alignment.Top) {
                     row.forEach { item ->
                         val span = item.span.coerceIn(1, columns)
-                        item.content(Modifier.width(cell * span + spacing * (span - 1)).fillMaxHeight())
+                        item.content(Modifier.width(cell * span + spacing * (span - 1)))
                     }
                 }
             }
@@ -114,9 +115,10 @@ fun WidgetGrid(columns: Int, modifier: Modifier = Modifier, spacing: Dp = 12.dp,
 }
 
 /**
- * One widget: a title (a heading for screen readers), then its content, three lines at most by convention
- * ([WidgetLine]), then « Voir tout ». When [emptyReason] is given it replaces the content: the widget stays in
- * its place and says in words why it has nothing to show.
+ * One widget: a title (a heading for screen readers) with « Voir tout › » as a short link at its right, then its
+ * content, three lines at most by convention ([WidgetLine]). The link keeps a touch target of 48 dp and never gives
+ * way to the title: a long title goes to a second line. When [emptyReason] is given it replaces the content: the
+ * widget stays in its place and says in words why it has nothing to show.
  */
 @Composable
 fun WidgetCard(
@@ -132,40 +134,51 @@ fun WidgetCard(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val palette = PpfTheme.palette
-    InfoCard(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val cardPadding = PpfTheme.dimens.cardPadding
+    val link = if (seeAll != null && onSeeAll != null) seeAll to onSeeAll else null
+    // The link makes the title row 48 dp high (its touch target): the top margin of the card is halved, so that the
+    // title stays at about the same distance from the edge as the text from the sides.
+    val contentPadding = if (link != null) {
+        PaddingValues(start = cardPadding, top = cardPadding / 2, end = cardPadding, bottom = cardPadding)
+    } else {
+        PaddingValues(cardPadding)
+    }
+    InfoCard(modifier, contentPadding = contentPadding) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(title, style = MaterialTheme.typography.titleSmall, color = palette.inkMuted, modifier = Modifier.weight(1f).semantics { heading() })
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = palette.inkMuted,
+                modifier = Modifier.weight(1f).padding(vertical = if (link != null) 4.dp else 0.dp).semantics { heading() },
+            )
+            if (link != null) {
+                // Measured before the title (it has no weight): the title gives way and goes to a second line.
+                Row(
+                    Modifier
+                        .padding(start = 8.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button, onClick = link.second)
+                        .heightIn(min = PpfTheme.dimens.touchTarget)
+                        .padding(start = 6.dp)
+                        .then(if (seeAllTag != null) Modifier.testTag(seeAllTag) else Modifier)
+                        .semantics { if (seeAllDescription != null) contentDescription = seeAllDescription },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(link.first, style = MaterialTheme.typography.labelMedium, color = palette.brand)
+                    Spacer(Modifier.width(2.dp))
+                    Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(16.dp))
+                }
+            }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(if (link != null) 2.dp else 10.dp))
         if (emptyReason != null) {
             Text(emptyReason, style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
         } else {
             content()
-        }
-        if (seeAll != null && onSeeAll != null) {
-            // In a row of the grid every card takes the height of the highest: « Voir tout » then sits at the bottom of
-            // each, at the same height from one card to the next (the space takes nothing when the card is free).
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier
-                    .align(Alignment.End)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button, onClick = onSeeAll)
-                    .heightIn(min = PpfTheme.dimens.touchTarget)
-                    .padding(start = 8.dp)
-                    .then(if (seeAllTag != null) Modifier.testTag(seeAllTag) else Modifier)
-                    .semantics { if (seeAllDescription != null) contentDescription = seeAllDescription },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(seeAll, style = MaterialTheme.typography.labelLarge, color = palette.brand)
-                Spacer(Modifier.width(2.dp))
-                Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
-            }
         }
     }
 }

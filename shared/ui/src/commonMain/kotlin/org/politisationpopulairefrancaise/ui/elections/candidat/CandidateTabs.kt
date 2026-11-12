@@ -1,9 +1,12 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,18 +14,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -95,8 +111,18 @@ internal fun LazyListScope.programmeTab(profile: CandidateProfile, state: Candid
     }
     item(key = "programme-head") {
         Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            BlockTitle(stringResource(Res.string.candidat_widget_programme))
-            if (profile.programme is Slot.Filled) Quiet(stringResource(Res.string.candidat_programme_intro))
+            val title = stringResource(Res.string.candidat_widget_programme)
+            BlockTitle(title)
+            // How the themes are read, one touch away: the cards come first.
+            if (profile.programme is Slot.Filled) {
+                ReadingNotes(
+                    listOf(stringResource(Res.string.candidat_programme_intro)),
+                    state,
+                    key = "lecture-programme",
+                    showLabel = stringResource(Res.string.candidat_reading_part_show),
+                    description = stringResource(Res.string.candidat_reading_part_named, title),
+                )
+            }
         }
     }
     when (val programme = profile.programme) {
@@ -126,7 +152,7 @@ private fun ThemeRow(theme: ProgrammeTheme, profile: CandidateProfile, state: Ca
     Column(Modifier.fillMaxWidth()) {
         Text(themeLabel(theme.theme), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         if (position == null) {
-            Quiet(stringResource(Res.string.candidat_theme_none, profile.today.toFrench()))
+            Quiet(nothingOn(profile.today))
             return@Column
         }
         val unfolded = state.isUnfolded(key)
@@ -246,15 +272,18 @@ private fun TimelineFilterBar(state: CandidateSheetState) {
         AnimatedVisibility(state.isUnfolded(RULE_KEY)) { Quiet(stringResource(Res.string.candidat_rule_text), Modifier.padding(bottom = 8.dp)) }
         AnimatedVisibility(state.timelineFiltersOpen) {
             InfoCard(Modifier.fillMaxWidth()) {
+                // The kind of fact refines a family: offered once a family is chosen above, nothing before.
                 val category = selection.category
-                if (category == null) {
-                    FilterTitle(stringResource(Res.string.candidat_filter_kind))
-                    Quiet(stringResource(Res.string.candidat_filter_family_first))
-                } else {
+                if (category != null) {
                     ChoiceRow(stringResource(Res.string.candidat_filter_kind), "type", category.subtypes, selection.subtype, { subtypeLabel(it) }, { it.id }, onSelect = { state.selection = selection.copy(subtype = it) })
                 }
                 PeriodChoice(selection.period, onSelect = { state.selection = selection.copy(period = it) })
-                ChoiceRow(stringResource(Res.string.candidat_filter_assembly), "assemblee", TimelineAssembly.entries, selection.assembly, { stringResource(it.label) }, { it.id }, onSelect = { state.selection = selection.copy(assembly = it) })
+                // Many values: each is a menu of one line (« Assemblée : Toutes », « Thème : Tous »), never screens of chips.
+                ChoiceRow(
+                    stringResource(Res.string.candidat_filter_assembly), "assemblee", TimelineAssembly.entries, selection.assembly, { stringResource(it.label) }, { it.id },
+                    onSelect = { state.selection = selection.copy(assembly = it) },
+                    anyLabel = stringResource(Res.string.candidat_filter_any_feminine),
+                )
                 ChoiceRow(stringResource(Res.string.candidat_filter_theme), "theme", RevendicationThemes.ALL.map { it.id }, selection.theme, { themeLabel(it) }, { it }, onSelect = { state.selection = selection.copy(theme = it) })
                 if (!selection.isEmpty) {
                     PpfTextButton(onClick = { state.selection = TimelineSelection() }, text = stringResource(Res.string.candidat_filters_reset), modifier = Modifier.testTag(CandidateTags.FILTERS_RESET))
@@ -401,9 +430,14 @@ internal fun FilterTitle(text: String) {
     Text(text, style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(top = 4.dp).semantics { heading() })
 }
 
+/** Up to this many values a filter shows its chips; beyond, it is a menu of one line. */
+private const val CHIPS_MAX = 5
+
 /**
- * One filter: its [title], « Tous », then one chip per value; choosing the chosen one goes back to « Tous ».
- * The values are the same for every candidate. [group] and [idOf] name the chips for the tests.
+ * One filter: its [title], « Tous », then one chip per value; choosing the chosen one goes back to « Tous ». Beyond
+ * [CHIPS_MAX] values the filter is a menu of one line instead (« Assemblée : Toutes »), whose button says the value
+ * chosen. The values are the same for every candidate. [group] and [idOf] name the chips, or the values of the menu,
+ * for the tests.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -417,12 +451,108 @@ internal fun <T> ChoiceRow(
     onSelect: (T?) -> Unit,
     anyLabel: String = stringResource(Res.string.candidat_filter_any),
 ) {
+    if (values.size > CHIPS_MAX) {
+        ChoiceMenu(title, group, values, selected, label, idOf, onSelect, anyLabel)
+        return
+    }
     FilterTitle(title)
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
         PpfSelectableChip(anyLabel, selected == null, onClick = { onSelect(null) }, modifier = Modifier.testTag(CandidateTags.choice(group, null)))
         values.forEach { value ->
             val active = selected == value
             PpfSelectableChip(label(value), active, onClick = { onSelect(if (active) null else value) }, modifier = Modifier.testTag(CandidateTags.choice(group, idOf(value))))
+        }
+    }
+}
+
+/**
+ * A filter of many values as a menu: one button of 48 dp (« Thème : Tous », a chevron), read with the value chosen,
+ * then the list of « Tous » and the values. The chosen one carries a check mark and is said chosen to screen
+ * readers, never told by a tint alone (WCAG 1.4.1). The keyboard opens it and moves in it as in every menu.
+ */
+@Composable
+private fun <T> ChoiceMenu(
+    title: String,
+    group: String,
+    values: List<T>,
+    selected: T?,
+    label: @Composable (T) -> String,
+    idOf: (T) -> String,
+    onSelect: (T?) -> Unit,
+    anyLabel: String,
+) {
+    val palette = PpfTheme.palette
+    var open by remember(group) { mutableStateOf(false) }
+    val current = if (selected == null) anyLabel else label(selected)
+    Box(Modifier.padding(top = 4.dp)) {
+        Row(
+            Modifier
+                .clip(MaterialTheme.shapes.small)
+                .clickable(role = Role.Button) { open = true }
+                .heightIn(min = PpfTheme.dimens.touchTarget)
+                .testTag(CandidateTags.choiceMenu(group))
+                .padding(end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(Res.string.candidat_filter_value, title, current),
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(Lucide.ChevronDown, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = palette.surface2) {
+            ChoiceMenuItem(anyLabel, chosen = selected == null, tag = CandidateTags.choice(group, null)) {
+                open = false
+                onSelect(null)
+            }
+            values.forEach { value ->
+                ChoiceMenuItem(label(value), chosen = selected == value, tag = CandidateTags.choice(group, idOf(value))) {
+                    open = false
+                    onSelect(value)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceMenuItem(text: String, chosen: Boolean, tag: String, onClick: () -> Unit) {
+    val palette = PpfTheme.palette
+    DropdownMenuItem(
+        text = { Text(text, color = palette.ink) },
+        onClick = onClick,
+        // The same room for the mark on every line, so that the words stay aligned.
+        leadingIcon = {
+            if (chosen) Icon(Lucide.Check, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp)) else Spacer(Modifier.size(20.dp))
+        },
+        modifier = Modifier.testTag(tag).semantics { this.selected = chosen },
+    )
+}
+
+/**
+ * The notes for reading a part, behind one line « Comment lire … » that unfolds them, aligned with the text and
+ * saying whether it is open. [showLabel] names what it explains; [description], when given, is what screen readers
+ * hear instead (« Comment lire la partie Contradictions »), so that several of them on a page stay apart.
+ */
+@Composable
+internal fun ColumnScope.ReadingNotes(
+    notes: List<String>,
+    state: CandidateSheetState,
+    key: String,
+    showLabel: String = stringResource(Res.string.candidat_reading_show),
+    description: String? = null,
+) {
+    val open = state.isUnfolded(key)
+    val named = if (description != null) Modifier.semantics { contentDescription = description } else Modifier
+    UnfoldToggle(open, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)).then(named), foldedLabel = showLabel)
+    AnimatedVisibility(open) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+            notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted) }
         }
     }
 }
@@ -446,7 +576,7 @@ internal fun PeriodChoice(period: Lookback, onSelect: (Lookback) -> Unit) {
 @Composable
 internal fun BlockTitle(text: String) {
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+        Text(text, style = MaterialTheme.typography.titleMedium, color = PpfTheme.palette.ink, modifier = Modifier.weight(1f).semantics { heading() })
     }
 }
 

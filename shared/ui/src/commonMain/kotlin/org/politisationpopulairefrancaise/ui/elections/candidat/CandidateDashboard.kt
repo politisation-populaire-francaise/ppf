@@ -281,8 +281,9 @@ private fun PhotoLine(portrait: CandidatePortrait, open: (String) -> Unit) {
 }
 
 /**
- * Where the candidacy stands, with its date: the same sentence shapes for everyone. A candidacy declared in public
- * names who reported it; one read from a comparator only (the earlier rule) gives the day the person asked to be listed.
+ * Where the candidacy stands, with its date: the same sentence shapes for everyone (D-251: every candidate declared
+ * in public). A declaration is dated only with who reported it; a candidacy known from a comparator alone, without
+ * that source, is said « Candidature déclarée » without any date.
  */
 @Composable
 internal fun candidacyLine(candidacy: Candidacy?): String {
@@ -294,7 +295,7 @@ internal fun candidacyLine(candidacy: Candidacy?): String {
         candidacy.status == CandidacyStatus.OFFICIAL -> stringResource(Res.string.candidat_candidacy_official, date.toFrench())
         candidacy.status == CandidacyStatus.WITHDRAWN && source != null -> stringResource(Res.string.candidat_candidacy_withdrawn, date.toFrench(), source)
         source != null -> stringResource(Res.string.candidat_candidacy_declared_on, date.toFrench(), source)
-        else -> stringResource(Res.string.candidat_candidacy_declared, date.toFrench())
+        else -> stringResource(Res.string.candidat_candidacy_declared_undated)
     }
 }
 
@@ -403,26 +404,44 @@ private fun PositionsWidget(profile: CandidateProfile, state: CandidateSheetStat
             is Slot.Filled -> WidgetLine("« ${words.value.text} »", label = stringResource(Res.string.candidat_last_words, words.value.date.toFrenchShort()), maxLines = 3)
             is Slot.Empty -> WidgetLine(nothingOn(profile.today), label = stringResource(Res.string.candidat_last_words_label))
         }
-        when (val vote = profile.lastVote) {
-            is Slot.Filled -> WidgetLine(
-                vote.value.title,
-                label = stringResource(Res.string.candidat_last_vote, vote.value.date.toFrenchShort()),
-                supporting = vote.value.vote?.let { stringResource(Res.string.voir_vote_position, stringResource(it.label)) },
-            )
-            is Slot.Empty -> WidgetLine(
-                if (vote.reason == EmptyReason.NO_PARLIAMENTARY_MANDATE) stringResource(Res.string.candidat_no_parliament) else nothingOn(profile.today),
-                label = stringResource(Res.string.candidat_last_vote_label),
-            )
-        }
-        // The last vote is not in « Discours » (where « Voir tout » leads): its list is one touch away in « Votes publics ».
+        // The last vote is not in « Discours » (where « Voir tout » leads): the line itself opens the person's own votes
+        // in « Votes publics », aligned with the other lines, a chevron at its right. « Voir tout » stays the only way to « Discours ».
         if (profile.lastVote is Slot.Filled || profile.holdsParliamentaryMandate) {
             val describe = stringResource(Res.string.candidat_own_votes_description)
-            PpfTextButton(
-                onClick = { state.openOwnVotes() },
-                text = stringResource(Res.string.candidat_own_votes),
-                modifier = Modifier.testTag(CandidateTags.OWN_VOTES).semantics { contentDescription = describe },
-            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClickLabel = describe) { state.openOwnVotes() }
+                    .heightIn(min = PpfTheme.dimens.touchTarget)
+                    .testTag(CandidateTags.OWN_VOTES),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LastVoteLine(profile, Modifier.weight(1f))
+                Spacer(Modifier.width(4.dp))
+                Icon(Lucide.ChevronRight, contentDescription = null, tint = PpfTheme.palette.brand, modifier = Modifier.size(18.dp))
+            }
+        } else {
+            LastVoteLine(profile, Modifier)
         }
+    }
+}
+
+/** « Dernier vote, 12 mars 2026 », the official title and the vote; or why there is none. */
+@Composable
+private fun LastVoteLine(profile: CandidateProfile, modifier: Modifier) {
+    when (val vote = profile.lastVote) {
+        is Slot.Filled -> WidgetLine(
+            vote.value.title,
+            modifier = modifier,
+            label = stringResource(Res.string.candidat_last_vote, vote.value.date.toFrenchShort()),
+            supporting = vote.value.vote?.let { stringResource(Res.string.voir_vote_position, stringResource(it.label)) },
+        )
+        is Slot.Empty -> WidgetLine(
+            if (vote.reason == EmptyReason.NO_PARLIAMENTARY_MANDATE) stringResource(Res.string.candidat_no_parliament) else nothingOn(profile.today),
+            modifier = modifier,
+            label = stringResource(Res.string.candidat_last_vote_label),
+        )
     }
 }
 
@@ -478,7 +497,7 @@ private fun ProgrammeWidget(profile: CandidateProfile, state: CandidateSheetStat
         is Slot.Filled -> DashboardWidget(CandidateWidget.PROGRAMME, state, modifier) {
             programme.value.themes.take(CandidateProfile.DASHBOARD_THEMES).forEach { theme ->
                 WidgetLine(
-                    theme.position?.summary ?: stringResource(Res.string.candidat_theme_none, profile.today.toFrench()),
+                    theme.position?.summary ?: nothingOn(profile.today),
                     label = themeLabel(theme.theme),
                 )
             }
@@ -494,14 +513,14 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
     val board = profile.justice
     DashboardWidget(
         CandidateWidget.JUSTICE, state, modifier,
-        emptyReason = stringResource(Res.string.candidat_justice_none, profile.today.toFrench()).takeIf { board.isEmpty },
+        emptyReason = stringResource(Res.string.candidat_justice_none, profile.today.toFrenchShort()).takeIf { board.isEmpty },
     ) {
         // One line per section, the violences first, in the same order and the same words for everyone: what is
         // published in a full sentence (« 1 procédure en cours »), an empty section said empty. The four numbers in
         // full stay in the tab; « Voir tout » opens it.
         board.sections.forEach { content ->
             WidgetLine(
-                countsInWords(content.counts) ?: stringResource(Res.string.candidat_justice_section_none, profile.today.toFrench()),
+                countsInWords(content.counts) ?: nothingOn(profile.today),
                 label = stringResource(content.section.title),
                 maxLines = 3,
             )
@@ -516,7 +535,7 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
 @Composable
 private fun MoneyWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
     val money = profile.money
-    DashboardWidget(CandidateWidget.MONEY, state, modifier, emptyReason = stringResource(Res.string.candidat_money_section_none, profile.today.toFrench()).takeIf { money.isEmpty }) {
+    DashboardWidget(CandidateWidget.MONEY, state, modifier, emptyReason = nothingOn(profile.today).takeIf { money.isEmpty }) {
         // The allowance of the current mandate, as the official scale gives it (net when the scale gives it).
         val allowance = money.scale?.items?.let { items ->
             items.firstOrNull { it.kind == AllowanceKind.ALLOWANCE && it.basis == AmountBasis.NET } ?: items.firstOrNull { it.kind == AllowanceKind.ALLOWANCE }

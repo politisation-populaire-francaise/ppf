@@ -186,8 +186,10 @@ class ShellSafeAreaTest {
         settle()
         // The rubrics of the menu (D-240), folded at first: every head in the safe area, without scrolling.
         for (rubric in MenuRubric.entries) assertInSafeArea(device, bounds(rubricTag(rubric)), "rubric of the menu ${rubric.id}")
-        val disclaimer = onNodeWithText("Plateforme citoyenne indépendante, sans lien avec l’État ni le gouvernement.").getUnclippedBoundsInRoot()
-        assertDp(device.safeBottom - 12, disclaimer.bottom.value, "bottom of the disclaimer of the menu")
+        // The disclaimer ends the list of the menu, after the rubrics: in the safe area once scrolled to.
+        val disclaimer = onNodeWithText("Plateforme citoyenne indépendante, sans lien avec l’État ni le gouvernement.").performScrollTo().getUnclippedBoundsInRoot()
+        assertInSafeArea(device, disclaimer, "disclaimer of the menu")
+        assertTrue(disclaimer.top.value >= bounds(rubricTag(MenuRubric.entries.last())).bottom.value - 0.6f, "the disclaimer comes after the last rubric ($disclaimer)")
         // The sheet of the menu itself covers the whole height, status bar included.
         assertBarBackground(device, 40, 2, "menu under the status bar")
         assertBarBackground(device, 40, device.height - 2, "menu under the navigation bar")
@@ -196,6 +198,21 @@ class ShellSafeAreaTest {
             showMenuEntry(space)
             assertInSafeArea(device, bounds(ShellTags.navItem(space)), "entry of the menu ${space.id}")
         }
+    }
+
+    @Test
+    fun phoneMenuFadesAtItsBottomWhileSomethingIsLeftBelow() = onDevice(FakeDevice.galaxy384) {
+        val device = FakeDevice.galaxy384
+        onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
+        settle()
+        // « Élections » unfolded: its nine lines push the last rubrics under the fold, and the fade says the menu goes on.
+        showMenuEntry(Space.ELECTIONS)
+        onNodeWithTag(ShellTags.MENU_FADE).assertExists()
+        // At the end of the list, after the disclaimer, nothing is left below: the fade is gone, the last rubric in view.
+        onNodeWithTag(ShellTags.MENU_LIST).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
+        settle()
+        onNodeWithTag(ShellTags.MENU_FADE).assertDoesNotExist()
+        assertInSafeArea(device, bounds(rubricTag(MenuRubric.entries.last())), "last rubric of the menu, scrolled to the end")
     }
 
     @Test
@@ -309,14 +326,17 @@ class ShellSafeAreaTest {
                 val entry = bounds(tag)
                 assertTrue(entry.left.value >= device.safeLeft - 0.6f, "${device.name}, entry $tag: under the camera hole ($entry)")
             }
-            // In a low window the entries scroll: the last one, scrolled to, is above the disclaimer.
+            // In a low window the entries scroll, the disclaimer last: scrolled to the end, the last entry and the
+            // disclaimer under it are in the safe area, and nothing is left below, so the fade is gone.
             val last = entries.last()
-            onNodeWithTag(last).performScrollTo()
-            waitForIdle()
+            onNodeWithTag(ShellTags.MENU_LIST).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
+            settle()
             assertInSafeArea(device, bounds(last), "last entry of the side bar, scrolled to")
             val disclaimer = onNodeWithText("Plateforme citoyenne indépendante, sans lien avec l’État ni le gouvernement.").getUnclippedBoundsInRoot()
-            assertDp(device.safeBottom - 12, disclaimer.bottom.value, "${device.name}, bottom of the disclaimer")
+            assertInSafeArea(device, disclaimer, "disclaimer of the side bar")
+            assertTrue(disclaimer.top.value >= bounds(last).bottom.value - 0.6f, "${device.name}: the disclaimer comes after the last entry ($disclaimer)")
             assertTrue(disclaimer.left.value >= device.safeLeft + 24 - 0.6f, "${device.name}: the disclaimer is under the camera hole ($disclaimer)")
+            onNodeWithTag(ShellTags.MENU_FADE).assertDoesNotExist()
 
             val content = bounds(ShellTags.CONTENT)
             assertDp(281, content.left.value, "${device.name}, left of the screen")

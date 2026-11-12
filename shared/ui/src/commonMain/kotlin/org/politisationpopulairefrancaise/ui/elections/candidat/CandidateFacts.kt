@@ -72,17 +72,18 @@ internal fun NeutralQuote(label: String, quote: String, modifier: Modifier = Mod
 /**
  * The status of a fact and what is proper to its kind, each on its line, in words. A procedure still under way
  * carries the presumption of innocence on the element itself, always in sight (contract, sections 1 and 10.6): on the
- * cards of the judicial cases and on the points of the timeline alike.
+ * cards of the judicial cases and on the points of the timeline alike. [showVote] is false where the vote is already
+ * shown beside the words (« Ce qui a été voté »).
  */
 @Composable
-internal fun FactStatusWords(fact: Fact, modifier: Modifier = Modifier) {
+internal fun FactStatusWords(fact: Fact, modifier: Modifier = Modifier, showVote: Boolean = true) {
     val palette = PpfTheme.palette
     val lines = buildList {
         add(stringResource(Res.string.candidat_fact_status, stringResource(fact.status.label)))
         fact.procedure?.let { add(stringResource(Res.string.candidat_procedure_stage, stringResource(it.label))) }
         if (fact.kind == FactKind.CASE && fact.procedure?.presumedInnocent == true) add(stringResource(Res.string.candidat_presumption_short))
         fact.promise?.let { add(stringResource(Res.string.candidat_promise_status, stringResource(it.label))) }
-        if (fact.kind == FactKind.VOTE || fact.kind == FactKind.STATEMENT_VS_VOTE) {
+        if (showVote && (fact.kind == FactKind.VOTE || fact.kind == FactKind.STATEMENT_VS_VOTE)) {
             fact.vote?.let { add(stringResource(Res.string.voir_vote_position, stringResource(it.label))) }
         }
     }

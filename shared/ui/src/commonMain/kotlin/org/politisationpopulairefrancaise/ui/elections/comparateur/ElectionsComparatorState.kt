@@ -82,6 +82,9 @@ class ElectionsComparatorState {
 
     var expanded: Set<CriterionFamily> by mutableStateOf(emptySet())
 
+    /** The one domain of the programme whose themes are unfolded on « Quoi ? »; null: the domains alone. */
+    var expandedDomain: ProgrammeDomain? by mutableStateOf(null)
+
     /** The criteria whose precisions are unfolded. */
     var expandedCriteria: Set<String> by mutableStateOf(emptySet())
 

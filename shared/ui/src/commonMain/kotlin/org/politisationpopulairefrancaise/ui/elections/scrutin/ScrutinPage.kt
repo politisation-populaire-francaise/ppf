@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -60,8 +62,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
 import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
+import org.politisationpopulairefrancaise.core.decider.DeadlineKind
 import org.politisationpopulairefrancaise.core.decider.ElectionCalendar
-import org.politisationpopulairefrancaise.core.decider.ElectionStatus
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
 import org.politisationpopulairefrancaise.core.elections.scrutins.Candidacy
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyStatus
@@ -207,9 +209,10 @@ private val ElectionKind.candidatesTitle: StringResource get() = when {
     else -> Res.string.elections_scrutin_candidates
 }
 
-/** Where the candidates come from, said while they are not known: one national list, or one per territory. */
+/** Where the candidates come from, said while they are not known: national candidates or lists, or one set per territory. */
 private val ElectionKind.unknownDetail: StringResource get() = when (this) {
-    ElectionKind.PRESIDENTIELLE, ElectionKind.EUROPEENNES, ElectionKind.REFERENDUMS -> Res.string.elections_scrutin_unknown_detail
+    ElectionKind.PRESIDENTIELLE, ElectionKind.REFERENDUMS -> Res.string.elections_scrutin_unknown_detail
+    ElectionKind.EUROPEENNES -> Res.string.elections_scrutin_unknown_detail_lists
     ElectionKind.LEGISLATIVES -> Res.string.elections_scrutin_unknown_legislatives
     ElectionKind.DEPARTEMENTALES -> Res.string.elections_scrutin_unknown_departementales
     ElectionKind.REGIONALES -> Res.string.elections_scrutin_unknown_regionales
@@ -243,7 +246,8 @@ internal fun ScrutinPageContent(
         // The scrolling box takes the whole window; the content in it is centred and 1200 dp wide at most.
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 1200.dp).fillMaxWidth().padding(padding)) {
-                PageHeader(scrutin?.title ?: stringResource(kind.fallbackTitle), scrutin?.article?.summary)
+                // No summary under the title: « L'essentiel », just below, already says it.
+                PageHeader(scrutin?.title ?: stringResource(kind.fallbackTitle), null)
                 when {
                     contents == null -> {
                         Spacer(Modifier.height(16.dp))
@@ -262,8 +266,9 @@ internal fun ScrutinPageContent(
                         }
                         val nameOf: (ContentAddress) -> String? = { contents.voir.person(it)?.name }
                         val remindersOffered = reminders != null && calendar != null && calendar.isUpcoming(today)
-                        // A block that would only send back to « L'essentiel » is not shown (three blocks at most, each with one idea).
-                        val showDates = calendar != null || scrutin.officialList != null || scrutin.status == VoteStatus.NOT_SET
+                        // A block that would only send back to « L'essentiel » is not shown (three blocks at most, each with one
+                        // idea): no « Dates clés » card that would only say that no date is set, as the badge already does.
+                        val showDates = calendar != null || scrutin.officialList != null
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(if (scrutin.article.origin == ContentOrigin.AI_ASSISTED) Res.string.elections_scrutin_origin_ai else Res.string.elections_scrutin_origin_human),
@@ -278,9 +283,10 @@ internal fun ScrutinPageContent(
                                     if (showDates) DatesBlock(scrutin, calendar, reminders, today)
                                 }
                                 CandidatesBlock(
-                                    kind, scrutin, candidates, results, proclaimed, calendar, remindersOffered, today, nowSeconds, compact = false,
+                                    kind, scrutin, candidates, results, proclaimed, calendar, remindersOffered, today, nowSeconds,
                                     nameOf = nameOf, photoOf = photoOf, onOpenCandidate = onOpenCandidate, onOpenParty = onOpenParty, onCompare = onCompare,
-                                    modifier = Modifier.weight(1.3f),
+                                    // Its title on the line of « L'essentiel », whose card has its border and inner margin.
+                                    modifier = Modifier.weight(1.3f).padding(top = PpfTheme.dimens.cardPadding + 1.dp),
                                 )
                             }
                         } else {
@@ -290,7 +296,6 @@ internal fun ScrutinPageContent(
                                 Spacer(Modifier.height(8.dp))
                                 CandidatesBlock(
                                     kind, scrutin, candidates, results, proclaimed, calendar, remindersOffered, today, nowSeconds,
-                                    compact = width == WindowWidthClass.COMPACT,
                                     nameOf = nameOf, photoOf = photoOf, onOpenCandidate = onOpenCandidate, onOpenParty = onOpenParty, onCompare = onCompare,
                                 )
                             }
@@ -372,7 +377,6 @@ private fun FactLine(label: String, value: String, modifier: Modifier = Modifier
 /** One line, then the detail, then the sources: three levels, each one touch away from the previous. */
 @Composable
 private fun EssentialBlock(scrutin: Scrutin, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
     var expanded by rememberSaveable(scrutin.kind) { mutableStateOf(false) }
     var sourcesShown by rememberSaveable(scrutin.kind) { mutableStateOf(false) }
     InfoCard(modifier.fillMaxWidth().testTag(ScrutinPageTags.ESSENTIAL)) {
@@ -384,7 +388,6 @@ private fun EssentialBlock(scrutin: Scrutin, modifier: Modifier = Modifier) {
         scrutin.nextVote?.let { next ->
             FactLine(stringResource(Res.string.elections_scrutin_next), next.label) { StatusBadge(scrutin.status) }
         }
-        scrutin.lastVote?.let { FactLine(stringResource(Res.string.elections_scrutin_last), it.label) }
         FoldHeader(
             label = stringResource(Res.string.elections_scrutin_more),
             expanded = expanded,
@@ -395,6 +398,11 @@ private fun EssentialBlock(scrutin: Scrutin, modifier: Modifier = Modifier) {
             // A reading width: about 70 characters a line on a computer.
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().testTag(ScrutinPageTags.DETAIL)) {
                 Spacer(Modifier.height(4.dp))
+                // The last vote, first of the detail: it counts most where no vote is announced (the referendums).
+                scrutin.lastVote?.let {
+                    FactLine(stringResource(Res.string.elections_scrutin_last), it.label)
+                    Spacer(Modifier.height(4.dp))
+                }
                 MarkdownText(scrutin.body)
                 if (scrutin.sources.isNotEmpty()) {
                     FoldHeader(
@@ -404,11 +412,9 @@ private fun EssentialBlock(scrutin: Scrutin, modifier: Modifier = Modifier) {
                         modifier = Modifier.testTag(ScrutinPageTags.SOURCES_TOGGLE),
                     )
                     AnimatedVisibility(sourcesShown) {
+                        // No rule between the lines, as in the rest of the card.
                         Column(Modifier.fillMaxWidth()) {
-                            scrutin.sources.forEachIndexed { index, source ->
-                                if (index > 0) HorizontalDivider(color = palette.border)
-                                SourceLine(source)
-                            }
+                            scrutin.sources.forEach { source -> SourceLine(source) }
                         }
                     }
                 }
@@ -434,31 +440,34 @@ private fun StatusBadge(status: VoteStatus) {
 
 @Composable
 private fun DatesBlock(scrutin: Scrutin, calendar: ElectionCalendar?, reminders: DeciderRemindersState?, today: CivilDate, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
     InfoCard(modifier.fillMaxWidth().testTag(ScrutinPageTags.DATES)) {
         BlockTitle(stringResource(Res.string.elections_scrutin_dates))
         if (calendar == null) {
             scrutin.officialList?.let { OfficialListLine(it.date, today) }
-            if (scrutin.status == VoteStatus.NOT_SET) {
-                Text(stringResource(Res.string.elections_scrutin_dates_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
         } else {
             // The dates of the electoral calendar of « Décider » (DE-28), reused as they are: the dates to come first,
-            // the nearest marked as the next step, then the past ones, folded.
+            // the nearest marked as the next step, then the past ones, folded. Their status is the badge of
+            // « L'essentiel », never said a second time here. No rule between the lines, as in « L'essentiel ».
             val lines = buildList<Pair<CivilDate, DateLine>> {
-                calendar.deadlines.forEach { deadline -> add(deadline.date to DateLine.Deadline(deadline.kind.label)) }
+                // The two deadlines of registration (online, at the town hall) on one line, for display only: the
+                // calendar and the keys of its reminders keep them apart.
+                val online = calendar.deadline(DeadlineKind.REGISTRATION_ONLINE)
+                val townHall = calendar.deadline(DeadlineKind.REGISTRATION_TOWN_HALL)
+                val registration = if (online != null && townHall != null) DateLine.Registration(online.date, townHall.date) else null
+                if (registration != null) add(registration.sortDate(today) to registration)
+                calendar.deadlines.forEach { deadline ->
+                    val grouped = registration != null &&
+                        (deadline.kind == DeadlineKind.REGISTRATION_ONLINE || deadline.kind == DeadlineKind.REGISTRATION_TOWN_HALL)
+                    if (!grouped) add(deadline.date to DateLine.Deadline(deadline.kind.label))
+                }
                 scrutin.officialList?.let { add(it.date to DateLine.OfficialList) }
                 calendar.rounds.forEach { round -> add(round.day to DateLine.Round(round.number, round.firstDay.takeIf { it != round.day })) }
             }.sortedBy { it.first }
             val ahead = lines.filter { it.first >= today }
             val past = lines.filter { it.first < today }
-            ahead.forEachIndexed { index, (date, line) ->
-                if (index > 0) HorizontalDivider(color = palette.border)
-                DateRow(date, line, next = index == 0)
-            }
+            ahead.forEachIndexed { index, (date, line) -> DateRow(date, line, next = index == 0, today = today) }
             if (past.isNotEmpty()) {
                 var pastShown by rememberSaveable(scrutin.kind) { mutableStateOf(false) }
-                if (ahead.isNotEmpty()) HorizontalDivider(color = palette.border)
                 FoldHeader(
                     label = stringResource(Res.string.elections_scrutin_dates_past, past.size),
                     expanded = pastShown,
@@ -467,19 +476,10 @@ private fun DatesBlock(scrutin: Scrutin, calendar: ElectionCalendar?, reminders:
                 )
                 AnimatedVisibility(pastShown) {
                     Column(Modifier.fillMaxWidth()) {
-                        past.forEachIndexed { index, (date, line) ->
-                            if (index > 0) HorizontalDivider(color = palette.border)
-                            DateRow(date, line, next = false)
-                        }
+                        past.forEach { (date, line) -> DateRow(date, line, next = false, today = today) }
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(if (calendar.status == ElectionStatus.CONVENED) Res.string.elections_scrutin_dates_convened else Res.string.elections_scrutin_dates_announced),
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkMuted,
-            )
             if (reminders != null && calendar.isUpcoming(today)) {
                 Spacer(Modifier.height(12.dp))
                 DateReminders(calendar, reminders)
@@ -492,18 +492,30 @@ private sealed interface DateLine {
     data class Deadline(val label: StringResource) : DateLine
     data object OfficialList : DateLine
     data class Round(val number: Int, val overseasDay: CivilDate?) : DateLine
+
+    /** The registration on the electoral lists, online and at the town hall, said on one line. */
+    data class Registration(val online: CivilDate, val townHall: CivilDate) : DateLine {
+        /** Placed at the nearest of its days still to come on [today]; among the past dates once both are passed. */
+        fun sortDate(today: CivilDate): CivilDate =
+            listOf(online, townHall).filter { it >= today }.minOrNull() ?: maxOf(online, townHall)
+    }
 }
 
 /** One date of the calendar: what it is, the day, the overseas day of a round, and « Prochaine étape » for the nearest. */
 @Composable
-private fun DateRow(date: CivilDate, line: DateLine, next: Boolean) {
+private fun DateRow(date: CivilDate, line: DateLine, next: Boolean, today: CivilDate) {
     val palette = PpfTheme.palette
     val label = when (line) {
         is DateLine.Deadline -> stringResource(line.label)
         DateLine.OfficialList -> stringResource(Res.string.elections_scrutin_official_list)
         is DateLine.Round -> roundLabel(line.number)
+        is DateLine.Registration -> stringResource(Res.string.elections_scrutin_registration)
     }
-    val value = if (line == DateLine.OfficialList) stringResource(Res.string.elections_scrutin_official_list_date, date.toFrench()) else date.toFrench()
+    val value = when (line) {
+        DateLine.OfficialList -> stringResource(Res.string.elections_scrutin_official_list_date, date.toFrench())
+        is DateLine.Registration -> registrationValue(line, today)
+        else -> date.toFrench()
+    }
     val overseas = (line as? DateLine.Round)?.overseasDay
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
@@ -515,6 +527,25 @@ private fun DateRow(date: CivilDate, line: DateLine, next: Boolean) {
             Spacer(Modifier.height(4.dp))
             PpfBadge(stringResource(Res.string.elections_scrutin_dates_next), BadgeStyle.BRAND, Modifier.testTag(ScrutinPageTags.NEXT_STEP))
         }
+    }
+}
+
+/**
+ * The day of the registration: « 12 mars 2027, en ligne ou en mairie » when both are the same, else « En ligne : … ·
+ * En mairie : … », the nearest first, with « (passé) » on the one already passed while the other is still open.
+ */
+@Composable
+private fun registrationValue(line: DateLine.Registration, today: CivilDate): String {
+    if (line.online == line.townHall) return stringResource(Res.string.elections_scrutin_registration_same, line.online.toFrench())
+    val oneOpen = (line.online < today) != (line.townHall < today)
+    val online = stringResource(Res.string.elections_scrutin_registration_online, line.online.toFrench())
+        .let { if (oneOpen) dated(it, line.online, today) else it }
+    val townHall = stringResource(Res.string.elections_scrutin_registration_town_hall, line.townHall.toFrench())
+        .let { if (oneOpen) dated(it, line.townHall, today) else it }
+    return if (line.online <= line.townHall) {
+        stringResource(Res.string.elections_scrutin_registration_both, online, townHall)
+    } else {
+        stringResource(Res.string.elections_scrutin_registration_both, townHall, online)
     }
 }
 
@@ -591,7 +622,6 @@ private fun CandidatesBlock(
     remindersOffered: Boolean,
     today: CivilDate,
     nowSeconds: Long,
-    compact: Boolean,
     nameOf: (ContentAddress) -> String?,
     photoOf: (ContentAddress) -> ImageBitmap?,
     onOpenCandidate: (ContentAddress) -> Unit,
@@ -611,22 +641,16 @@ private fun CandidatesBlock(
                     Text(stringResource(if (kind.isListBallot) Res.string.elections_scrutin_unknown_lists else Res.string.elections_scrutin_unknown), style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(kind.unknownDetail), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                    val list = scrutin.officialList
-                    if (list != null) {
+                    // The date of the official list once it is known; nothing while it is not (the line above says it).
+                    scrutin.officialList?.let { list ->
+                        Spacer(Modifier.height(8.dp))
                         OfficialListLine(list.date, today)
-                    } else {
-                        FactLine(stringResource(Res.string.elections_scrutin_official_list), stringResource(Res.string.elections_scrutin_official_list_unknown))
                     }
                 }
                 // One way to be reminded on the screen: the reminders of « Dates clés », never a second button here.
-                val reminderLine = when {
-                    remindersOffered -> Res.string.elections_scrutin_reminders_in_dates
-                    calendar == null && kind != ElectionKind.REFERENDUMS -> Res.string.elections_scrutin_reminders_later
-                    else -> null
-                }
-                if (reminderLine != null) {
+                if (remindersOffered) {
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(reminderLine), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                    Text(stringResource(Res.string.elections_scrutin_reminders_in_dates), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
                 }
             }
             if (candidates != null) WithdrawnCandidacies(candidates.withdrawn)
@@ -658,12 +682,13 @@ private fun CandidatesBlock(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            // The one main action of the screen, before the grid: as wide as the screen on a phone only.
+            // The one main action of the screen, before the grid: as wide as its text and aligned to the left on every
+            // screen, so that it does not weigh more than the rest of the page (its touch target stays 48 dp).
             if (candidates.all.size >= 2) {
                 PpfPrimaryButton(
                     onClick = { onCompare(candidates.electionId) },
                     text = stringResource(Res.string.elections_scrutin_compare),
-                    modifier = (if (compact) Modifier.fillMaxWidth() else Modifier).testTag(ScrutinPageTags.COMPARE),
+                    modifier = Modifier.testTag(ScrutinPageTags.COMPARE),
                 )
             } else {
                 Text(stringResource(Res.string.elections_scrutin_compare_need_two), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.testTag(ScrutinPageTags.NEED_TWO))
@@ -767,7 +792,8 @@ private fun CandidateGrid(
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val minCard = 140.dp * fontScale.coerceAtLeast(1f)
+        // 160 dp: two cards on a phone (up to about 118 % of text), three on a computer, four on a tablet.
+        val minCard = 160.dp * fontScale.coerceAtLeast(1f)
         val columns = (maxWidth / minCard).toInt().coerceIn(1, 4)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             candidates.chunked(columns).forEach { line ->
@@ -787,6 +813,7 @@ private fun CandidateGrid(
  * for all), the name, the party as a link to its sheet, and the candidacy with its day. Nothing else: no figure, no
  * mark, no colour. The whole card opens the sheet; the party is its own target of 48 dp.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CandidateCard(candidate: ScrutinCandidate, image: ImageBitmap?, onOpen: () -> Unit, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
@@ -802,12 +829,15 @@ private fun CandidateCard(candidate: ScrutinCandidate, image: ImageBitmap?, onOp
             .testTag(ScrutinPageTags.candidate(candidate.sheet.identifier)),
         contentPadding = PaddingValues(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // The [EXEMPLE] badge goes under the portrait when the card is too narrow: never cut, whatever the width and
+        // the size of the text.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Portrait(image = image, name = name, size = 44.dp)
-            if (candidate.isExample) {
-                Spacer(Modifier.size(8.dp))
-                ExampleBadge()
-            }
+            if (candidate.isExample) ExampleBadge()
         }
         Spacer(Modifier.height(8.dp))
         Text(name, style = MaterialTheme.typography.titleSmall)
@@ -849,9 +879,10 @@ private fun ScrutinPartyLink(name: String, sheet: ContentAddress, onOpenParty: (
 }
 
 /**
- * The short line of a card: « Déclarée le 1er octobre 2026 » (or « en juin 2026 », « en 2026 », exactly as precise as
- * the source), « Connue depuis le … » when the day of the declaration was not found, « Officielle depuis le … »,
- * « Retirée le … ». The months in words: an abbreviation reads badly aloud.
+ * The short line of a card, which names the candidacy (« déclarée » alone would not say what): « Candidature du
+ * 1er octobre 2026 » (or « Candidature en juin 2026 », « en 2026 », exactly as precise as the source), « Candidature
+ * connue depuis le … » when the day of the declaration was not found, « Sur la liste officielle depuis le … »,
+ * « Candidature retirée le … ». The months in words: an abbreviation reads badly aloud.
  */
 @Composable
 private fun candidacyLine(candidacy: Candidacy): String = when (candidacy.status) {
@@ -896,7 +927,7 @@ private fun DeclarationSources(candidates: List<ScrutinCandidate>) {
 }
 
 /**
- * One declaration, aligned to the left: the name, then « Déclarée le …, source : … » (with « date de la déclaration
+ * One declaration, aligned to the left: the name, then « Candidature du …, source : … » (with « date de la déclaration
  * non trouvée » when only the first source is dated), and the globe that says the page is outside PPF. The warning
  * before leaving PPF is kept ([rememberOpenUrl]).
  */

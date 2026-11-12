@@ -13,6 +13,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -107,6 +108,8 @@ class CandidateScreenshotTest {
     @Test
     fun theSheetOpensAndEveryTabComposes() = withSheet(360, 760, dark = false) {
         CandidateWidget.dashboard.forEach { widget -> assertTrue(exists(CandidateTags.widget(widget.id)), "widget ${widget.id}") }
+        // The candidacy declared in public (D-251), dated with who reported it: read from the bundled contents of the rubric.
+        assertTrue(onAllNodesWithText("Candidature déclarée le", substring = true).fetchSemanticsNodes().isNotEmpty(), "the declared candidacy and its source")
 
         // « Programme »: « Transparence et engagements » first, then one card per theme (items of the list, reached by scrolling).
         openTab(CandidateTab.PROGRAMME)
@@ -150,6 +153,10 @@ class CandidateScreenshotTest {
         settle()
         assertTrue(exists(CandidateTags.entry("fait-affaire-alex-relaxe")))
         assertTrue(!exists(CandidateTags.entry("fait-vote-alex-revalorisation")), "only the family asked for")
+        // The filters with many values are menus of one line, never screens of chips.
+        onNodeWithTag(CandidateTags.FILTERS).performScrollTo().performClick()
+        settle()
+        assertTrue(exists(CandidateTags.choiceMenu("assemblee")) && exists(CandidateTags.choiceMenu("theme")), "a menu for the assemblies and the themes")
 
         // « Voir tout » of « Justice et probité » leads to its tab, and the way back returns to the dashboard instead of
         // leaving the sheet; « Popularité » opens its page of detail and comes back.

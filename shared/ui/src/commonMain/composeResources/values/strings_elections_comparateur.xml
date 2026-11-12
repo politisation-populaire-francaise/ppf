@@ -15,10 +15,8 @@
     <string name="elections_cmp_missing_next">Comparer les candidats du prochain scrutin</string>
 
     <string name="elections_cmp_step">Étape %1$d sur 3</string>
-    <string name="elections_cmp_step_named">Étape %1$d sur 3 · %2$s</string>
-    <string name="elections_cmp_step_who">Qui ?</string>
-    <string name="elections_cmp_step_what">Quoi ?</string>
-    <string name="elections_cmp_step_result">Résultat</string>
+    <string name="elections_cmp_who_title">Qui voulez-vous comparer ?</string>
+    <string name="elections_cmp_result_title">Votre comparaison</string>
     <string name="elections_cmp_tab_candidates">Candidats (%1$d)</string>
     <string name="elections_cmp_tab_criteria">Critères (%1$d)</string>
     <string name="elections_cmp_to_criteria">Choisir les critères</string>
@@ -36,14 +34,31 @@
     </plurals>
     <string name="elections_cmp_no_match">Aucun candidat ne porte ce nom.</string>
     <string name="elections_cmp_no_party">Sans parti indiqué</string>
+    <string name="elections_cmp_portraits_none">Pas encore de photo libre de droits : la même silhouette pour tous.</string>
     <string name="elections_cmp_continue">Continuer (%1$d)</string>
     <string name="elections_cmp_continue_hint">Cochez au moins deux candidats.</string>
     <string name="elections_cmp_resume">Reprendre ma comparaison</string>
 
     <string name="elections_cmp_what_title">Que voulez-vous comparer ?</string>
-    <string name="elections_cmp_what_hint">Cochez une famille pour tous ses critères, ou dépliez-la pour choisir ; les précisions se cochent à part.</string>
+    <string name="elections_cmp_what_hint">Cochez une famille entière, ou ouvrez-la pour choisir.</string>
     <string name="elections_cmp_expand">Préciser : %1$s</string>
     <string name="elections_cmp_collapse">Replier : %1$s</string>
+    <plurals name="elections_cmp_count_themes">
+        <item quantity="one">%1$d thème</item>
+        <item quantity="other">%1$d thèmes</item>
+    </plurals>
+    <plurals name="elections_cmp_count_criteria">
+        <item quantity="one">%1$d critère</item>
+        <item quantity="other">%1$d critères</item>
+    </plurals>
+    <plurals name="elections_cmp_count_checked">
+        <item quantity="one">%1$d sur %2$d coché</item>
+        <item quantity="other">%1$d sur %2$d cochés</item>
+    </plurals>
+    <string name="elections_cmp_precise">Préciser (%1$d)</string>
+    <string name="elections_cmp_precise_checked">Préciser (%1$d sur %2$d)</string>
+    <string name="elections_cmp_precise_hide">Replier</string>
+    <string name="elections_cmp_precise_label">Préciser : %1$s. Ces précisions se cochent une à une, jamais avec la famille.</string>
     <string name="elections_cmp_criteria_search">Chercher un critère</string>
     <string name="elections_cmp_criteria_none">Aucun critère ne correspond.</string>
     <string name="elections_cmp_criterion_in_family">%1$s : %2$s</string>
@@ -55,9 +70,8 @@
     <string name="elections_cmp_period_all">Tout</string>
     <string name="elections_cmp_compare">Comparer</string>
     <string name="elections_cmp_compare_hint">Cochez au moins un critère.</string>
-    <string name="elections_cmp_modify_label">Modifier :</string>
-    <string name="elections_cmp_modify_candidates_short">Candidats</string>
-    <string name="elections_cmp_modify_criteria_short">Critères</string>
+    <string name="elections_cmp_modify_candidates_short">Modifier les candidats</string>
+    <string name="elections_cmp_modify_criteria_short">Modifier les critères</string>
     <plurals name="elections_cmp_candidates">
         <item quantity="one">%1$d candidat</item>
         <item quantity="other">%1$d candidats</item>
@@ -77,6 +91,8 @@
     <string name="elections_cmp_face_left">Changer le candidat de gauche, actuellement %1$s</string>
     <string name="elections_cmp_face_right">Changer le candidat de droite, actuellement %1$s</string>
     <string name="elections_cmp_families_all">Toutes les familles cochées</string>
+    <string name="elections_cmp_rubrics_all">Toutes les rubriques du programme</string>
+    <string name="elections_cmp_published_on">Informations publiées au %1$s</string>
     <string name="elections_cmp_next_family">Famille suivante : %1$s</string>
     <string name="elections_cmp_columns_shown">Candidats %1$d à %2$d sur %3$d</string>
     <string name="elections_cmp_columns_previous">Candidats précédents</string>
@@ -168,7 +184,9 @@
     <string name="elections_cmp_note_party">Ce que la fiche du parti dit du parti, pas de la personne.</string>
     <string name="elections_cmp_note_popularity">Les sondages publiés, un par un, avec leurs mentions. Masqués la veille et le jour du vote.</string>
 
-    <string name="elections_cmp_empty_nothing">Rien de publié au %1$s</string>
+    <string name="elections_cmp_empty_nothing">Rien de publié</string>
+    <string name="elections_cmp_empty_nothing_all">Rien de publié pour ces candidats</string>
+    <string name="elections_cmp_for_all">Pour tous : %1$s</string>
     <string name="elections_cmp_empty_no_mandate">Pas de mandat parlementaire en cours</string>
     <string name="elections_cmp_empty_no_party">Aucun parti indiqué sur sa fiche</string>
     <string name="elections_cmp_empty_no_party_history">Aucun parti relié à cette candidature dans l’historique des scrutins</string>
@@ -178,7 +196,7 @@
     <string name="elections_cmp_empty_not_sent">La Constitution ne lui a pas été envoyée</string>
     <string name="elections_cmp_empty_no_chamber">Pas de mandat dans cette assemblée</string>
     <string name="elections_cmp_empty_not_in_data">Les données officielles de cette assemblée ne le donnent pas</string>
-    <string name="elections_cmp_empty_no_poll">Aucun sondage publié ne le ou la mentionne au %1$s</string>
+    <string name="elections_cmp_empty_no_poll">Aucun sondage publié ne le ou la mentionne</string>
     <string name="elections_cmp_empty_masked">Masqué la veille et le jour du vote</string>
     <string name="elections_cmp_reading">Lecture des scrutins en cours…</string>
 
@@ -193,7 +211,8 @@
         <item quantity="one">et %1$d autre scrutin</item>
         <item quantity="other">et %1$d autres scrutins</item>
     </plurals>
-    <string name="elections_cmp_see_more">Voir la suite</string>
+    <string name="elections_cmp_see_more">Voir la suite ›</string>
+    <string name="elections_cmp_detail_link">Détail ›</string>
     <string name="elections_cmp_share">%1$s % des suffrages exprimés</string>
     <string name="elections_cmp_votes_cast">%1$s voix</string>
     <string name="elections_cmp_round">%1$s, tour %2$d</string>

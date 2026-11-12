@@ -133,7 +133,7 @@ enum class CandidacyStatus { DECLARED, OFFICIAL, WITHDRAWN }
 /**
  * The candidacy the sheet shows: its status with the date of the step that gives it and, when the candidacy comes
  * from the candidacies of the ballots lot, who reported that step ([source]) and the page ([url]). Without them the
- * candidacy comes from the sheet of a comparator (the earlier rule: the day the person asked to be listed).
+ * candidacy comes from the sheet of a comparator, which gives no day for a declaration (D-251: no request any more).
  */
 data class Candidacy(
     val election: Election,
@@ -328,7 +328,9 @@ class CandidateProfile(
             return if (official != null) {
                 Candidacy(sheet.election, CandidacyStatus.OFFICIAL, official.date)
             } else {
-                Candidacy(sheet.election, CandidacyStatus.DECLARED, sheet.requestOf(candidate)?.requestedOn)
+                // Since D-251 a candidate is listed for a public declaration, never for a request: without a published
+                // candidacy (the ballots lot), the sheet does not know the day of the declaration and says so.
+                Candidacy(sheet.election, CandidacyStatus.DECLARED, null)
             }
         }
 

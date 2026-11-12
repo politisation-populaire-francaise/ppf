@@ -3,8 +3,11 @@ package org.politisationpopulairefrancaise.ui.elections.candidat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +57,7 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
  * became of them), the acquittals, dismissals and cases closed. Being put first is a matter of place: no red, no mark
  * of alert, the stages and statuses in full words.
  */
-internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: CandidateSheetState) {
+internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: CandidateSheetState, wide: Boolean) {
     item(key = "justice-intro") { JusticeIntro(state) }
     // Nothing published in any domain: one card that names the four domains in their order, not four empty sections.
     if (profile.justice.isEmpty) {
@@ -66,11 +70,9 @@ internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: Candidat
     }
     profile.justice.sections.forEach { content ->
         val section = content.section
-        item(key = "justice-head-${section.id}") { SectionHead(section, content.counts) }
-        if (content.counts.isEmpty) {
-            item(key = "justice-empty-${section.id}") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_justice_section_none, profile.today.toFrench())) } }
-            return@forEach
-        }
+        // Its four numbers, zeros included, say an empty section empty: no other card under them.
+        item(key = "justice-head-${section.id}") { SectionHead(section, content.counts, wide) }
+        if (content.counts.isEmpty) return@forEach
         group(section, "definitives", Res.string.candidat_justice_final, content.finalConvictions, state)
         group(section, "en-cours", Res.string.candidat_justice_ongoing, content.ongoing, state)
         if (content.accusations.isNotEmpty()) {
@@ -125,17 +127,45 @@ private fun LazyListScope.group(section: JusticeSection, id: String, title: Stri
     items(count = cases.size, key = { "justice-${cases[it].fact.address.identifier}" }) { index -> CaseCard(cases[index], state) }
 }
 
-/** The heading of a section: its pictogram, its words, and its four numbers in one sentence. */
+/**
+ * The head of a section, in a card: its pictogram, its words, then its four numbers as small tiles, in the same order
+ * for everyone, zeros included: two by two on a phone, four side by side on a wider screen. Never added into a total.
+ */
 @Composable
-private fun SectionHead(section: JusticeSection, counts: JusticeCount) {
+private fun SectionHead(section: JusticeSection, counts: JusticeCount, wide: Boolean) {
     val palette = PpfTheme.palette
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag(CandidateTags.section(section.id))) {
+    InfoCard(Modifier.fillMaxWidth().padding(top = 8.dp).testTag(CandidateTags.section(section.id))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(section.icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(section.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            Text(stringResource(section.title), style = MaterialTheme.typography.titleMedium, color = palette.ink, modifier = Modifier.semantics { heading() })
         }
-        Text(countsLine(counts), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 2.dp))
+        Spacer(Modifier.height(10.dp))
+        val tiles = listOf(
+            Triple(counts.finalConvictions, Res.string.candidat_justice_final, Res.plurals.candidat_justice_final_count),
+            Triple(counts.ongoingProcedures, Res.string.candidat_justice_ongoing, Res.plurals.candidat_justice_ongoing_count),
+            Triple(counts.publicAccusations, Res.string.candidat_justice_accusations, Res.plurals.candidat_justice_accusations_count),
+            Triple(counts.endedWithoutConviction, Res.string.candidat_justice_ended_short, Res.plurals.candidat_justice_ended_count),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            tiles.chunked(if (wide) 4 else 2).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (count, label, spoken) ->
+                        CountTile(count, stringResource(label), pluralStringResource(spoken, count, count), Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One number of a section: the figure, then its short label; read in one go (« 0 condamnation définitive »). */
+@Composable
+private fun CountTile(count: Int, label: String, spoken: String, modifier: Modifier) {
+    val palette = PpfTheme.palette
+    Inset(modifier.clearAndSetSemantics { contentDescription = spoken }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(count.toString(), style = MaterialTheme.typography.titleMedium, color = palette.ink)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = palette.inkMuted)
     }
 }
 
@@ -143,11 +173,6 @@ private fun SectionHead(section: JusticeSection, counts: JusticeCount) {
 private fun GroupHead(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(top = 4.dp).semantics { heading() })
 }
-
-/** The four numbers of a section, in the same words for everyone. */
-@Composable
-internal fun countsLine(counts: JusticeCount): String =
-    stringResource(Res.string.candidat_justice_counts, counts.finalConvictions, counts.ongoingProcedures, counts.publicAccusations, counts.endedWithoutConviction)
 
 /** A judicial case: its date, its domain, its title and stage in words; the sentences in sight; the rest unfolds. */
 @Composable

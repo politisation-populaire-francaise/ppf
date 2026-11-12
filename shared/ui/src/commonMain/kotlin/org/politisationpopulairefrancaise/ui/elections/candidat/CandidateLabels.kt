@@ -63,6 +63,8 @@ object CandidateTags {
     fun seeAll(id: String) = "candidate-see-all-$id"
     fun filter(id: String?) = "candidate-filter-${id ?: "tout"}"
     fun choice(group: String, id: String?) = "candidate-choice-$group-${id ?: "tous"}"
+    /** The button of a filter offered as a menu (more values than chips can show); its values keep [choice]. */
+    fun choiceMenu(group: String) = "candidate-choice-menu-$group"
     fun family(id: String) = "candidate-family-$id"
     fun year(year: Int) = "candidate-year-$year"
     fun entry(key: String) = "candidate-entry-$key"
@@ -127,7 +129,7 @@ internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOAR
     }
 
     /**
-     * The tab a « Voir tout » (or « Ses votes ») left, so that the way back returns to it instead of leaving the
+     * The tab a « Voir tout » (or the line of the last vote) left, so that the way back returns to it instead of leaving the
      * sheet; null once the reader chooses a tab, and when the sheet was opened on a tab by a link (the way back then
      * returns to the page of origin).
      */
@@ -166,7 +168,7 @@ internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOAR
         moveTo(target)
     }
 
-    /** « Ses votes » under the last vote of the dashboard: the person's own votes, the way back returning to the widget. */
+    /** The line of the last vote on the dashboard: the person's own votes, the way back returning to the widget. */
     fun openOwnVotes() {
         votesView = VotesView.OWN
         moveTo(CandidateTab.PUBLIC_VOTES)
@@ -446,5 +448,9 @@ internal fun entryDate(entry: TimelineEntry, short: Boolean = false): String = w
 /** The tab a link asks for, by its stable identifier (`votes-publics`, `discours`…); the dashboard for anything else. */
 internal fun tabOf(id: String?): CandidateTab = CandidateTab.entries.firstOrNull { it.id == id } ?: CandidateTab.DASHBOARD
 
+/**
+ * « Rien de publié au 12 nov. 2026 »: the one short sentence of an empty part, on one line, the same everywhere on the
+ * sheet. The day is the day of the reading, as the rule says.
+ */
 @Composable
-internal fun nothingOn(today: CivilDate): String = stringResource(Res.string.candidat_nothing_on, today.toFrench())
+internal fun nothingOn(today: CivilDate): String = stringResource(Res.string.candidat_nothing_on, today.toFrenchShort())

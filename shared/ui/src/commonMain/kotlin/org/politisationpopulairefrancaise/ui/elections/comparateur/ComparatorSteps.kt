@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.elections.comparateur
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -34,8 +36,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,16 +70,25 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_and_others
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_candidates
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_chosen_line
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_collapse
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_collapsed
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_count_checked
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_count_criteria
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_count_themes
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_criteria_none
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_criteria_search
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_criterion_in_family
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_expand
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_expanded
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify_candidates_short
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify_criteria_short
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify_label
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_no_match
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_period
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_period_hint
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_portraits_none
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_precise
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_precise_checked
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_precise_hide
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_precise_label
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_resume
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_rule
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_search
@@ -85,7 +98,6 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_unselect_al
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_unselect_results
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_what_hint
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_what_title
-import org.politisationpopulairefrancaise.ui.resources.portrait_none
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.isExample
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
@@ -175,6 +187,15 @@ internal fun LazyListScope.whoItems(
                 }
             }
         }
+        // The photos come all together or not at all: without them, said once for everyone, never on every card.
+        if (images == null) {
+            Text(
+                stringResource(Res.string.elections_cmp_portraits_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.inkMuted,
+                modifier = Modifier.padding(top = 4.dp).testTag(ElectionsComparatorTags.PORTRAITS_NONE),
+            )
+        }
         Spacer(Modifier.height(12.dp))
     }
     items(shown, key = { "who-" + it.address }) { candidate ->
@@ -192,9 +213,9 @@ internal fun LazyListScope.whoItems(
 }
 
 /**
- * The same card for every candidate: the photo (or the same silhouette and the words « Pas de photo libre de droits »
- * for everyone), name, function, a box to tick, and under them the party, a link to its sheet. The whole card ticks;
- * the link has its own line at the bottom, so that a touch in the middle of the card always ticks it and never opens
+ * The same card for every candidate: the photo (or the same silhouette for everyone, said once above the list), the
+ * name, the function and under it the party, a link to its sheet, then a box to tick. The whole card ticks; the link
+ * is a target of its own, as wide as its words, so that a touch anywhere else on the card ticks it and never opens
  * another page. A ticked card also has a thicker brand rule, beside its ticked box (never the colour alone).
  */
 @Composable
@@ -222,13 +243,12 @@ private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, imag
                     }
                 }
                 candidate.function?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-                if (image == null) Text(stringResource(Res.string.portrait_none), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
+                // Under the function, with the person: its 48 dp of touch already leave some air under the words.
+                PartyLink(candidate.party, onOpenParty, tag = ElectionsComparatorTags.party(candidate.address.identifier))
             }
             Spacer(Modifier.width(8.dp))
             Checkbox(checked = checked, onCheckedChange = null, colors = checkboxColors())
         }
-        // Under the name, aligned with it.
-        PartyLink(candidate.party, onOpenParty, modifier = Modifier.padding(start = PORTRAIT + PORTRAIT_GAP), tag = ElectionsComparatorTags.party(candidate.address.identifier))
     }
 }
 
@@ -245,13 +265,13 @@ private const val SHOWN_NAMES: Int = 3
 private fun checkboxColors() = PpfTheme.palette.let { CheckboxDefaults.colors(checkedColor = it.brand, uncheckedColor = it.borderStrong, checkmarkColor = it.onBrand) }
 
 /**
- * The candidates chosen, in a compact band (no card): how many and who, on two lines at most, then « Modifier : »
- * and its buttons on one aligned row. The selection changes without starting again.
+ * The candidates chosen, in a compact band (no card): how many and who, on two lines at most, then « Modifier les
+ * candidats » and « Modifier les critères », each saying what it changes, on one line when they fit. The selection
+ * changes without starting again.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChosenCandidates(sources: ComparisonSources, state: ElectionsComparatorState, onModify: () -> Unit, onModifyCriteria: (() -> Unit)? = null) {
-    val palette = PpfTheme.palette
     val chosen = sources.candidates.filter { it.address in state.selection.candidates }
     val names = chosen.map { it.name.withoutExample() }
     val listed = when {
@@ -275,9 +295,6 @@ internal fun ChosenCandidates(sources: ComparisonSources, state: ElectionsCompar
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Box(Modifier.heightIn(min = PpfTheme.dimens.touchTarget), contentAlignment = Alignment.CenterStart) {
-                Text(stringResource(Res.string.elections_cmp_modify_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-            }
             PpfTextButton(onClick = onModify, text = stringResource(Res.string.elections_cmp_modify_candidates_short), modifier = Modifier.testTag(ElectionsComparatorTags.MODIFY))
             if (onModifyCriteria != null) {
                 PpfTextButton(onClick = onModifyCriteria, text = stringResource(Res.string.elections_cmp_modify_criteria_short), modifier = Modifier.testTag(ElectionsComparatorTags.MODIFY_CRITERIA))
@@ -312,7 +329,8 @@ internal fun LazyListScope.whatItems(sources: ComparisonSources, state: Election
         InfoCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
             if (state.criteriaSearch.isBlank()) {
                 sources.tree.families.forEachIndexed { index, node ->
-                    if (index > 0) HorizontalDivider(color = PpfTheme.palette.border)
+                    // The marked rule: the light one vanishes on the surface of the card.
+                    if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong)
                     FamilyLines(node, state)
                 }
             } else {
@@ -348,14 +366,20 @@ internal fun LazyListScope.whatItems(sources: ComparisonSources, state: Election
     }
 }
 
-/** One family: its line, and under it, once unfolded, its criteria (for the programme, by domain then by theme). */
+/**
+ * One family: its line, with how many criteria it has (or how many are ticked), and under it, once unfolded, its
+ * criteria. The programme unfolds in two steps: first its domains only, each with its count; then the themes of the
+ * one domain opened (opening another closes it), so that the list never runs on with every theme at once.
+ */
 @Composable
 private fun FamilyLines(node: FamilyNode, state: ElectionsComparatorState) {
     val name = stringResource(node.family.label)
     val open = node.family in state.expanded
+    val programme = node.family == CriterionFamily.PROGRAMME
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         CheckLine(
             label = name,
+            supporting = countText(node.criteria.map { it.id }, state, themes = programme),
             check = state.selection.stateOf(node),
             indent = 4.dp,
             bold = true,
@@ -370,24 +394,49 @@ private fun FamilyLines(node: FamilyNode, state: ElectionsComparatorState) {
         )
     }
     if (!open) return
-    if (node.family == CriterionFamily.PROGRAMME) {
+    if (programme) {
         node.domains.forEach { domain ->
-            val themes = node.inDomain(domain)
-            CheckLine(
-                label = stringResource(domain.label),
-                check = state.selection.stateOf(themes.map { it.id }),
-                indent = 36.dp,
-                modifier = Modifier.testTag(ElectionsComparatorTags.domain(domain.id)),
-                onClick = { state.update(state.selection.toggleCriteria(themes.map { it.id })) },
-            )
-            themes.forEach { criterion -> CriterionWithPrecisions(node, criterion, 68.dp, state) }
+            val themes = node.inDomain(domain).map { it.id }
+            val domainName = stringResource(domain.label)
+            val domainOpen = state.expandedDomain == domain
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                CheckLine(
+                    label = domainName,
+                    supporting = countText(themes, state, themes = true),
+                    check = state.selection.stateOf(themes),
+                    indent = LEVEL_ONE,
+                    modifier = Modifier.weight(1f).testTag(ElectionsComparatorTags.domain(domain.id)),
+                    onClick = { state.update(state.selection.toggleCriteria(themes)) },
+                )
+                PpfIconButton(
+                    icon = if (domainOpen) Lucide.ChevronUp else Lucide.ChevronDown,
+                    contentDescription = stringResource(if (domainOpen) Res.string.elections_cmp_collapse else Res.string.elections_cmp_expand, domainName),
+                    onClick = { state.expandedDomain = if (domainOpen) null else domain },
+                    modifier = Modifier.testTag(ElectionsComparatorTags.expandDomain(domain.id)),
+                )
+            }
+            if (domainOpen) node.inDomain(domain).forEach { criterion -> CriterionWithPrecisions(node, criterion, LEVEL_TWO, state) }
         }
     } else {
-        node.criteria.forEach { criterion -> CriterionWithPrecisions(node, criterion, 36.dp, state) }
+        node.criteria.forEach { criterion -> CriterionWithPrecisions(node, criterion, LEVEL_ONE, state) }
     }
 }
 
-/** A criterion and, when it has some, its precisions: unfolded and ticked one by one, never ticked with the family. */
+/** « 8 thèmes », « 12 critères », or « 3 sur 8 cochés » once something is ticked. */
+@Composable
+private fun countText(ids: List<String>, state: ElectionsComparatorState, themes: Boolean): String {
+    val ticked = ids.count { it in state.selection.criteria }
+    return when {
+        ticked > 0 -> pluralStringResource(Res.plurals.elections_cmp_count_checked, ticked, ticked, ids.size)
+        themes -> pluralStringResource(Res.plurals.elections_cmp_count_themes, ids.size, ids.size)
+        else -> pluralStringResource(Res.plurals.elections_cmp_count_criteria, ids.size, ids.size)
+    }
+}
+
+/**
+ * A criterion and, when it has some, its precisions: « Préciser (n) » unfolds them, and they are ticked one by one,
+ * never with the family (its label for screen readers says so).
+ */
 @Composable
 private fun CriterionWithPrecisions(node: FamilyNode, criterion: Criterion, indent: Dp, state: ElectionsComparatorState) {
     val precisions = node.precisionsOf(criterion.id)
@@ -397,16 +446,48 @@ private fun CriterionWithPrecisions(node: FamilyNode, criterion: Criterion, inde
         return
     }
     val open = criterion.id in state.expandedCriteria
+    val ticked = precisions.count { it.id in state.selection.criteria }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         CriterionLine(criterion.id, label, indent, state, Modifier.weight(1f))
-        PpfIconButton(
-            icon = if (open) Lucide.ChevronUp else Lucide.ChevronDown,
-            contentDescription = stringResource(if (open) Res.string.elections_cmp_collapse else Res.string.elections_cmp_expand, label),
+        PreciseButton(
+            text = when {
+                open -> stringResource(Res.string.elections_cmp_precise_hide)
+                ticked > 0 -> stringResource(Res.string.elections_cmp_precise_checked, ticked, precisions.size)
+                else -> stringResource(Res.string.elections_cmp_precise, precisions.size)
+            },
+            description = stringResource(if (open) Res.string.elections_cmp_collapse else Res.string.elections_cmp_precise_label, label),
+            open = open,
             onClick = { state.expandedCriteria = if (open) state.expandedCriteria - criterion.id else state.expandedCriteria + criterion.id },
             modifier = Modifier.testTag(ElectionsComparatorTags.precisions(criterion.id)),
         )
     }
-    if (open) precisions.forEach { CriterionLine(it.id, criterionLabel(it), indent + 32.dp, state) }
+    if (open) precisions.forEach { CriterionLine(it.id, criterionLabel(it), indent + LEVEL_STEP, state) }
+}
+
+/**
+ * « Préciser (n) » : a text button in the brand colour, 48 dp of touch, whose label for screen readers names the
+ * criterion and says whether its precisions are shown.
+ */
+@Composable
+private fun PreciseButton(text: String, description: String, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = PpfTheme.palette
+    val shown = stringResource(if (open) Res.string.elections_cmp_expanded else Res.string.elections_cmp_collapsed)
+    val target = PpfTheme.dimens.touchTarget
+    Box(
+        modifier
+            .heightIn(min = target)
+            .widthIn(min = target)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = description
+                stateDescription = shown
+            }
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, color = palette.brand, modifier = Modifier.clearAndSetSemantics { })
+    }
 }
 
 @Composable
@@ -420,9 +501,13 @@ private fun CriterionLine(id: String, label: String, indent: Dp, state: Election
     )
 }
 
-/** A line to tick, 48 dp high at least, announced as a checkbox with its state (partly ticked included). */
+/**
+ * A line to tick, 48 dp high at least, announced as a checkbox with its state (partly ticked included); [supporting]
+ * is a short line under the label (a count).
+ */
 @Composable
-private fun CheckLine(label: String, check: CheckState, indent: Dp, modifier: Modifier = Modifier, bold: Boolean = false, onClick: () -> Unit) {
+private fun CheckLine(label: String, check: CheckState, indent: Dp, modifier: Modifier = Modifier, bold: Boolean = false, supporting: String? = null, onClick: () -> Unit) {
+    val palette = PpfTheme.palette
     val toggle = when (check) {
         CheckState.ALL -> ToggleableState.On
         CheckState.SOME -> ToggleableState.Indeterminate
@@ -436,6 +521,14 @@ private fun CheckLine(label: String, check: CheckState, indent: Dp, modifier: Mo
     ) {
         TriStateCheckbox(state = toggle, onClick = null, colors = checkboxColors())
         Spacer(Modifier.width(12.dp))
-        Text(label, style = if (bold) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = if (bold) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
+            supporting?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+        }
     }
 }
+
+/** The steps of the tree of the criteria: a family, a domain or a criterion, a theme of the programme. */
+private val LEVEL_ONE: Dp = 36.dp
+private val LEVEL_TWO: Dp = 68.dp
+private val LEVEL_STEP: Dp = 32.dp

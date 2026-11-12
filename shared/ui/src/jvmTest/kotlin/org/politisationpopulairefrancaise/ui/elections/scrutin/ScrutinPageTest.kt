@@ -122,6 +122,9 @@ class ScrutinPageTest {
         onNodeWithTag(ScrutinPageTags.ESSENTIAL).assert(has("Le Président de la République"))
         onNodeWithTag(ScrutinPageTags.STATUS, useUnmergedTree = true).assert(has("Date prévue"))
         onNodeWithTag(ScrutinPageTags.DATES).assert(has("18 avril 2027")).assert(has("12 mars 2027")).assert(has("26 mars 2027"))
+        // The two deadlines of registration, on the same day, said on one line.
+        onNodeWithTag(ScrutinPageTags.DATES).assert(has("12 mars 2027, en ligne ou en mairie"))
+        assertTrue(onAllNodes(has("S’inscrire sur les listes électorales en ligne")).fetchSemanticsNodes().isEmpty())
         // Every date is still to come on 12 November 2026: the nearest is the next step, nothing is folded as past.
         onNodeWithTag(ScrutinPageTags.NEXT_STEP, useUnmergedTree = true).assert(has("Prochaine étape"))
         assertTrue(onAllNodesWithTag(ScrutinPageTags.PAST_DATES).fetchSemanticsNodes().isEmpty())
@@ -131,7 +134,7 @@ class ScrutinPageTest {
         assertTrue(onAllNodesWithTag(ScrutinPageTags.RESULTS).fetchSemanticsNodes().isEmpty())
         assertTrue(onAllNodesWithTag(ScrutinPageTags.UNKNOWN).fetchSemanticsNodes().isEmpty())
         // Each card says when the candidacy was declared; the party is a link to its own sheet, apart from the card.
-        onNodeWithTag(ScrutinPageTags.candidate("sacha-temoin")).assert(has("Déclarée le 20 octobre 2026"))
+        onNodeWithTag(ScrutinPageTags.candidate("sacha-temoin")).assert(has("Candidature du 20 octobre 2026"))
         // The whole card opens the sheet (its own action, apart from the link of the party inside it).
         onNodeWithTag(ScrutinPageTags.candidate("camille-exemple")).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("camille-exemple"), opened.map { it.identifier })
@@ -142,7 +145,7 @@ class ScrutinPageTest {
         assertTrue(onAllNodesWithTag(ScrutinPageTags.DECLARATIONS).fetchSemanticsNodes().isEmpty())
         onNodeWithTag(ScrutinPageTags.DECLARATIONS_TOGGLE).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(ScrutinPageTags.DECLARATIONS).assert(has("Alex Mod")).assert(has("Déclarée le 1er octobre 2026, source :"))
+        onNodeWithTag(ScrutinPageTags.DECLARATIONS).assert(has("Alex Mod")).assert(has("Candidature du 1er octobre 2026, source :"))
         // The one main action comes before the grid and opens the comparator on the election of the candidates shown.
         val electionId = assertNotNull(
             ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, contents.scrutins.of(ElectionKind.PRESIDENTIELLE), contents.candidacies, contents.decider, contents.voir, CivilDate(2026, 11, 12)),
@@ -162,7 +165,8 @@ class ScrutinPageTest {
         assertTrue(onAllNodesWithTag(ScrutinPageTags.DETAIL).fetchSemanticsNodes().isEmpty())
         onNodeWithTag(ScrutinPageTags.MORE).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(ScrutinPageTags.DETAIL).assert(has("Conseil constitutionnel"))
+        // The last vote opens the detail instead of lengthening « L'essentiel ».
+        onNodeWithTag(ScrutinPageTags.DETAIL).assert(has("Conseil constitutionnel")).assert(has("10 et 24 avril 2022"))
         onNodeWithTag(ScrutinPageTags.SOURCES_TOGGLE).assertExists()
     }
 
@@ -194,9 +198,12 @@ class ScrutinPageTest {
     @Test
     fun aBallotWithoutKnownCandidatesSaysSoAndShowsTheLastResultsByName() = runDesktopComposeUiTest(width = 412, height = 892) {
         show(ElectionKind.EUROPEENNES)
-        // A list ballot: « Listes et candidats », and the official list whose date is not known yet.
+        // A list ballot: « Listes et candidats », said for lists; no line for an official list whose date is not known yet.
         onNodeWithTag(ScrutinPageTags.CANDIDATES).assert(has("Listes et candidats"))
-        onNodeWithTag(ScrutinPageTags.UNKNOWN).assert(has("ne sont pas encore connus")).assert(has("Liste officielle des candidats"))
+        onNodeWithTag(ScrutinPageTags.UNKNOWN).assert(has("ne sont pas encore connus")).assert(has("Toutes les listes déclarées publiquement"))
+        assertTrue(onAllNodes(has("Liste officielle des candidats")).fetchSemanticsNodes().isEmpty())
+        // No « Dates clés » card that would only say that no date is set: the badge of « L'essentiel » says it.
+        assertTrue(onAllNodesWithTag(ScrutinPageTags.DATES).fetchSemanticsNodes().isEmpty())
         assertTrue(onAllNodesWithTag(ScrutinPageTags.COMPARE).fetchSemanticsNodes().isEmpty())
         assertTrue(onAllNodesWithTag(ScrutinPageTags.SEARCH).fetchSemanticsNodes().isEmpty())
         onNodeWithTag(ScrutinPageTags.STATUS, useUnmergedTree = true).assert(has("Date non fixée"))

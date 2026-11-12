@@ -6,12 +6,14 @@ import org.politisationpopulairefrancaise.ui.comprendre.elus.CommuneChooserDialo
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.resources.live_upcoming_choose
 import org.politisationpopulairefrancaise.ui.endirect.LiveBoardTags
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
@@ -60,6 +62,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -223,6 +226,12 @@ object ShellTags {
     const val NAV_RAIL = "nav-rail"
     const val NAV_DRAWER = "nav-side-bar"
     const val CONTENT = "content"
+
+    /** The list that scrolls in the menu of phones and tablets, or in the side bar (one of them at a time). */
+    const val MENU_LIST = "nav-menu-list"
+
+    /** The fade over the bottom of that list while something is left below. */
+    const val MENU_FADE = "nav-menu-fade"
 
     /** The bell of the top bar, which opens the notification centre. */
     const val NOTIFICATIONS = "nav-notifications"
@@ -1124,63 +1133,99 @@ private fun ExpandedShell(
     }
 }
 
-/** The side bar of wide windows: the daily entries, the rest, then the disclaimer at the bottom. */
+/** The side bar of wide windows: the daily entries, the rest, then the disclaimer, in one list that scrolls. */
 @Composable
 private fun SideBar(selected: Space, onSelect: (Space) -> Unit, modifier: Modifier) {
     val palette = PpfTheme.palette
-    Column(modifier.background(palette.surface0).sideNavigationSafeArea()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp)) {
-            HelpButton(Modifier.padding(bottom = 12.dp), fullWidth = true)
-            quickAccessSections.forEach { section ->
-                NavRow(section.icon, stringResource(section.title), section.space == selected, { onSelect(section.space) }, Modifier.testTag(ShellTags.navItem(section.space)))
-                Spacer(Modifier.height(4.dp))
-            }
-            HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = palette.border)
-            RubricMenu(selected)
+    MenuList(modifier.background(palette.surface0).sideNavigationSafeArea()) {
+        HelpButton(Modifier.padding(bottom = 12.dp), fullWidth = true)
+        quickAccessSections.forEach { section ->
+            NavRow(section.icon, stringResource(section.title), section.space == selected, { onSelect(section.space) }, Modifier.testTag(ShellTags.navItem(section.space)))
+            Spacer(Modifier.height(4.dp))
         }
+        HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = palette.border)
+        RubricMenu(selected)
         Disclaimer()
     }
 }
 
-/** The menu of phones and tablets: the full name, what is not in the bottom bar, the search to come, the disclaimer. */
+/** The menu of phones and tablets: the full name, the search to come, what is not in the bottom bar, then the disclaimer. */
 @Composable
 private fun MoreMenu(selected: Space, onPicked: () -> Unit, spaceTags: Boolean = true) {
-    Column(Modifier.fillMaxHeight()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp)) {
-            // The symbol of PPF and its full name, at the head of the menu (D-185).
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PpfSymbol(40.dp, decorative = true)
-                Spacer(Modifier.width(10.dp))
-                Wordmark(large = true)
-            }
-            Spacer(Modifier.height(8.dp))
-            SearchSoonRow()
-            Spacer(Modifier.height(8.dp))
-            // A sub-rubric chosen closes the menu of phones (its page is then on screen).
-            RubricMenu(selected, onPicked = onPicked, spaceTags = spaceTags)
+    MenuList(Modifier.fillMaxHeight()) {
+        // The symbol of PPF and its full name, at the head of the menu (D-185).
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            PpfSymbol(40.dp, decorative = true)
+            Spacer(Modifier.width(10.dp))
+            Wordmark(large = true)
         }
+        Spacer(Modifier.height(8.dp))
+        SearchSoonRow()
+        Spacer(Modifier.height(8.dp))
+        // A sub-rubric chosen closes the menu of phones (its page is then on screen).
+        RubricMenu(selected, onPicked = onPicked, spaceTags = spaceTags)
         Disclaimer()
     }
+}
+
+/**
+ * The list of the menu and of the side bar, which scrolls, with a fade over its bottom while something is left below:
+ * on a phone, « Élections » unfolded pushes the last rubrics under the fold, and without the fade the menu seemed to
+ * stop there. The disclaimer ends the list, as on the owner's mock-up, instead of keeping a fixed strip at the bottom.
+ */
+@Composable
+private fun MenuList(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    Box(modifier) {
+        Column(
+            Modifier.fillMaxSize().testTag(ShellTags.MENU_LIST).verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 16.dp),
+            content = content,
+        )
+        MenuFade(scroll, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** The height of the fade over the bottom of the list of the menu. */
+private val MenuFadeHeight = 28.dp
+
+/**
+ * The fade over the bottom of [MenuList] while the list can scroll further, from the background of the menu made
+ * transparent to that background. It reads the scroll itself, so that scrolling redraws the fade alone. It takes no
+ * touch: the list under it scrolls and its entries stay touchable.
+ */
+@Composable
+private fun MenuFade(scroll: ScrollState, modifier: Modifier) {
+    if (scroll.value >= scroll.maxValue) return
+    val surface = PpfTheme.palette.surface0
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(MenuFadeHeight)
+            .background(Brush.verticalGradient(listOf(surface.copy(alpha = 0f), surface)))
+            .testTag(ShellTags.MENU_FADE),
+    )
 }
 
 /** The search waits for its module: on phones it is announced in the menu, not in the crowded top bar. */
 @Composable
 private fun SearchSoonRow() {
     val palette = PpfTheme.palette
-    Row(Modifier.fillMaxWidth().heightIn(min = PpfTheme.dimens.touchTarget).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Nothing to touch on this line: 40 dp are enough, the room goes to the rubrics.
+    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Lucide.Search, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(stringResource(Res.string.nav_search_soon), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
     }
 }
 
+/** The disclaimer, at the end of the list of the menu, its text aligned with the icons of the entries above it. */
 @Composable
 private fun Disclaimer() {
     Text(
         text = stringResource(Res.string.nav_disclaimer),
         style = MaterialTheme.typography.bodySmall,
         color = PpfTheme.palette.inkSubtle,
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 

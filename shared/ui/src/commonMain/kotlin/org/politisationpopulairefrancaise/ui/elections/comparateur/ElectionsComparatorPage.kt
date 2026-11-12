@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -76,16 +78,15 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_missing_nex
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_none
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_none_detail
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_pane_hint
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_result_title
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_retry
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_named
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_result
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_who
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_tab_candidates
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_tab_criteria
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_title
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_to_criteria
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_what_title
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_who_title
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /**
@@ -305,11 +306,10 @@ private fun PhoneSteps(
     when (step) {
         ComparatorStep.WHO -> Column(Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_WHO)) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = padding) {
-                // One title; the step in small words under it.
+                // The same head as the two other steps; the rule of neutrality right under its question.
                 item("title") {
-                    PageHeader(stringResource(Res.string.elections_cmp_title))
-                    Spacer(Modifier.height(4.dp))
-                    StepLabel(1, stringResource(Res.string.elections_cmp_step_who))
+                    StepLabel(1, stringResource(Res.string.elections_cmp_who_title))
+                    Spacer(Modifier.height(8.dp))
                 }
                 whoItems(sources, sheets, state, actions.onOpenParty, images)
             }
@@ -326,8 +326,8 @@ private fun PhoneSteps(
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = padding) {
                 // The question of the step is its only title; the candidates chosen in a compact band under it.
                 item("candidates") {
-                    StepLabel(2, stringResource(Res.string.elections_cmp_what_title), asTitle = true)
-                    Spacer(Modifier.height(4.dp))
+                    StepLabel(2, stringResource(Res.string.elections_cmp_what_title))
+                    Spacer(Modifier.height(8.dp))
                     ChosenCandidates(sources, state, onModify = { state.step = ComparatorStep.WHO })
                     Spacer(Modifier.height(8.dp))
                 }
@@ -351,8 +351,8 @@ private fun PhoneSteps(
             compact = true,
             faceFits = true,
             header = {
-                StepLabel(3, stringResource(Res.string.elections_cmp_step_result), isHeading = true)
-                Spacer(Modifier.height(4.dp))
+                StepLabel(3, stringResource(Res.string.elections_cmp_result_title))
+                Spacer(Modifier.height(8.dp))
                 ChosenCandidates(sources, state, onModify = { state.step = ComparatorStep.WHO }, onModifyCriteria = { state.step = ComparatorStep.WHAT })
             },
         )
@@ -436,27 +436,30 @@ private fun TwoPanes(
 }
 
 /**
- * « Étape 1 sur 3 · Qui ? » in small words under the title of the page; with [asTitle], « Étape 2 sur 3 » then the
- * question of the step as the heading of the screen. [isHeading] makes the small line itself a heading (the result,
- * which has no other title).
+ * The same head on the three steps of the phone: a thin bar of three segments, the steps done and the current one
+ * in the brand colour (screen readers hear « Étape n sur 3 »), then the question of the step as the heading of the
+ * screen: « Qui voulez-vous comparer ? », « Que voulez-vous comparer ? », « Votre comparaison ».
  */
 @Composable
-internal fun StepLabel(number: Int, name: String, asTitle: Boolean = false, isHeading: Boolean = false) {
+internal fun StepLabel(number: Int, title: String) {
     val palette = PpfTheme.palette
-    if (asTitle) {
-        Column {
-            Text(stringResource(Res.string.elections_cmp_step, number), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
-            Text(name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    val progress = stringResource(Res.string.elections_cmp_step, number)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().semantics { contentDescription = progress },
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            repeat(STEPS) { index ->
+                Box(Modifier.weight(1f).height(4.dp).background(if (index < number) palette.brand else palette.borderStrong, CircleShape))
+            }
         }
-    } else {
-        Text(
-            stringResource(Res.string.elections_cmp_step_named, number, name),
-            style = MaterialTheme.typography.labelMedium,
-            color = palette.inkMuted,
-            modifier = if (isHeading) Modifier.semantics { heading() } else Modifier,
-        )
+        Spacer(Modifier.height(12.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, color = palette.ink, modifier = Modifier.semantics { heading() })
     }
 }
+
+/** Who, what, the result. */
+private const val STEPS: Int = 3
 
 /** The one main action of a step, always within reach of the thumb; why it is off is said in words above it. */
 @Composable

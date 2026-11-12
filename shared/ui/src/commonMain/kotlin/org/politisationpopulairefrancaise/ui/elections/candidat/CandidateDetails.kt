@@ -49,7 +49,7 @@ internal fun LazyListScope.detailPage(detail: CandidateDetail, profile: Candidat
     item(key = "detail-head") {
         Column(Modifier.fillMaxWidth().testTag(CandidateTags.detail(detail.id))) {
             PpfTextButton(onClick = { state.closeDetail() }, text = stringResource(Res.string.candidat_detail_back), modifier = Modifier.testTag(CandidateTags.DETAIL_BACK))
-            Text(stringResource(detail.title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(detail.title), style = MaterialTheme.typography.titleLarge, color = PpfTheme.palette.ink, modifier = Modifier.semantics { heading() })
         }
     }
     when (detail) {

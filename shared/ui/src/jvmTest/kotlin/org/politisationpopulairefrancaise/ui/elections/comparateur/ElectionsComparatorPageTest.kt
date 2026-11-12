@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -130,20 +131,34 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.family("programme")).assertIsOff().performClick()
         onNodeWithTag(ElectionsComparatorTags.family("programme")).assertIsOn()
         assertTrue(CriteriaTree.programmeId("sante") in state.selection.criteria)
+        // The programme unfolds in two steps: its domains first, then the themes of the one domain opened.
         onNodeWithTag(ElectionsComparatorTags.expand("programme")).performClick()
+        onNodeWithTag(ElectionsComparatorTags.domain("social")).assertIsOn()
+        onNodeWithTag(ElectionsComparatorTags.criterion(CriteriaTree.programmeId("sante"))).assertDoesNotExist()
+        onNodeWithTag(ElectionsComparatorTags.expandDomain("social")).performClick()
         onNodeWithTag(ElectionsComparatorTags.criterion(CriteriaTree.programmeId("sante"))).assertIsOn()
         save("elections-comparateur-2-quoi")
         onNodeWithTag(ElectionsComparatorTags.COMPARE).assertIsEnabled().performClick()
 
-        // « Résultat » : the short value, an empty cell said empty, and « candidat, critère, valeur » for screen readers.
+        // « Résultat » : the day of the information once, under the commands (a date that never breaks).
+        val space = Char(0x00A0)
+        onNodeWithTag(ElectionsComparatorTags.PUBLISHED_ON).assert(has("Informations publiées au 12${space}nov.${space}2026"))
+        // Face to face, the two names once above the columns.
+        onNodeWithTag(ElectionsComparatorTags.FACE_HEADER).assert(has("Alex Modèle")).assert(has("Camille Exemple"))
+        // The programme shows one rubric at a time. A card where nobody has anything published says it once.
+        onNodeWithTag(ElectionsComparatorTags.rubric("social")).assertIsSelected()
+        val nothing = CriteriaTree.programmeId("pouvoir-d-achat")
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(nothing)))
+        onNodeWithTag(ElectionsComparatorTags.sameForAll(nothing)).assert(has("Rien de publié pour ces candidats"))
+        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", nothing)).assertDoesNotExist()
+        // The short value, an empty cell said empty, and « candidat, critère, valeur » for screen readers.
         val alex = ElectionsComparatorTags.cell("alex-modele", CriteriaTree.programmeId("sante"))
         val camille = ElectionsComparatorTags.cell("camille-exemple", CriteriaTree.programmeId("sante"))
-        // The programme shows one rubric at a time; « Santé » is further down the social measures.
-        onNodeWithTag(ElectionsComparatorTags.rubric("social")).assertExists()
+        // « Santé » is further down the social measures.
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.programmeId("sante"))))
-        onNodeWithTag(alex).assert(has("urgences de nuit"))
+        onNodeWithTag(alex).assert(has("urgences de nuit")).assert(has("Détail ›"))
         onNodeWithTag(alex).assert(hasContentDescription("Alex Modèle, Santé, ", substring = true))
-        onNodeWithTag(camille).assert(has("Rien de publié au 12 nov. 2026"))
+        onNodeWithTag(camille).assert(has("Rien de publié"))
         // With two candidates the card puts them face to face: the same line of the screen.
         assertEquals(onNodeWithTag(alex).fetchSemanticsNode().positionInRoot.y, onNodeWithTag(camille).fetchSemanticsNode().positionInRoot.y)
         // « Seulement les différences » does not exist outside the official figures.
@@ -197,9 +212,10 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         onNodeWithTag(ElectionsComparatorTags.FACE_TO_FACE).performClick()
         // Violence first (section 10.6). The domains of the cases are published now (the fictional cases are both of
-        // « Probité et argent public »): nobody has a case of violence, said in the same words in each cell.
+        // « Probité et argent public »): nobody has a case of violence, said once for all, not once per candidate.
+        onNodeWithTag(ElectionsComparatorTags.sameForAll(CriteriaTree.VIOLENCE)).assert(has("Rien de publié pour ces candidats"))
         listOf("alex-modele", "dominique-fictif", "sacha-temoin").forEach {
-            onNodeWithTag(ElectionsComparatorTags.cell(it, CriteriaTree.VIOLENCE)).assert(has("Rien de publié au 12 nov. 2026"))
+            onNodeWithTag(ElectionsComparatorTags.cell(it, CriteriaTree.VIOLENCE)).assertDoesNotExist()
         }
         // The domain is read from the case: the case of Dominique sits under « Probité et argent public ».
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.PROBITY)))
@@ -207,12 +223,12 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.ONGOING_PROCEDURES)))
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Enquête en cours"))
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("1 procédure en cours"))
-        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Rien de publié au 12 nov. 2026"))
+        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Rien de publié"))
         // Popularity: each published poll on its own line with its mentions, the most recent first; no switch of differences.
         // The chips of the families sit at the top of the result: back up there first, as a person does (performScrollTo
         // only moves the row of chips sideways, never the list that holds it).
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToIndex(0)
-        onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick().assertIsOn()
+        onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick().assertIsSelected()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         // The curve above the cards, with its table of values folded behind its button, one touch away.
         onNodeWithTag(ElectionsComparatorTags.TREND).assertExists()
@@ -223,7 +239,7 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.POLLS_FIRST_ROUND)))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_FIRST_ROUND)).assert(has("Institut d’exemple B pour Radio d’exemple"))
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.POLLS_SECOND_ROUND)))
-        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_SECOND_ROUND)).assert(has("Aucun sondage publié ne le ou la mentionne au 12 nov. 2026"))
+        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_SECOND_ROUND)).assert(has("Aucun sondage publié ne le ou la mentionne"))
     }
 
     @Test

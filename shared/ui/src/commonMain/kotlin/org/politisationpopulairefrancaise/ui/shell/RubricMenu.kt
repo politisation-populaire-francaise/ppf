@@ -10,8 +10,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -94,7 +96,9 @@ internal val spaceTagHolders: Map<Space, String> = menuOnlySpaces.mapNotNull { s
  * open at first. Used by the menu of phones and by the side bar of wide windows.
  *
  * Two lines stand out whatever the screen ([MenuEmphasis]): the home of a rubric, and « Élections
- * présidentielles » in the red of the application. The blue bar alone says « you are here ».
+ * présidentielles » in the red of the application. The line of the screen on view alone says « you are
+ * here », as the entries of the side bar do: the tinted background of [PpfPalette.brandTint] and a blue bar
+ * over its whole height. A rubric head unfolded keeps no background, so that the tint means nothing else.
  *
  * [spaceTags]: false when a rail beside the menu already carries the tags of the spaces (tablets); every
  * line then keeps its own tag, so that a tag never names two entries.
@@ -159,12 +163,12 @@ private fun RubricHead(rubric: MenuRubric, expanded: Boolean, holdsCurrent: Bool
         else -> stringResource(Res.string.menu_expand, title)
     }
     val state = stringResource(if (expanded) Res.string.menu_state_expanded else Res.string.menu_state_collapsed)
+    // The brand colour when the rubric holds the screen on view; no background, which stays for the current line.
     val tint = if (holdsCurrent) palette.brand else palette.ink
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
-            .background(if (expanded) palette.brandTint else Color.Transparent)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
             .semantics { stateDescription = state }
             .heightIn(min = PpfTheme.dimens.touchTarget)
@@ -193,24 +197,30 @@ internal fun subRubricColor(palette: PpfPalette, current: Boolean, soon: Boolean
     else -> palette.inkMuted
 }
 
+/** The background of a sub-rubric: the tint of « you are here » for the line of the screen on view, none for the others. */
+internal fun subRubricBackground(palette: PpfPalette, current: Boolean): Color = if (current) palette.brandTint else Color.Transparent
+
 @Composable
 private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, emphasis: MenuEmphasis, modifier: Modifier, onClick: () -> Unit) {
     val palette = PpfTheme.palette
-    // Bold for the current line and for the lines that always stand out; only the bar says « you are here ».
+    // Bold for the current line and for the lines that always stand out; only the tint and the bar say « you are here ».
     val bold = current || emphasis != MenuEmphasis.NONE
     val soonLabel = stringResource(Res.string.menu_soon)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 32.dp)
-            .clip(MaterialTheme.shapes.extraSmall)
+            .clip(MaterialTheme.shapes.small)
+            .background(subRubricBackground(palette, current))
             .then(if (soon) Modifier.semantics { contentDescription = "$label, $soonLabel" } else Modifier.selectable(selected = current, role = Role.Tab, onClick = onClick))
-            // A whole touch target for each line, the lines being stacked without a gap.
+            // As high as its text (a long label on two lines with a large font), for the bar; a whole touch target
+            // at least, the lines being stacked without a gap.
+            .height(IntrinsicSize.Min)
             .heightIn(min = PpfTheme.dimens.touchTarget),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(3.dp).height(22.dp).background(if (current) palette.brand else Color.Transparent))
-        Spacer(Modifier.width(9.dp))
+        Box(Modifier.width(4.dp).fillMaxHeight().background(if (current) palette.brand else Color.Transparent))
+        Spacer(Modifier.width(8.dp))
         Text(
             text = label,
             style = if (bold) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,

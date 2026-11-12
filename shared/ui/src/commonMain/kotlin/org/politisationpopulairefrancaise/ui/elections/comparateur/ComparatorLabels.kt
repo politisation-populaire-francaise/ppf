@@ -56,6 +56,10 @@ object ElectionsComparatorTags {
     const val MISSING = "elections-comparator-missing"
     const val MISSING_NEXT = "elections-comparator-missing-next"
     const val FAMILIES_MENU = "elections-comparator-families-menu"
+    const val RUBRICS_MENU = "elections-comparator-rubrics-menu"
+    const val PUBLISHED_ON = "elections-comparator-published-on"
+    const val FACE_HEADER = "elections-comparator-face-header"
+    const val PORTRAITS_NONE = "elections-comparator-portraits-none"
     const val NEXT_FAMILY = "elections-comparator-next-family"
     const val TO_CRITERIA = "elections-comparator-to-criteria"
     const val COLUMNS = "elections-comparator-columns"
@@ -76,6 +80,11 @@ object ElectionsComparatorTags {
     fun trendPeriod(id: String) = "elections-comparator-trend-period-$id"
     fun faceChoice(side: String, candidate: String) = "elections-comparator-face-$side-$candidate"
     fun familyChoice(id: String) = "elections-comparator-family-choice-$id"
+    fun rubricChoice(id: String) = "elections-comparator-rubric-choice-$id"
+
+    /** The one line of a card (or of a line of the table) whose cells are all empty for the same reason. */
+    fun sameForAll(criterion: String) = "elections-comparator-same-$criterion"
+    fun expandDomain(id: String) = "elections-comparator-expand-domain-$id"
     fun paneTab(index: Int) = "elections-comparator-pane-tab-$index"
     fun precisions(id: String) = "elections-comparator-precisions-$id"
     fun rubric(id: String) = "elections-comparator-rubric-$id"
@@ -246,10 +255,13 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.POLLS_POPULARITY -> stringResource(Res.string.elections_cmp_polls_barometer)
 }
 
-/** Why a cell is empty, in words: the same sentence for everyone. */
+/**
+ * Why a cell is empty, in words: the same sentence for everyone. The day of « rien de publié » and of « aucun
+ * sondage » is the day of the comparison, said once under the commands of the result, not in every cell.
+ */
 @Composable
 internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
-    EmptyReason.NOTHING_PUBLISHED, null -> stringResource(Res.string.elections_cmp_empty_nothing, cell.asOf?.toFrenchShort().orEmpty())
+    EmptyReason.NOTHING_PUBLISHED, null -> stringResource(Res.string.elections_cmp_empty_nothing)
     EmptyReason.NO_PARLIAMENT_MANDATE -> stringResource(Res.string.elections_cmp_empty_no_mandate)
     EmptyReason.NO_PARTY -> stringResource(Res.string.elections_cmp_empty_no_party)
     EmptyReason.NO_PARTY_IN_HISTORY -> stringResource(Res.string.elections_cmp_empty_no_party_history)
@@ -261,7 +273,7 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
     EmptyReason.NOT_IN_OFFICIAL_DATA -> stringResource(Res.string.elections_cmp_empty_not_in_data)
     EmptyReason.ONLY_MINISTERS -> stringResource(Res.string.elections_cmp_empty_only_ministers)
     EmptyReason.NOTHING_DECLARED -> stringResource(Res.string.elections_cmp_empty_nothing_declared, cell.asOf?.toFrenchShort().orEmpty())
-    EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll, cell.asOf?.toFrenchShort().orEmpty())
+    EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll)
     EmptyReason.MASKED_BEFORE_VOTE -> stringResource(Res.string.elections_cmp_empty_masked)
 }
 
@@ -356,9 +368,16 @@ internal fun datesText(from: CivilDate?, to: CivilDate?): String? = when {
     else -> null
 }
 
-/** The words of a line as the short value shows them: the election and its round, or the title of the content. */
+/**
+ * The words of a line as the short value shows them: the election and its round, or the title of the content. A
+ * figure never breaks at the end of a line (« 150 / 000 logements » would read 150): the cards, the table and the
+ * detail all take these words from here.
+ */
 @Composable
-internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
+internal fun lineText(line: CellLine): String? = rawLineText(line)?.let(ComparatorText::keepNumbersTogether)
+
+@Composable
+private fun rawLineText(line: CellLine): String? = when (val mark = line.mark) {
     is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
     is LineMark.Entry -> entryText(mark.entry)
     // The raw numbers always sit beside the rate.
@@ -392,8 +411,11 @@ internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
 /** One line of a short value: what it carries (in words) and its words. */
 internal data class ShortLine(val mark: String?, val text: String?)
 
-/** The short value of a cell: at most [SHORT_LINES] lines, never a total where totals are forbidden. */
-internal class CellShort(val counts: String?, val lines: List<ShortLine>, val more: String?, val empty: String?) {
+/**
+ * The short value of a cell: at most [SHORT_LINES] lines, never a total where totals are forbidden. [more] counts the
+ * official ballots left out; [continues]: other lines (words, acts, procedures, never counted) are in the detail.
+ */
+internal class CellShort(val counts: String?, val lines: List<ShortLine>, val more: String?, val empty: String?, val continues: Boolean = false) {
     /** Everything in one sentence, for screen readers. */
     val spoken: String get() = empty ?: (listOfNotNull(counts) + lines.flatMap { listOfNotNull(it.mark, it.text) } + listOfNotNull(more)).joinToString(". ")
 }
@@ -410,11 +432,9 @@ internal fun cellShort(cell: ComparisonCell): CellShort {
     val shown = if (votes != null) emptyList() else cell.lines.take(SHORT_LINES)
     val lines = shown.map { ShortLine(markText(it.mark), lineText(it)) }
     val hidden = cell.lines.size - shown.size + cell.moreLines
-    val more = when {
-        hidden <= 0 || votes != null -> null
-        // Official ballots may be counted; words, acts and procedures never are.
-        cell.criterion.family.officialFigures -> pluralStringResource(Res.plurals.elections_cmp_more_ballots, hidden, hidden)
-        else -> stringResource(Res.string.elections_cmp_see_more)
-    }
-    return CellShort(counts, lines, more, null)
+    val left = hidden > 0 && votes == null
+    // Official ballots may be counted; words, acts and procedures never are: the cell then says « Voir la suite ».
+    val official = cell.criterion.family.officialFigures
+    val more = if (left && official) pluralStringResource(Res.plurals.elections_cmp_more_ballots, hidden, hidden) else null
+    return CellShort(counts, lines, more, null, continues = left && !official)
 }
