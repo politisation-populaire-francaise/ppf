@@ -7,7 +7,7 @@ Statuts possibles : Idée, Question, À étudier, À valider, Intégré le [date
 ---
 
 ### [2026-11-12] Rubrique « Élections » : comparateur à critères multiples, pages des scrutins, fiche de candidat en tableau de bord
-- Statut : Intégré le 2026-11-12 pour l'essentiel (D-250 à D-255) ; reste ouvert : la moyenne des sondages ; cahiers définitifs à mettre à jour avec son accord
+- Statut : Intégré le 2026-11-12 (D-250 à D-259, moyenne des sondages comprise) ; cahiers définitifs à mettre à jour avec son accord
 - Concerne : cahier-fonctionnel.md (M13.7 : DE-16, DE-28, DE-30, DE-33 ; M17 : VO-10 à VO-15, VO-30, VO-37, VO-39 ; TE-04) ; cahier-des-charges.md (9.2, 9.8) ; `docs/integration/comparateur-2027.md` (D-117) ; conception et découpage : `docs/integration/elections.md` ; menu : brainstorming-ergonomie.md, E-07
 - Contexte : ses mots sont recopiés en tête de `docs/integration/elections.md`. En résumé : une catégorie principale « Élections » dont l'accueil est un comparateur (au moins deux candidats, critères cochés du plus large au plus précis, « pouvoir comparer absolument tout ») ; une ligne par scrutin, la présidentielle en rouge et gras ; une fiche de candidat dont le premier onglet est un tableau de bord à widgets, avec une frise verticale ; le tout « épuré, design, moderne, lisible et assez ludique ».
 - Ce qui existe déjà et sera réutilisé, pas recopié : comparateur DE-16 (grille candidats par thèmes, votes des partis, gel, photos), calendrier électoral DE-28, fiches de personnes et de partis de Voir avec leurs faits (votes, promesses, paroles et votes, affaires, déclarations contredites par les faits), tableau de la Constitution Citoyenne et Démocratique.
