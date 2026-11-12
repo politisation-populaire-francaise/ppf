@@ -4,6 +4,10 @@ import org.politisationpopulairefrancaise.core.decider.DeciderTags
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.elections.paroles.PositionChange
+import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
+import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
+import org.politisationpopulairefrancaise.core.elections.paroles.StatementTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.Candidacy
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyTags
@@ -34,7 +38,10 @@ internal const val ELECTIONS_BUNDLE: String = "elections.json"
 
 /** The types of content of the « Élections » rubric: the page of a ballot, the results of a past election, a candidacy, a published poll. */
 internal val ELECTIONS_TYPES: Set<String> =
-    setOf(ArticleType.SCRUTIN.tagValue, ArticleType.RESULTATS_ELECTION.tagValue, ArticleType.CANDIDATURE.tagValue, ArticleType.SONDAGE.tagValue)
+    setOf(
+        ArticleType.SCRUTIN.tagValue, ArticleType.RESULTATS_ELECTION.tagValue, ArticleType.CANDIDATURE.tagValue, ArticleType.SONDAGE.tagValue,
+        ArticleType.DECLARATION.tagValue, ArticleType.CHANGEMENT_POSITION.tagValue,
+    )
 
 /** True for a file of `content/decider/elections` that belongs to this block rather than to « Décider ». */
 internal fun isElectionsDocument(document: Document): Boolean = document.metadata["type"] in ELECTIONS_TYPES
@@ -45,6 +52,9 @@ internal fun isElectionsDocument(document: Document): Boolean = document.metadat
  * the published polls (`type: sondage`) written in `content/decider/elections`, beside the electoral calendar of
  * « Décider », become NIP-23 blocks written to `elections.json`. In a candidacy, `candidate: <slug>` names the sheet of
  * the person in « Voir » (a link); in a `poll-score` line the candidate is written like in a `score` line.
+ * The public statements (`type: declaration`) and the changes of position (`type: changement-position`) of the persons
+ * are signed here too: `person: <slug>` names the sheet of the person, `earlier:` and `later:` name the two statements
+ * of a change by their slugs. A change of position has no body: no comment is ever signed with it.
  *
  * As for « Décider », every front matter key other than the common ones becomes a `ppf-<key>` tag whose fields are
  * separated by `|`; a key the type does not know is refused. In a `score` line the candidate is written
@@ -114,7 +124,28 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
                 }
                 check(example == poll.isExample) { "${document.name}: the title and the name of the institute disagree on the [EXEMPLE] mark" }
             }
+            ArticleType.DECLARATION -> {
+                val statement = PublicStatement.from(article)
+                    ?: error("${document.name}: the application would not read this statement (check person, statement-quote of ${PublicStatement.MAX_QUOTE_LENGTH} characters at most, statement-date, theme and a source with its address)")
+                checkNotNull(voir.person(statement.person)) { "${document.name}: person without a sheet in Voir: ${statement.person.identifier}" }
+                check(example == statement.isExample) { "${document.name}: the title and the quotation disagree on the [EXEMPLE] mark" }
+                if (!example) check(statement.sources.all { it.url != null && it.date != null }) { "${document.name}: every source of a real statement has its address and the day it was read" }
+            }
+            ArticleType.CHANGEMENT_POSITION -> {
+                val change = PositionChange.from(article)
+                    ?: error("${document.name}: the application would not read this change of position (check person, change-subject, theme, earlier and later)")
+                checkNotNull(voir.person(change.person)) { "${document.name}: person without a sheet in Voir: ${change.person.identifier}" }
+                // Two quotations side by side and nothing else: a comment would be a verdict.
+                check(document.body.isBlank()) { "${document.name}: a change of position has no body (no comment, no verdict)" }
+            }
             else -> error("${document.name}: type ${article.type.tagValue} does not belong to the Élections rubric")
+        }
+    }
+    // Every change of position shows its two statements: both exist, are of the person it names, the earlier first.
+    val statements = StatementCatalog.from(articles)
+    articles.mapNotNull(PositionChange::from).forEach { change ->
+        check(statements.changes.any { it.change.address == change.address }) {
+            "${change.article?.slug}: its two statements must exist, be of the same person and be said on different days, the earlier first"
         }
     }
     val scrutins = articles.mapNotNull(Scrutin::from)
@@ -130,7 +161,8 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
     write(output.resolve(ELECTIONS_BUNDLE), events.map { signer.signChecked(it) })
     println(
         "elections: ${ScrutinCatalog.from(articles).all.size} ballot page(s), ${ElectionResultsCatalog.from(articles).all.size} result(s), " +
-            "${CandidacyCatalog.from(articles).all.size} candidacy(ies), ${PollCatalog.from(articles).size} poll(s)",
+            "${CandidacyCatalog.from(articles).all.size} candidacy(ies), ${PollCatalog.from(articles).size} poll(s), " +
+            "${statements.statements.size} statement(s), ${statements.changes.size} change(s) of position",
     )
 }
 
@@ -151,12 +183,25 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
         ScrutinTags.KIND, DeciderTags.ELECTION, PollTags.INSTITUTE, PollTags.SPONSOR, PollTags.FIELDWORK, PollTags.SAMPLE, PollTags.METHOD, PollTags.MARGINS,
         PollTags.NOTICE, PollTags.PUBLISHED, PollTags.HYPOTHESIS, PollTags.SCORE, VoirTags.SOURCE,
     ),
+    ArticleType.DECLARATION to setOf(PERSON_KEY, StatementTags.QUOTE, StatementTags.SAID, StatementTags.CONTEXT, DeciderTags.THEME, VoirTags.SOURCE),
+    ArticleType.CHANGEMENT_POSITION to setOf(PERSON_KEY, StatementTags.SUBJECT, DeciderTags.THEME, EARLIER_KEY, LATER_KEY),
 )
 
 private const val SHEET_PREFIX = "fiche:"
 
 /** `candidate: <slug>` in a candidacy: not a `ppf-` tag but a link to the sheet of the person in « Voir ». */
 private const val CANDIDATE_KEY = "ppf-candidate"
+private const val PERSON_KEY = "ppf-person"
+private const val EARLIER_KEY = "ppf-earlier"
+private const val LATER_KEY = "ppf-later"
+
+/** The front matter keys that name another content by its slug: each becomes a link (`a` tag) with its role. */
+private val ELECTIONS_LINK_KEYS: Map<String, String> = mapOf(
+    CANDIDATE_KEY to DeciderTags.ROLE_CANDIDATE,
+    PERSON_KEY to VoirTags.ROLE_PERSON,
+    EARLIER_KEY to StatementTags.ROLE_EARLIER,
+    LATER_KEY to StatementTags.ROLE_LATER,
+)
 
 private fun electionsEvent(document: Document, author: PublicKey): UnsignedEvent {
     val type = ArticleType.fromTag(document.require("type")) ?: error("${document.name}: unknown type")
@@ -165,8 +210,9 @@ private fun electionsEvent(document: Document, author: PublicKey): UnsignedEvent
         val tag = "ppf-$key"
         require(tag in accepted) { "${document.name}: field not used by the type ${type.tagValue}: $key" }
         val fields = value.split('|').map { it.trim() }
-        if (tag == CANDIDATE_KEY) {
-            listOf(VoirTags.LINK, "${Article.KIND}:${author.hex}:${value.trim()}", "", DeciderTags.ROLE_CANDIDATE)
+        val linkRole = ELECTIONS_LINK_KEYS[tag]
+        if (linkRole != null) {
+            listOf(VoirTags.LINK, "${Article.KIND}:${author.hex}:${value.trim()}", "", linkRole)
         } else if (tag == ScrutinTags.SCORE || tag == PollTags.SCORE) {
             require(fields.size == 4) { "${document.name}: $key is written \"round or hypothesis | fiche:<slug> or nothing | name or nothing | votes or percentage\"" }
             val sheet = fields[1]
