@@ -71,6 +71,7 @@ import org.politisationpopulairefrancaise.ui.resources.decider_comparator_reques
 import org.politisationpopulairefrancaise.ui.resources.decider_comparator_sheet
 import org.politisationpopulairefrancaise.ui.resources.decider_comparator_votes
 import org.politisationpopulairefrancaise.ui.resources.decider_comparator_source
+import org.politisationpopulairefrancaise.ui.resources.decider_comparator_source_undated
 import org.politisationpopulairefrancaise.ui.resources.decider_comparator_themes
 import org.politisationpopulairefrancaise.ui.revendications.themeLabel
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -238,7 +239,9 @@ private fun PositionText(row: ComparatorRow, cell: ComparatorCell) {
         Text(stringResource(Res.string.decider_comparator_quote, position.quote.text), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         PpfTextButton(
             onClick = { open(position.quote.url) },
-            text = stringResource(Res.string.decider_comparator_source, position.quote.date.toFrenchShort()),
+            // The date as the document gives it (a day, a month, a year), or none when it carries no date.
+            text = (position.quote.date?.toFrenchShort() ?: position.quote.givenDate?.toFrench())
+                ?.let { stringResource(Res.string.decider_comparator_source, it) } ?: stringResource(Res.string.decider_comparator_source_undated),
         )
     }
 }

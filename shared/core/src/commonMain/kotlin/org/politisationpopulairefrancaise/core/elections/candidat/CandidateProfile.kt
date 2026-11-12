@@ -337,7 +337,8 @@ class CandidateProfile(
         /** The latest words quoted, from the facts and from the positions; the same day, the sourced fact first. */
         private fun lastWords(facts: List<Fact>, programme: CandidateProgramme?): CitedWords? {
             val fromFacts = facts.mapNotNull { fact -> fact.quote?.takeIf { it.isNotBlank() }?.let { CitedWords(it, fact.date, fact, null) } }
-            val fromPositions = programme?.themes.orEmpty().mapNotNull { it.position }.map { CitedWords(it.quote.text, it.quote.date, null, it) }
+            // Only words with their exact day: a document dated by its year alone, or not at all, cannot be the latest.
+            val fromPositions = programme?.themes.orEmpty().mapNotNull { it.position }.mapNotNull { p -> p.quote.date?.let { CitedWords(p.quote.text, it, null, p) } }
             return (fromFacts + fromPositions).maxWithOrNull(
                 compareBy<CitedWords> { it.date }.thenBy { if (it.fact != null) 1 else 0 }.thenByDescending { it.text },
             )

@@ -132,6 +132,7 @@
     <string name="candidat_programme_intro">Les mêmes thèmes, dans le même ordre, pour chaque candidat. Chaque résumé s’appuie sur une citation du candidat, avec sa source.</string>
     <string name="candidat_quote_label">Ses mots</string>
     <string name="candidat_quote_source">Source de la citation, %1$s</string>
+    <string name="candidat_quote_source_undated">Source de la citation, document non daté</string>
 
     <!-- Justice -->
     <string name="candidat_widget_justice">Justice et probité</string>

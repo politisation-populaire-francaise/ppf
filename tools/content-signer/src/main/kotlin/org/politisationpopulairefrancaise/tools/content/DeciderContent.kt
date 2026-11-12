@@ -52,14 +52,16 @@ internal fun deciderTestsOutput(content: Path): Path =
     content.toAbsolutePath().normalize().parent.resolve("shared/ui/src/jvmTest/resources/contents")
 
 private fun signDeciderDirectory(directory: Path, outputFile: Path, keys: IdentityKeys, voirEvents: List<UnsignedEvent>, label: String) {
-    val documents = if (!directory.isDirectory()) emptyList() else Files.walk(directory).use { paths ->
+    val all = if (!directory.isDirectory()) emptyList() else Files.walk(directory).use { paths ->
         paths.filter { it.name.endsWith(".md") && !it.name.equals("README.md", ignoreCase = true) }.toList()
     }.sortedBy { directory.relativize(it).toString().replace('\\', '/') }
         .map { file -> parseDocument(directory.relativize(file).toString().replace('\\', '/'), file.readText()) }
-        // The pages of the ballots and the results of the « Élections » rubric live beside the calendar but are signed
-        // apart, into elections.json (ElectionsContent.kt).
-        .filterNot(::isElectionsDocument)
+    // The pages of the ballots and the results of the « Élections » rubric live beside the calendar but are signed
+    // apart, into elections.json (ElectionsContent.kt).
+    val documents = all.filterNot(::isElectionsDocument)
     val author = keys.publicKey
+    // The published candidacies of status « déclarée » let a candidate into a comparator before the official list (D-251).
+    val declared = declaredCandidacies(all.filter(::isElectionsDocument), author)
     val bySlug = documents.associateBy { it.require("slug") }
     check(bySlug.size == documents.size) { "$label: the same slug is used twice" }
 
@@ -113,8 +115,8 @@ private fun signDeciderDirectory(directory: Path, outputFile: Path, keys: Identi
         sheet.candidates.forEach { candidate ->
             checkNotNull(voir.person(candidate)) { "${sheet.article.slug}: candidate without a sheet in Voir: ${candidate.identifier}" }
         }
-        // The published rule of entry and the freeze (owner's decisions Q1 B and Q4 A): never signed when broken.
-        val problems = sheet.ruleProblems()
+        // The published rule of entry (D-251: a published declared candidacy, or a request) and the freeze (Q4 A): never signed when broken.
+        val problems = sheet.ruleProblems(declared[sheet.election.id].orEmpty())
         check(problems.isEmpty()) { "${sheet.article.slug}: " + problems.joinToString("; ") }
         val grid = catalog.grid(sheet, voir)
         grid.aside.forEach { (position, reason) ->

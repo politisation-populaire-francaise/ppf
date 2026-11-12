@@ -27,6 +27,7 @@ import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalo
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.Candidacy
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyStatus
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResults
@@ -42,6 +43,7 @@ import org.politisationpopulairefrancaise.core.elections.scrutins.ScrutinCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.ScrutinTags
 import org.politisationpopulairefrancaise.core.identity.IdentityKeys
 import org.politisationpopulairefrancaise.core.identity.PublicKey
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.signing.LocalEventSigner
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.signing.UnsignedEvent
@@ -66,6 +68,18 @@ internal val ELECTIONS_TYPES: Set<String> =
 
 /** True for a file of `content/decider/elections` that belongs to this block rather than to « Décider ». */
 internal fun isElectionsDocument(document: Document): Boolean = document.metadata["type"] in ELECTIONS_TYPES
+
+/**
+ * The persons with a published candidacy of status « déclarée », by identifier of the election, read as the application
+ * reads them: since D-251 (« tous les candidats déclarés publiquement jusqu'à la liste officielle »), such a candidacy
+ * lets a candidate into the comparator of the election before the official list, without a request.
+ */
+internal fun declaredCandidacies(documents: List<Document>, author: PublicKey): Map<String, Set<ContentAddress>> =
+    documents.filter { it.metadata["type"] == ArticleType.CANDIDATURE.tagValue }
+        .mapNotNull { document -> Article.from(unchecked(electionsEvent(document, author)))?.let(Candidacy::from) }
+        .filter { it.status == CandidacyStatus.DECLARED }
+        .groupBy({ it.election.id }, { it.candidate })
+        .mapValues { (_, candidates) -> candidates.toSet() }
 
 /**
  * The « Élections » block of the signer (`docs/integration/elections.md`, lot 2): the pages of the ballots (`type:

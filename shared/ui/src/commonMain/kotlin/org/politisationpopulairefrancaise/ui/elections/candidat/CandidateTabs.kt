@@ -164,7 +164,9 @@ private fun ThemeRow(theme: ProgrammeTheme, profile: CandidateProfile, state: Ca
                 NeutralQuote(stringResource(Res.string.candidat_quote_label), position.quote.text)
                 if (position.article.body.isNotBlank()) MarkdownText(position.article.body, glossary = false)
                 // The page the words come from: the candidate's own document, with its date.
-                SourceLine(Source(SourceKind.STATEMENT, stringResource(Res.string.candidat_quote_source, position.quote.date.toFrench()), position.quote.url, position.quote.date))
+                val given = position.quote.date?.toFrench() ?: position.quote.givenDate?.toFrench()
+                val name = given?.let { stringResource(Res.string.candidat_quote_source, it) } ?: stringResource(Res.string.candidat_quote_source_undated)
+                SourceLine(Source(SourceKind.STATEMENT, name, position.quote.url, position.quote.date))
             }
         }
     }
