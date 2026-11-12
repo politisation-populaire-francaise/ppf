@@ -231,7 +231,7 @@ private fun VoteFilterBar(state: CandidateSheetState, themes: List<String>, with
 private fun ParticipationCard(detail: MandateParticipation) {
     val palette = PpfTheme.palette
     fun n(value: Int) = FrenchNumbers.format(value.toDouble())
-    fun share(value: Int) = stringResource(Res.string.parl_participation_value, detail.percent(value).toString())
+    @Composable fun share(value: Int) = stringResource(Res.string.parl_participation_value, detail.percent(value).toString())
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("participation"))) {
         Text(stringResource(Res.string.parl_participation_title), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted, modifier = Modifier.semantics { heading() })
         val chamber = detail.chamber
