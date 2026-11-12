@@ -22,8 +22,9 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
@@ -87,8 +88,15 @@ class ElectionsComparatorPageTest {
 
     private fun ComposeUiTest.tick(candidate: String) = onNodeWithTag(ElectionsComparatorTags.candidate(candidate)).performClick()
 
+    /**
+     * The window of the test is the screen it stands for. The default window of `runComposeUiTest` is 1024 x 768: a
+     * taller or wider box is centred in it and cut, so its bottom bar (phone) or its sides (computer) cannot be
+     * clicked, whatever the screen does.
+     */
+    private fun onScreen(width: Int, height: Int, block: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = width, height = height) { block() }
+
     @Test
-    fun twoCandidatesAFamilyAndAResultOnAPhone() = runComposeUiTest {
+    fun twoCandidatesAFamilyAndAResultOnAPhone() = onScreen(411, 892) {
         val state = ElectionsComparatorState()
         var opened: ContentAddress? = null
         var party: ContentAddress? = null
@@ -150,7 +158,7 @@ class ElectionsComparatorPageTest {
     }
 
     @Test
-    fun theRulesOfTheFamiliesShowOnTheScreen() = runComposeUiTest {
+    fun theRulesOfTheFamiliesShowOnTheScreen() = onScreen(411, 892) {
         val state = ElectionsComparatorState()
         show(411, 892, state)
         listOf("alex-modele", "dominique-fictif", "sacha-temoin").forEach { tick(it) }
@@ -179,14 +187,23 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.shown("justice")).performScrollTo().performClick()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         onNodeWithTag(ElectionsComparatorTags.FACE_TO_FACE).performClick()
-        // Violence first: said once for everyone while the domains are not published.
-        onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.VIOLENCE)).assert(has("PPF ne publie pas encore ce type d’information, pour personne"))
+        // Violence first (section 10.6). The domains of the cases are published now (the fictional cases are both of
+        // « Probité et argent public »): nobody has a case of violence, said in the same words in each cell.
+        listOf("alex-modele", "dominique-fictif", "sacha-temoin").forEach {
+            onNodeWithTag(ElectionsComparatorTags.cell(it, CriteriaTree.VIOLENCE)).assert(has("Rien de publié au 12 nov. 2026"))
+        }
+        // The domain is read from the case: the case of Dominique sits under « Probité et argent public ».
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.PROBITY)))
+        onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.PROBITY)).assert(has("Enquête en cours"))
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.ONGOING_PROCEDURES)))
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Enquête en cours"))
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("1 procédure en cours"))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Rien de publié au 12 nov. 2026"))
         // Popularity: each published poll on its own line with its mentions, the most recent first; no switch of differences.
-        onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick()
+        // The chips of the families sit at the top of the result: back up there first, as a person does (performScrollTo
+        // only moves the row of chips sideways, never the list that holds it).
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToIndex(0)
+        onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick().assertIsOn()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         // The curve above the cards, with its table of values.
         onNodeWithTag(ElectionsComparatorTags.TREND).assertExists()
@@ -198,11 +215,17 @@ class ElectionsComparatorPageTest {
     }
 
     @Test
-    fun onAComputerTheResultIsATableBesideTheChoice() = runComposeUiTest {
+    fun onAComputerTheResultIsATableBesideTheChoice() = onScreen(1280, 800) {
         val state = ElectionsComparatorState()
-        show(1280, 800, state)
+        var party: ContentAddress? = null
+        show(1280, 800, state, party = { party = it })
         onNodeWithTag(ElectionsComparatorTags.PANE_HINT).assertExists()
-        listOf("alex-modele", "camille-exemple", "dominique-fictif", "sacha-temoin").forEach { tick(it) }
+        // A touch on a card ticks it, in the narrow column of the computer as on a phone; it never opens the party.
+        listOf("alex-modele", "camille-exemple", "dominique-fictif", "sacha-temoin").forEach {
+            tick(it)
+            onNodeWithTag(ElectionsComparatorTags.candidate(it)).assertIsOn()
+        }
+        assertEquals(null, party)
         onNodeWithTag(ElectionsComparatorTags.STEP_WHO).performScrollToNode(hasTestTag(ElectionsComparatorTags.family("programme")))
         onNodeWithTag(ElectionsComparatorTags.family("programme")).performClick()
         onNodeWithTag(ElectionsComparatorTags.PANE_HINT).assertDoesNotExist()

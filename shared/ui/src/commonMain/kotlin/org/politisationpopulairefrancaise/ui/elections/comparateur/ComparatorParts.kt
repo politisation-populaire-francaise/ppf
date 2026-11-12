@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +91,7 @@ internal fun CandidatePortraitSlot(candidate: ComparisonCandidate, modifier: Mod
 /**
  * The name of a party, always a link to its sheet (« Les partis politiques doivent être des liens cliquables »),
  * in the same ink for every party: never a party colour. Without a party on the sheet, the same words for everyone.
+ * The link is a target of 48 dp at least, as every touch target of the application.
  */
 @Composable
 internal fun PartyLink(party: PoliticalParty?, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier = Modifier, tag: String? = null) {
@@ -99,15 +102,24 @@ internal fun PartyLink(party: PoliticalParty?, onOpenParty: (ContentAddress) -> 
     }
     val name = party.name.withoutExample()
     val label = stringResource(Res.string.elections_cmp_open_party, name)
-    Text(
-        name,
-        style = MaterialTheme.typography.bodySmall,
-        color = palette.brand,
-        textDecoration = TextDecoration.Underline,
-        modifier = modifier
+    Box(
+        modifier
+            .heightIn(min = MIN_TARGET)
+            .widthIn(min = MIN_TARGET)
             .clip(MaterialTheme.shapes.extraSmall)
             .clickable(role = Role.Button, onClickLabel = label) { onOpenParty(party.address) }
-            .padding(vertical = 6.dp)
             .then(if (tag != null) Modifier.testTag(tag) else Modifier),
-    )
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            name,
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.brand,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier.padding(vertical = 4.dp),
+        )
+    }
 }
+
+/** The smallest touch target of the application (docs/integration/elections.md, section 6). */
+private val MIN_TARGET: Dp = 48.dp

@@ -143,7 +143,11 @@ internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<Com
     }
 }
 
-/** The same card for every candidate: the place of the photo, name, party (a link to its sheet), function, a box to tick. */
+/**
+ * The same card for every candidate: the place of the photo, name, function, a box to tick, and under them the
+ * party, a link to its sheet. The whole card ticks; the link has its own line at the bottom, so that a touch in the
+ * middle of the card always ticks it and never opens another page (the link sat there before, under the thumb).
+ */
 @Composable
 private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onOpenParty: (ContentAddress) -> Unit, onToggle: () -> Unit) {
     val palette = PpfTheme.palette
@@ -153,11 +157,11 @@ private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onOp
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
             .testTag(ElectionsComparatorTags.candidate(candidate.address.identifier)),
         selected = checked,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 4.dp),
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            CandidatePortraitSlot(candidate)
-            Spacer(Modifier.width(12.dp))
+            CandidatePortraitSlot(candidate, size = PORTRAIT)
+            Spacer(Modifier.width(PORTRAIT_GAP))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(candidate.name.withoutExample(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
@@ -166,14 +170,18 @@ private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onOp
                         ExampleBadge()
                     }
                 }
-                PartyLink(candidate.party, onOpenParty, tag = ElectionsComparatorTags.party(candidate.address.identifier))
                 candidate.function?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             }
             Spacer(Modifier.width(8.dp))
             Checkbox(checked = checked, onCheckedChange = null, colors = checkboxColors())
         }
+        // Under the name, aligned with it.
+        PartyLink(candidate.party, onOpenParty, modifier = Modifier.padding(start = PORTRAIT + PORTRAIT_GAP), tag = ElectionsComparatorTags.party(candidate.address.identifier))
     }
 }
+
+private val PORTRAIT: Dp = 44.dp
+private val PORTRAIT_GAP: Dp = 12.dp
 
 @Composable
 private fun checkboxColors() = PpfTheme.palette.let { CheckboxDefaults.colors(checkedColor = it.brand, uncheckedColor = it.borderStrong, checkmarkColor = it.onBrand) }

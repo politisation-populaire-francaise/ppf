@@ -110,6 +110,22 @@ class ShellSafeAreaTest {
     private fun ComposeUiTest.awaitTag(tag: String) =
         waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
 
+    /**
+     * The menu in rubrics (D-240): every rubric folded under its head, one open at a time, so the entry of
+     * a space of the menu exists only in its rubric unfolded. Unfolds it when the entry is not shown (the
+     * head of « Élections » also opens its comparator, D-250), then brings the entry into view.
+     */
+    private fun ComposeUiTest.showMenuEntry(space: Space) {
+        val tag = ShellTags.navItem(space)
+        if (onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) {
+            val rubric = checkNotNull(rubricFor(space)) { "no rubric of the menu holds ${space.id}" }
+            onNodeWithTag(rubricTag(rubric)).performScrollTo().performClick()
+            settle()
+        }
+        onNodeWithTag(tag).performScrollTo()
+        waitForIdle()
+    }
+
     private fun assertDp(expected: Number, actual: Float, what: String) =
         assertTrue(abs(expected.toFloat() - actual) <= 0.6f, "$what: expected $expected dp, was $actual dp")
 
@@ -168,12 +184,18 @@ class ShellSafeAreaTest {
         val device = FakeDevice.galaxy384
         onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
         settle()
-        for (space in Space.more) assertInSafeArea(device, bounds(ShellTags.navItem(space)), "entry of the menu ${space.id}")
+        // The rubrics of the menu (D-240), folded at first: every head in the safe area, without scrolling.
+        for (rubric in MenuRubric.entries) assertInSafeArea(device, bounds(rubricTag(rubric)), "rubric of the menu ${rubric.id}")
         val disclaimer = onNodeWithText("Plateforme citoyenne indépendante, sans lien avec l’État ni le gouvernement.").getUnclippedBoundsInRoot()
         assertDp(device.safeBottom - 12, disclaimer.bottom.value, "bottom of the disclaimer of the menu")
         // The sheet of the menu itself covers the whole height, status bar included.
         assertBarBackground(device, 40, 2, "menu under the status bar")
         assertBarBackground(device, 40, device.height - 2, "menu under the navigation bar")
+        // The entry of each space of the menu, in its rubric unfolded: in the safe area too.
+        for (space in Space.more) {
+            showMenuEntry(space)
+            assertInSafeArea(device, bounds(ShellTags.navItem(space)), "entry of the menu ${space.id}")
+        }
     }
 
     @Test
@@ -247,10 +269,16 @@ class ShellSafeAreaTest {
             assertDp(device.safeRight, content.right.value, "${device.name}, right of the screen")
             assertDp(device.safeBottom, content.bottom.value, "${device.name}, bottom of the screen")
 
-            // The rest is in the menu, beside the camera hole.
+            // The rest is in the menu, beside the camera hole: the head of every rubric (D-240), then the entry of
+            // each space in its rubric unfolded.
             onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
             settle()
+            for (rubric in MenuRubric.entries) {
+                val head = bounds(rubricTag(rubric))
+                assertTrue(head.left.value >= device.safeLeft - 0.6f, "${device.name}, menu rubric ${rubric.id}: under the camera hole ($head)")
+            }
             for (space in Space.more) {
+                showMenuEntry(space)
                 val entry = bounds(ShellTags.navItem(space))
                 assertTrue(entry.left.value >= device.safeLeft - 0.6f, "${device.name}, menu entry ${space.id}: under the camera hole ($entry)")
             }
@@ -275,12 +303,14 @@ class ShellSafeAreaTest {
             assertDp(device.height, sideBar.bottom.value, "${device.name}, bottom of the side bar")
             assertBarBackground(device, 2, device.height - 2, "side bar under the navigation bar")
             assertInSafeArea(device, bounds(ManifestationTags.HELP_BUTTON), "help button of the side bar")
-            for (space in Space.quickAccess + Space.more) {
-                val entry = bounds(ShellTags.navItem(space))
-                assertTrue(entry.left.value >= device.safeLeft - 0.6f, "${device.name}, entry ${space.id}: under the camera hole ($entry)")
+            // The daily entries, then the heads of the rubrics of the menu (D-240), folded at first.
+            val entries = Space.quickAccess.map(ShellTags::navItem) + MenuRubric.entries.map(::rubricTag)
+            for (tag in entries) {
+                val entry = bounds(tag)
+                assertTrue(entry.left.value >= device.safeLeft - 0.6f, "${device.name}, entry $tag: under the camera hole ($entry)")
             }
             // In a low window the entries scroll: the last one, scrolled to, is above the disclaimer.
-            val last = ShellTags.navItem(Space.more.last())
+            val last = entries.last()
             onNodeWithTag(last).performScrollTo()
             waitForIdle()
             assertInSafeArea(device, bounds(last), "last entry of the side bar, scrolled to")
@@ -293,6 +323,12 @@ class ShellSafeAreaTest {
             assertDp(device.statusBar + 65, content.top.value, "${device.name}, top of the screen")
             assertDp(device.safeRight, content.right.value, "${device.name}, right of the screen")
             assertDp(device.safeBottom, content.bottom.value, "${device.name}, bottom of the screen")
+
+            // The entry of each space of the menu, in its rubric unfolded and scrolled to: in the safe area.
+            for (space in Space.more) {
+                showMenuEntry(space)
+                assertInSafeArea(device, bounds(ShellTags.navItem(space)), "entry ${space.id} of the side bar, unfolded")
+            }
         }
     }
 
