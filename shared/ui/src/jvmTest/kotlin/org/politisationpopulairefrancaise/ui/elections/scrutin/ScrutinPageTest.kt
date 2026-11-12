@@ -51,13 +51,20 @@ class ScrutinPageTest {
 
     private fun has(text: String) = hasText(text, substring = true) or hasAnyDescendant(hasText(text, substring = true))
 
-    private fun ComposeUiTest.show(kind: ElectionKind, width: Int = 412, height: Int = 892, onOpen: (ContentAddress) -> Unit = {}, onCompare: (ElectionKind) -> Unit = {}) {
+    private fun ComposeUiTest.show(
+        kind: ElectionKind,
+        width: Int = 412,
+        height: Int = 892,
+        onOpen: (ContentAddress) -> Unit = {},
+        onParty: (ContentAddress) -> Unit = {},
+        onCompare: (ElectionKind) -> Unit = {},
+    ) {
         setContent {
             Box(Modifier.requiredSize(width.dp, height.dp)) {
                 PpfTheme(darkTheme = false) {
                     // A screen gives its texts the ink of the theme, as the shell's surfaces do.
                     CompositionLocalProvider(LocalContentColor provides PpfTheme.palette.ink) {
-                        ScrutinPageContent(kind, contents, reminders = null, nowSeconds = now, onOpenCandidate = onOpen, onCompare = onCompare)
+                        ScrutinPageContent(kind, contents, reminders = null, nowSeconds = now, onOpenCandidate = onOpen, onOpenParty = onParty, onCompare = onCompare)
                     }
                 }
             }
@@ -88,13 +95,20 @@ class ScrutinPageTest {
         assertTrue(results.isExample)
         assertEquals(4, results.sheets.size)
         assertTrue(results.sheets.all { contents.voir.person(it) != null })
+        // The four fictional candidacies of the demonstration, each with the day and the source of its declaration.
+        val candidacies = contents.candidacies.listed("election-exemple", CivilDate(2026, 11, 12))
+        assertEquals(4, candidacies.size)
+        assertTrue(candidacies.all { it.isExample && it.declared.url.startsWith("https://example.org/") })
+        // No fictional poll is bundled with the application: polls only come from real, signed contents.
+        assertEquals(0, contents.polls.size)
     }
 
     @Test
     fun thePresidentialPageListsEveryCandidateSearchesThemAndOffersToCompare() = runComposeUiTest {
         val opened = mutableListOf<ContentAddress>()
+        val parties = mutableListOf<ContentAddress>()
         val compared = mutableListOf<ElectionKind>()
-        show(ElectionKind.PRESIDENTIELLE, onOpen = { opened += it }, onCompare = { compared += it })
+        show(ElectionKind.PRESIDENTIELLE, onOpen = { opened += it }, onParty = { parties += it }, onCompare = { compared += it })
         onNodeWithTag(ScrutinPageTags.ESSENTIAL).assert(has("Le Président de la République"))
         onNodeWithTag(ScrutinPageTags.STATUS).assert(has("Date annoncée"))
         onNodeWithTag(ScrutinPageTags.DATES).assert(has("18 avril 2027")).assert(has("12 mars 2027")).assert(has("26 mars 2027"))
@@ -103,8 +117,18 @@ class ScrutinPageTest {
         slugs.forEach { onNodeWithTag(ScrutinPageTags.candidate(it)).assertExists() }
         assertTrue(onAllNodesWithTag(ScrutinPageTags.RESULTS).fetchSemanticsNodes().isEmpty())
         assertTrue(onAllNodesWithTag(ScrutinPageTags.UNKNOWN).fetchSemanticsNodes().isEmpty())
+        // Each card says when the candidacy was declared; the party is a link to its own sheet, apart from the card.
+        onNodeWithTag(ScrutinPageTags.candidate("sacha-temoin")).assert(has("Candidature déclarée le 20 octobre 2026"))
         onNodeWithTag(ScrutinPageTags.candidate("camille-exemple")).performScrollTo().performClick()
         assertEquals(listOf("camille-exemple"), opened.map { it.identifier })
+        onNodeWithTag(ScrutinPageTags.party("camille-exemple")).performScrollTo().performClick()
+        assertEquals(listOf("parti-exemple-a"), parties.map { it.identifier })
+        assertEquals(listOf("camille-exemple"), opened.map { it.identifier })
+        // The source of each declaration is one touch away.
+        assertTrue(onAllNodesWithTag(ScrutinPageTags.DECLARATIONS).fetchSemanticsNodes().isEmpty())
+        onNodeWithTag(ScrutinPageTags.DECLARATIONS_TOGGLE).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(ScrutinPageTags.DECLARATIONS).assert(has("Alex Modèle, le 1er octobre 2026"))
         // A search narrows the grid and never leaves the page.
         onNodeWithTag(ScrutinPageTags.SEARCH).performScrollTo().performTextInput("sacha")
         waitForIdle()
@@ -140,7 +164,7 @@ class ScrutinPageTest {
 
     @Test
     fun aBallotWithoutItsPageSaysSoInsteadOfShowingAnEmptyScreen() = runComposeUiTest {
-        setContent { PpfTheme { ScrutinPageContent(ElectionKind.MUNICIPALES, ScrutinContents.EMPTY, null, now, {}, {}) } }
+        setContent { PpfTheme { ScrutinPageContent(ElectionKind.MUNICIPALES, ScrutinContents.EMPTY, null, now, {}, {}, {}) } }
         onNodeWithTag(ScrutinPageTags.UNAVAILABLE).assertExists()
         onNodeWithTag(ScrutinPageTags.page(ElectionKind.MUNICIPALES)).assert(has("Élections municipales"))
     }

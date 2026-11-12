@@ -145,6 +145,18 @@ enum class ArticleType(val tagValue: String) {
      * `core.elections.scrutins.PublishedPoll`, shown only through `PollCatalog.visible`.
      */
     SONDAGE("sondage"),
+
+    /**
+     * A public statement of a person: a short exact quotation, its day, its themes and its source, without any
+     * judgment; read by `core.elections.paroles.PublicStatement`.
+     */
+    DECLARATION("declaration"),
+
+    /**
+     * A change of position: two statements of the same person on the same subject, shown side by side without any
+     * comment; read by `core.elections.paroles.PositionChange`.
+     */
+    CHANGEMENT_POSITION("changement-position"),
     ;
 
     companion object {
