@@ -16,6 +16,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
@@ -86,7 +87,13 @@ class ElectionsComparatorPageTest {
         }
     }
 
-    private fun ComposeUiTest.tick(candidate: String) = onNodeWithTag(ElectionsComparatorTags.candidate(candidate)).performClick()
+    /** Ticks a candidate, after bringing its card on screen: a list only composes the cards it shows. */
+    private fun ComposeUiTest.tick(candidate: String) {
+        if (onAllNodesWithTag(ElectionsComparatorTags.STEP_WHO).fetchSemanticsNodes().isNotEmpty()) {
+            onNodeWithTag(ElectionsComparatorTags.STEP_WHO).performScrollToNode(hasTestTag(ElectionsComparatorTags.candidate(candidate)))
+        }
+        onNodeWithTag(ElectionsComparatorTags.candidate(candidate)).performClick()
+    }
 
     /**
      * The window of the test is the screen it stands for. The default window of `runComposeUiTest` is 1024 x 768: a

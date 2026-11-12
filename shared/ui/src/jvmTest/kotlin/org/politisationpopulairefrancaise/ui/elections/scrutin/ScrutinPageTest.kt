@@ -114,7 +114,7 @@ class ScrutinPageTest {
     }
 
     @Test
-    fun thePresidentialPageListsEveryCandidateSearchesThemAndOffersToCompare() = runComposeUiTest {
+    fun thePresidentialPageListsEveryCandidateSearchesThemAndOffersToCompare() = runDesktopComposeUiTest(width = 412, height = 892) {
         val opened = mutableListOf<ContentAddress>()
         val parties = mutableListOf<ContentAddress>()
         val compared = mutableListOf<String?>()
@@ -167,14 +167,14 @@ class ScrutinPageTest {
     }
 
     @Test
-    fun withAMuchLargerTextTheCandidatesTakeOneColumn() = runComposeUiTest {
+    fun withAMuchLargerTextTheCandidatesTakeOneColumn() = runDesktopComposeUiTest(width = 412, height = 892) {
         show(ElectionKind.PRESIDENTIELLE, fontScale = 2f)
         val lefts = listOf("alex-modele", "camille-exemple").map { onNodeWithTag(ScrutinPageTags.candidate(it)).fetchSemanticsNode().boundsInRoot.left }
         assertEquals(lefts[0], lefts[1], "one column at 200 %")
     }
 
     @Test
-    fun aReferendumHasNoCandidatesAndSaysWhatIsVotedOn() = runComposeUiTest {
+    fun aReferendumHasNoCandidatesAndSaysWhatIsVotedOn() = runDesktopComposeUiTest(width = 412, height = 892) {
         show(ElectionKind.REFERENDUMS)
         onNodeWithTag(ScrutinPageTags.CANDIDATES).assert(has("Ce qu’on vote"))
         onNodeWithTag(ScrutinPageTags.UNKNOWN).assert(has("on approuve ou on rejette un texte"))
@@ -192,7 +192,7 @@ class ScrutinPageTest {
     }
 
     @Test
-    fun aBallotWithoutKnownCandidatesSaysSoAndShowsTheLastResultsByName() = runComposeUiTest {
+    fun aBallotWithoutKnownCandidatesSaysSoAndShowsTheLastResultsByName() = runDesktopComposeUiTest(width = 412, height = 892) {
         show(ElectionKind.EUROPEENNES)
         // A list ballot: « Listes et candidats », and the official list whose date is not known yet.
         onNodeWithTag(ScrutinPageTags.CANDIDATES).assert(has("Listes et candidats"))
