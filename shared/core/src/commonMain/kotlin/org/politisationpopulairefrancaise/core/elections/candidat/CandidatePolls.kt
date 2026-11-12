@@ -42,6 +42,8 @@ sealed interface PopularitySummary {
         val all: List<PollCandidateScore>,
         val averages: List<CandidateAverage>,
         val notEnough: AverageOfPollsResult.NotEnough?,
+        /** The curve drawn above the cards of the polls. */
+        val trend: PopularityTrend = PopularityTrend.EMPTY,
     ) : PopularitySummary {
         /** The latest ones, for the widget of the dashboard. */
         fun latest(count: Int): List<PollCandidateScore> = all.take(count)
@@ -51,7 +53,13 @@ sealed interface PopularitySummary {
         /** The scores shown on the widget of the dashboard. */
         const val DASHBOARD_POLLS: Int = 2
 
-        fun of(candidate: ContentAddress, catalog: PollCatalog, epochSeconds: Long, rounds: List<ElectionRound>): PopularitySummary {
+        fun of(
+            candidate: ContentAddress,
+            catalog: PollCatalog,
+            epochSeconds: Long,
+            rounds: List<ElectionRound>,
+            trends: CandidateTrendSource = CandidateTrendSource.None,
+        ): PopularitySummary {
             if (PollFreeze.isFrozen(epochSeconds, rounds)) return Frozen
             val scores = catalog.visibleScoresOf(candidate, epochSeconds, rounds)
             if (scores.isEmpty()) return NotPublished
@@ -60,7 +68,7 @@ sealed interface PopularitySummary {
             val averages = results.filterIsInstance<AverageOfPollsResult.Computed>()
                 .flatMap { computed -> computed.of(candidate).map { (average, line) -> CandidateAverage(average, line) } }
             val notEnough = if (averages.isEmpty()) results.filterIsInstance<AverageOfPollsResult.NotEnough>().firstOrNull() else null
-            return Polls(scores, averages, notEnough)
+            return Polls(scores, averages, notEnough, PopularityTrend.build(candidate, scores, trends, epochSeconds, rounds))
         }
     }
 }

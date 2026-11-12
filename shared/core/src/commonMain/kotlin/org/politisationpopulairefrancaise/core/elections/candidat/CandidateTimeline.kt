@@ -59,6 +59,8 @@ enum class TimelineCategory(val id: String) {
 enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
     MANDATE_BEGAN("debut-de-mandat", TimelineCategory.MANDATE),
     MANDATE_ENDED("fin-de-mandat", TimelineCategory.MANDATE),
+    FUNCTION_BEGAN("debut-de-fonction", TimelineCategory.MANDATE),
+    FUNCTION_ENDED("fin-de-fonction", TimelineCategory.MANDATE),
 
     CANDIDACY("candidature", TimelineCategory.ELECTION),
     FIRST_ROUND("resultat-premier-tour", TimelineCategory.ELECTION),
@@ -219,6 +221,12 @@ sealed interface TimelineEvent {
     /** The answer of the person to the Constitution Citoyenne et Démocratique was received. */
     data class ConstitutionAnswered(val answer: ConstitutionAnswer) : TimelineEvent
 
+    /** The person took up a function that is not an elective mandate (presidency of a group…). */
+    data class FunctionBegan(val function: PublicFunction) : TimelineEvent
+
+    /** Such a function ended. */
+    data class FunctionEnded(val function: PublicFunction) : TimelineEvent
+
     /** The person took another position on a subject: placed at the day of the later statement. */
     data class PositionChanged(val change: PositionChangePair) : TimelineEvent
 }
@@ -270,7 +278,7 @@ data class TimelineSelection(
  * latest first.
  *
  * The published rule of entry, the same for everyone (contract, section 5: « ce qui entre dans les faits marquants
- * suit une règle publiée ») : every mandate of the sheet enters at its start and, when it ended, at its end; every
+ * suit une règle publiée ») : every mandate and every function of the sheet enters at its start and, when it ended, at its end; every
  * sourced fact of « Voir » that names the person enters at its date, whatever its kind and whatever it says; every
  * official result enters at the date of its round; a dated candidacy, every dated entry into or departure from a
  * party, every change of position and the answer to the Constitution Citoyenne et Démocratique enter at their date. Nothing is selected,
@@ -293,19 +301,27 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
         val EMPTY = CandidateTimeline(emptyList(), emptyList())
 
         fun build(
-            mandates: List<Mandate>,
+            mandates: List<CandidateMandate>,
             facts: List<Fact>,
             results: List<CandidateRoundResult>,
             memberships: List<PartyMembership> = emptyList(),
             candidacy: Candidacy? = null,
             constitution: ConstitutionAnswer? = null,
             changes: List<PositionChangePair> = emptyList(),
+            functions: List<PublicFunction> = emptyList(),
         ): CandidateTimeline {
+            val plain = mandates.map { it.mandate }
             val entries = buildList {
-                mandates.forEachIndexed { index, mandate ->
+                mandates.forEachIndexed { index, held ->
+                    val mandate = held.mandate
                     val assembly = TimelineAssembly.of(mandate)
-                    mandate.start?.let { add(TimelineEntry("mandat-$index-debut", it, TimelineCategory.MANDATE, TimelineEvent.MandateBegan(mandate), TimelineSubtype.MANDATE_BEGAN, assembly)) }
-                    mandate.end?.let { add(TimelineEntry("mandat-$index-fin", it, TimelineCategory.MANDATE, TimelineEvent.MandateEnded(mandate), TimelineSubtype.MANDATE_ENDED, assembly)) }
+                    // A year or a month alone is placed at its first day (the end at its last) and shown as the source gives it.
+                    held.from?.let { add(TimelineEntry("mandat-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.MandateBegan(mandate), TimelineSubtype.MANDATE_BEGAN, assembly, precision = it.precision)) }
+                    held.to?.let { add(TimelineEntry("mandat-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.MandateEnded(mandate), TimelineSubtype.MANDATE_ENDED, assembly, precision = it.precision)) }
+                }
+                functions.forEachIndexed { index, function ->
+                    function.from?.let { add(TimelineEntry("fonction-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.FunctionBegan(function), TimelineSubtype.FUNCTION_BEGAN, precision = it.precision)) }
+                    function.to?.let { add(TimelineEntry("fonction-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.FunctionEnded(function), TimelineSubtype.FUNCTION_ENDED, precision = it.precision)) }
                 }
                 facts.distinctBy { it.address }.forEach { fact ->
                     add(
@@ -315,7 +331,7 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                             category = TimelineCategory.of(fact.kind),
                             event = TimelineEvent.AboutFact(fact),
                             subtype = TimelineSubtype.of(fact),
-                            assembly = assemblyOf(fact, mandates),
+                            assembly = assemblyOf(fact, plain),
                             themes = RevendicationThemes.of(fact.article.topics).map { it.id },
                         ),
                     )
@@ -350,7 +366,7 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                     )
                 }
             }.sortedWith(ORDER)
-            return CandidateTimeline(entries, mandates.filter { it.start == null && it.end == null })
+            return CandidateTimeline(entries, mandates.filter { it.from == null && it.to == null }.map { it.mandate })
         }
 
         /**
@@ -377,6 +393,8 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
             when (event) {
                 is TimelineEvent.MandateBegan -> event.mandate.title
                 is TimelineEvent.MandateEnded -> event.mandate.title
+                is TimelineEvent.FunctionBegan -> event.function.title
+                is TimelineEvent.FunctionEnded -> event.function.title
                 is TimelineEvent.AboutFact -> event.fact.title.removePrefix(VoirCatalog.EXAMPLE_MARKER).trim()
                 is TimelineEvent.RoundResult -> event.result.election.label
                 is TimelineEvent.CandidacyDeclared -> event.candidacy.election.label

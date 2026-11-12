@@ -120,9 +120,9 @@ class CandidateScreenshotTest {
         assertTrue(exists(CandidateTags.block("contradictions")))
         assertTrue(exists(CandidateTags.entry("paroles-et-votes-discours-vote-alex-retraites")))
 
-        // « Affaires judiciaires »: the three sections are there for everyone, the acquittal in its own.
+        // « Affaires judiciaires »: the four sections are there for everyone, the violences first; the acquittal without a domain in « Autres infractions ».
         openTab(CandidateTab.JUSTICE)
-        assertTrue(exists(CandidateTags.section("procedures-en-cours")))
+        assertTrue(exists(CandidateTags.section("violences-et-vss")))
         onNodeWithTag(CandidateTags.LIST).performScrollToNode(hasTestTag(CandidateTags.entry("justice-affaire-alex-relaxe")))
         settle()
         assertTrue(exists(CandidateTags.entry("justice-affaire-alex-relaxe")))
@@ -144,7 +144,7 @@ class CandidateScreenshotTest {
         openTab(CandidateTab.DASHBOARD)
         onNodeWithTag(CandidateTags.seeAll(CandidateWidget.JUSTICE.id)).performScrollTo().performClick()
         settle()
-        assertTrue(exists(CandidateTags.section("procedures-en-cours")))
+        assertTrue(exists(CandidateTags.section("violences-et-vss")))
         openTab(CandidateTab.DASHBOARD)
         onNodeWithTag(CandidateTags.seeAll(CandidateWidget.POPULARITY.id)).performScrollTo().performClick()
         settle()

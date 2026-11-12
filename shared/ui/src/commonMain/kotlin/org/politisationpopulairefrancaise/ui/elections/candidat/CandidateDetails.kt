@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,24 +14,34 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateAverage
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateDetail
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
-import org.politisationpopulairefrancaise.core.elections.candidat.PollsAverage
 import org.politisationpopulairefrancaise.core.elections.candidat.PopularitySummary
+import org.politisationpopulairefrancaise.core.elections.candidat.PopularityTrend
+import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPollsMethod
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
+import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.Inset
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.components.TrendChart
+import org.politisationpopulairefrancaise.ui.components.TrendMarker
+import org.politisationpopulairefrancaise.ui.components.TrendPoint
+import org.politisationpopulairefrancaise.ui.components.TrendSeries
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 /*
- * The page of detail opened from the « Popularité » widget: a list under the tabs, with a way back to the
- * dashboard. (The words and justice, first opened this way, are now the tabs « Discours » and « Affaires
- * judiciaires ».)
+ * The page of detail opened from the « Popularité » widget: a list under the tabs, with a way back to the dashboard.
+ * First the curve (owner's words: « au dessus des card contenant les chiffres »), then every published poll where the
+ * candidate was tested, each one apart with all its mentions, then, apart and under the list, the average computed
+ * by the method of the ballots lot, under its exact label, never called a poll. Nothing at all on the eve and the
+ * day of a ballot.
  */
 internal fun LazyListScope.detailPage(detail: CandidateDetail, profile: CandidateProfile, state: CandidateSheetState) {
     item(key = "detail-head") {
@@ -44,22 +55,105 @@ internal fun LazyListScope.detailPage(detail: CandidateDetail, profile: Candidat
     }
 }
 
-/**
- * « Popularité »: every published poll where the candidate was tested, each one apart with all its mentions, the
- * most recently published first. Then, apart and under the list, the average computed by PPF when there is one,
- * under its exact label, never called a poll. Nothing at all on the eve and the day of a ballot.
- */
 private fun LazyListScope.popularityDetail(profile: CandidateProfile) {
     when (val popularity = profile.popularity) {
         PopularitySummary.Frozen -> item(key = "polls-frozen") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_polls_frozen)) } }
         PopularitySummary.NotPublished -> item(key = "polls-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_polls_none)) } }
         is PopularitySummary.Polls -> {
+            item(key = "polls-trend") { PopularityCharts(popularity.trend, profile.today, tableShown = true) }
             item(key = "polls-note") { Quiet(stringResource(Res.string.candidat_polls_note)) }
             items(count = popularity.all.size, key = { "poll-$it" }) { index -> PollCard(popularity.all[index]) }
-            popularity.average?.let { average -> item(key = "polls-average") { AverageCard(average) } }
+            item(key = "polls-average") { AverageBlock(popularity) }
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The curves
+
+/** The four shapes the series of points take in turn: with their names, what tells them apart beside the colour. */
+private val MARKERS = listOf(TrendMarker.CIRCLE, TrendMarker.SQUARE, TrendMarker.TRIANGLE, TrendMarker.DIAMOND)
+
+/**
+ * The curves of a candidate: first the first-round voting intentions (each institute a series of points, the average
+ * of PPF a line, under its label), then the barometers (one series per institute and per question). Two different
+ * kinds of question are never drawn on one curve.
+ */
+@Composable
+internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableShown: Boolean) {
+    if (trend.isEmpty) return
+    Column(Modifier.fillMaxWidth().testTag(CandidateTags.block("courbe"))) {
+        if (trend.intentions.isNotEmpty() || trend.average.isNotEmpty()) {
+            Text(stringResource(Res.string.candidat_trend_intentions), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            val byInstitute = trend.intentions.groupBy { it.poll.institute }
+            val series = byInstitute.entries.mapIndexed { index, (institute, scores) ->
+                TrendSeries(
+                    name = institute,
+                    points = scores.map { pollPoint(it) },
+                    line = false,
+                    dots = true,
+                    marker = MARKERS[index % MARKERS.size],
+                )
+            } + listOfNotNull(
+                trend.average.takeIf { it.isNotEmpty() }?.let { line ->
+                    TrendSeries(
+                        name = stringResource(Res.string.candidat_trend_average_series),
+                        points = line.map { TrendPoint(it.date, it.share.tenths / 10.0, it.share.toFrench(), listOf(stringResource(Res.string.elections_polls_average_label))) },
+                        line = true,
+                        dots = false,
+                    )
+                },
+            )
+            TrendChart(
+                series = series,
+                description = stringResource(Res.string.candidat_trend_description, trend.intentions.map { it.poll }.distinct().size),
+                today = today,
+                tableInitiallyShown = tableShown,
+            )
+            if (trend.average.isNotEmpty()) Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+            Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+        }
+        if (trend.barometers.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(Res.string.candidat_trend_barometers), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            TrendChart(
+                series = trend.barometers.mapIndexed { index, barometer ->
+                    TrendSeries(
+                        name = stringResource(Res.string.candidat_trend_barometer_series, barometer.institute, barometer.question),
+                        points = barometer.values.map { TrendPoint(it.date, it.share.tenths / 10.0, it.share.toFrench()) },
+                        marker = MARKERS[index % MARKERS.size],
+                    )
+                },
+                description = stringResource(Res.string.candidat_trend_barometer_description),
+                today = today,
+                tableInitiallyShown = tableShown,
+            )
+        }
+    }
+}
+
+/** One published figure as a point of the curve: at the last day of its fieldwork; touched, it opens its mentions. */
+@Composable
+private fun pollPoint(line: PollCandidateScore): TrendPoint {
+    val poll = line.poll
+    return TrendPoint(
+        date = poll.fieldworkTo,
+        value = line.score.share.tenths / 10.0,
+        valueText = line.score.share.toFrench(),
+        detail = listOf(
+            line.hypothesis.label,
+            stringResource(Res.string.candidat_poll_institute, poll.institute),
+            stringResource(Res.string.candidat_poll_sponsor, poll.sponsor),
+            stringResource(Res.string.candidat_poll_dates, poll.fieldworkFrom.toFrench(), poll.fieldworkTo.toFrench()),
+            stringResource(Res.string.candidat_poll_sample, FrenchNumbers.format(poll.sampleSize.toDouble())),
+            poll.marginsMention,
+            stringResource(Res.string.candidat_poll_published, poll.publishedOn.toFrench(), poll.publishedBy),
+        ),
+    )
+}
+
+// ---------------------------------------------------------------------------------------------
+// The polls, one by one
 
 /**
  * One score of one published poll: the figure as published, then every mention the law asks for at each reuse (loi
@@ -92,19 +186,46 @@ private fun PollCard(line: PollCandidateScore) {
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// The average, apart
+
 /**
- * The average of the published polls, apart from them: its exact label first (it is neither a poll nor a forecast),
- * then the figure, the raw number of polls it comes from and the day it was computed, and its published method.
+ * The average of the published polls, apart from them and under them: its exact label first (it is neither a poll nor
+ * a forecast), then, for each question that offered the candidate, the figure, the published figures it comes from
+ * and its method (polls kept, period, day of the calculation). When too few polls asked the same question, it says so.
  */
 @Composable
-private fun AverageCard(average: PollsAverage) {
+private fun AverageBlock(popularity: PopularitySummary.Polls) {
     val palette = PpfTheme.palette
-    val open = rememberOpenUrl()
     Inset(Modifier.fillMaxWidth().testTag(CandidateTags.block("moyenne"))) {
-        Text(stringResource(Res.string.candidat_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(Res.string.candidat_poll_value, average.measure, average.value), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(Res.string.candidat_average_detail, average.computedOn.toFrench(), average.polls), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        average.methodUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_average_method)) }
+        Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        val notEnough = popularity.notEnough
+        if (popularity.averages.isEmpty()) {
+            Text(stringResource(Res.string.elections_polls_average_not_enough, notEnough?.required ?: AverageOfPollsMethod.MIN_POLLS), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+            return@Inset
+        }
+        popularity.averages.forEach { AverageLineView(it) }
+        Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
     }
+}
+
+@Composable
+private fun AverageLineView(mine: CandidateAverage) {
+    val palette = PpfTheme.palette
+    val average = mine.average
+    Spacer(Modifier.height(6.dp))
+    Text(mine.line.mean.toFrench(), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(Res.string.candidat_average_values, mine.line.values.joinToString(" ; ") { it.toFrench() }), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+    Text(
+        pluralStringResource(
+            Res.plurals.elections_polls_average_method,
+            average.polls.size,
+            average.polls.size,
+            average.periodFrom.toFrench(),
+            average.periodTo.toFrench(),
+            average.computedOn.toFrench(),
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = palette.inkMuted,
+    )
 }

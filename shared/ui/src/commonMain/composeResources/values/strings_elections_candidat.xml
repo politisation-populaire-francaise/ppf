@@ -208,13 +208,44 @@
     <string name="candidat_voted">Ce qui a été voté</string>
     <string name="candidat_established">Ce qu’établissent les sources</string>
 
-    <!-- « Affaires judiciaires »: the same three sections for everyone -->
-    <string name="candidat_justice_ongoing">Procédures en cours</string>
+    <!-- « Affaires judiciaires »: four sections by domain, the violences first, each with its numbers -->
+    <string name="candidat_justice_violence">Violences et violences sexistes et sexuelles</string>
+    <string name="candidat_justice_probity">Probité et argent public</string>
+    <string name="candidat_justice_office">Exercice des fonctions</string>
+    <string name="candidat_justice_other">Autres infractions</string>
+    <string name="candidat_domain_violence">Violences</string>
+    <string name="candidat_domain_sexual">Violences sexistes et sexuelles</string>
+    <string name="candidat_domain_probity">Probité et argent public</string>
+    <string name="candidat_domain_office">Exercice des fonctions</string>
+    <string name="candidat_domain_other">Autres infractions</string>
+    <string name="candidat_domain_line">Domaine : %1$s</string>
+    <string name="candidat_domain_missing">Domaine non renseigné</string>
+    <string name="candidat_justice_counts_short">Définitives : %1$d · En cours : %2$d · Accusations : %3$d · Relaxes, non-lieux, classements : %4$d</string>
+    <string name="candidat_justice_counts">Condamnations définitives : %1$d. Procédures en cours : %2$d. Accusations publiques : %3$d. Relaxes, non-lieux et classements : %4$d.</string>
+    <string name="candidat_justice_section_none">Rien de publié dans ce domaine au %1$s.</string>
     <string name="candidat_justice_final">Condamnations définitives</string>
+    <string name="candidat_justice_ongoing">Procédures en cours</string>
+    <string name="candidat_justice_accusations">Accusations publiques</string>
     <string name="candidat_justice_ended">Relaxes, non-lieux et classements sans suite</string>
-    <string name="candidat_justice_ongoing_none">Aucune procédure en cours publiée au %1$s.</string>
-    <string name="candidat_justice_final_none">Aucune condamnation définitive publiée au %1$s.</string>
-    <string name="candidat_justice_ended_none">Aucune relaxe, aucun non-lieu ni classement sans suite publié au %1$s.</string>
+    <string name="candidat_justice_rule">Toutes les condamnations sont inscrites, quel que soit le domaine, sauf celles effacées par une amnistie ou une réhabilitation, que la loi interdit de rappeler.</string>
+    <string name="candidat_accusation_status">Allégué</string>
+    <string name="candidat_accusation_according">Selon %1$s</string>
+    <plurals name="candidat_accusation_accusers">
+        <item quantity="one">%1$d personne accuse, selon la source</item>
+        <item quantity="other">%1$d personnes accusent, selon la source</item>
+    </plurals>
+    <string name="candidat_accusation_accusers_unknown">Nombre de personnes qui accusent non donné par la source</string>
+    <string name="candidat_accusation_response">Sa réponse publique</string>
+    <string name="candidat_accusation_no_response">Aucune réponse publique de sa part n’est publiée à ce jour.</string>
+    <string name="candidat_accusation_follow_up">Suite connue : %1$s</string>
+    <string name="candidat_accusation_follow_up_none">Suite connue : aucune à ce jour.</string>
+    <string name="candidat_follow_complaint">plainte déposée</string>
+    <string name="candidat_follow_investigation">enquête ouverte</string>
+    <string name="candidat_follow_no_further_action">classement sans suite</string>
+    <string name="candidat_follow_dismissal">non-lieu</string>
+    <string name="candidat_follow_acquittal">relaxe</string>
+    <string name="candidat_follow_conviction">condamnation</string>
+    <string name="candidat_follow_slander">condamnation de l’auteur de l’accusation pour dénonciation calomnieuse</string>
 
     <!-- Timeline -->
     <string name="candidat_filter_all">Tout</string>
@@ -229,6 +260,8 @@
     <string name="candidat_cat_other">Autres faits</string>
     <string name="candidat_kind_mandate_began">Début de mandat</string>
     <string name="candidat_kind_mandate_ended">Fin de mandat</string>
+    <string name="candidat_kind_function_began">Début de fonction</string>
+    <string name="candidat_kind_function_ended">Fin de fonction</string>
     <string name="candidat_kind_election">Élection</string>
     <string name="candidat_kind_candidacy">Candidature</string>
     <string name="candidat_kind_party_joined">Adhésion à un parti</string>
@@ -265,9 +298,32 @@
     <string name="candidat_round_result_first">1er tour : %1$s</string>
     <string name="candidat_round_result_second">2e tour : %1$s</string>
 
+    <!-- Popularity curve -->
+    <string name="candidat_trend_intentions">Intentions de vote au premier tour</string>
+    <string name="candidat_trend_description">Courbe des intentions de vote au premier tour : %1$d sondages publiés en points, et la moyenne calculée par PPF en ligne quand elle existe. Les valeurs sont dans le tableau sous la courbe.</string>
+    <string name="candidat_trend_barometer_description">Courbe d’un baromètre de popularité : une série par institut et par question, jamais fusionnées. Les valeurs sont dans le tableau sous la courbe.</string>
+    <string name="candidat_trend_average_series">Moyenne calculée par PPF</string>
+    <string name="candidat_trend_barometers">Baromètres de popularité</string>
+    <string name="candidat_trend_barometer_series">%1$s, %2$s</string>
+    <string name="candidat_trend_lists_differ">Les listes de candidats testées diffèrent d’un sondage à l’autre.</string>
+
     <!-- Portrait (shared component): a free photo hosted by PPF, or the same neutral silhouette for everyone -->
     <string name="portrait_photo_of">Photo de %1$s</string>
     <string name="portrait_none">Pas de photo libre de droits</string>
     <string name="portrait_credit">Photo : %1$s, licence %2$s</string>
     <string name="portrait_source">Source de la photo</string>
+
+    <!-- Trend chart (shared component) -->
+    <string name="trend_period_3m">3 mois</string>
+    <string name="trend_period_6m">6 mois</string>
+    <string name="trend_period_1y">1 an</string>
+    <string name="trend_period_all">Tout</string>
+    <string name="trend_empty_period">Aucune valeur sur cette période.</string>
+    <string name="trend_point_line">%1$s, %2$s : %3$s</string>
+    <string name="trend_table_title">Tableau des valeurs</string>
+    <string name="trend_table_date">Date</string>
+    <string name="trend_table_series">Série</string>
+    <string name="trend_table_value">Valeur</string>
+    <string name="trend_table_show">Voir le tableau des valeurs</string>
+    <string name="trend_table_hide">Masquer le tableau des valeurs</string>
 </resources>

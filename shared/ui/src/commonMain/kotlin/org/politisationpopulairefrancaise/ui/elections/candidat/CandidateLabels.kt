@@ -14,9 +14,9 @@ import org.politisationpopulairefrancaise.core.elections.candidat.CandidateDetai
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
 import org.politisationpopulairefrancaise.core.elections.candidat.DatePrecision
-import org.politisationpopulairefrancaise.core.elections.candidat.JusticeSection
 import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
 import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
+import org.politisationpopulairefrancaise.core.elections.candidat.PublicFunction
 import org.politisationpopulairefrancaise.core.elections.candidat.SpeechBlock
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineAssembly
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineCategory
@@ -206,19 +206,6 @@ internal val SpeechBlock.title: StringResource get() = when (this) {
     SpeechBlock.POSITIONS -> Res.string.candidat_speech_positions
 }
 
-/** The title of a section of « Affaires judiciaires », and what it says when it holds nothing. */
-internal val JusticeSection.title: StringResource get() = when (this) {
-    JusticeSection.ONGOING -> Res.string.candidat_justice_ongoing
-    JusticeSection.FINAL_CONVICTIONS -> Res.string.candidat_justice_final
-    JusticeSection.ENDED_WITHOUT_CONVICTION -> Res.string.candidat_justice_ended
-}
-
-internal val JusticeSection.empty: StringResource get() = when (this) {
-    JusticeSection.ONGOING -> Res.string.candidat_justice_ongoing_none
-    JusticeSection.FINAL_CONVICTIONS -> Res.string.candidat_justice_final_none
-    JusticeSection.ENDED_WITHOUT_CONVICTION -> Res.string.candidat_justice_ended_none
-}
-
 internal val TimelineCategory.label: StringResource get() = when (this) {
     TimelineCategory.MANDATE -> Res.string.candidat_cat_mandate
     TimelineCategory.ELECTION -> Res.string.candidat_cat_election
@@ -249,6 +236,8 @@ internal val TimelineCategory.icon: ImageVector get() = when (this) {
 internal fun subtypeLabel(subtype: TimelineSubtype): String = when (subtype) {
     TimelineSubtype.MANDATE_BEGAN -> stringResource(Res.string.candidat_kind_mandate_began)
     TimelineSubtype.MANDATE_ENDED -> stringResource(Res.string.candidat_kind_mandate_ended)
+    TimelineSubtype.FUNCTION_BEGAN -> stringResource(Res.string.candidat_kind_function_began)
+    TimelineSubtype.FUNCTION_ENDED -> stringResource(Res.string.candidat_kind_function_ended)
     TimelineSubtype.CANDIDACY -> stringResource(Res.string.candidat_kind_candidacy)
     TimelineSubtype.FIRST_ROUND -> stringResource(Res.string.candidat_sub_first_round)
     TimelineSubtype.SECOND_ROUND -> stringResource(Res.string.candidat_sub_second_round)
@@ -318,6 +307,8 @@ internal val CellStatus.label: StringResource get() = when (this) {
 internal fun kindLabel(event: TimelineEvent): String = when (event) {
     is TimelineEvent.MandateBegan -> stringResource(Res.string.candidat_kind_mandate_began)
     is TimelineEvent.MandateEnded -> stringResource(Res.string.candidat_kind_mandate_ended)
+    is TimelineEvent.FunctionBegan -> stringResource(Res.string.candidat_kind_function_began)
+    is TimelineEvent.FunctionEnded -> stringResource(Res.string.candidat_kind_function_ended)
     is TimelineEvent.AboutFact -> stringResource(event.fact.kind.label)
     is TimelineEvent.RoundResult -> stringResource(Res.string.candidat_kind_election)
     is TimelineEvent.CandidacyDeclared -> stringResource(Res.string.candidat_kind_candidacy)
@@ -331,6 +322,11 @@ internal fun kindLabel(event: TimelineEvent): String = when (event) {
 @Composable
 internal fun mandateLine(mandate: Mandate): String =
     mandate.territory?.let { stringResource(Res.string.candidat_mandate_in, mandate.title, it) } ?: mandate.title
+
+/** « Présidente du groupe, Groupe d'exemple », or the title alone. */
+@Composable
+internal fun functionLine(function: PublicFunction): String =
+    function.organisation?.let { stringResource(Res.string.candidat_mandate_in, function.title, it) } ?: function.title
 
 /** The period of a membership in words; « dates non renseignées » when the sheet does not give them. */
 @Composable

@@ -34,6 +34,7 @@ import org.politisationpopulairefrancaise.core.elections.candidat.ConstitutionAn
 import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
 import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
 import org.politisationpopulairefrancaise.core.elections.candidat.ProgrammeTheme
+import org.politisationpopulairefrancaise.core.elections.candidat.PublicFunction
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultFormat
 import org.politisationpopulairefrancaise.core.elections.candidat.Slot
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineAssembly
@@ -247,6 +248,8 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
     when (val event = entry.event) {
         is TimelineEvent.MandateBegan -> MandateText(event.mandate)
         is TimelineEvent.MandateEnded -> MandateText(event.mandate)
+        is TimelineEvent.FunctionBegan -> FunctionText(event.function)
+        is TimelineEvent.FunctionEnded -> FunctionText(event.function)
         is TimelineEvent.AboutFact -> FactRow(event.fact, entry.key, state)
         is TimelineEvent.RoundResult -> RoundResultContent(entry.key, event.result, profile, state)
         is TimelineEvent.CandidacyDeclared -> {
@@ -268,6 +271,14 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
 private fun MembershipContent(membership: PartyMembership, onOpenParty: (org.politisationpopulairefrancaise.core.signing.ContentAddress) -> Unit) {
     PartyLink(membership.name, membership.party, onOpenParty, supporting = membershipPeriod(membership), movement = membership.kind == MembershipKind.MOVEMENT)
     membership.source?.let { SourceLine(it) }
+}
+
+/** A function that is not an elective mandate: its title, its organisation, its source. */
+@Composable
+private fun FunctionText(function: PublicFunction) {
+    Text(function.title, style = MaterialTheme.typography.titleSmall)
+    function.organisation?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted) }
+    function.source?.let { SourceLine(it) }
 }
 
 @Composable

@@ -19,7 +19,6 @@ import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Mandate
 import org.politisationpopulairefrancaise.core.voir.PoliticalParty
-import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PublicPerson
 import org.politisationpopulairefrancaise.core.voir.PublicRole
 import org.politisationpopulairefrancaise.core.voir.RightOfReply
@@ -146,27 +145,6 @@ data class CitedWords(val text: String, val date: CivilDate, val fact: Fact?, va
 /** The line of the candidate in the public table of the Constitution Citoyenne et Démocratique. */
 data class ConstitutionAnswer(val pacte: Pacte, val row: CandidateRow, val deadlinePassed: Boolean)
 
-/**
- * The sections of the tab « Affaires judiciaires », the same three in the same order for everyone, each one said
- * empty when it is: the procedures in course with their exact stage, the final convictions, and the procedures
- * ended without a conviction (acquittals, dismissals, cases closed without further action). Never a total, never a
- * mark of alert; until a conviction is final the person is presumed innocent.
- */
-enum class JusticeSection(val id: String) {
-    ONGOING("procedures-en-cours"),
-    FINAL_CONVICTIONS("condamnations-definitives"),
-    ENDED_WITHOUT_CONVICTION("relaxes-non-lieux-classements"),
-    ;
-
-    companion object {
-        fun of(stage: ProcedureStage): JusticeSection = when {
-            stage == ProcedureStage.FINAL_CONVICTION -> FINAL_CONVICTIONS
-            stage.endedWithoutConviction -> ENDED_WITHOUT_CONVICTION
-            else -> ONGOING
-        }
-    }
-}
-
 class CandidateProfile(
     val person: PublicPerson,
     /** The sheet of the current party in « Voir », when the person's sheet names one. */
@@ -178,6 +156,10 @@ class CandidateProfile(
     val sheet: ComparatorSheet?,
     /** The mandate held today, the first of the sheet (the sheet lists the current ones first). */
     val currentMandate: Mandate?,
+    /** Every mandate, with its dates as the source gives them, the current ones first. */
+    val mandates: List<CandidateMandate>,
+    /** The functions that are not elective mandates, on their own lines, the current ones first. */
+    val functions: List<PublicFunction>,
     /** Every sourced fact of « Voir » that names the person, the latest first. */
     val facts: List<Fact>,
     val timeline: CandidateTimeline,
@@ -187,6 +169,8 @@ class CandidateProfile(
     val popularity: PopularitySummary,
     /** The tab « Discours »: the contradictions first, then the commitments and promises, then the positions by theme. */
     val speech: CandidateSpeech,
+    /** The tab « Affaires judiciaires »: the four sections, the violences first, each with its numbers. */
+    val justice: JusticeBoard,
     val lastWords: Slot<CitedWords>,
     val lastVote: Slot<Fact>,
     val programme: Slot<CandidateProgramme>,
@@ -214,11 +198,8 @@ class CandidateProfile(
     /** The official photo of the person, with its author, its licence and its source, when the comparator holds one. */
     val photo: CandidatePhoto? get() = sheet?.photoOf(address)
 
-    /** The judicial cases, the latest first: each with the stage of its procedure, never counted. */
+    /** The judicial cases, the latest first: each with the stage of its procedure. */
     val cases: List<Fact> get() = facts.filter { it.kind == FactKind.CASE }
-
-    /** The judicial cases of one section of « Affaires judiciaires », the latest first. */
-    fun casesIn(section: JusticeSection): List<Fact> = cases.filter { case -> case.procedure?.let { JusticeSection.of(it) } == section }
 
     companion object {
         private val PARLIAMENTARY = setOf(PublicRole.DEPUTY, PublicRole.SENATOR, PublicRole.MEP)
@@ -246,6 +227,8 @@ class CandidateProfile(
             statements: StatementCatalog = StatementCatalog.EMPTY,
             candidacies: CandidacyCatalog = CandidacyCatalog.EMPTY,
             press: CandidatePressSource = CandidatePressSource.None,
+            justice: CandidateJusticeSource = CandidateJusticeSource.Provisional,
+            trends: CandidateTrendSource = CandidateTrendSource.None,
         ): CandidateProfile? {
             val person = voir.person(candidate) ?: return null
             val facts = voir.factsAbout(candidate)
@@ -260,6 +243,8 @@ class CandidateProfile(
             val parties = PartyHistory.of(person, voir)
             val constitution = constitutionOf(candidate, voir, decider, today)
             val speech = CandidateSpeech.build(facts, statements.statementsOf(candidate), statements.changesOf(candidate))
+            val mandates = CandidateCareer.mandatesOf(person)
+            val functions = CandidateCareer.functionsOf(person)
             val mentions = press.mentionsOf(candidate, CandidatePressSource.PARTICIPATION)
                 .sortedWith(compareByDescending<PressMention> { it.date }.thenBy { it.media })
             return CandidateProfile(
@@ -268,14 +253,17 @@ class CandidateProfile(
                 parties = parties,
                 candidacy = candidacy,
                 sheet = sheet,
-                currentMandate = person.mandates.firstOrNull { it.current },
+                currentMandate = mandates.firstOrNull { it.current }?.mandate,
+                mandates = mandates,
+                functions = functions,
                 facts = facts,
-                timeline = CandidateTimeline.build(person.mandates, facts, own, parties.memberships, candidacy, constitution, speech.changes),
+                timeline = CandidateTimeline.build(mandates, facts, own, parties.memberships, candidacy, constitution, speech.changes, functions),
                 results = ResultsSummary.of(candidate, results),
                 elections = ResultsSummary.elections(own),
                 // The polls leave their catalog only through its own gate, which hides them on the two silent days of every round known on the device.
-                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider)),
+                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider), trends),
                 speech = speech,
+                justice = JusticeBoard.build(facts.filter { it.kind == FactKind.CASE }, justice.accusationsOf(candidate), justice),
                 lastWords = lastWords(facts, programme)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOTHING_PUBLISHED),
                 lastVote = facts.firstOrNull { it.kind == FactKind.VOTE }?.let { Slot.Filled(it) }
                     ?: Slot.Empty(if (person.roles.any { it in PARLIAMENTARY }) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENTARY_MANDATE),

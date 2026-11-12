@@ -316,6 +316,8 @@ private fun PopularityWidget(profile: CandidateProfile, state: CandidateSheetSta
         PopularitySummary.Frozen -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_frozen))
         PopularitySummary.NotPublished -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_none))
         is PopularitySummary.Polls -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier) {
+            // The curve above the figures (owner's words: « au dessus des card contenant les chiffres »), its table one touch away.
+            PopularityCharts(popularity.trend, profile.today, tableShown = false)
             // Each score apart, with its poll named: nothing is combined on the widget.
             popularity.latest(PopularitySummary.DASHBOARD_POLLS).forEach { line ->
                 WidgetLine(pollValue(line), supporting = stringResource(Res.string.candidat_poll_line, line.poll.institute, line.poll.publishedOn.toFrenchShort()))
@@ -395,6 +397,8 @@ private fun HistoryWidget(profile: CandidateProfile, state: CandidateSheetState,
 internal fun entryTitle(event: TimelineEvent): String = when (event) {
     is TimelineEvent.MandateBegan -> mandateLine(event.mandate)
     is TimelineEvent.MandateEnded -> mandateLine(event.mandate)
+    is TimelineEvent.FunctionBegan -> functionLine(event.function)
+    is TimelineEvent.FunctionEnded -> functionLine(event.function)
     is TimelineEvent.AboutFact -> event.fact.title
     is TimelineEvent.RoundResult -> event.result.election.label + " · " + stringResource(
         if (event.result.round == 2) Res.string.candidat_round_result_second else Res.string.candidat_round_result_first,
@@ -430,13 +434,18 @@ private fun ProgrammeWidget(profile: CandidateProfile, state: CandidateSheetStat
 
 @Composable
 private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
-    val cases = profile.cases
+    val board = profile.justice
     DashboardWidget(
         CandidateWidget.JUSTICE, state, modifier,
-        emptyReason = stringResource(Res.string.candidat_justice_none, profile.today.toFrench()).takeIf { cases.isEmpty() },
+        emptyReason = stringResource(Res.string.candidat_justice_none, profile.today.toFrench()).takeIf { board.isEmpty },
     ) {
-        cases.take(2).forEach { case ->
-            WidgetLine(case.title, supporting = case.procedure?.let { stringResource(Res.string.candidat_procedure_stage, stringResource(it.label)) })
+        // The numbers of each section, the violences first, in the same words for everyone; « Voir tout » opens the tab.
+        board.sections.forEach { content ->
+            val counts = content.counts
+            WidgetLine(
+                stringResource(Res.string.candidat_justice_counts_short, counts.finalConvictions, counts.ongoing, counts.accusations, counts.endedWithoutConviction),
+                label = stringResource(content.section.title),
+            )
         }
         Text(stringResource(Res.string.candidat_presumption_short), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle, modifier = Modifier.padding(top = 4.dp))
     }

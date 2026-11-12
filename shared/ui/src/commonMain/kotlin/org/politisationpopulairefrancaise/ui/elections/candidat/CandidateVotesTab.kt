@@ -29,13 +29,13 @@ import org.politisationpopulairefrancaise.core.decider.CandidateParty
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
 import org.politisationpopulairefrancaise.core.decider.PartyBallot
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
+import org.politisationpopulairefrancaise.core.elections.candidat.MandateParticipation
 import org.politisationpopulairefrancaise.core.elections.candidat.OwnVote
 import org.politisationpopulairefrancaise.core.elections.candidat.PartyMajority
 import org.politisationpopulairefrancaise.core.elections.candidat.PublicVotes
 import org.politisationpopulairefrancaise.core.elections.candidat.VoteFilter
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
-import org.politisationpopulairefrancaise.core.voir.parlement.Participation
 import org.politisationpopulairefrancaise.core.voir.parlement.PartyBasis
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 import org.politisationpopulairefrancaise.ui.components.InfoCard
@@ -94,9 +94,15 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
             item(key = "votes-own-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_no_parliament)) } }
             return
         }
-        // The participation in the public ballots: a figure computed from public facts, with its raw numbers and its definition.
+        // The participation in the public ballots of the mandate, in full detail (owner's words: « on affiche tout en
+        // détail »): the total, the votes, the non-votes with their official reasons, then the presence; under the
+        // figures, « Dans la presse ».
         val participation = if (ready != null && memberId != null) ready.catalog.participation(memberId) else null
-        if (participation != null) item(key = "votes-participation") { ParticipationCard(participation) }
+        if (participation != null) {
+            val detail = MandateParticipation.of(participation, official)
+            item(key = "votes-participation") { ParticipationCard(detail) }
+        }
+        item(key = "votes-press") { PressBlock(profile) }
         filters()
         val listed = PublicVotes.filterOwn(own, state.voteFilter, rules, profile.today)
         item(key = "votes-own-head") {
@@ -166,7 +172,9 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
         val current = party.to == null
         val open = state.isPartyOpen(key, byDefault = current)
         val listed = PublicVotes.filterParty(votes.all, listOf(party), state.voteFilter, rules, profile.today)
-        item(key = "votes-party-$key") { PartyHeader(party, votes, listed.size, open, onToggle = { state.toggleParty(key, byDefault = current) }, tag = CandidateTags.partyVotes(key)) }
+        // The membership of the sheet tied to this organ of the assemblies, when the sheet names it: its name is shown with it.
+        val membership = profile.parties.ofOrgan(party.party)?.name
+        item(key = "votes-party-$key") { PartyHeader(party, votes, membership, listed.size, open, onToggle = { state.toggleParty(key, byDefault = current) }, tag = CandidateTags.partyVotes(key)) }
         if (open) {
             if (listed.isEmpty()) item(key = "votes-party-none-$key") { Quiet(stringResource(Res.string.candidat_votes_none)) }
             val shown = listed.take(state.votesShown(key))
@@ -211,27 +219,69 @@ private fun VoteFilterBar(state: CandidateSheetState, themes: List<String>, with
 }
 
 /**
- * The participation of the person in the public ballots, as « Voir » defines it (D-065): the rate, the two raw
- * numbers and the period, the definition, and the sentence that says it never ranks anyone.
+ * The participation of the person in the public ballots of one mandate in one assembly (contract, section 10.5): the
+ * total of the public ballots of the mandate held on the device, the number and the share of those where the person
+ * voted (delegations included), the number and the share of those where they did not vote, with the recorded
+ * non-votes and their official reasons, then the ballots without any vote recorded. The definition of « Voir »
+ * (D-065) and the sentence that says it never ranks anyone. Then the presence, where an official source records it.
  */
 @Composable
-private fun ParticipationCard(participation: Participation) {
+private fun ParticipationCard(detail: MandateParticipation) {
     val palette = PpfTheme.palette
+    fun n(value: Int) = FrenchNumbers.format(value.toDouble())
+    fun share(value: Int) = stringResource(Res.string.parl_participation_value, detail.percent(value).toString())
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("participation"))) {
         Text(stringResource(Res.string.parl_participation_title), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted, modifier = Modifier.semantics { heading() })
-        Text(stringResource(Res.string.parl_participation_value, participation.percent.toString()), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            stringResource(
-                Res.string.parl_participation_detail,
-                FrenchNumbers.format(participation.voted.toDouble()),
-                FrenchNumbers.format(participation.total.toDouble()),
-                participation.from?.toFrench() ?: "?",
-                participation.to?.toFrench() ?: "?",
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        val chamber = detail.chamber
+        if (chamber != null) {
+            Text(
+                stringResource(Res.string.candidat_participation_mandate, stringResource(chamber.label), detail.from?.toFrench() ?: "?", detail.to?.toFrench() ?: "?"),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.inkMuted,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(Res.string.candidat_participation_total, n(detail.total)), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(Res.string.candidat_participation_voted, n(detail.voted), share(detail.voted)), style = MaterialTheme.typography.bodyMedium)
+        if (detail.delegated > 0) Text(stringResource(Res.string.candidat_participation_delegated, n(detail.delegated)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Text(stringResource(Res.string.candidat_participation_not_voted, n(detail.notVoted), share(detail.notVoted)), style = MaterialTheme.typography.bodyMedium)
+        if (detail.recordedNotVoting > 0) {
+            Text(stringResource(Res.string.candidat_participation_recorded, n(detail.recordedNotVoting)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            detail.causes.forEach { (code, count) ->
+                Text(stringResource(Res.string.candidat_participation_cause, causeLabel(code), n(count)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            }
+        }
+        if (detail.withoutVote > 0) Text(stringResource(Res.string.candidat_participation_without, n(detail.withoutVote)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Spacer(Modifier.height(6.dp))
         Text(stringResource(Res.string.parl_participation_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         Text(stringResource(Res.string.parl_participation_no_ranking), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        // No individual presence is in the data of the device yet (VO-35 counts it by group): said so, never guessed.
+        Text(stringResource(Res.string.candidat_presence_none), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/**
+ * « Dans la presse » (contract, section 10.5): identified mentions of the press about the participation of the
+ * person, each with its medium and its date, a short exact quotation and the link to the article. No adjective and
+ * no label of PPF; the same block for everyone, said empty when it is.
+ */
+@Composable
+private fun PressBlock(profile: CandidateProfile) {
+    val palette = PpfTheme.palette
+    val open = rememberOpenUrl()
+    InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("presse"))) {
+        Text(stringResource(Res.string.candidat_press_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        Text(stringResource(Res.string.candidat_press_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        if (profile.press.isEmpty()) {
+            Quiet(stringResource(Res.string.candidat_press_none, profile.today.toFrench()), Modifier.padding(top = 6.dp))
+            return@InfoCard
+        }
+        profile.press.forEach { mention ->
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.candidat_press_line, mention.media, mention.date.toFrench()), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
+            NeutralQuote(mention.media, mention.quote)
+            PpfTextButton(onClick = { open(mention.url) }, text = stringResource(Res.string.candidat_press_open))
+        }
     }
 }
 
@@ -259,10 +309,11 @@ private fun MoreButton(state: CandidateSheetState, list: String) {
  * number of ballots listed, and whether it is open. A button, and a heading for screen readers.
  */
 @Composable
-private fun PartyHeader(party: CandidateParty, votes: CandidateVotes, count: Int, open: Boolean, onToggle: () -> Unit, tag: String) {
+private fun PartyHeader(party: CandidateParty, votes: CandidateVotes, membership: String?, count: Int, open: Boolean, onToggle: () -> Unit, tag: String) {
     val palette = PpfTheme.palette
-    // The name as the assemblies write it; the identifier of the party when no ballot names it.
-    val name = votes.all.firstOrNull { it.distribution.party == party.party }?.party?.label ?: party.party
+    // The name as the assemblies write it (the identifier when no ballot names it), and the party of the sheet when tied to it.
+    val label = votes.all.firstOrNull { it.distribution.party == party.party }?.party?.label?.withoutExample() ?: party.party
+    val name = if (membership != null && membership.withoutExample() != label) "${membership.withoutExample()} ($label)" else label
     val until = party.to
     val period = if (until != null) stringResource(Res.string.candidat_party_period, name, party.from.year, until.year) else stringResource(Res.string.candidat_party_period_open, name, party.from.year)
     val state = stringResource(if (open) Res.string.candidat_year_open else Res.string.candidat_year_folded)

@@ -25,10 +25,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
-import org.politisationpopulairefrancaise.core.elections.candidat.PositionChange
-import org.politisationpopulairefrancaise.core.elections.candidat.PublicStatement
 import org.politisationpopulairefrancaise.core.elections.candidat.SpeechBlock
 import org.politisationpopulairefrancaise.core.elections.candidat.ThemeStatements
+import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
+import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
 import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.Inset
@@ -168,22 +168,22 @@ private fun ContradictedSides(fact: Fact, wide: Boolean) {
     )
 }
 
-/** A change of position: the subject, then the two positions side by side, each with its date and its source. No verdict. */
+/** A change of position: the subject, then the two statements side by side, each with its day and its sources. No verdict. */
 @Composable
-internal fun ChangeContent(change: PositionChange, wide: Boolean) {
+internal fun ChangeContent(change: PositionChangePair, wide: Boolean) {
     Text(change.subject, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(8.dp))
-    SideBySide(wide, first = { m -> StatementInset(change.before, m) }, second = { m -> StatementInset(change.after, m) })
+    SideBySide(wide, first = { m -> StatementInset(change.earlier, m) }, second = { m -> StatementInset(change.later, m) })
 }
 
 @Composable
 private fun StatementInset(statement: PublicStatement, modifier: Modifier) {
     val palette = PpfTheme.palette
     Inset(modifier) {
-        Text(stringResource(Res.string.candidat_position_on, statement.date.toFrench()), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
-        Text("« ${statement.text} »", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+        Text(stringResource(Res.string.candidat_position_on, statement.saidOn.toFrench()), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
+        Text("« ${statement.quote} »", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
         statement.context?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-        statement.source?.let { SourceLine(it) }
+        statement.sources.forEach { SourceLine(it) }
     }
 }
 
@@ -203,7 +203,7 @@ private fun ThemeCard(group: ThemeStatements) {
             DateLabel(statement.date.toFrench())
             NeutralQuote(stringResource(Res.string.candidat_said), statement.text)
             statement.context?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-            statement.source?.let { SourceLine(it) }
+            statement.sources.forEach { SourceLine(it) }
         }
     }
 }

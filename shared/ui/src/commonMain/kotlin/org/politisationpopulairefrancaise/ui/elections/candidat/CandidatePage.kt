@@ -46,7 +46,9 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateJusticeSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePressSource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTrendSource
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
@@ -90,7 +92,8 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
  * to the team; [results], [polls], [statements] and [candidacies] replace what is read from the device (tests,
- * previews); [press] is the provisional source of the mentions of the press, until their type of content exists.
+ * previews); [press], [justice] (domains and public accusations) and [trends] (daily line of the average,
+ * barometers) are provisional sources, until the types of content of the ballots lot exist.
  * [initialTab] opens the sheet on a tab, by its stable identifier (`tableau-de-bord`, `programme`, `votes-publics`,
  * `discours`, `affaires-judiciaires`, `parti`, `historique`).
  */
@@ -110,6 +113,8 @@ fun CandidatePage(
     statements: StatementCatalog? = null,
     candidacies: CandidacyCatalog? = null,
     press: CandidatePressSource = CandidatePressSource.None,
+    justice: CandidateJusticeSource = CandidateJusticeSource.Provisional,
+    trends: CandidateTrendSource = CandidateTrendSource.None,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
     val session = requests ?: rememberVoirRequestSession(dependencies, messaging = null)
@@ -126,10 +131,10 @@ fun CandidatePage(
         // The official results of the ballots, only the rounds whose polling stations are closed.
         val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
         // The published polls of the device; their catalog hides them all on the eve and the day of a ballot.
-        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, today) {
+        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, justice, trends, today) {
             CandidateProfile.build(
                 candidate, catalogs.voir, catalogs.decider, source, today, polls ?: catalogs.polls, now,
-                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press,
+                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press, justice, trends,
             )
         }
         if (profile == null) {
