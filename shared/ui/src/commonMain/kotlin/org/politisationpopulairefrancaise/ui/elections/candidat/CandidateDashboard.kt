@@ -328,7 +328,7 @@ private fun PopularityWidget(profile: CandidateProfile, state: CandidateSheetSta
             }
             // Apart from the polls and under them: the average, under its exact label, never called a poll.
             popularity.averages.firstOrNull()?.let { mine ->
-                WidgetLine(mine.line.mean.toFrench(), label = stringResource(Res.string.elections_polls_average_label), maxLines = 1)
+                WidgetLine(averageValue(mine), label = stringResource(Res.string.elections_polls_average_label), maxLines = 1)
             }
         }
     }

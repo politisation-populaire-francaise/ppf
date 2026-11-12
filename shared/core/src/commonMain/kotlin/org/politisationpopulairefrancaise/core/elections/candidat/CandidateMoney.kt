@@ -25,8 +25,8 @@ import org.politisationpopulairefrancaise.core.voir.Source
  * the registers (withdrawals, gifts and advantages, declared meetings, opinions on a new occupation), the campaign
  * accounts, the loans and flows with the party. The sheet only chooses which of them belong to the person; it adds,
  * removes and qualifies nothing. Completeness and equal treatment do the work: no « conflit », no colour, nothing put
- * forward, no automatic link with a vote. The activity of the spouse, read by the ballots lot, is not shown: its form
- * waits for the owner's decision (contract, section 10.7).
+ * forward, no automatic link with a vote. The activity of the spouse, read by the ballots lot, is never shown (owner's
+ * answer of 12 November 2026: « Non »).
  *
  * Never shown: the names of a spouse or of the family, an address, a bank or an account number, the names of the
  * collaborators; the declaration of assets of a member of Parliament or of a local elected representative (loi

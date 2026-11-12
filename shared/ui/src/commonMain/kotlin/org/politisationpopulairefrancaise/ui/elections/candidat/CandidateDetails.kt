@@ -24,6 +24,7 @@ import org.politisationpopulairefrancaise.core.elections.candidat.PopularityTren
 import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPollsMethod
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollPoint
+import org.politisationpopulairefrancaise.core.elections.scrutins.PublishedPoll
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.InfoCard
@@ -86,7 +87,9 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
     Column(Modifier.fillMaxWidth().testTag(CandidateTags.block("courbe"))) {
         if (trend.points.isNotEmpty() || trend.average.isNotEmpty()) {
             Text(stringResource(Res.string.candidat_trend_intentions), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            val byInstitute = trend.points.groupBy { it.institute }
+            // A bounded « <1 » is not a value: it is never placed on the curve, and the number left out is said.
+            val bounded = trend.points.count { !it.share.isNumeric }
+            val byInstitute = trend.points.filter { it.share.isNumeric }.groupBy { it.institute }
             val series = byInstitute.entries.mapIndexed { index, (institute, scores) ->
                 TrendSeries(
                     name = institute,
@@ -114,6 +117,7 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
                 tableInitiallyShown = tableShown,
             )
             if (trend.average.isNotEmpty()) Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+            if (bounded > 0) Text(stringResource(Res.string.candidat_trend_bounded, bounded), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
             if (trend.candidateListsDiffer) Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
         }
         if (trend.barometers.isNotEmpty()) {
@@ -123,7 +127,7 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
                 series = trend.barometers.mapIndexed { index, barometer ->
                     TrendSeries(
                         name = stringResource(Res.string.candidat_trend_barometer_series, barometer.institute, barometer.question),
-                        points = barometer.points.map { pollPoint(it) },
+                        points = barometer.points.filter { it.share.isNumeric }.map { pollPoint(it) },
                         marker = MARKERS[index % MARKERS.size],
                     )
                 },
@@ -150,9 +154,17 @@ private fun pollPoint(line: PollPoint): TrendPoint {
             stringResource(Res.string.candidat_poll_dates, poll.fieldworkFrom.toFrench(), poll.fieldworkTo.toFrench()),
             stringResource(Res.string.candidat_poll_sample, FrenchNumbers.format(poll.sampleSize.toDouble())),
             poll.marginsMention,
-            stringResource(Res.string.candidat_poll_published, poll.publishedOn.toFrench(), poll.publishedBy),
+            publishedLine(poll),
         ),
     )
+}
+
+/** « Publié le 5 novembre 2026 par … », or with « (date de la notice) » when the day is the one of the notice. */
+@Composable
+internal fun publishedLine(poll: PublishedPoll): String {
+    val day = poll.publishedOn.toFrench().let { if (poll.publishedOnIsNoticeDate) stringResource(Res.string.elections_polls_notice_date, it) else it }
+    val by = poll.publishedBy
+    return if (by != null) stringResource(Res.string.candidat_poll_published, day, by) else stringResource(Res.string.candidat_poll_published_on, day)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -181,9 +193,22 @@ private fun PollCard(line: PollCandidateScore) {
             stringResource(Res.string.candidat_poll_method, poll.method),
             // The mention about the margins of error, word for word as published.
             poll.marginsMention,
-            stringResource(Res.string.candidat_poll_published, poll.publishedOn.toFrench(), poll.publishedBy),
+            publishedLine(poll),
         )
         mentions.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+        // The non-responses as published, apart from the scores: never added to them nor averaged.
+        val nonResponses = poll.nonResponses.filter { it.hypothesis == null || it.hypothesis == line.hypothesis.id }
+        if (nonResponses.isNotEmpty()) {
+            Text(stringResource(Res.string.candidat_poll_nonresponses), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, modifier = Modifier.padding(top = 4.dp))
+            nonResponses.forEach { nr ->
+                val basis = nr.basis
+                Text(
+                    if (basis != null) stringResource(Res.string.elections_polls_nonresponse_basis, nr.label, nr.value.toFrench(), basis) else stringResource(Res.string.elections_polls_nonresponse, nr.label, nr.value.toFrench()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.inkMuted,
+                )
+            }
+        }
         PpfTextButton(onClick = { open(poll.noticeUrl) }, text = stringResource(Res.string.candidat_poll_notice))
         poll.publicationUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_poll_publication)) }
     }
@@ -212,12 +237,18 @@ private fun AverageBlock(popularity: PopularitySummary.Polls) {
     }
 }
 
+/** The mean, or « moins de 1 % dans N sondages » when every figure kept for the person is a bound (never a made-up figure). */
+@Composable
+internal fun averageValue(mine: CandidateAverage): String =
+    if (mine.line.boundedOnly) pluralStringResource(Res.plurals.elections_polls_average_bounded, mine.line.instituteCount, mine.line.mean.toFrench(), mine.line.instituteCount)
+    else mine.line.mean.toFrench()
+
 @Composable
 private fun AverageLineView(mine: CandidateAverage) {
     val palette = PpfTheme.palette
     val average = mine.average
     Spacer(Modifier.height(6.dp))
-    Text(mine.line.mean.toFrench(), style = MaterialTheme.typography.titleMedium)
+    Text(averageValue(mine), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(Res.string.candidat_average_values, mine.line.values.joinToString(" ; ") { it.toFrench() }), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
     Text(
         pluralStringResource(

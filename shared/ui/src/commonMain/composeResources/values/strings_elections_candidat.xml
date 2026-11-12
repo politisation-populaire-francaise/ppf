@@ -68,6 +68,9 @@
     <string name="candidat_poll_sample_described">Personnes interrogées : %1$s (%2$s)</string>
     <string name="candidat_poll_method">Méthode : %1$s</string>
     <string name="candidat_poll_published">Publié le %1$s par %2$s</string>
+    <string name="candidat_poll_published_on">Publié le %1$s</string>
+    <string name="candidat_poll_nonresponses">Non-réponses publiées, à part des scores</string>
+    <string name="candidat_trend_bounded">Scores publiés sous forme de borne (« moins de … »), non placés sur la courbe : %1$d.</string>
     <string name="candidat_poll_notice">Notice de la Commission des sondages</string>
     <string name="candidat_poll_publication">Publication d’origine</string>
     <string name="candidat_average_values">Chiffres publiés retenus : %1$s</string>
@@ -318,7 +321,7 @@
     <string name="candidat_money_functions_title">Fonctions dirigeantes et activités de conseil</string>
     <string name="candidat_money_dated">Mis à jour le %1$s</string>
     <string name="candidat_money_planned">Publication prévue au plus tard le %1$s.</string>
-    <string name="candidat_money_never_shown">Ne sont jamais affichés : le nom du conjoint et de la famille, les adresses, les banques et les numéros de comptes, les noms des collaborateurs.</string>
+    <string name="candidat_money_never_shown">Ne sont jamais affichés : le conjoint et la famille (ni leur nom ni leur activité), les adresses, les banques et les numéros de comptes, les noms des collaborateurs.</string>
     <string name="candidat_money_current_allowance">Indemnité actuelle</string>
     <string name="candidat_money_latest_income">Derniers revenus déclarés (%1$d)</string>
     <plurals name="candidat_money_holdings_count">

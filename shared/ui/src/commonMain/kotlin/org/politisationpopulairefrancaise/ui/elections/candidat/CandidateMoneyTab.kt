@@ -48,7 +48,7 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
  * participations, assets, integrity, campaigns. Each line with its value as the source writes it, its state in
  * words, its date and the link to its source. No word of PPF that qualifies, no colour, nothing put forward, no link
  * drawn with a vote: completeness and equal treatment do the work. Never a name of a spouse, an address, an account
- * or a collaborator; the activity of the spouse is not shown while the owner has not decided its form.
+ * or a collaborator; never the activity of the spouse either (owner's answer of 12 November 2026: « Non »).
  */
 internal fun LazyListScope.moneyTab(profile: CandidateProfile) {
     item(key = "money-intro") {
