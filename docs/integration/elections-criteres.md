@@ -209,9 +209,13 @@ Limite connue des données : les votes nominatifs ne couvrent aujourd'hui que le
 | Par texte | Son vote sur un texte suivi | un critère par projet ou proposition de loi suivi dans Voir | « N'a pas pris part à ce scrutin » | `à coder` |
 | Corrections | Mises au point après le vote | le vote enregistré et la correction déclarée, côte à côte | « Rien de publié au … » | `à coder` |
 | Délégations | Votes par délégation | quand la source le dit | idem | `à coder` |
-| Participation | Participation aux scrutins publics | le taux, les nombres bruts (« a voté dans 120 scrutins publics sur 138 ») et la définition déjà écrite pour Voir (D-065) : ce que le chiffre mesure et ne mesure pas ; un non-votant n'est pas un absent | « Pas de mandat parlementaire en cours » | prototype |
+| Participation | Participation aux scrutins publics | dans la case : « A voté à 412 scrutins sur 980 ». Dans le détail, par assemblée et par mandat : le total des scrutins publics du mandat ; le nombre et la part de ceux où la personne a voté ; le nombre et la part de ceux où elle n'a pas voté (non-votant enregistré avec son motif officiel, sans vote enregistré, votes par délégation) ; la définition (D-065) ; puis le bloc « Dans la presse » | « Pas de mandat parlementaire en cours » | prototype |
 | Participation | Présence et délégations | sur les scrutins solennels de l'Assemblée nationale : a voté en personne, par délégation, non-votant, sans vote enregistré (VO-35) | « Les données officielles de cette assemblée ne le donnent pas » | prototype |
 
+
+Le bloc « Dans la presse » (décision du 12 novembre 2026 : « on affiche sa réputation publique ») suit la méthode M17 : des mentions de presse identifiées, chacune avec son média, sa date, une citation courte et exacte et son lien ; aucun adjectif ni étiquette de PPF ; le même bloc pour tous ; vide, il le dit (« Aucune mention de presse relevée au … »). État : `format à créer` (type « mention de presse », lot 2), l'emplacement est dans le prototype.
+
+Sources de presse, partout : l'écran affiche le média et la date ; le titre exact de l'article reste dans la donnée.
 
 ### 4.2 Votes des élus de son parti (toujours à part, jamais attribués à la personne)
 
@@ -244,6 +248,8 @@ Source : faits de **Voir** (M17). Chaque ligne est un fait avec son statut, sa d
 | Parole et vote | Parole et vote par thème | les 27 thèmes | `à coder` |
 
 ## 6. Justice et probité
+
+Depuis une case de cette famille, le détail ouvre la fiche du candidat sur son onglet « Affaires judiciaires » ; depuis « Paroles et actes », sur son onglet « Discours ».
 
 Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enquêtes de presse identifiées. L'étape exacte et datée de la procédure est toujours écrite en toutes lettres ; la présomption d'innocence est rappelée sur chaque ligne tant que rien n'est définitif ; relaxes, non-lieux et classements figurent au même endroit pour tous. Jamais de compteur, de total ni de badge ; « Seulement les différences » : non. Si c'est vide : « Rien de publié au … ».
 
@@ -324,7 +330,7 @@ Les règles des parrainages (nombre requis, répartition par département) seron
 
 ## 11. Popularité
 
-Décision de la propriétaire (D-252) : les sondages publiés sont listés **un par un**, chacun avec ses mentions légales ; sous cette liste et à part, la moyenne calculée par PPF, sous le libellé exact « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. », avec le lien vers sa méthode, jamais désignée par le mot « sondage » (modèle du lot 2 à venir) ; tout est **masqué la veille et le jour du vote**. Source : sondages publiés, saisis avec relecture ; modèle du lot 2 (`core/elections/scrutins/Polls.kt`). « Seulement les différences » : non. Période : oui (dates de terrain).
+Décision de la propriétaire (D-252) : les sondages publiés sont listés **un par un**, chacun avec ses mentions légales ; sous cette liste et à part, la moyenne calculée par PPF, sous le libellé exact « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. », avec sa méthode écrite dessous (le dernier sondage de chaque institut sur trente jours, premier tour seulement, à partir de trois instituts ; sinon l'écran dit qu'il n'y en a pas assez), jamais désignée par le mot « sondage » (calcul du lot 2, branché dans le prototype) ; tout est **masqué la veille et le jour du vote**. Source : sondages publiés, saisis avec relecture ; modèle du lot 2 (`core/elections/scrutins/Polls.kt`). « Seulement les différences » : non. Période : oui (dates de terrain).
 
 Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le nombre de personnes interrogées, la méthode, la marge d'erreur, la question posée, et le lien vers sa notice à la Commission des sondages.
 

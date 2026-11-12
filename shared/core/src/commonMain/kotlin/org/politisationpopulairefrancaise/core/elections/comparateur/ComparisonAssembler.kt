@@ -55,6 +55,8 @@ class ComparisonSources(
     val polls: PublishedPollsSource = PublishedPollsSource.NONE,
     /** The parties a person belonged to over the years; none until the model of the candidate block is plugged in. */
     val memberships: PartyMembershipsSource = PartyMembershipsSource.NONE,
+    /** The identified press mentions, by person and criterion; none until the type of content exists. */
+    val press: PressMentionsSource = PressMentionsSource.NONE,
     /** The catalog of the themes of the programme: the list changes there, never in the screens. */
     val programme: ProgrammeCatalog = ProgrammeCatalog.DEFAULT,
 ) {
@@ -336,9 +338,9 @@ object ComparisonAssembler {
             val person = s.voir.person(candidate)
             val memberId = person?.let { ParliamentLinks.memberId(it.article.event) }
             val sits = memberId != null || person?.roles.orEmpty().any { it in PARLIAMENTARY }
-            val figures = memberId?.let { s.parliament?.participation(it) }
+            val participation = memberId?.let { id -> s.parliament?.let { MemberParticipation.of(it, id) } }
                 ?: return empty(candidate, criterion, if (sits) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENT_MANDATE)
-            return ComparisonCell(candidate, criterion, listOf(CellLine(text = null, mark = LineMark.ParticipationRate(figures), date = figures.to)))
+            return ComparisonCell(candidate, criterion, listOf(CellLine(text = null, mark = LineMark.ParticipationRate(participation), date = participation.figures.to)))
         }
 
         /** Presence and delegations over the major ballots, where the official data define them (VO-35). */

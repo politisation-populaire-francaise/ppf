@@ -1,6 +1,8 @@
 package org.politisationpopulairefrancaise.core.elections.comparateur
 
 import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
+import org.politisationpopulairefrancaise.core.voir.parlement.Participation
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 import org.politisationpopulairefrancaise.core.voir.parlement.PresenceAndDelegations
@@ -51,6 +53,52 @@ data class MemberPresence(
             }
             val dates = ballots.mapNotNull { CivilDate.parseIso(it.ballot.date) }
             return MemberPresence(ballots.size, personal, delegated, notVoting, withoutVote, dates.minOrNull(), dates.maxOrNull())
+        }
+    }
+}
+
+/**
+ * The participation of one member in the public ballots, in full (owner's words of 12 November 2026: « on affiche
+ * tout en détail […] ; on obtient donc sa non participation au scrutin ce qu'on indique aussi »): for the assembly
+ * and the mandate, the total of the public ballots held on the device, those where the member voted ([figures], the
+ * definition of « Voir », D-065), those where the member did not, with what the source records of them (recorded as
+ * not voting, with the official reason when it is given; no vote recorded) and the votes cast by delegation.
+ * Facts listed for everyone alike: nothing here ranks or sorts anyone.
+ */
+data class MemberParticipation(
+    val chamber: Chamber,
+    /** Start of the mandate, as the source writes it (AAAA-MM-JJ). */
+    val since: String?,
+    /** Voted (for, against, abstention) and total, with the first and last day counted. */
+    val figures: Participation,
+    /** Recorded as not voting by the source. */
+    val notVoting: Int,
+    /** No vote recorded at all: absent, or present without voting; the open data do not tell which. */
+    val withoutVote: Int,
+    /** Among the votes cast, those cast by delegation, when the source says so. */
+    val delegated: Int,
+    /** The official reasons of the non-votes, by the code of the source (`PAN`, `PSE`, `MG`), with their number. */
+    val causes: Map<String, Int>,
+) {
+    /** Did not vote: everything that is not a vote for, against or an abstention. */
+    val notVoted: Int get() = figures.total - figures.voted
+
+    val notVotedPercent: Int get() = if (figures.total == 0) 0 else 100 - figures.percent
+
+    companion object {
+        fun of(catalog: ParliamentCatalog, memberId: String): MemberParticipation? {
+            val member = catalog.member(memberId) ?: return null
+            val figures = catalog.participation(memberId) ?: return null
+            val votes = catalog.votesOf(memberId)
+            return MemberParticipation(
+                chamber = member.chamber,
+                since = member.since,
+                figures = figures,
+                notVoting = votes.count { it.position == Position.NOT_VOTING },
+                withoutVote = (figures.total - votes.size).coerceAtLeast(0),
+                delegated = votes.count { it.delegated },
+                causes = votes.mapNotNull { it.notVotingCause }.groupingBy { it }.eachCount(),
+            )
         }
     }
 }

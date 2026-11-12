@@ -60,6 +60,11 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionRo
 import org.politisationpopulairefrancaise.core.elections.comparateur.EmptyReason
 import org.politisationpopulairefrancaise.core.elections.comparateur.FamilyComparison
 import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
+import org.politisationpopulairefrancaise.core.elections.comparateur.MemberParticipation
+import org.politisationpopulairefrancaise.core.elections.comparateur.PollAverage
+import org.politisationpopulairefrancaise.core.elections.comparateur.PressMention
+import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
 import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
@@ -71,9 +76,27 @@ import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_all_same
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_average_basis
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_average_label
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_average_method
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_mg
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_pan
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_pse
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_tab_justice
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_tab_words
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_empty_not_collected
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_cause
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_delegated
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_mandate_since
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_not_voted
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_not_voting
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_total
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_voted
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_without_vote
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_line
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_none
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_open
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_press_title
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_label
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_method
+import org.politisationpopulairefrancaise.ui.resources.elections_polls_average_not_enough
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_leading_method
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_definition
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_unknown
@@ -112,6 +135,9 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_reading
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_sentence
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_sentence_served
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_table_criterion
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_votes_an
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_votes_pe
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_votes_senat
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_votes_noted
 import org.politisationpopulairefrancaise.ui.resources.voir_presumption
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -357,7 +383,8 @@ private fun CellView(
     val reading = cell.empty == EmptyReason.HISTORY_NOT_ON_DEVICE && actions.readingHistory
     val emptyWords = if (reading) stringResource(Res.string.elections_cmp_reading) else short.empty
     val name = candidate.name.withoutExample()
-    val averageWords = cell.average?.let { it.value + ". " + stringResource(Res.string.elections_cmp_average_label) }
+    val computed = cell.average as? PollAverage.Computed
+    val averageWords = computed?.let { it.line.mean.toFrench() + ". " + stringResource(Res.string.elections_polls_average_label) }
     val spoken = stringResource(Res.string.elections_cmp_cell, name, criterionLabel(cell.criterion), emptyWords ?: listOfNotNull(short.spoken, averageWords).joinToString(". "))
     val hint = stringResource(Res.string.elections_cmp_detail_hint)
     val touch = if (cell.isEmpty) Modifier else Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClickLabel = hint) { onOpen(candidate, cell) }
@@ -376,10 +403,10 @@ private fun CellView(
         }
         short.more?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.brand) }
         // Apart, under the polls, with its exact words: never called a poll.
-        cell.average?.let { average ->
+        computed?.let { average ->
             HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 4.dp))
-            Text(average.value, style = MaterialTheme.typography.labelLarge)
-            Text(stringResource(Res.string.elections_cmp_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            Text(average.line.mean.toFrench(), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
     }
 }
@@ -500,15 +527,33 @@ private fun CellDetailDialog(candidate: ComparisonCandidate, cell: ComparisonCel
                             HorizontalDivider(color = palette.border)
                         }
                     }
-                    cell.average?.let { average ->
-                        item {
+                    when (val average = cell.average) {
+                        null -> Unit
+                        is PollAverage.NotEnough -> item {
+                            Text(stringResource(Res.string.elections_polls_average_not_enough, average.required), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(vertical = 8.dp))
+                        }
+                        is PollAverage.Computed -> item {
+                            // Apart, under the polls: its exact words, then its method. Never called a poll.
                             Column(Modifier.padding(vertical = 8.dp)) {
-                                Text(average.value, style = MaterialTheme.typography.titleSmall)
-                                Text(stringResource(Res.string.elections_cmp_average_label), style = MaterialTheme.typography.bodySmall)
-                                Text(stringResource(Res.string.elections_cmp_average_basis, average.polls, average.from.toFrenchShort(), average.to.toFrenchShort()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-                                average.methodUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.elections_cmp_average_method)) }
+                                Text(average.line.mean.toFrench(), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    pluralStringResource(
+                                        Res.plurals.elections_polls_average_method,
+                                        average.average.instituteCount,
+                                        average.average.instituteCount,
+                                        average.average.periodFrom.toFrenchShort(),
+                                        average.average.periodTo.toFrenchShort(),
+                                        average.average.computedOn.toFrenchShort(),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.inkMuted,
+                                )
                             }
                         }
+                    }
+                    if (cell.criterion.kind == CriterionKind.PARTICIPATION && !cell.isEmpty) {
+                        item { PressBlock(actions.sources.press.mentionsOf(candidate.address, cell.criterion.id), cell, open) }
                     }
                     if (cell.moreLines > 0) {
                         item { Text(pluralStringResource(Res.plurals.elections_cmp_more_ballots, cell.moreLines, cell.moreLines), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(vertical = 8.dp)) }
@@ -520,9 +565,17 @@ private fun CellDetailDialog(candidate: ComparisonCandidate, cell: ComparisonCel
                             PpfTextButton(
                                 onClick = {
                                     onDismiss()
-                                    actions.onOpenCandidate(candidate.address)
+                                    when (cell.criterion.family) {
+                                        CriterionFamily.WORDS_AND_ACTS -> actions.onOpenCandidateTab(candidate.address, CandidateTabs.SPEECHES)
+                                        CriterionFamily.JUSTICE -> actions.onOpenCandidateTab(candidate.address, CandidateTabs.JUDICIAL_CASES)
+                                        else -> actions.onOpenCandidate(candidate.address)
+                                    }
                                 },
-                                text = stringResource(Res.string.elections_cmp_detail_sheet, name),
+                                text = when (cell.criterion.family) {
+                                    CriterionFamily.WORDS_AND_ACTS -> stringResource(Res.string.elections_cmp_detail_tab_words)
+                                    CriterionFamily.JUSTICE -> stringResource(Res.string.elections_cmp_detail_tab_justice)
+                                    else -> stringResource(Res.string.elections_cmp_detail_sheet, name)
+                                },
                                 modifier = Modifier.testTag(ElectionsComparatorTags.DETAIL_SHEET),
                             )
                         }
@@ -553,7 +606,7 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
                 if (line.presumedInnocent) Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-            is LineMark.ParticipationRate -> Text(stringResource(Res.string.elections_cmp_participation_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            is LineMark.ParticipationRate -> ParticipationDetail(mark.participation)
             is LineMark.Presence -> Text(stringResource(Res.string.elections_cmp_presence_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             // The legal mentions of the poll, each time it is shown.
             is LineMark.Poll -> {
@@ -591,6 +644,70 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
         }
         // A right of reply is always shown where it was published, freeze or not.
         line.content?.let { address -> actions.sources.voir.repliesTo(address).forEach { ReplyCard(it, Modifier.padding(top = 8.dp)) } }
+    }
+}
+
+/**
+ * The participation in full (contract, section 10.5): the assembly and the mandate, the total of the public ballots,
+ * those where the person voted and those where the person did not, with what the source records of them, then the
+ * definition. Facts and their method, the same for everyone; nothing is ranked.
+ */
+@Composable
+private fun ParticipationDetail(participation: MemberParticipation) {
+    val palette = PpfTheme.palette
+    val figures = participation.figures
+    fun n(value: Int): String = FrenchNumbers.format(value.toDouble())
+    val assembly = stringResource(
+        when (ParliamentCatalog.sourceId(participation.chamber)) {
+            "an" -> Res.string.elections_cmp_votes_an
+            "senat" -> Res.string.elections_cmp_votes_senat
+            else -> Res.string.elections_cmp_votes_pe
+        },
+    )
+    val since = participation.since?.let { CivilDate.parseIso(it) }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(since?.let { stringResource(Res.string.elections_cmp_participation_mandate_since, assembly, it.toFrenchShort()) } ?: assembly, style = MaterialTheme.typography.labelLarge)
+        Text(
+            stringResource(Res.string.elections_cmp_participation_total, n(figures.total), figures.from?.toFrenchShort().orEmpty(), figures.to?.toFrenchShort().orEmpty()),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(stringResource(Res.string.elections_cmp_participation_voted, n(figures.voted), figures.percent), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(Res.string.elections_cmp_participation_delegated, n(participation.delegated)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Text(stringResource(Res.string.elections_cmp_participation_not_voted, n(participation.notVoted), participation.notVotedPercent), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(Res.string.elections_cmp_participation_not_voting, n(participation.notVoting)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        participation.causes.forEach { (code, count) ->
+            val reason = when (code) {
+                "PAN" -> stringResource(Res.string.elections_cmp_cause_pan)
+                "PSE" -> stringResource(Res.string.elections_cmp_cause_pse)
+                "MG" -> stringResource(Res.string.elections_cmp_cause_mg)
+                else -> code
+            }
+            Text(stringResource(Res.string.elections_cmp_participation_cause, reason, n(count)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
+        Text(stringResource(Res.string.elections_cmp_participation_without_vote, n(participation.withoutVote)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Text(stringResource(Res.string.elections_cmp_participation_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/**
+ * « Dans la presse » : the identified mentions, each with its medium, its date, a short and exact quotation and its
+ * address. No adjective, no label of PPF; the same block for everyone, an empty block said empty.
+ */
+@Composable
+private fun PressBlock(mentions: List<PressMention>?, cell: ComparisonCell, open: (String) -> Unit) {
+    val palette = PpfTheme.palette
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag(ElectionsComparatorTags.PRESS)) {
+        Text(stringResource(Res.string.elections_cmp_press_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        when {
+            mentions == null -> Text(stringResource(Res.string.elections_cmp_empty_not_collected), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            mentions.isEmpty() -> Text(stringResource(Res.string.elections_cmp_press_none, cell.lines.firstOrNull()?.date?.toFrenchShort().orEmpty()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            else -> mentions.forEach { mention ->
+                // The medium and the date on screen; the exact title stays in the data.
+                Text(stringResource(Res.string.elections_cmp_press_line, mention.medium.withoutExample(), mention.date.toFrenchShort()), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(Res.string.elections_cmp_quote, mention.quote.withoutExample()), style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+                PpfTextButton(onClick = { open(mention.url) }, text = stringResource(Res.string.elections_cmp_press_open))
+            }
+        }
     }
 }
 

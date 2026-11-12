@@ -1,11 +1,14 @@
 package org.politisationpopulairefrancaise.core.elections.comparateur
 
 import org.politisationpopulairefrancaise.core.decider.ElectionRound
+import org.politisationpopulairefrancaise.core.elections.scrutins.AverageLine
+import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPolls
+import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPollsMethod
+import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPollsResult
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
-import org.politisationpopulairefrancaise.core.time.CivilDate
 
 /*
  * How the comparator reads the published polls of the block of the ballots (`core/elections/scrutins/Polls.kt`;
@@ -39,21 +42,19 @@ enum class PollSlot {
 }
 
 /**
- * The average of the published polls, computed by the block of the ballots (owner's decision of 12 November 2026:
- * validated with its precautions). Always shown apart, under the list of the polls, with the exact words « Moyenne
- * des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. »,
- * a link to its published method, never called a poll, and hidden during the two silent days like the polls.
+ * The average of the published polls as the block of the ballots computes it ([AverageOfPollsMethod]; owner's
+ * decision of 12 November 2026: validated with its precautions). Always shown apart, under the list of the polls,
+ * under the common words « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du
+ * 19 juillet 1977, ni une prévision. », with its published method, never called a poll, and hidden during the two
+ * silent days like the polls. Only the first round is averaged.
  */
-data class PollAverage(
-    /** The figure as the ballots block words it (« 24,8 % »). */
-    val value: String,
-    /** How many published polls it is computed from. */
-    val polls: Int,
-    val from: CivilDate,
-    val to: CivilDate,
-    /** Where its method is published. */
-    val methodUrl: String?,
-)
+sealed interface PollAverage {
+    /** The average of one candidate, with the computation it belongs to (polls kept, period, day of the computation). */
+    data class Computed(val average: AverageOfPolls, val line: AverageLine) : PollAverage
+
+    /** Too few published polls for an average: said in words, with the number required. */
+    data class NotEnough(val found: Int, val required: Int) : PollAverage
+}
 
 interface PublishedPollsSource {
     /** True during the two silent days of a round: every cell then says so, for everyone. */
@@ -88,4 +89,15 @@ class CatalogPublishedPolls(
 
     override fun scoresOf(candidate: ContentAddress, slot: PollSlot): List<PollCandidateScore> =
         catalog.visibleScoresOf(candidate, nowSeconds, rounds).filter { it.poll.election.id == electionId && PollSlot.of(it.hypothesis.round) == slot }
+
+    private val computation: AverageOfPollsResult by lazy { AverageOfPollsMethod.compute(catalog, electionId, nowSeconds, rounds) }
+
+    override fun averageOf(candidate: ContentAddress, slot: PollSlot): PollAverage? {
+        if (slot != PollSlot.FIRST_ROUND) return null
+        return when (val result = computation) {
+            AverageOfPollsResult.Hidden -> null
+            is AverageOfPollsResult.NotEnough -> PollAverage.NotEnough(result.found, result.required)
+            is AverageOfPollsResult.Computed -> result.of(candidate).firstOrNull()?.let { (average, line) -> PollAverage.Computed(average, line) }
+        }
+    }
 }

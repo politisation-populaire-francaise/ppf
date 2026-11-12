@@ -53,6 +53,7 @@ object ElectionsComparatorTags {
     const val PANE_HINT = "elections-comparator-pane-hint"
     const val DETAIL_PARTY = "elections-comparator-detail-party"
     const val CRITERIA_SEARCH = "elections-comparator-criteria-search"
+    const val PRESS = "elections-comparator-press"
     fun precisions(id: String) = "elections-comparator-precisions-$id"
     fun rubric(id: String) = "elections-comparator-rubric-$id"
     fun party(candidate: String) = "elections-comparator-party-$candidate"
@@ -225,7 +226,8 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.Procedure -> stringResource(mark.stage.label)
     // The four numbers first, then the computed words they give (never the words alone).
     is LineMark.PartyBallot -> listOfNotNull(countsText(mark.counts), leadingText(mark.counts)).joinToString(" · ")
-    is LineMark.ParticipationRate -> stringResource(Res.string.elections_cmp_percent, mark.figures.percent)
+    // The short value is the two raw numbers in a sentence; the rates and the rest are in the detail.
+    is LineMark.ParticipationRate -> null
     is LineMark.Presence -> null
     is LineMark.Result -> listOfNotNull(
         mark.result.shareOfExpressed?.let { stringResource(Res.string.elections_cmp_share, shareText(it)) },
@@ -260,7 +262,11 @@ internal fun datesText(from: CivilDate?, to: CivilDate?): String? = when {
 internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
     is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
     // The raw numbers always sit beside the rate.
-    is LineMark.ParticipationRate -> stringResource(Res.string.elections_cmp_participation_raw, mark.figures.voted.toString(), mark.figures.total.toString())
+    is LineMark.ParticipationRate -> stringResource(
+        Res.string.elections_cmp_participation_short,
+        FrenchNumbers.format(mark.participation.figures.voted.toDouble()),
+        FrenchNumbers.format(mark.participation.figures.total.toDouble()),
+    )
     is LineMark.Presence -> stringResource(
         Res.string.elections_cmp_presence_raw,
         mark.figures.expected.toString(),

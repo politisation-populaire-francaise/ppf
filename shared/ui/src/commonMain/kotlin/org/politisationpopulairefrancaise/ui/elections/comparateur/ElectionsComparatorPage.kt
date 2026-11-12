@@ -71,7 +71,8 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
  *
  * The selection lives in [state], in memory only: keep one instance in the caller so that « Reprendre ma
  * comparaison » works after a visit elsewhere. [preselected] ticks candidates on arrival (« Comparer avec… »).
- * Every party named is a link to its sheet ([onOpenParty]).
+ * Every party named is a link to its sheet ([onOpenParty]). A cell of « Paroles et actes » or of « Justice et
+ * probité » opens the sheet of the candidate on its tab ([onOpenCandidateTab], identifiers of [CandidateTabs]).
  */
 @Composable
 fun ElectionsComparatorPage(
@@ -79,11 +80,23 @@ fun ElectionsComparatorPage(
     preselected: List<ContentAddress> = emptyList(),
     onOpenCandidate: (ContentAddress) -> Unit,
     onOpenParty: (ContentAddress) -> Unit,
+    onOpenCandidateTab: (ContentAddress, String) -> Unit = { candidate, _ -> onOpenCandidate(candidate) },
     modifier: Modifier = Modifier,
     state: ElectionsComparatorState = rememberElectionsComparatorState(),
 ) {
     val loader = rememberElectionsComparatorLoader(dependencies)
-    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader)
+    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader, onOpenCandidateTab = onOpenCandidateTab)
+}
+
+/** The stable identifiers of the tabs of the candidate sheet (contract, section 10.5). */
+object CandidateTabs {
+    const val DASHBOARD = "tableau-de-bord"
+    const val PROGRAMME = "programme"
+    const val PUBLIC_VOTES = "votes-publics"
+    const val SPEECHES = "discours"
+    const val JUDICIAL_CASES = "affaires-judiciaires"
+    const val PARTY = "parti"
+    const val HISTORY = "historique"
 }
 
 /** How the comparator is laid out for the width it has. */
@@ -94,6 +107,7 @@ internal class ResultActions(
     val sources: ComparisonSources,
     val onOpenCandidate: (ContentAddress) -> Unit,
     val onOpenParty: (ContentAddress) -> Unit,
+    val onOpenCandidateTab: (ContentAddress, String) -> Unit,
     /** The votes of the parties are being read from the device: said instead of « not on this device ». */
     val readingHistory: Boolean,
 )
@@ -111,6 +125,7 @@ internal fun ElectionsComparatorContent(
     /** The votes of the parties when no [loader] reads them (tests). */
     partyVotes: Map<ContentAddress, CandidateVotes>? = null,
     now: () -> Long = ::currentEpochSeconds,
+    onOpenCandidateTab: (ContentAddress, String) -> Unit = { candidate, _ -> onOpenCandidate(candidate) },
 ) {
     val palette = PpfTheme.palette
     LaunchedEffect(preselected) { state.preselect(preselected) }
@@ -141,7 +156,7 @@ internal fun ElectionsComparatorContent(
             ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes, polls)
         }
         val comparison = remember(sources, selection) { ComparisonAssembler.assemble(sources, selection) }
-        val actions = ResultActions(sources, onOpenCandidate, onOpenParty, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
+        val actions = ResultActions(sources, onOpenCandidate, onOpenParty, onOpenCandidateTab, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
         val layout = when {
             maxWidth < 600.dp -> ComparatorLayout.PHONE
             maxWidth < 960.dp -> ComparatorLayout.TABLET

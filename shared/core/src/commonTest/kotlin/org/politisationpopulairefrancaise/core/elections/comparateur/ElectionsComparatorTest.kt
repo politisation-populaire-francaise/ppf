@@ -320,9 +320,16 @@ class ElectionsComparatorTest {
         assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.chamberVotesId("an"), "dominique").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.kindVotesId("SPS"), "camille").empty, "no solemn ballot among these")
         // Participation (D-065): the rate with the two raw numbers it comes from; it sorts nobody.
-        val rate = (c.cell(CriteriaTree.PARTICIPATION, "camille").lines.single().mark as LineMark.ParticipationRate).figures
+        val participation = (c.cell(CriteriaTree.PARTICIPATION, "camille").lines.single().mark as LineMark.ParticipationRate).participation
+        val rate = participation.figures
         assertEquals(3 to 4, rate.voted to rate.total, "a non-voter did not vote, and is not counted absent either")
         assertEquals(75, rate.percent)
+        // Everything in detail: those where the person did not vote, and what the source records of them.
+        assertEquals(1 to 25, participation.notVoted to participation.notVotedPercent)
+        assertEquals(1, participation.notVoting)
+        assertEquals(0, participation.withoutVote)
+        assertEquals(0, participation.delegated)
+        assertEquals(Chamber.AN, participation.chamber)
         assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.PARTICIPATION, "dominique").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.PARTICIPATION, "zoe").empty)
         // Presence and delegations: only over the solemn ballots, and there is none here.
@@ -531,7 +538,9 @@ class ElectionsComparatorTest {
         // Each poll on its own line, the most recently published first, as published; never the polls of another election.
         assertEquals(listOf(250, 245, 90), tenths(first))
         assertNull(first.counts, "the polls themselves are never added up")
-        assertNull(first.average, "the average comes from the ballots block, apart, or not at all")
+        // The average is the one of the ballots block, apart: with two institutes in thirty days it is not computed.
+        assertTrue(first.average !is PollAverage.Computed)
+        assertNull(c.cell(CriteriaTree.POLLS_SECOND_ROUND, "dominique").average, "only the first round is averaged")
         assertNull(first.comparable, "no « only the differences » on polls")
         assertEquals("https://example.org/exemple/notice-b", first.lines.first().url)
         assertEquals(listOf(490), tenths(c.cell(CriteriaTree.POLLS_SECOND_ROUND, "dominique")))

@@ -11,7 +11,6 @@ import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PromiseStatus
 import org.politisationpopulairefrancaise.core.voir.Source
 import org.politisationpopulairefrancaise.core.voir.VotePosition
-import org.politisationpopulairefrancaise.core.voir.parlement.Participation
 
 /**
  * Why a cell is empty, always said in words at the same place for everyone: an empty cell is never filled in,
@@ -128,7 +127,7 @@ sealed interface LineMark {
     data class Mandate(val start: CivilDate?, val end: CivilDate?) : LineMark
 
     /** The share of the public ballots where the person voted, with the raw numbers it comes from. */
-    data class ParticipationRate(val figures: Participation) : LineMark
+    data class ParticipationRate(val participation: MemberParticipation) : LineMark
 
     /** In person, by delegation, not voting, without vote, over the major ballots. */
     data class Presence(val figures: MemberPresence) : LineMark
@@ -206,7 +205,7 @@ data class ComparisonCell(
                 CriterionKind.OWN_VOTES_NOT_VOTING, CriterionKind.OWN_VOTES_IN_CHAMBER, CriterionKind.OWN_VOTES_OF_KIND,
                 ->
                     counts?.let { "${it.inFavour}/${it.against}/${it.abstention}/${it.notVoting}" }
-                CriterionKind.PARTICIPATION -> lines.mapNotNull { (it.mark as? LineMark.ParticipationRate)?.figures }.joinToString("|") { "${it.voted}/${it.total}" }
+                CriterionKind.PARTICIPATION -> lines.mapNotNull { (it.mark as? LineMark.ParticipationRate)?.participation?.figures }.joinToString("|") { "${it.voted}/${it.total}" }
                 CriterionKind.PRESENCE_AND_DELEGATIONS ->
                     lines.mapNotNull { (it.mark as? LineMark.Presence)?.figures }.joinToString("|") { "${it.personal}/${it.delegated}/${it.notVoting}/${it.withoutVote}" }
                 CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND, CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND, CriterionKind.RESULT_OTHER_ELECTIONS ->
