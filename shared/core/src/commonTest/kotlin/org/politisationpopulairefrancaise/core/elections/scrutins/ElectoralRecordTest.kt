@@ -117,6 +117,9 @@ class ElectoralRecordTest {
         assertNull(ElectoralRecord.from(record(line("europeennes", "2019-05-26", "", "", "", "", "", source, "[EXEMPLE] Liste", "quatrième"))))
         // An absence of an unknown ballot or without words; a record with nothing at all.
         assertNull(ElectoralRecord.from(record(listOf(ElectoralRecordTags.NONE, "cantonales", "jamais"))))
+        // Every other ballot at once, in a `none` line only (database of the rubric).
+        val nothingElse = assertNotNull(ElectoralRecord.from(record(listOf(ElectoralRecordTags.NONE, ElectoralRecordTags.OTHER_BALLOTS, "[EXEMPLE] aucune candidature dans les sources lues"))))
+        assertEquals("[EXEMPLE] aucune candidature dans les sources lues", nothingElse.absenceOf(ElectoralRecordTags.OTHER_BALLOTS)?.words)
         assertNull(ElectoralRecord.from(record(listOf(ElectoralRecordTags.NONE, "presidentielle", ""))))
         assertNull(ElectoralRecord.from(record()))
         // The outcome words, accents and case ignored.

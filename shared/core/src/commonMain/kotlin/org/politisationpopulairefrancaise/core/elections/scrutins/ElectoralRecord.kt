@@ -35,6 +35,12 @@ object ElectoralRecordTags {
     /** The ballots a line may name besides the identifiers of [ElectionKind]. */
     const val SENATORIALES = "senatoriales"
     const val PRIMAIRE = "primaire"
+
+    /**
+     * In a `none` line only: every ballot other than the presidential one (« aucune candidature à un scrutin entre … dans
+     * les sources lues »), the same rule for everyone in the database of the rubric.
+     */
+    const val OTHER_BALLOTS = "autres-scrutins"
 }
 
 /** What a round gave for the person. Three plain words; nothing about a « victory » or a « defeat ». */
@@ -143,7 +149,7 @@ data class ElectoralRecord(
                 ElectoralRecordLine(ballot, day, f.at(2), round, votes, share, outcome, listSeats, sourceUrl, list = f.at(8), listRank = listRank)
             }
             val absences = event.fields(ElectoralRecordTags.NONE).map { f ->
-                val ballot = f.at(0)?.takeIf { it in BALLOTS } ?: return null
+                val ballot = f.at(0)?.takeIf { it in BALLOTS || it == ElectoralRecordTags.OTHER_BALLOTS } ?: return null
                 ElectoralAbsence(ballot, f.at(1) ?: return null)
             }
             if (lines.isEmpty() && absences.isEmpty()) return null
