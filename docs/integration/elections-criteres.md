@@ -11,7 +11,7 @@ Quatre niveaux, toujours du plus large au plus précis :
 3. le **critère** (par exemple « Santé », ou « Scrutins où il ou elle a voté contre ») ;
 4. la **précision** (par exemple « Hôpital public et urgences »).
 
-Cocher un niveau coche tout ce qu'il contient ; on déplie pour préciser. À l'écran, on ne voit jamais plus de deux niveaux à la fois, et un champ « Chercher un critère » trouve n'importe quelle ligne par ses mots (« retraite », « nucléaire », « mise en examen »).
+Cocher une famille ou une rubrique coche tous ses critères. Une précision se coche une à une, en dépliant son critère : elle resserre la lecture, elle ne s'ajoute pas d'office (sinon le résultat aurait des centaines de cartes). À l'écran, on ne voit jamais plus de deux niveaux à la fois, et un champ « Chercher un critère » trouve n'importe quelle ligne par ses mots (« retraite », « nucléaire », « mise en examen »).
 
 Pour chaque critère, les tableaux donnent :
 
@@ -36,7 +36,7 @@ Abréviations des sources : **DE-16** = positions du comparateur de Décider (r�
 
 ### La période
 
-Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Réglage de départ : « Tout » (rien n'est caché tant que la personne n'a pas choisi). Proposition d'ajouts, à valider : « Depuis le début du mandat en cours », « Depuis la dernière présidentielle », et un choix libre « du … au … ».
+Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Réglage de départ : « Tout » (rien n'est caché tant que la personne n'a pas choisi). Ajouts retenus par la session directrice le 12 novembre 2026, à confirmer par la propriétaire : « Depuis le début du mandat en cours », « Depuis la dernière présidentielle », et un choix libre « du … au … » (`à coder`).
 
 | Famille | La période s'applique ? |
 |---|---|
@@ -170,7 +170,7 @@ Source : résultats officiels (CC pour la présidentielle, MI pour les autres sc
 | Outre-mer et Français de l'étranger | Derniers scrutins | assemblées d'outre-mer, conseillers des Français de l'étranger | idem | `à coder` |
 | Tous | Autres scrutins | tout ce qui n'est pas listé au-dessus, du plus récent au plus ancien (suit la période) | idem | prototype |
 
-Hors comparateur : les référendums (pas de candidat) ; les primaires des partis (ce ne sont pas des résultats officiels). À valider : faut-il une ligne « Sénatoriales » (suffrage indirect, résultats officiels du MI) pour les candidats qui ont été sénateurs ?
+Hors comparateur : les référendums (pas de candidat) ; les primaires des partis (ce ne sont pas des résultats officiels). Retenu par la session directrice le 12 novembre 2026 : une ligne « Sénatoriales (suffrage indirect) », pour les candidats qui ont été sénateurs, avec les résultats officiels du MI (`à coder` : le type de scrutin reste à ajouter au modèle des résultats).
 
 ## 4. Votes au Parlement
 
@@ -232,7 +232,9 @@ Source : faits de **Voir** (M17). Chaque ligne est un fait avec son statut, sa d
 
 ## 6. Justice et probité
 
-Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enquêtes de presse identifiées. L'étape exacte et datée de la procédure est toujours écrite en toutes lettres ; la présomption d'innocence est rappelée sur chaque ligne tant que rien n'est définitif ; relaxes, non-lieux et classements figurent au même endroit pour tous. Jamais de compteur, de total ni de badge ; « Seulement les différences » : non. Si c'est vide : « Rien de publié au … ». Relecture par un avocat due avant l'ouverture au public.
+Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enquêtes de presse identifiées. L'étape exacte et datée de la procédure est toujours écrite en toutes lettres ; la présomption d'innocence est rappelée sur chaque ligne tant que rien n'est définitif ; relaxes, non-lieux et classements figurent au même endroit pour tous. Jamais de compteur, de total ni de badge ; « Seulement les différences » : non. Si c'est vide : « Rien de publié au … ».
+
+Avant l'ouverture au public, un avocat relit tout ce qui concerne des personnes réelles dans cette famille.
 
 | Rubrique | Critère (mot à l'écran) | Précision (mots exacts des étapes) | État |
 |---|---|---|---|
@@ -245,7 +247,7 @@ Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enq
 | Transparence | Déclaration de patrimoine | lien HATVP quand elle est publique | `à coder` |
 | Transparence | Rencontres avec des représentants d'intérêts | faits « influence » de Voir | `à coder` |
 | Argent public | Usage de l'argent public | faits « argent public » de Voir | `à coder` |
-| Comptes de campagne | Comptes de campagne | décision de la CNCCFP (approuvés, réformés, rejetés), par élection | `à valider` (source officielle à importer) |
+| Comptes de campagne | Comptes de campagne | décision de la CNCCFP (approuvés, réformés, rejetés), par élection | `à coder` (critère prêt dans le prototype, import officiel à venir) |
 
 À valider avec l'avocat avant toute personne réelle : le sort des condamnations anciennes, amnistiées ou réhabilitées (jamais affichées, selon la règle proposée D-161) ; le classement de chaque affaire par domaine (« Exercice des fonctions », « Probité », « Vie privée »).
 
@@ -260,7 +262,7 @@ Source : fiches de parti de **Voir** (D-054) et, pour les comptes, CNCCFP. Tout 
 | Partis successifs | du plus récent au plus ancien, avec les dates et la source | `format à créer` (appartenances : parti, du, au, source) |
 | Financement | association de financement agréée ou mandataire financier | prototype |
 | Aide publique | montant de l'année, avec son décret | prototype |
-| Comptes du parti | recettes, dons, cotisations, publiés par la CNCCFP | `à valider` (import officiel) |
+| Comptes du parti | recettes, dons, cotisations, publiés par la CNCCFP | `à coder` (critère prêt dans le prototype, import officiel à venir) |
 | Élus | nombre de sièges par assemblée, avec la source et la date | prototype |
 | Parti européen et groupe | parti européen, groupe au Parlement européen | `à coder` |
 | Promesses du programme du parti | faits de Voir liés au parti lui-même | `à coder` |
@@ -324,9 +326,14 @@ Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le 
 
 ## 12. Ce qui reste à décider
 
+En attente de la propriétaire :
+
 1. Le nombre de familles : dix comme ci-dessus, ou « Candidature et parrainages » rangée dans « Parcours ».
-2. Les douze nouveaux thèmes du programme et les sous-thèmes : cette liste, ou une autre.
+2. Les douze nouveaux thèmes du programme et les sous-thèmes : cette liste, ou une autre. La liste vit dans un catalogue à part (`core/elections/comparateur/ProgrammeCatalog.kt`) : elle se change sans toucher aux écrans.
+
+Retenu par la session directrice le 12 novembre 2026 (elle veut « le plus exhaustif possible »), à confirmer par la propriétaire :
+
 3. Les périodes en plus : « Depuis le début du mandat en cours », « Depuis la dernière présidentielle », dates libres.
-4. « Sénatoriales » dans les résultats électoraux.
-5. Comptes de campagne et comptes des partis (CNCCFP) : à importer ou non.
-6. Les deux nouveaux types de faits de Voir (« déclaration », « changement de position ») et le modèle des partis successifs : ils demandent une évolution des formats signés.
+4. La ligne « Sénatoriales (suffrage indirect) » dans les résultats électoraux.
+5. Les comptes de campagne et les comptes des partis (CNCCFP) : critères préparés, données par import officiel plus tard.
+6. Les types de faits « déclaration » et « changement de position » (formats écrits par le lot 2) et les partis successifs (modèle écrit par le lot 4) ; le comparateur les lit par une interface provisoire d'ici là.
