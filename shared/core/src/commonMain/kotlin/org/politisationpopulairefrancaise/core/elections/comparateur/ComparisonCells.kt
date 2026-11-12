@@ -39,6 +39,12 @@ enum class EmptyReason {
 
     /** The Constitution Citoyenne et Démocratique was not sent to this candidate. */
     NOT_SENT,
+
+    /** No published poll mentions this person at the date of the cell. */
+    NO_POLL,
+
+    /** The eve and the day of the vote: no poll is shown (loi n° 77-808, article 11). */
+    MASKED_BEFORE_VOTE,
 }
 
 /**
@@ -84,6 +90,9 @@ sealed interface LineMark {
 
     /** A link to an official page (declaration of interests on the site of the HATVP). */
     data object OfficialLink : LineMark
+
+    /** What one published poll says of the person, with the poll and its legal mentions. */
+    data class Poll(val figure: PollFigure) : LineMark
 }
 
 /**
@@ -128,7 +137,7 @@ data class ComparisonCell(
 ) {
     init {
         require((empty != null) == (lines.isEmpty() && counts == null)) { "A cell is empty with its reason, or filled: never both" }
-        // Words and acts, justice: a list of facts, each with its status, and nothing that adds them up.
+        // Words and acts, justice, polls: a list, each line on its own, and nothing that adds them up.
         require(!criterion.family.neverCounted || (counts == null && moreLines == 0)) { "No total nor counter on ${criterion.family.id}" }
     }
 

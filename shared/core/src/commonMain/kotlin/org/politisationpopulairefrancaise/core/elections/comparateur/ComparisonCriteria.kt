@@ -10,7 +10,8 @@ import org.politisationpopulairefrancaise.core.time.CivilDate
  * families, then criteria, from the widest to the most precise. Every identifier is stable: it is what the
  * selection of the device keeps. The same tree for every candidate of a ballot (cahier des charges, 9.2).
  *
- * The family « Popularité » does not exist here until the owner has decided its form (section 1 of the contract).
+ * « Popularité » (owner's decision of 12 November 2026, D-252): the published polls, one by one, with their legal
+ * mentions; never an average nor any aggregate, and nothing shown on the eve and on the day of the vote.
  */
 
 /** The families, in the order the screens list them. */
@@ -22,6 +23,7 @@ enum class CriterionFamily(val id: String) {
     JUSTICE("justice"),
     PARTY("parti"),
     PACTE("constitution"),
+    POPULARITY("popularite"),
     ;
 
     /**
@@ -30,11 +32,14 @@ enum class CriterionFamily(val id: String) {
      */
     val officialFigures: Boolean get() = this == RESULTS || this == PARLIAMENT_VOTES
 
-    /** Words and acts, justice: never a total, never a counter, never a figure set against another. */
-    val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == JUSTICE
+    /**
+     * Words and acts, justice: never a total, never a counter, never a figure set against another. Popularity:
+     * each poll on its own, never added up nor averaged.
+     */
+    val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == JUSTICE || this == POPULARITY
 
     /** What it shows is dated: the period of the selection narrows it, the same for every candidate. */
-    val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE
+    val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE || this == POPULARITY
 
     companion object {
         fun fromId(id: String?): CriterionFamily? = entries.firstOrNull { it.id == id }
@@ -62,6 +67,9 @@ enum class CriterionKind {
     PARTY_PUBLIC_AID,
     PARTY_SEATS,
     PACTE_MEASURE,
+    POLLS_FIRST_ROUND,
+    POLLS_SECOND_ROUND,
+    POLLS_POPULARITY,
 }
 
 /** The domains of the programme, from the owner's own words (« mesures sociales, économiques, environnementales »). */
@@ -135,6 +143,9 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val PARTY_FINANCING: String = "parti:financement"
         const val PARTY_PUBLIC_AID: String = "parti:aide-publique"
         const val PARTY_SEATS: String = "parti:elus"
+        const val POLLS_FIRST_ROUND: String = "popularite:intentions-1er-tour"
+        const val POLLS_SECOND_ROUND: String = "popularite:intentions-2e-tour"
+        const val POLLS_POPULARITY: String = "popularite:cote"
 
         /**
          * The tree of the ballot of [sheet]: the themes of the sheet for the programme (by domain, then in the order
@@ -192,6 +203,14 @@ class CriteriaTree(val families: List<FamilyNode>) {
                     ),
                 ),
                 FamilyNode(CriterionFamily.PACTE, measures),
+                FamilyNode(
+                    CriterionFamily.POPULARITY,
+                    listOf(
+                        fixed(POLLS_FIRST_ROUND, CriterionFamily.POPULARITY, CriterionKind.POLLS_FIRST_ROUND),
+                        fixed(POLLS_SECOND_ROUND, CriterionFamily.POPULARITY, CriterionKind.POLLS_SECOND_ROUND),
+                        fixed(POLLS_POPULARITY, CriterionFamily.POPULARITY, CriterionKind.POLLS_POPULARITY),
+                    ),
+                ),
             )
             // A family without any criterion (no pact sent for this ballot) has no line at all.
             return CriteriaTree(families.filter { it.criteria.isNotEmpty() })

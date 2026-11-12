@@ -69,17 +69,19 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
  *
  * The selection lives in [state], in memory only: keep one instance in the caller so that « Reprendre ma
  * comparaison » works after a visit elsewhere. [preselected] ticks candidates on arrival (« Comparer avec… »).
+ * Every party named is a link to its sheet ([onOpenParty]).
  */
 @Composable
 fun ElectionsComparatorPage(
     dependencies: AppDependencies,
     preselected: List<ContentAddress> = emptyList(),
     onOpenCandidate: (ContentAddress) -> Unit,
+    onOpenParty: (ContentAddress) -> Unit,
     modifier: Modifier = Modifier,
     state: ElectionsComparatorState = rememberElectionsComparatorState(),
 ) {
     val loader = rememberElectionsComparatorLoader(dependencies)
-    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, modifier, loader = loader)
+    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader)
 }
 
 /** How the comparator is laid out for the width it has. */
@@ -89,6 +91,7 @@ internal enum class ComparatorLayout { PHONE, TABLET, DESKTOP }
 internal class ResultActions(
     val sources: ComparisonSources,
     val onOpenCandidate: (ContentAddress) -> Unit,
+    val onOpenParty: (ContentAddress) -> Unit,
     /** The votes of the parties are being read from the device: said instead of « not on this device ». */
     val readingHistory: Boolean,
 )
@@ -100,6 +103,7 @@ internal fun ElectionsComparatorContent(
     state: ElectionsComparatorState,
     preselected: List<ContentAddress>,
     onOpenCandidate: (ContentAddress) -> Unit,
+    onOpenParty: (ContentAddress) -> Unit,
     modifier: Modifier = Modifier,
     loader: ElectionsComparatorLoader? = null,
     /** The votes of the parties when no [loader] reads them (tests). */
@@ -108,7 +112,8 @@ internal fun ElectionsComparatorContent(
 ) {
     val palette = PpfTheme.palette
     LaunchedEffect(preselected) { state.preselect(preselected) }
-    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface1).testTag(ElectionsComparatorTags.PAGE)) {
+    // The page on the lightest surface, the information cards tinted on it (ComparatorCard): they stand out.
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface2).testTag(ElectionsComparatorTags.PAGE)) {
         if (contents == null) {
             Message(stringResource(Res.string.elections_cmp_loading), null)
             return@BoxWithConstraints
@@ -129,10 +134,10 @@ internal fun ElectionsComparatorContent(
         val votes = partyVotes ?: loader?.partyVotes(sheet, selection.candidates)
         val results = remember(contents, nowSeconds) { CatalogElectionResults(contents.results, nowSeconds) }
         val sources = remember(contents, sheet, votes, nowSeconds) {
-            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes)
+            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes, contents.polls)
         }
         val comparison = remember(sources, selection) { ComparisonAssembler.assemble(sources, selection) }
-        val actions = ResultActions(sources, onOpenCandidate, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
+        val actions = ResultActions(sources, onOpenCandidate, onOpenParty, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
         val layout = when {
             maxWidth < 600.dp -> ComparatorLayout.PHONE
             maxWidth < 960.dp -> ComparatorLayout.TABLET
@@ -180,7 +185,7 @@ private fun PhoneSteps(
                     Spacer(Modifier.height(12.dp))
                     StepLabel(1, stringResource(Res.string.elections_cmp_step_who))
                 }
-                whoItems(sources, sheets, state)
+                whoItems(sources, sheets, state, actions.onOpenParty)
             }
             val count = state.selection.candidates.size
             BottomBar(
@@ -243,7 +248,7 @@ private fun TwoPanes(
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(Res.string.elections_cmp_step_who), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             }
-            whoItems(sources, sheets, state)
+            whoItems(sources, sheets, state, actions.onOpenParty)
             item("what-gap") { Spacer(Modifier.height(24.dp)) }
             whatItems(sources, state)
         }

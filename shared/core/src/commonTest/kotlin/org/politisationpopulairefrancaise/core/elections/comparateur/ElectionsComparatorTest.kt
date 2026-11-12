@@ -179,9 +179,11 @@ class ElectionsComparatorTest {
         results: ElectionResultsSource = ElectionResultsSource.NONE,
         withHistory: Boolean = true,
         voirCatalog: VoirCatalog = voir,
+        polls: PublishedPollsSource = PublishedPollsSource.NONE,
     ) = ComparisonSources(
         sheet = sheet, decider = decider, voir = voirCatalog, nowSeconds = now, results = results, parliament = parliament,
         partyVotes = if (withHistory) slugs.associate { address(it) to CandidateVotes.of(sheet, address(it), listOf(history)) } else null,
+        polls = polls,
     )
 
     private fun everything(s: ComparisonSources, vararg who: String = slugs.toTypedArray(), period: ComparisonPeriod = ComparisonPeriod.ALL) =
@@ -191,13 +193,13 @@ class ElectionsComparatorTest {
         families.flatMap { it.rows }.first { it.criterion.id == criterion }.cell(address(who))!!
 
     @Test
-    fun theTreeGoesFromTheWidestToTheMostPreciseAndHasNoPopularity() {
+    fun theTreeGoesFromTheWidestToTheMostPrecise() {
         val tree = sources().tree
         assertEquals(
-            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE),
+            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE, CriterionFamily.POPULARITY),
             tree.families.map { it.family },
         )
-        assertTrue(CriterionFamily.entries.none { "popular" in it.id }, "no popularity until the owner has decided")
+        assertEquals(listOf(CriteriaTree.POLLS_FIRST_ROUND, CriteriaTree.POLLS_SECOND_ROUND, CriteriaTree.POLLS_POPULARITY), tree.node(CriterionFamily.POPULARITY)!!.criteria.map { it.id })
         val programme = assertNotNull(tree.node(CriterionFamily.PROGRAMME))
         // By domain (social, then environment, then institutions), whatever the order of the sheet.
         assertEquals(listOf("programme:sante", "programme:environnement", "programme:democratie"), programme.criteria.map { it.id })
@@ -325,7 +327,7 @@ class ElectionsComparatorTest {
         assertEquals(EmptyReason.DID_NOT_RUN, c.cell(CriteriaTree.RESULT_SECOND_ROUND, "camille").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.RESULT_OTHER, "alex").empty)
         // Elsewhere the switch changes nothing, and no cell offers anything to compare.
-        listOf(CriterionFamily.PROGRAMME, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE).forEach { family ->
+        listOf(CriterionFamily.PROGRAMME, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE, CriterionFamily.POPULARITY).forEach { family ->
             val f = assertNotNull(c.family(family))
             assertFalse(family.officialFigures)
             assertEquals(f.rows.size, f.rows(onlyDifferences = true).size, family.id)
@@ -340,7 +342,7 @@ class ElectionsComparatorTest {
     fun wordsAndActsAndJusticeAreNeverCounted() {
         val s = sources()
         val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
-        listOf(CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE).forEach { family ->
+        listOf(CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.POPULARITY).forEach { family ->
             assertTrue(family.neverCounted)
             c.family(family)!!.rows.flatMap { it.cells }.forEach { cell ->
                 assertNull(cell.counts)
@@ -438,6 +440,46 @@ class ElectionsComparatorTest {
         assertFalse(early.published(ResultSlot.PRESIDENTIAL_SECOND_ROUND))
         assertEquals(emptyList(), early.resultsOf(who("camille-exemple"), ResultSlot.PRESIDENTIAL_SECOND_ROUND))
         assertFalse(CatalogElectionResults(ExampleElectionResults.catalog(author), ParisTime.toEpochSeconds(CivilDate(2022, 3, 6), 19, 59)).published(ResultSlot.PRESIDENTIAL_FIRST_ROUND))
+    }
+
+    @Test
+    fun thePublishedPollsAreListedOneByOneNeverAveragedAndHiddenAroundTheVote() {
+        fun poll(id: String, kind: PollKind, to: CivilDate) = PublishedPoll(
+            id = id, kind = kind, institute = "[EXEMPLE] Institut $id", sponsor = "[EXEMPLE] Journal d’exemple",
+            fieldworkFrom = CivilDate(to.year, to.month, to.day - 1), fieldworkTo = to, sampleSize = 1_000, method = "en ligne (exemple)",
+            marginOfError = "1,4 à 3,1 points (exemple)", question = "[EXEMPLE] Question d’exemple", noticeUrl = "https://example.org/exemple/notice-$id", sources = emptyList(),
+        )
+        val polls = InMemoryPublishedPolls(
+            mapOf(
+                address("alex") to listOf(
+                    PollFigure(poll("a", PollKind.VOTING_INTENTION_FIRST_ROUND, CivilDate(2026, 10, 5)), "17 %"),
+                    PollFigure(poll("b", PollKind.VOTING_INTENTION_FIRST_ROUND, CivilDate(2026, 11, 3)), "18 à 19 %"),
+                    PollFigure(poll("c", PollKind.VOTING_INTENTION_FIRST_ROUND, CivilDate(2024, 5, 20)), "9 %"),
+                    PollFigure(poll("d", PollKind.POPULARITY, CivilDate(2026, 11, 2)), "31 % d’opinions favorables"),
+                ),
+            ),
+        )
+        val s = sources(polls = polls)
+        assertTrue(CriterionFamily.POPULARITY.neverCounted && !CriterionFamily.POPULARITY.officialFigures)
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        val first = c.cell(CriteriaTree.POLLS_FIRST_ROUND, "alex")
+        // Each poll on its own line, most recent fieldwork first, in the words of its publication.
+        assertEquals(listOf("18 à 19 %", "17 %", "9 %"), first.lines.map { (it.mark as LineMark.Poll).figure.value })
+        assertNull(first.counts, "never an average nor any aggregate")
+        assertNull(first.comparable, "no « only the differences » on polls")
+        assertEquals("https://example.org/exemple/notice-b", first.lines.first().url)
+        assertEquals(1, c.cell(CriteriaTree.POLLS_POPULARITY, "alex").lines.size)
+        val none = c.cell(CriteriaTree.POLLS_FIRST_ROUND, "zoe")
+        assertEquals(EmptyReason.NO_POLL, none.empty)
+        assertEquals(today, none.asOf)
+        // The period narrows by the day the fieldwork ended.
+        val year = assertNotNull(ComparisonAssembler.assemble(s, everything(s, period = ComparisonPeriod.ONE_YEAR)))
+        assertEquals(2, year.cell(CriteriaTree.POLLS_FIRST_ROUND, "alex").lines.size)
+        // The eve and the day of the vote: nothing is shown, for anyone.
+        val eve = sources(now = ParisTime.toEpochSeconds(CivilDate(2027, 4, 17), 10, 0), polls = polls)
+        val masked = assertNotNull(ComparisonAssembler.assemble(eve, everything(eve)))
+        slugs.forEach { assertEquals(EmptyReason.MASKED_BEFORE_VOTE, masked.cell(CriteriaTree.POLLS_FIRST_ROUND, it).empty) }
+        assertEquals(EmptyReason.MASKED_BEFORE_VOTE, masked.cell(CriteriaTree.POLLS_POPULARITY, "alex").empty)
     }
 
     @Test

@@ -61,7 +61,6 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -82,11 +81,17 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_face_to_fac
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_frozen
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_frozen_title
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_more_ballots
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_no_party
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_note_party_votes
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_only_differences
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_only_differences_hint
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_of
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_sheet
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_margin
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_method
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_notice
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_question
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_sample
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_sponsor
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_quote
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_reading
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_sentence
@@ -276,7 +281,7 @@ private fun SwitchLine(label: String, hint: String?, checked: Boolean, tag: Stri
 @Composable
 private fun CriterionCard(row: CriterionRow, columns: List<ComparisonCandidate>, face: Boolean, actions: ResultActions, onOpen: (ComparisonCandidate, ComparisonCell) -> Unit) {
     val palette = PpfTheme.palette
-    PpfCard(Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.card(row.criterion.id))) {
+    ComparatorCard(Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.card(row.criterion.id))) {
         Text(criterionLabel(row.criterion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         if (row.criterion.kind == CriterionKind.PARTY_VOTES) {
             Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
@@ -358,11 +363,7 @@ private fun ComparisonTable(
                     candidates.forEach { candidate ->
                         Column(Modifier.width(column).padding(8.dp)) {
                             Text(candidate.name.withoutExample(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-                            Text(
-                                candidate.party?.name?.withoutExample() ?: stringResource(Res.string.elections_cmp_no_party),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.inkMuted,
-                            )
+                            PartyLink(candidate.party, actions.onOpenParty)
                         }
                     }
                 }
@@ -462,13 +463,32 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
                 if (line.presumedInnocent) Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+            // The legal mentions of the poll, each time it is shown.
+            is LineMark.Poll -> {
+                val poll = mark.figure.poll
+                val mentions = listOfNotNull(
+                    poll.sponsor?.let { stringResource(Res.string.elections_cmp_poll_sponsor, it.withoutExample()) },
+                    poll.sampleSize?.let { stringResource(Res.string.elections_cmp_poll_sample, it.toString()) },
+                    poll.method?.let { stringResource(Res.string.elections_cmp_poll_method, it) },
+                    poll.marginOfError?.let { stringResource(Res.string.elections_cmp_poll_margin, it) },
+                    poll.question?.let { stringResource(Res.string.elections_cmp_poll_question, it) },
+                )
+                mentions.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+            }
+            // The party named is a link to its sheet.
+            is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats -> line.content?.let { party ->
+                PpfTextButton(onClick = { actions.onOpenParty(party) }, text = stringResource(Res.string.elections_cmp_party_sheet), modifier = Modifier.testTag(ElectionsComparatorTags.DETAIL_PARTY))
+            }
             else -> Unit
         }
         line.quote?.let { Text(stringResource(Res.string.elections_cmp_quote, it.withoutExample()), style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 4.dp)) }
         line.detail?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp)) }
         line.sources.forEach { SourceLine(it) }
         if (line.sources.none { it.url == line.url }) {
-            line.url?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.elections_cmp_detail_source)) }
+            line.url?.let { url ->
+                val words = if (line.mark is LineMark.Poll) Res.string.elections_cmp_poll_notice else Res.string.elections_cmp_detail_source
+                PpfTextButton(onClick = { open(url) }, text = stringResource(words))
+            }
         }
         // A right of reply is always shown where it was published, freeze or not.
         line.content?.let { address -> actions.sources.voir.repliesTo(address).forEach { ReplyCard(it, Modifier.padding(top = 8.dp)) } }

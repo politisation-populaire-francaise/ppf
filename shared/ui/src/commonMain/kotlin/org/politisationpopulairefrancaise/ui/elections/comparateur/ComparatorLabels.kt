@@ -48,6 +48,8 @@ object ElectionsComparatorTags {
     const val DETAIL_CLOSE = "elections-comparator-detail-close"
     const val DETAIL_SHEET = "elections-comparator-detail-sheet"
     const val PANE_HINT = "elections-comparator-pane-hint"
+    const val DETAIL_PARTY = "elections-comparator-detail-party"
+    fun party(candidate: String) = "elections-comparator-party-$candidate"
     fun scrutin(id: String) = "elections-comparator-scrutin-$id"
     fun candidate(id: String) = "elections-comparator-candidate-$id"
     fun family(id: String) = "elections-comparator-family-$id"
@@ -69,6 +71,7 @@ internal val CriterionFamily.label: StringResource
         CriterionFamily.JUSTICE -> Res.string.elections_cmp_family_justice
         CriterionFamily.PARTY -> Res.string.elections_cmp_family_party
         CriterionFamily.PACTE -> Res.string.elections_cmp_family_pacte
+        CriterionFamily.POPULARITY -> Res.string.elections_cmp_family_popularity
     }
 
 /** The one line that says how to read a family, the same for every candidate; null when it needs none. */
@@ -78,6 +81,7 @@ internal val CriterionFamily.note: StringResource?
         CriterionFamily.WORDS_AND_ACTS -> Res.string.elections_cmp_note_words
         CriterionFamily.JUSTICE -> Res.string.elections_cmp_note_justice
         CriterionFamily.PARTY -> Res.string.elections_cmp_note_party
+        CriterionFamily.POPULARITY -> Res.string.elections_cmp_note_popularity
         else -> null
     }
 
@@ -120,6 +124,9 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.PARTY_FINANCING -> stringResource(Res.string.elections_cmp_party_financing)
     CriterionKind.PARTY_PUBLIC_AID -> stringResource(Res.string.elections_cmp_party_aid)
     CriterionKind.PARTY_SEATS -> stringResource(Res.string.elections_cmp_party_seats)
+    CriterionKind.POLLS_FIRST_ROUND -> stringResource(Res.string.elections_cmp_polls_first)
+    CriterionKind.POLLS_SECOND_ROUND -> stringResource(Res.string.elections_cmp_polls_second)
+    CriterionKind.POLLS_POPULARITY -> stringResource(Res.string.elections_cmp_polls_popularity)
 }
 
 /** Why a cell is empty, in words: the same sentence for everyone. */
@@ -133,6 +140,8 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
     EmptyReason.DID_NOT_RUN -> stringResource(Res.string.elections_cmp_empty_did_not_run)
     EmptyReason.NOT_COLLECTED_YET -> stringResource(Res.string.elections_cmp_empty_not_collected)
     EmptyReason.NOT_SENT -> stringResource(Res.string.elections_cmp_empty_not_sent)
+    EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll, cell.asOf?.toFrenchShort().orEmpty())
+    EmptyReason.MASKED_BEFORE_VOTE -> stringResource(Res.string.elections_cmp_empty_masked)
 }
 
 /** The four numbers of a vote, always in the same sentence. */
@@ -160,12 +169,20 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.PublicAid -> stringResource(Res.string.elections_cmp_aid, euros(mark.amountCents), mark.year)
     is LineMark.Seats -> stringResource(Res.string.elections_cmp_seats, stringResource(mark.chamber.label), mark.count)
     LineMark.OfficialLink -> stringResource(Res.string.elections_cmp_official_link)
+    // The figure in the words of its publication: never rounded, never recomputed.
+    is LineMark.Poll -> mark.figure.value
 }
 
 /** The words of a line as the short value shows them: the election and its round, or the title of the content. */
 @Composable
 internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
     is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
+    is LineMark.Poll -> stringResource(
+        Res.string.elections_cmp_poll_line,
+        mark.figure.poll.institute.withoutExample(),
+        mark.figure.poll.fieldworkFrom.toFrenchShort(),
+        mark.figure.poll.fieldworkTo.toFrenchShort(),
+    )
     // The cell of the party already names what it is about; the name of the party goes to the detail.
     is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats, is LineMark.Answer -> null
     else -> line.text?.withoutExample()

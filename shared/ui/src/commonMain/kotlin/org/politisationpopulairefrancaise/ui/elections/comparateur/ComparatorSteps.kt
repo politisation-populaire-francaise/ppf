@@ -41,10 +41,9 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonP
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSources
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
 import org.politisationpopulairefrancaise.core.elections.comparateur.FamilyNode
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.text.FrenchText
-import org.politisationpopulairefrancaise.ui.components.Avatar
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -58,7 +57,6 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify_candidates
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify_criteria
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_no_match
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_no_party
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_period
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_period_hint
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_resume
@@ -70,7 +68,6 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_unselect_al
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_what_hint
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_what_title
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
-import org.politisationpopulairefrancaise.ui.voir.initials
 import org.politisationpopulairefrancaise.ui.voir.isExample
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
@@ -79,7 +76,7 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  * name and « Tout sélectionner ». Nothing is ticked in advance and there is no ceiling.
  */
 @OptIn(ExperimentalLayoutApi::class)
-internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<ComparatorSheet>, state: ElectionsComparatorState) {
+internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<ComparatorSheet>, state: ElectionsComparatorState, onOpenParty: (ContentAddress) -> Unit) {
     val candidates = sources.candidates
     val shown = candidates.filter { state.search.isBlank() || FrenchText.matchesAllWords(it.name.withoutExample(), state.search) }
     val all = candidates.map { it.address }
@@ -116,7 +113,7 @@ internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<Com
         }
     }
     item("who-tools") {
-        PpfCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             PpfTextField(
                 value = state.search,
                 onValueChange = { state.search = it },
@@ -134,7 +131,7 @@ internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<Com
         Spacer(Modifier.height(12.dp))
     }
     items(shown, key = { "who-" + it.address }) { candidate ->
-        CandidateCard(candidate, checked = candidate.address in state.selection.candidates) { state.update(state.selection.toggle(candidate.address)) }
+        CandidateCard(candidate, checked = candidate.address in state.selection.candidates, onOpenParty = onOpenParty) { state.update(state.selection.toggle(candidate.address)) }
         Spacer(Modifier.height(8.dp))
     }
     if (shown.isEmpty()) {
@@ -142,11 +139,11 @@ internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<Com
     }
 }
 
-/** The same card for every candidate: initials on the same colour, name, party in words, function, a box to tick. */
+/** The same card for every candidate: the place of the photo, name, party (a link to its sheet), function, a box to tick. */
 @Composable
-private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onToggle: () -> Unit) {
+private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onOpenParty: (ContentAddress) -> Unit, onToggle: () -> Unit) {
     val palette = PpfTheme.palette
-    PpfCard(
+    ComparatorCard(
         modifier = Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
@@ -155,8 +152,7 @@ private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onTo
         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            // The same colour for all: an avatar colour must never look like the colour of a party.
-            Avatar(seed = "", letters = initials(candidate.name), color = palette.brand)
+            CandidatePortraitSlot(candidate)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,11 +162,7 @@ private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, onTo
                         ExampleBadge()
                     }
                 }
-                Text(
-                    candidate.party?.name?.withoutExample() ?: stringResource(Res.string.elections_cmp_no_party),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.inkMuted,
-                )
+                PartyLink(candidate.party, onOpenParty, tag = ElectionsComparatorTags.party(candidate.address.identifier))
                 candidate.function?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             }
             Spacer(Modifier.width(8.dp))
@@ -187,7 +179,7 @@ private fun checkboxColors() = PpfTheme.palette.let { CheckboxDefaults.colors(ch
 internal fun ChosenCandidates(sources: ComparisonSources, state: ElectionsComparatorState, onModify: () -> Unit, onModifyCriteria: (() -> Unit)? = null) {
     val palette = PpfTheme.palette
     val chosen = sources.candidates.filter { it.address in state.selection.candidates }
-    PpfCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp)) {
+    ComparatorCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -223,7 +215,7 @@ internal fun LazyListScope.whatItems(sources: ComparisonSources, state: Election
         Spacer(Modifier.height(12.dp))
     }
     item("what-families") {
-        PpfCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)) {
+        ComparatorCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)) {
             sources.tree.families.forEachIndexed { index, node ->
                 if (index > 0) HorizontalDivider(color = PpfTheme.palette.border)
                 FamilyLines(node, state)
@@ -233,7 +225,7 @@ internal fun LazyListScope.whatItems(sources: ComparisonSources, state: Election
     }
     item("what-period") {
         val palette = PpfTheme.palette
-        PpfCard(Modifier.fillMaxWidth()) {
+        ComparatorCard(Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.elections_cmp_period), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ComparisonPeriod.entries.forEach { period ->

@@ -62,6 +62,7 @@
     <string name="elections_cmp_family_justice">Justice et probité</string>
     <string name="elections_cmp_family_party">Parti</string>
     <string name="elections_cmp_family_pacte">Constitution Citoyenne et Démocratique</string>
+    <string name="elections_cmp_family_popularity">Popularité</string>
 
     <string name="elections_cmp_domain_social">Mesures sociales</string>
     <string name="elections_cmp_domain_economy">Mesures économiques</string>
@@ -86,12 +87,16 @@
     <string name="elections_cmp_party_financing">Financement</string>
     <string name="elections_cmp_party_aid">Aide publique</string>
     <string name="elections_cmp_party_seats">Élus</string>
+    <string name="elections_cmp_polls_first">Intentions de vote, 1er tour</string>
+    <string name="elections_cmp_polls_second">Intentions de vote, 2e tour</string>
+    <string name="elections_cmp_polls_popularity">Cote de popularité</string>
 
     <string name="elections_cmp_note_votes">Seuls les scrutins publics sont nominatifs. Les votes à main levée n’existent pas en données.</string>
     <string name="elections_cmp_note_party_votes">Ce sont les votes des élus du parti, jamais ceux de la personne.</string>
     <string name="elections_cmp_note_words">Chaque fait est montré avec son statut et ses sources, sans verdict.</string>
     <string name="elections_cmp_note_justice">Toute personne est présumée innocente tant qu’elle n’a pas été condamnée définitivement.</string>
     <string name="elections_cmp_note_party">Ce que la fiche du parti dit du parti, pas de la personne.</string>
+    <string name="elections_cmp_note_popularity">Les sondages publiés, un par un, avec leurs mentions. Aucune moyenne. Masqués la veille et le jour du vote.</string>
 
     <string name="elections_cmp_empty_nothing">Rien de publié au %1$s</string>
     <string name="elections_cmp_empty_no_mandate">Pas de mandat parlementaire en cours</string>
@@ -101,6 +106,8 @@
     <string name="elections_cmp_empty_did_not_run">N’était pas candidat ou candidate</string>
     <string name="elections_cmp_empty_not_collected">PPF ne publie pas encore ce type d’information, pour personne</string>
     <string name="elections_cmp_empty_not_sent">La Constitution ne lui a pas été envoyée</string>
+    <string name="elections_cmp_empty_no_poll">Aucun sondage publié ne le ou la mentionne au %1$s</string>
+    <string name="elections_cmp_empty_masked">Masqué la veille et le jour du vote</string>
     <string name="elections_cmp_reading">Lecture des scrutins en cours…</string>
 
     <string name="elections_cmp_counts">Pour %1$d · Contre %2$d · Abstention %3$d · Non-votant %4$d</string>
@@ -117,6 +124,16 @@
     <string name="elections_cmp_seats">%1$s : %2$d</string>
     <string name="elections_cmp_party_of">Élus de : %1$s</string>
     <string name="elections_cmp_official_link">Déclaration sur le site de la HATVP</string>
+    <string name="elections_cmp_poll_line">%1$s, terrain du %2$s au %3$s</string>
+    <string name="elections_cmp_poll_sponsor">Commanditaire : %1$s</string>
+    <string name="elections_cmp_poll_sample">Personnes interrogées : %1$s</string>
+    <string name="elections_cmp_poll_method">Méthode : %1$s</string>
+    <string name="elections_cmp_poll_margin">Marge d’erreur : %1$s</string>
+    <string name="elections_cmp_poll_question">Question posée : %1$s</string>
+    <string name="elections_cmp_poll_notice">Notice de la Commission des sondages</string>
+    <string name="elections_cmp_open_party">Ouvrir la fiche du parti %1$s</string>
+    <string name="elections_cmp_party_sheet">Fiche du parti</string>
+    <string name="elections_cmp_no_photo">%1$s, pas de photo libre de droits</string>
     <string name="elections_cmp_quote">« %1$s »</string>
     <string name="elections_cmp_vote">Vote : %1$s</string>
     <string name="elections_cmp_sentence">Peine prononcée : %1$s</string>

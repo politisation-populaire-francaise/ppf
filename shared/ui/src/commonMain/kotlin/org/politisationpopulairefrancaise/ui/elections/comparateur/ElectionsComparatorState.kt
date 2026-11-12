@@ -21,6 +21,7 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSelection
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
+import org.politisationpopulairefrancaise.core.elections.comparateur.PublishedPollsSource
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
@@ -129,6 +130,8 @@ class ComparatorContents(
     val parliament: ParliamentCatalog? = null,
     /** The official results of the past elections (block of the ballots), read with the other contents. */
     val results: ElectionResultsCatalog = ElectionResultsCatalog.EMPTY,
+    /** The published polls, with their legal mentions; none until the model of the ballots block is plugged in. */
+    val polls: PublishedPollsSource = PublishedPollsSource.NONE,
 )
 
 /**

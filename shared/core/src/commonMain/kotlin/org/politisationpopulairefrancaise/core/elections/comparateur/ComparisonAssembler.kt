@@ -49,6 +49,8 @@ class ComparisonSources(
     val results: ElectionResultsSource = ElectionResultsSource.NONE,
     val parliament: ParliamentCatalog? = null,
     val partyVotes: Map<ContentAddress, CandidateVotes>? = null,
+    /** The published polls, each with its legal mentions. */
+    val polls: PublishedPollsSource = PublishedPollsSource.NONE,
 ) {
     val today: CivilDate get() = CivilDate.fromEpochSeconds(nowSeconds)
 
@@ -176,7 +178,7 @@ object ComparisonAssembler {
             s.voir.factsAbout(candidate, kind).filter { candidate in it.persons && inPeriod(it.date) && !ElectionFreeze.holdsBack(it.article, it.corrections, round) }
 
         private fun empty(candidate: ContentAddress, criterion: Criterion, reason: EmptyReason, attribution: Attribution = Attribution.PERSON) =
-            ComparisonCell(candidate, criterion, empty = reason, asOf = today.takeIf { reason == EmptyReason.NOTHING_PUBLISHED }, attribution = attribution)
+            ComparisonCell(candidate, criterion, empty = reason, asOf = today.takeIf { reason == EmptyReason.NOTHING_PUBLISHED || reason == EmptyReason.NO_POLL }, attribution = attribution)
 
         private fun filled(candidate: ContentAddress, criterion: Criterion, lines: List<CellLine>, attribution: Attribution = Attribution.PERSON): ComparisonCell =
             if (lines.isEmpty()) empty(candidate, criterion, EmptyReason.NOTHING_PUBLISHED, attribution) else ComparisonCell(candidate, criterion, lines, attribution = attribution)
@@ -200,6 +202,24 @@ object ComparisonAssembler {
             CriterionKind.INTERESTS_DECLARATION -> interests(candidate, criterion)
             CriterionKind.PARTY_FINANCING, CriterionKind.PARTY_PUBLIC_AID, CriterionKind.PARTY_SEATS -> party(candidate, criterion)
             CriterionKind.PACTE_MEASURE -> pacte(candidate, criterion)
+            CriterionKind.POLLS_FIRST_ROUND -> polls(candidate, criterion, PollKind.VOTING_INTENTION_FIRST_ROUND)
+            CriterionKind.POLLS_SECOND_ROUND -> polls(candidate, criterion, PollKind.VOTING_INTENTION_SECOND_ROUND)
+            CriterionKind.POLLS_POPULARITY -> polls(candidate, criterion, PollKind.POPULARITY)
+        }
+
+        /**
+         * The published polls that mention the person, one line each with its mentions, most recent first. Never
+         * an average, a total nor a trend; nothing at all on the eve and on the day of the vote.
+         */
+        private fun polls(candidate: ContentAddress, criterion: Criterion, kind: PollKind): ComparisonCell {
+            if (round != null) return empty(candidate, criterion, EmptyReason.MASKED_BEFORE_VOTE)
+            val figures = s.polls.figuresOf(candidate, kind).filter { inPeriod(it.poll.fieldworkTo) }
+            if (figures.isEmpty()) return empty(candidate, criterion, EmptyReason.NO_POLL)
+            return ComparisonCell(
+                candidate,
+                criterion,
+                figures.map { CellLine(text = it.poll.institute, mark = LineMark.Poll(it), date = it.poll.fieldworkTo, sources = it.poll.sources, url = it.poll.noticeUrl) },
+            )
         }
 
         /** The position of « Décider » on the theme: its summary, the candidate's own words and their source. */

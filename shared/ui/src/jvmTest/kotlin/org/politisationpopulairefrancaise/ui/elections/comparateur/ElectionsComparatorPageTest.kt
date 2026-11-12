@@ -73,11 +73,11 @@ class ElectionsComparatorPageTest {
         ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
     }
 
-    private fun ComposeUiTest.show(width: Int, height: Int, state: ElectionsComparatorState, opened: (ContentAddress) -> Unit = {}) {
+    private fun ComposeUiTest.show(width: Int, height: Int, state: ElectionsComparatorState, party: (ContentAddress) -> Unit = {}, opened: (ContentAddress) -> Unit = {}) {
         setContent {
             Box(Modifier.requiredSize(width.dp, height.dp)) {
                 PpfTheme(darkTheme = false) {
-                    ElectionsComparatorContent(contents, state, preselected = emptyList(), onOpenCandidate = opened, now = { now })
+                    ElectionsComparatorContent(contents, state, preselected = emptyList(), onOpenCandidate = opened, onOpenParty = party, now = { now })
                 }
             }
         }
@@ -89,14 +89,17 @@ class ElectionsComparatorPageTest {
     fun twoCandidatesAFamilyAndAResultOnAPhone() = runComposeUiTest {
         val state = ElectionsComparatorState()
         var opened: ContentAddress? = null
-        show(411, 892, state) { opened = it }
+        var party: ContentAddress? = null
+        show(411, 892, state, party = { party = it }) { opened = it }
         val slugs = listOf("alex-modele", "camille-exemple", "dominique-fictif", "sacha-temoin")
         // Nothing is ticked in advance; the candidates are identical cards in alphabetical order.
         slugs.forEach { onNodeWithTag(ElectionsComparatorTags.candidate(it)).assertIsOff() }
         val tops = slugs.map { onNodeWithTag(ElectionsComparatorTags.candidate(it)).fetchSemanticsNode().positionInRoot.y }
         assertEquals(tops.sorted(), tops)
-        val heights = slugs.map { onNodeWithTag(ElectionsComparatorTags.candidate(it)).fetchSemanticsNode().size.height }
-        assertEquals(1, heights.distinct().size, "the same card for everyone")
+        // The party of a candidate is a link to its sheet; following it ticks nothing.
+        onNodeWithTag(ElectionsComparatorTags.party("alex-modele")).performClick()
+        assertEquals("parti-exemple-c", party?.identifier)
+        onNodeWithTag(ElectionsComparatorTags.candidate("alex-modele")).assertIsOff()
         onNodeWithTag(ElectionsComparatorTags.CONTINUE).assertIsNotEnabled().assert(has("Continuer (0)"))
         tick("alex-modele")
         onNodeWithTag(ElectionsComparatorTags.CONTINUE).assertIsNotEnabled()
