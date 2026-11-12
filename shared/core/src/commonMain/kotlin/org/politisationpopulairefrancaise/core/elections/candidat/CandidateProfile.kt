@@ -9,6 +9,8 @@ import org.politisationpopulairefrancaise.core.decider.Election
 import org.politisationpopulairefrancaise.core.decider.Pacte
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
 import org.politisationpopulairefrancaise.core.decider.Position
+import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
@@ -24,6 +26,8 @@ import org.politisationpopulairefrancaise.core.voir.RightOfReply
 import org.politisationpopulairefrancaise.core.voir.Source
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
+import org.politisationpopulairefrancaise.core.elections.scrutins.Candidacy as PublishedCandidacy
+import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyStatus as PublishedCandidacyStatus
 
 /*
  * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, sections 5 and 10):
@@ -114,10 +118,21 @@ sealed interface Slot<out T> {
         }
 }
 
-/** Where a candidacy stands, with its date: declared (and added on request), or on the official list. */
-enum class CandidacyStatus { DECLARED, OFFICIAL }
+/** Where a candidacy stands: declared in public, named by the official list, or withdrawn. */
+enum class CandidacyStatus { DECLARED, OFFICIAL, WITHDRAWN }
 
-data class Candidacy(val election: Election, val status: CandidacyStatus, val date: CivilDate?)
+/**
+ * The candidacy the sheet shows: its status with the date of the step that gives it and, when the candidacy comes
+ * from the candidacies of the ballots lot, who reported that step ([source]) and the page ([url]). Without them the
+ * candidacy comes from the sheet of a comparator (the earlier rule: the day the person asked to be listed).
+ */
+data class Candidacy(
+    val election: Election,
+    val status: CandidacyStatus,
+    val date: CivilDate?,
+    val source: String? = null,
+    val url: String? = null,
+)
 
 /** One theme of the programme: the published position of the candidate, or none (said so). */
 data class ProgrammeTheme(val theme: String, val position: Position?)
@@ -178,6 +193,8 @@ class CandidateProfile(
     val constitution: Slot<ConstitutionAnswer>,
     /** The link to the declaration of interests held by the HATVP, when a source of the sheet gives it. */
     val interestsDeclaration: Source?,
+    /** « Dans la presse »: the mentions of the press about the participation of the person, the latest first. */
+    val press: List<PressMention>,
     /** The rights of reply published under the sheet of the person, oldest first. */
     val replies: List<RightOfReply>,
     /** The day the sheet was assembled: « rien de publié au … ». */
@@ -186,8 +203,8 @@ class CandidateProfile(
     val address: ContentAddress get() = person.address
     val name: String get() = person.name
 
-    /** The date the person joined the current party, when a membership gives it; null is said « non renseignée ». */
-    val partySince: CivilDate? get() = parties.current?.from
+    /** When the person joined the current party, as precisely as the source says; null is said « non renseignée ». */
+    val partySince: PartialDate? get() = parties.current?.from
 
     val holdsParliamentaryMandate: Boolean get() = person.roles.any { it in PARLIAMENTARY }
 
@@ -226,8 +243,9 @@ class CandidateProfile(
             today: CivilDate,
             polls: PollCatalog = PollCatalog.EMPTY,
             epochSeconds: Long = ParisTime.toEpochSeconds(today, 12, 0),
-            averages: CandidateAverageSource = CandidateAverageSource.None,
-            statements: CandidateStatementsSource = CandidateStatementsSource.None,
+            statements: StatementCatalog = StatementCatalog.EMPTY,
+            candidacies: CandidacyCatalog = CandidacyCatalog.EMPTY,
+            press: CandidatePressSource = CandidatePressSource.None,
         ): CandidateProfile? {
             val person = voir.person(candidate) ?: return null
             val facts = voir.factsAbout(candidate)
@@ -237,10 +255,13 @@ class CandidateProfile(
                 decider.grid(s, voir).rows.firstOrNull { it.candidate == candidate }
                     ?.let { row -> CandidateProgramme(s, row.cells.map { ProgrammeTheme(it.theme, it.position) }) }
             }
-            val candidacy = sheet?.let { candidacyOf(candidate, it) }
+            // The candidacies declared in public (ballots lot) come first; without one, the sheet of the comparator.
+            val candidacy = candidacies.of(candidate).firstOrNull()?.let { candidacyOf(it) } ?: sheet?.let { candidacyOf(candidate, it) }
             val parties = PartyHistory.of(person, voir)
             val constitution = constitutionOf(candidate, voir, decider, today)
             val speech = CandidateSpeech.build(facts, statements.statementsOf(candidate), statements.changesOf(candidate))
+            val mentions = press.mentionsOf(candidate, CandidatePressSource.PARTICIPATION)
+                .sortedWith(compareByDescending<PressMention> { it.date }.thenBy { it.media })
             return CandidateProfile(
                 person = person,
                 party = voir.partyOf(person)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NO_PARTY),
@@ -253,7 +274,7 @@ class CandidateProfile(
                 results = ResultsSummary.of(candidate, results),
                 elections = ResultsSummary.elections(own),
                 // The polls leave their catalog only through its own gate, which hides them on the two silent days of every round known on the device.
-                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider), averages),
+                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider)),
                 speech = speech,
                 lastWords = lastWords(facts, programme)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOTHING_PUBLISHED),
                 lastVote = facts.firstOrNull { it.kind == FactKind.VOTE }?.let { Slot.Filled(it) }
@@ -261,9 +282,21 @@ class CandidateProfile(
                 programme = programme?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOT_IN_A_COMPARATOR),
                 constitution = constitution?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.CONSTITUTION_NOT_SENT),
                 interestsDeclaration = (person.sources + facts.filter { it.kind == FactKind.INTERESTS }.flatMap { it.sources }).firstOrNull(::isHatvp),
+                press = mentions,
                 replies = voir.repliesTo(candidate),
                 today = today,
             )
+        }
+
+        /** The candidacy as the ballots lot publishes it: its current step, with who reported it and the page. */
+        private fun candidacyOf(published: PublishedCandidacy): Candidacy {
+            val step = published.currentStep
+            val status = when (published.status) {
+                PublishedCandidacyStatus.DECLARED -> CandidacyStatus.DECLARED
+                PublishedCandidacyStatus.OFFICIAL -> CandidacyStatus.OFFICIAL
+                PublishedCandidacyStatus.WITHDRAWN -> CandidacyStatus.WITHDRAWN
+            }
+            return Candidacy(published.election, status, step.date, step.source, step.url)
         }
 
         private fun candidacyOf(candidate: ContentAddress, sheet: ComparatorSheet): Candidacy {

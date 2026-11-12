@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidacyStatus
+import org.politisationpopulairefrancaise.core.elections.candidat.MembershipKind
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateRoundResult
 import org.politisationpopulairefrancaise.core.elections.candidat.ConstitutionAnswer
@@ -176,7 +176,7 @@ internal fun LazyListScope.historyTab(profile: CandidateProfile, state: Candidat
         key = { "history-${it.key}" },
         headerTag = CandidateTags::year,
     ) { entry, last ->
-        TimelinePoint(entry.category.icon, kindLabel(entry.event), entry.date.toFrench(), Modifier.testTag(CandidateTags.entry(entry.key)), last = last) {
+        TimelinePoint(entry.category.icon, kindLabel(entry.event), entryDate(entry), Modifier.testTag(CandidateTags.entry(entry.key)), last = last) {
             InfoCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
                 EntryContent(entry, profile, state, onOpenParty)
             }
@@ -251,7 +251,7 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
         is TimelineEvent.RoundResult -> RoundResultContent(entry.key, event.result, profile, state)
         is TimelineEvent.CandidacyDeclared -> {
             Text(event.candidacy.election.label, style = MaterialTheme.typography.titleSmall)
-            Quiet(stringResource(if (event.candidacy.status == CandidacyStatus.OFFICIAL) Res.string.candidat_candidacy_official else Res.string.candidat_candidacy_declared, entry.date.toFrench()))
+            Quiet(candidacyLine(event.candidacy))
         }
         is TimelineEvent.PartyJoined -> MembershipContent(event.membership, onOpenParty)
         is TimelineEvent.PartyLeft -> MembershipContent(event.membership, onOpenParty)
@@ -266,7 +266,7 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
 /** A party joined or left: its name as a link to its sheet, the period, the source. */
 @Composable
 private fun MembershipContent(membership: PartyMembership, onOpenParty: (org.politisationpopulairefrancaise.core.signing.ContentAddress) -> Unit) {
-    PartyLink(membership.name, membership.party, onOpenParty, supporting = membershipPeriod(membership))
+    PartyLink(membership.name, membership.party, onOpenParty, supporting = membershipPeriod(membership), movement = membership.kind == MembershipKind.MOVEMENT)
     membership.source?.let { SourceLine(it) }
 }
 

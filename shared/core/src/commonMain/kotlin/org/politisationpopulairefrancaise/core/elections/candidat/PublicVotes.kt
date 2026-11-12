@@ -12,6 +12,7 @@ import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.VotePosition
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
 import org.politisationpopulairefrancaise.core.voir.parlement.MemberVote
+import org.politisationpopulairefrancaise.core.voir.parlement.Participation
 import org.politisationpopulairefrancaise.core.voir.parlement.PartyDistribution
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 
@@ -71,6 +72,55 @@ class PartyPeriods(val current: List<CandidateParty>, val previous: List<Candida
 
     /** One accordion each (owner's decision of 12 November 2026): the parties of today first, then the previous ones, the latest first. */
     val all: List<CandidateParty> get() = current + previous
+}
+
+/**
+ * The participation of a person in the public ballots of one mandate in one assembly, in full detail (owner's words
+ * of 12 November 2026: « on affiche tout en détail […] on obtient donc sa non participation au scrutin ce qu'on
+ * indique aussi »). Every number is a count of public ballots of the mandate held on the device:
+ * - [total]: all of them;
+ * - [voted]: those where the person voted pour, contre or abstention, [delegated] of them by delegation;
+ * - [notVoted]: the others, of which [recordedNotVoting] are recorded « non-votant » with their official reason
+ *   ([causes], by the code of the source) and [withoutVote] have no vote recorded (absent, or present without voting:
+ *   the open data do not tell which).
+ * The definition is the one of « Voir » (D-065): it measures neither the work in committee nor any other activity,
+ * and nobody is ranked by it.
+ */
+data class MandateParticipation(
+    val chamber: Chamber?,
+    val total: Int,
+    val voted: Int,
+    val delegated: Int,
+    val recordedNotVoting: Int,
+    /** The official reasons of the recorded non-votes, by code, with their number; in the order of the codes. */
+    val causes: List<Pair<String, Int>>,
+    /** First and last day of the ballots counted. */
+    val from: CivilDate?,
+    val to: CivilDate?,
+) {
+    val notVoted: Int get() = (total - voted).coerceAtLeast(0)
+    val withoutVote: Int get() = (total - voted - recordedNotVoting).coerceAtLeast(0)
+
+    /** The share of [count] among the ballots of the mandate, rounded to the unit like the participation of « Voir ». */
+    fun percent(count: Int): Int = if (total == 0) 0 else ((count * 100.0) / total + 0.5).toInt()
+
+    companion object {
+        /** From the participation « Voir » computes and the person's own recorded votes of the same mandate. */
+        fun of(participation: Participation, votes: List<MemberVote>): MandateParticipation {
+            val cast = votes.filter { it.position == Position.FOR || it.position == Position.AGAINST || it.position == Position.ABSTENTION }
+            val notVoting = votes.filter { it.position == Position.NOT_VOTING }
+            return MandateParticipation(
+                chamber = votes.firstOrNull()?.entry?.chamber,
+                total = participation.total,
+                voted = participation.voted,
+                delegated = cast.count { it.delegated },
+                recordedNotVoting = notVoting.size,
+                causes = notVoting.mapNotNull { it.notVotingCause }.groupingBy { it }.eachCount().toList().sortedBy { it.first },
+                from = participation.from,
+                to = participation.to,
+            )
+        }
+    }
 }
 
 /**

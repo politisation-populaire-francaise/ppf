@@ -46,8 +46,9 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateAverageSource
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateStatementsSource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePressSource
+import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateResultsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
@@ -88,9 +89,10 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  *
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
- * to the team; [results] and [polls] replace the official results and the published polls read from the device
- * (tests, previews); [averages] and [statements] are the provisional sources of the average of the polls and of
- * the statements, until their models exist.
+ * to the team; [results], [polls], [statements] and [candidacies] replace what is read from the device (tests,
+ * previews); [press] is the provisional source of the mentions of the press, until their type of content exists.
+ * [initialTab] opens the sheet on a tab, by its stable identifier (`tableau-de-bord`, `programme`, `votes-publics`,
+ * `discours`, `affaires-judiciaires`, `parti`, `historique`).
  */
 @Composable
 fun CandidatePage(
@@ -100,12 +102,14 @@ fun CandidatePage(
     onOpenParty: (ContentAddress) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    initialTab: String? = null,
     onNavigate: (Space) -> Unit = {},
     requests: VoirRequestSession? = null,
     results: CandidateResultsSource? = null,
     polls: PollCatalog? = null,
-    averages: CandidateAverageSource = CandidateAverageSource.None,
-    statements: CandidateStatementsSource = CandidateStatementsSource.None,
+    statements: StatementCatalog? = null,
+    candidacies: CandidacyCatalog? = null,
+    press: CandidatePressSource = CandidatePressSource.None,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
     val session = requests ?: rememberVoirRequestSession(dependencies, messaging = null)
@@ -122,8 +126,11 @@ fun CandidatePage(
         // The official results of the ballots, only the rounds whose polling stations are closed.
         val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
         // The published polls of the device; their catalog hides them all on the eve and the day of a ballot.
-        val profile = remember(catalogs, candidate, source, polls, averages, statements, today) {
-            CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, source, today, polls ?: catalogs.polls, now, averages, statements)
+        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, today) {
+            CandidateProfile.build(
+                candidate, catalogs.voir, catalogs.decider, source, today, polls ?: catalogs.polls, now,
+                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press,
+            )
         }
         if (profile == null) {
             Notice(stringResource(Res.string.candidat_missing), onBack, Modifier.testTag(CandidateTags.MISSING))
@@ -146,6 +153,8 @@ fun CandidatePage(
             onBack = onBack,
             onNavigate = onNavigate,
             requests = session,
+            // A link may open the sheet on one of its tabs; a new link moves an open sheet to the tab it names.
+            state = remember(profile.address, initialTab) { CandidateSheetState(tabOf(initialTab)) },
         )
     }
 }
@@ -154,10 +163,17 @@ fun CandidatePage(
 // Reading the device
 
 /** The catalogs the sheet is assembled from, read from the copy of the device. */
-internal class CandidateCatalogs(val voir: VoirCatalog, val decider: DeciderCatalog, val results: ElectionResultsCatalog, val polls: PollCatalog)
+internal class CandidateCatalogs(
+    val voir: VoirCatalog,
+    val decider: DeciderCatalog,
+    val results: ElectionResultsCatalog,
+    val polls: PollCatalog,
+    val statements: StatementCatalog,
+    val candidacies: CandidacyCatalog,
+)
 
 /**
- * Reads « Voir », « Décider », the results of the past elections and the published polls from the local copy, trusted editorial authors
+ * Reads « Voir », « Décider », the results, the polls, the statements and the candidacies from the local copy, trusted editorial authors
  * only, as the content library of the shell does. Nothing is asked of the server: which candidate is read never
  * leaves the device (contract, section 1). Null while reading. When the sheet is not there yet (the bundled
  * contents are imported at the first launch), the reading is tried again for a few seconds.
@@ -184,7 +200,8 @@ private const val IMPORT_WAIT_MILLIS = 500L
 private const val BLOCK_LIMIT = 1_000
 
 private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
-    val store = dependencies.contentStore ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY, PollCatalog.EMPTY)
+    val store = dependencies.contentStore
+        ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY, PollCatalog.EMPTY, StatementCatalog.EMPTY, CandidacyCatalog.EMPTY)
     val trust = dependencies.editorialTrust
     fun blocks(types: List<ArticleType>): List<Article> =
         types.flatMap { type -> store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCK_LIMIT) }
@@ -195,6 +212,8 @@ private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
         decider = DeciderCatalog.from(blocks(DeciderCatalog.TYPES)),
         results = ElectionResultsCatalog.from(blocks(ElectionResultsCatalog.TYPES)),
         polls = PollCatalog.from(blocks(PollCatalog.TYPES)),
+        statements = StatementCatalog.from(blocks(StatementCatalog.TYPES)),
+        candidacies = CandidacyCatalog.from(blocks(CandidacyCatalog.TYPES)),
     )
 }
 

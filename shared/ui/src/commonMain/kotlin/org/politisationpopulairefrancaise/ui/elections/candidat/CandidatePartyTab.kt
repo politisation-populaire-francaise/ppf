@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
+import org.politisationpopulairefrancaise.core.elections.candidat.MembershipKind
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.voir.FinancingKind
 import org.politisationpopulairefrancaise.core.voir.PoliticalParty
@@ -63,7 +64,7 @@ private fun PartyToday(profile: CandidateProfile, voir: VoirCatalog, onOpenParty
             Quiet(stringResource(Res.string.candidat_party_none))
             return@InfoCard
         }
-        PartyLink(current.name, current.party, onOpenParty, supporting = membershipPeriod(current))
+        PartyLink(current.name, current.party, onOpenParty, supporting = membershipPeriod(current), movement = current.kind == MembershipKind.MOVEMENT)
         current.source?.let { SourceLine(it) }
         // The sheet of this party in « Voir », when it has one: the lines below are read from it, not copied.
         val party = current.party?.let(voir::party) ?: return@InfoCard
@@ -111,7 +112,7 @@ private fun PartyCareer(profile: CandidateProfile, onOpenParty: (ContentAddress)
         memberships.forEachIndexed { index, membership ->
             if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 4.dp)) else Spacer(Modifier.height(4.dp))
             val period = listOfNotNull(membershipPeriod(membership), stringResource(Res.string.candidat_membership_current).takeIf { membership.current }).joinToString(" · ")
-            PartyLink(membership.name, membership.party, onOpenParty, supporting = period)
+            PartyLink(membership.name, membership.party, onOpenParty, supporting = period, movement = membership.kind == MembershipKind.MOVEMENT)
             membership.source?.let { SourceLine(it) }
         }
     }

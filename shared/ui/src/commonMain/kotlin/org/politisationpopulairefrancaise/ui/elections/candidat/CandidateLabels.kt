@@ -13,12 +13,14 @@ import org.politisationpopulairefrancaise.core.decider.CellStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateDetail
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
+import org.politisationpopulairefrancaise.core.elections.candidat.DatePrecision
 import org.politisationpopulairefrancaise.core.elections.candidat.JusticeSection
 import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
 import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
 import org.politisationpopulairefrancaise.core.elections.candidat.SpeechBlock
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineAssembly
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineCategory
+import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEntry
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSelection
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSubtype
@@ -77,8 +79,8 @@ internal enum class VotesView(val id: String) { OWN("elu"), PARTY("parti") }
  * votes, and what is unfolded. Kept while the sheet is open; nothing of it leaves the device.
  */
 @Stable
-internal class CandidateSheetState {
-    var tab: CandidateTab by mutableStateOf(CandidateTab.DASHBOARD)
+internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOARD) {
+    var tab: CandidateTab by mutableStateOf(initial)
         private set
 
     /** The page of detail open above the dashboard, if any. */
@@ -342,6 +344,19 @@ internal fun membershipPeriod(membership: PartyMembership): String {
         else -> stringResource(Res.string.candidat_membership_undated)
     }
 }
+
+/**
+ * The date of a point of the timeline, as precisely as its source gives it: a year alone stays a year, a month a
+ * month (nothing is completed).
+ */
+internal fun entryDate(entry: TimelineEntry, short: Boolean = false): String = when (entry.precision) {
+    DatePrecision.YEAR -> entry.date.year.toString()
+    DatePrecision.MONTH -> entry.date.monthYearFrench()
+    DatePrecision.DAY -> if (short) entry.date.toFrenchShort() else entry.date.toFrench()
+}
+
+/** The tab a link asks for, by its stable identifier (`votes-publics`, `discours`…); the dashboard for anything else. */
+internal fun tabOf(id: String?): CandidateTab = CandidateTab.entries.firstOrNull { it.id == id } ?: CandidateTab.DASHBOARD
 
 @Composable
 internal fun nothingOn(today: CivilDate): String = stringResource(Res.string.candidat_nothing_on, today.toFrench())

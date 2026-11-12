@@ -1,7 +1,8 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
+import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
 import org.politisationpopulairefrancaise.core.revendications.RevendicationThemes
-import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.core.voir.FactKind
@@ -15,45 +16,9 @@ import org.politisationpopulairefrancaise.core.voir.Source
  * theme by theme. The vocabulary of the cahier fonctionnel (M17) is unchanged: never « mensonge », no verdict
  * added, no count. In a contradiction both elements are always there, each with its date and its source.
  *
- * The formats « déclaration » and « changement de position » belong to the ballots lot (to come); the sheet reads
- * them through [CandidateStatementsSource] meanwhile.
+ * The statements and the changes of position are those of the ballots lot (`core/elections/paroles`): the sheet
+ * reads them from their catalog and adds nothing to them.
  */
-
-/** Words of the person in public, with their date, their theme when they have one, and where they were read. */
-data class PublicStatement(
-    val date: CivilDate,
-    /** The identifier of a theme of the demands, or null. */
-    val theme: String?,
-    /** The words, quoted as they were said or written. */
-    val text: String,
-    /** Where and when they were said, in a few words (« Entretien à la radio »), when the source gives it. */
-    val context: String?,
-    val source: Source?,
-    /** The sourced fact of « Voir » the words come from, when they do. */
-    val fact: Fact? = null,
-)
-
-/** Two positions of the same person on the same subject, each one dated and sourced: shown side by side, without a verdict. */
-data class PositionChange(
-    /** What the two positions are about, in neutral words. */
-    val subject: String,
-    val theme: String?,
-    val before: PublicStatement,
-    val after: PublicStatement,
-)
-
-/** Where the sheet reads the statements and the changes of position. The same source for every candidate. */
-interface CandidateStatementsSource {
-    fun statementsOf(candidate: ContentAddress): List<PublicStatement>
-
-    fun changesOf(candidate: ContentAddress): List<PositionChange>
-
-    /** Nothing is integrated yet: the blocks say so, in the same words for everyone. */
-    object None : CandidateStatementsSource {
-        override fun statementsOf(candidate: ContentAddress): List<PublicStatement> = emptyList()
-        override fun changesOf(candidate: ContentAddress): List<PositionChange> = emptyList()
-    }
-}
 
 /** The blocks of « Discours », in their order: the contradictions come first. */
 enum class SpeechBlock(val id: String) {
@@ -62,19 +27,35 @@ enum class SpeechBlock(val id: String) {
     POSITIONS("prises-de-position"),
 }
 
-/** The statements of one theme, the latest first; [theme] is null for those that have none. */
-data class ThemeStatements(val theme: String?, val statements: List<PublicStatement>)
+/**
+ * Words of the person as the last block lists them: from a public statement of the catalog, or from an official
+ * statement recorded as a sourced fact of « Voir » ([fact]). Always the exact words, their day and where to check them.
+ */
+data class SpokenWords(
+    val date: CivilDate,
+    val text: String,
+    /** Where they were said, in a few neutral words, when the source gives it. */
+    val context: String?,
+    val sources: List<Source>,
+    val fact: Fact? = null,
+)
+
+/** The words of one theme, the latest first; [theme] is null for those that have none. */
+data class ThemeStatements(val theme: String?, val statements: List<SpokenWords>)
 
 class CandidateSpeech(
     /** Statements contradicted by the facts (sourced facts of « Voir »), the latest first. */
     val contradicted: List<Fact>,
-    /** Changes of position, the latest first (by the date of the later position). */
-    val changes: List<PositionChange>,
+    /** Changes of position with their two statements, the latest first (by the day of the later statement). */
+    val changes: List<PositionChangePair>,
     /** Words set beside a vote (sourced facts of « Voir »), the latest first. */
     val wordsAndVotes: List<Fact>,
     /** Promises, each with what became of it, the latest first. */
     val promises: List<Fact>,
-    /** The positions taken, theme by theme in the order of the themes of the demands, then those without a theme. */
+    /**
+     * The positions taken, theme by theme: the themes of the demands in their usual order, then the other themes
+     * by identifier, then the words without a theme. A statement with several themes is listed under each of them.
+     */
     val byTheme: List<ThemeStatements>,
 ) {
     /** True when the first block has nothing to show: it then says so, it does not disappear. */
@@ -84,30 +65,32 @@ class CandidateSpeech(
         val EMPTY = CandidateSpeech(emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
 
         /**
-         * [facts] are the sourced facts of « Voir » that name the person, the latest first. The official statements
-         * among them join [statements] in the last block, with the theme of their topics.
+         * [facts] are the sourced facts of « Voir » that name the person, the latest first; [statements] and
+         * [changes] are those of the person in the catalog of the statements. The official statements among the
+         * facts join the last block, with the theme of their topics.
          */
-        fun build(facts: List<Fact>, statements: List<PublicStatement>, changes: List<PositionChange>): CandidateSpeech {
-            val official = facts.filter { it.kind == FactKind.OFFICIAL_STATEMENT }.map { fact ->
-                PublicStatement(
-                    date = fact.date,
-                    theme = RevendicationThemes.of(fact.article.topics).firstOrNull()?.id,
-                    text = fact.quote?.takeIf { it.isNotBlank() } ?: fact.title,
-                    context = fact.place,
-                    source = fact.sources.firstOrNull(),
-                    fact = fact,
-                )
+        fun build(facts: List<Fact>, statements: List<PublicStatement>, changes: List<PositionChangePair>): CandidateSpeech {
+            val spoken = statements.flatMap { statement ->
+                val words = SpokenWords(statement.saidOn, statement.quote, statement.context, statement.sources)
+                statement.themes.map { theme -> theme to words }
             }
-            val all = (statements + official).sortedWith(compareByDescending<PublicStatement> { it.date }.thenBy { it.text })
-            val themes = RevendicationThemes.ALL.map { it.id }
-            val grouped = themes.mapNotNull { theme -> all.filter { it.theme == theme }.takeIf { it.isNotEmpty() }?.let { ThemeStatements(theme, it) } }
-            val others = all.filter { it.theme == null || it.theme !in themes }
+            val official = facts.filter { it.kind == FactKind.OFFICIAL_STATEMENT }.map { fact ->
+                val words = SpokenWords(fact.date, fact.quote?.takeIf { it.isNotBlank() } ?: fact.title, fact.place, fact.sources, fact)
+                RevendicationThemes.of(fact.article.topics).firstOrNull()?.id to words
+            }
+            val all: List<Pair<String?, SpokenWords>> = spoken + official
+            val known = RevendicationThemes.ALL.map { it.id }
+            val others = all.mapNotNull { it.first }.filter { it !in known }.distinct().sorted()
+            val order: List<String?> = known + others + listOf(null)
+            val latestFirst = compareByDescending<SpokenWords> { it.date }.thenBy { it.text }
             return CandidateSpeech(
                 contradicted = facts.filter { it.kind == FactKind.CONTRADICTED_STATEMENT },
-                changes = changes.sortedWith(compareByDescending<PositionChange> { it.after.date }.thenBy { it.subject }),
+                changes = changes.sortedWith(compareByDescending<PositionChangePair> { it.later.saidOn }.thenBy { it.subject }),
                 wordsAndVotes = facts.filter { it.kind == FactKind.STATEMENT_VS_VOTE },
                 promises = facts.filter { it.kind == FactKind.PROMISE },
-                byTheme = grouped + listOfNotNull(others.takeIf { it.isNotEmpty() }?.let { ThemeStatements(null, it) }),
+                byTheme = order.mapNotNull { theme ->
+                    all.filter { it.first == theme }.map { it.second }.sortedWith(latestFirst).takeIf { it.isNotEmpty() }?.let { ThemeStatements(theme, it) }
+                },
             )
         }
     }

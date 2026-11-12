@@ -32,12 +32,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.candidat.Candidacy
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidacyStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateRoundResult
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
 import org.politisationpopulairefrancaise.core.elections.candidat.ElectionRounds
 import org.politisationpopulairefrancaise.core.elections.candidat.EmptyReason
+import org.politisationpopulairefrancaise.core.elections.candidat.MembershipKind
 import org.politisationpopulairefrancaise.core.elections.candidat.PopularitySummary
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultFormat
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultsSummary
@@ -148,13 +150,22 @@ private fun DashboardWidget(
  * clickable link). A party without a sheet in « Voir » is written in plain text and says so.
  */
 @Composable
-internal fun PartyLink(name: String, party: ContentAddress?, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier = Modifier, supporting: String? = null) {
+internal fun PartyLink(
+    name: String,
+    party: ContentAddress?,
+    onOpenParty: (ContentAddress) -> Unit,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    /** A movement that files no accounts as a party: named in plain text, with its source, never a link. */
+    movement: Boolean = false,
+) {
     val palette = PpfTheme.palette
     val shown = name.withoutExample()
     if (party == null) {
+        val why = stringResource(if (movement) Res.string.candidat_membership_movement else Res.string.candidat_party_no_sheet)
         Column(modifier.padding(vertical = 3.dp)) {
             Text(name, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
-            Text(listOfNotNull(supporting, stringResource(Res.string.candidat_party_no_sheet)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            Text(listOfNotNull(supporting, why).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
         return
     }
@@ -209,21 +220,12 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
             }
         }
         PortraitCreditsLine(if (portrait.image != null) portrait.credits else null, onOpenSource = open, modifier = Modifier.padding(top = 4.dp))
-        profile.parties.current?.let { PartyLink(it.name, it.party, actions.openParty) }
+        profile.parties.current?.let { PartyLink(it.name, it.party, actions.openParty, movement = it.kind == MembershipKind.MOVEMENT) }
         Spacer(Modifier.height(6.dp))
         val candidacy = profile.candidacy
         if (candidacy != null) Text(candidacy.election.label, style = MaterialTheme.typography.labelLarge, color = palette.ink)
-        val declared = candidacy?.date
-        Text(
-            when {
-                candidacy == null -> stringResource(Res.string.candidat_candidacy_none)
-                candidacy.status == CandidacyStatus.OFFICIAL && declared != null -> stringResource(Res.string.candidat_candidacy_official, declared.toFrench())
-                declared != null -> stringResource(Res.string.candidat_candidacy_declared, declared.toFrench())
-                else -> stringResource(Res.string.candidat_candidacy_declared_undated)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.inkMuted,
-        )
+        Text(candidacyLine(candidacy), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        candidacy?.url?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_candidacy_source)) }
         Spacer(Modifier.height(8.dp))
         // Two discreet actions, both outlined: the sheet has no filled button, nothing here asks to act for or against.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -237,6 +239,24 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
                 modifier = Modifier.testTag(CandidateTags.COMPARE).semantics { contentDescription = describe },
             )
         }
+    }
+}
+
+/**
+ * Where the candidacy stands, with its date: the same sentence shapes for everyone. A candidacy declared in public
+ * names who reported it; one read from a comparator only (the earlier rule) gives the day the person asked to be listed.
+ */
+@Composable
+internal fun candidacyLine(candidacy: Candidacy?): String {
+    val date = candidacy?.date
+    val source = candidacy?.source
+    return when {
+        candidacy == null -> stringResource(Res.string.candidat_candidacy_none)
+        date == null -> stringResource(Res.string.candidat_candidacy_declared_undated)
+        candidacy.status == CandidacyStatus.OFFICIAL -> stringResource(Res.string.candidat_candidacy_official, date.toFrench())
+        candidacy.status == CandidacyStatus.WITHDRAWN && source != null -> stringResource(Res.string.candidat_candidacy_withdrawn, date.toFrench(), source)
+        source != null -> stringResource(Res.string.candidat_candidacy_declared_on, date.toFrench(), source)
+        else -> stringResource(Res.string.candidat_candidacy_declared, date.toFrench())
     }
 }
 
@@ -300,6 +320,10 @@ private fun PopularityWidget(profile: CandidateProfile, state: CandidateSheetSta
             popularity.latest(PopularitySummary.DASHBOARD_POLLS).forEach { line ->
                 WidgetLine(pollValue(line), supporting = stringResource(Res.string.candidat_poll_line, line.poll.institute, line.poll.publishedOn.toFrenchShort()))
             }
+            // Apart from the polls and under them: the average, under its exact label, never called a poll.
+            popularity.averages.firstOrNull()?.let { mine ->
+                WidgetLine(mine.line.mean.toFrench(), label = stringResource(Res.string.elections_polls_average_label), maxLines = 1)
+            }
         }
     }
 }
@@ -318,7 +342,7 @@ private fun PartyWidget(profile: CandidateProfile, state: CandidateSheetState, a
     DashboardWidget(CandidateWidget.PARTY, state, modifier, emptyReason = stringResource(Res.string.candidat_party_none).takeIf { current == null }) {
         if (current != null) {
             val acronym = profile.party.valueOrNull?.takeIf { it.address == current.party }?.acronym
-            PartyLink(listOfNotNull(current.name, acronym?.let { "($it)" }).joinToString(" "), current.party, actions.openParty)
+            PartyLink(listOfNotNull(current.name, acronym?.let { "($it)" }).joinToString(" "), current.party, actions.openParty, movement = current.kind == MembershipKind.MOVEMENT)
             WidgetLine(
                 profile.partySince?.let { stringResource(Res.string.candidat_party_since, it.toFrench()) }
                     ?: stringResource(Res.string.candidat_party_since_unknown),
@@ -359,7 +383,7 @@ private fun HistoryWidget(profile: CandidateProfile, state: CandidateSheetState,
     val latest = profile.timeline.latest(CandidateProfile.DASHBOARD_TIMELINE)
     DashboardWidget(CandidateWidget.HISTORY, state, modifier, emptyReason = nothingOn(profile.today).takeIf { latest.isEmpty() }) {
         latest.forEachIndexed { index, entry ->
-            TimelinePoint(entry.category.icon, kindLabel(entry.event), entry.date.toFrenchShort(), last = index == latest.lastIndex) {
+            TimelinePoint(entry.category.icon, kindLabel(entry.event), entryDate(entry, short = true), last = index == latest.lastIndex) {
                 Text(entryTitle(entry.event), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }

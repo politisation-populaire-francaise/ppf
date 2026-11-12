@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.revendications.RevendicationThemes
 import org.politisationpopulairefrancaise.core.text.FrenchText
 import org.politisationpopulairefrancaise.core.time.CivilDate
@@ -77,7 +78,7 @@ enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
     CONTRADICTED_STATEMENT("declaration-contredite", TimelineCategory.STATEMENT),
     OFFICIAL_STATEMENT("declaration-officielle", TimelineCategory.STATEMENT),
 
-    /** A change of position: asked by the owner; its format comes from the ballots lot ([CandidateStatementsSource] meanwhile). */
+    /** A change of position: two statements of the catalog of the ballots lot, on the same subject. */
     POSITION_CHANGE("changement-de-position", TimelineCategory.STATEMENT),
 
     INVESTIGATION("enquete", TimelineCategory.JUSTICE),
@@ -218,8 +219,8 @@ sealed interface TimelineEvent {
     /** The answer of the person to the Constitution Citoyenne et Démocratique was received. */
     data class ConstitutionAnswered(val answer: ConstitutionAnswer) : TimelineEvent
 
-    /** The person took another position on a subject: placed at the date of the later one. */
-    data class PositionChanged(val change: PositionChange) : TimelineEvent
+    /** The person took another position on a subject: placed at the day of the later statement. */
+    data class PositionChanged(val change: PositionChangePair) : TimelineEvent
 }
 
 /** One dated point of the timeline. [key] is stable, to remember what is unfolded. */
@@ -234,6 +235,8 @@ data class TimelineEntry(
     val assembly: TimelineAssembly? = null,
     /** The themes of the point (identifiers of the themes of the demands), from the topics of the fact. */
     val themes: List<String> = emptyList(),
+    /** How precisely the source dates the point: a year alone is shown as a year, [date] then only orders. */
+    val precision: DatePrecision = DatePrecision.DAY,
 ) {
     val year: Int get() = date.year
 }
@@ -296,7 +299,7 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
             memberships: List<PartyMembership> = emptyList(),
             candidacy: Candidacy? = null,
             constitution: ConstitutionAnswer? = null,
-            changes: List<PositionChange> = emptyList(),
+            changes: List<PositionChangePair> = emptyList(),
         ): CandidateTimeline {
             val entries = buildList {
                 mandates.forEachIndexed { index, mandate ->
@@ -326,8 +329,9 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                     add(TimelineEntry("candidature-${candidacy.election.id}", declaredOn, TimelineCategory.ELECTION, TimelineEvent.CandidacyDeclared(candidacy), TimelineSubtype.CANDIDACY))
                 }
                 memberships.forEachIndexed { index, membership ->
-                    membership.from?.let { add(TimelineEntry("parti-$index-adhesion", it, TimelineCategory.PARTY, TimelineEvent.PartyJoined(membership), TimelineSubtype.PARTY_JOINED)) }
-                    membership.to?.let { add(TimelineEntry("parti-$index-depart", it, TimelineCategory.PARTY, TimelineEvent.PartyLeft(membership), TimelineSubtype.PARTY_LEFT)) }
+                    // A year or a month alone is placed at its first day (the departure at its last), and shown as the source gives it.
+                    membership.from?.let { add(TimelineEntry("parti-$index-adhesion", it.start, TimelineCategory.PARTY, TimelineEvent.PartyJoined(membership), TimelineSubtype.PARTY_JOINED, precision = it.precision)) }
+                    membership.to?.let { add(TimelineEntry("parti-$index-depart", it.end, TimelineCategory.PARTY, TimelineEvent.PartyLeft(membership), TimelineSubtype.PARTY_LEFT, precision = it.precision)) }
                 }
                 val engagement = constitution?.row?.engagement
                 if (constitution != null && engagement != null) {
@@ -337,11 +341,11 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                     add(
                         TimelineEntry(
                             key = "changement-$index",
-                            date = change.after.date,
+                            date = change.later.saidOn,
                             category = TimelineCategory.STATEMENT,
                             event = TimelineEvent.PositionChanged(change),
                             subtype = TimelineSubtype.POSITION_CHANGE,
-                            themes = listOfNotNull(change.theme),
+                            themes = change.change.themes,
                         ),
                     )
                 }
