@@ -32,6 +32,7 @@ import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriteriaTree
+import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.time.CivilDate
@@ -61,7 +62,7 @@ class ElectionsComparatorPageTest {
             val text = runBlocking { Res.readBytes(path) }.decodeToString()
             return Json.decodeFromString(ListSerializer(SignedEvent.serializer()), text).filter { it.verify() && trust.isTrusted(it.pubkey) }.mapNotNull(Article::from)
         }
-        ComparatorContents(DeciderCatalog.from(read("files/contents/decider.json")), VoirCatalog.from(read("files/contents/voir.json")))
+        ComparatorContents(DeciderCatalog.from(read("files/contents/decider.json")), VoirCatalog.from(read("files/contents/voir.json")), results = ExampleElectionResults.catalog())
     }
 
     private fun has(text: String): SemanticsMatcher = hasText(text, substring = true) or hasAnyDescendant(hasText(text, substring = true))
@@ -144,10 +145,16 @@ class ElectionsComparatorPageTest {
         show(411, 892, state)
         listOf("alex-modele", "dominique-fictif", "sacha-temoin").forEach { tick(it) }
         onNodeWithTag(ElectionsComparatorTags.CONTINUE).performClick()
+        onNodeWithTag(ElectionsComparatorTags.family("resultats")).performClick()
         onNodeWithTag(ElectionsComparatorTags.family("votes")).performClick()
         onNodeWithTag(ElectionsComparatorTags.family("justice")).performClick()
         onNodeWithTag(ElectionsComparatorTags.COMPARE).performClick()
-        // One family at a time: the votes first, with the switch of the official figures.
+        // One family at a time: the official results first, with the switch of the official figures.
+        onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertExists()
+        onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.RESULT_FIRST_ROUND)).assert(has("23,00 % des suffrages exprimés"))
+        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.RESULT_SECOND_ROUND)).assert(has("N’était pas candidat ou candidate"))
+        onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.OWN_VOTES)).assertDoesNotExist()
+        onNodeWithTag(ElectionsComparatorTags.shown("votes")).performClick()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertExists()
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.OWN_VOTES)).assert(has("Pas de mandat parlementaire en cours"))
         onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.ONGOING_PROCEDURES)).assertDoesNotExist()

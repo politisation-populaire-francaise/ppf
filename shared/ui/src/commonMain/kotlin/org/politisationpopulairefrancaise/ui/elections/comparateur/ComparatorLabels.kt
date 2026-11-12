@@ -140,11 +140,8 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
 internal fun countsText(counts: VoteCounts): String =
     stringResource(Res.string.elections_cmp_counts, counts.inFavour, counts.against, counts.abstention, counts.notVoting)
 
-/** "27,85" for 2 785 hundredths of a percent. */
-internal fun shareText(hundredths: Int): String {
-    val cents = hundredths % 100
-    return if (cents == 0) "${hundredths / 100}" else "${hundredths / 100},${cents.toString().padStart(2, '0')}"
-}
+/** "27,85" for 2 785 hundredths of a percent: two decimals always, like the official results. */
+internal fun shareText(hundredths: Int): String = "${hundredths / 100},${(hundredths % 100).toString().padStart(2, '0')}"
 
 /** What a line carries beside its words, in words: the status of a promise, a vote, the stage of a procedure… */
 @Composable

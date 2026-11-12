@@ -12,6 +12,7 @@ import org.politisationpopulairefrancaise.core.decider.PacteMeasure
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
 import org.politisationpopulairefrancaise.core.identity.IdentityKeys
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
@@ -415,6 +416,28 @@ class ElectionsComparatorTest {
         assertTrue(ComparisonAssembler.assemble(onTheDay, everything(onTheDay))!!.cell(CriteriaTree.RESULT_OTHER, "zoe").isEmpty)
         val closed = sources(now = ParisTime.toEpochSeconds(CivilDate(2027, 4, 18), 20, 0), results = early)
         assertFalse(ComparisonAssembler.assemble(closed, everything(closed))!!.cell(CriteriaTree.RESULT_OTHER, "zoe").isEmpty)
+    }
+
+    @Test
+    fun theResultsOfTheBallotsBlockAreReadRoundByRoundAndNeverEarly() {
+        fun who(slug: String) = ExampleElectionResults.sheet(slug, author)
+        val results = CatalogElectionResults(ExampleElectionResults.catalog(author), noon)
+        assertTrue(results.published(ResultSlot.PRESIDENTIAL_FIRST_ROUND) && results.published(ResultSlot.PRESIDENTIAL_SECOND_ROUND))
+        assertFalse(results.published(ResultSlot.OTHER_ELECTIONS), "the last presidential election is not repeated among the others")
+        val first = results.resultsOf(who("alex-modele"), ResultSlot.PRESIDENTIAL_FIRST_ROUND).single()
+        assertEquals(187_200L, first.votes)
+        assertEquals(2_600, first.shareOfExpressed, "187 200 of 720 000 valid votes")
+        assertEquals(1, first.round)
+        assertTrue(first.sources.isNotEmpty())
+        // Published, and the person was not in the second round: said as such, never a zero.
+        assertEquals(emptyList(), results.resultsOf(who("alex-modele"), ResultSlot.PRESIDENTIAL_SECOND_ROUND))
+        assertEquals(5_200, results.resultsOf(who("camille-exemple"), ResultSlot.PRESIDENTIAL_SECOND_ROUND).single().shareOfExpressed)
+        // The evening of the second round, before 20 h: that round does not exist yet.
+        val early = CatalogElectionResults(ExampleElectionResults.catalog(author), ParisTime.toEpochSeconds(CivilDate(2022, 3, 20), 19, 59))
+        assertTrue(early.published(ResultSlot.PRESIDENTIAL_FIRST_ROUND))
+        assertFalse(early.published(ResultSlot.PRESIDENTIAL_SECOND_ROUND))
+        assertEquals(emptyList(), early.resultsOf(who("camille-exemple"), ResultSlot.PRESIDENTIAL_SECOND_ROUND))
+        assertFalse(CatalogElectionResults(ExampleElectionResults.catalog(author), ParisTime.toEpochSeconds(CivilDate(2022, 3, 6), 19, 59)).published(ResultSlot.PRESIDENTIAL_FIRST_ROUND))
     }
 
     @Test

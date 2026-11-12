@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
+import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogElectionResults
 import org.politisationpopulairefrancaise.core.elections.comparateur.Comparison
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonAssembler
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonScrutins
@@ -126,8 +127,9 @@ internal fun ElectionsComparatorContent(
             LaunchedEffect(sheet.article.event.id, selection.candidates, loader.historyOnDevice) { loader.readPartyVotes(sheet, selection.candidates) }
         }
         val votes = partyVotes ?: loader?.partyVotes(sheet, selection.candidates)
+        val results = remember(contents, nowSeconds) { CatalogElectionResults(contents.results, nowSeconds) }
         val sources = remember(contents, sheet, votes, nowSeconds) {
-            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, contents.results, contents.parliament, votes)
+            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes)
         }
         val comparison = remember(sources, selection) { ComparisonAssembler.assemble(sources, selection) }
         val actions = ResultActions(sources, onOpenCandidate, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
