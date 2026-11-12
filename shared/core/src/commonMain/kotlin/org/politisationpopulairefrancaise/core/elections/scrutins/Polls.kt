@@ -128,8 +128,10 @@ data class PollCandidateScore(val poll: PublishedPoll, val hypothesis: PollHypot
  * notice at the Commission des sondages, and where and when it was first published. A poll missing one of them is
  * not read at all ([from]): it could not be shown lawfully.
  *
- * What this model never does: no average, no aggregate, no trend, no rank, no « leader ». Whether an average of the
- * published polls may be shown is an open decision of the owner (`docs/integration/elections.md`, section 10.1).
+ * A poll is shown as it was published: this model computes nothing, draws no trend, ranks nobody and names no
+ * « leader ». The one figure computed from the polls is the average of the published polls, validated by the owner
+ * with its precautions (`docs/integration/elections.md`, section 10.4): it lives apart, in `AverageOfPolls.kt`, is
+ * never called a poll, and follows the same two silent days.
  *
  * Reading a poll does not make it visible: only [PollCatalog.visible] hands polls to a screen, and it hides them all
  * the day before and the day of every round ([PollFreeze]).

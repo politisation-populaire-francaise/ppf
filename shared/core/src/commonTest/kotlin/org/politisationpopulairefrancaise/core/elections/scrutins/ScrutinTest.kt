@@ -132,6 +132,8 @@ class ScrutinTest {
 
     // The candidates of a ballot.
 
+    private val today = CivilDate(2026, 11, 12)
+
     private fun candidate(slug: String) = listOf(VoirTags.LINK, address(slug).toString(), "", DeciderTags.ROLE_CANDIDATE)
 
     private fun sheet(electionId: String, title: String, vararg candidates: String, slug: String = "comparateur-$electionId") = block(
@@ -141,17 +143,48 @@ class ScrutinTest {
         *candidates.map(::candidate).toTypedArray(),
     )
 
-    private fun person(slug: String, name: String) = block(slug, ArticleType.PERSONNE, name)
+    private fun candidacy(
+        electionId: String,
+        slug: String,
+        declaredOn: String = "2026-10-01",
+        status: String = "declaree",
+        label: String = if (electionId == "election-exemple") "[EXEMPLE] Élection d’exemple" else "Élection $electionId",
+        more: List<List<String>> = emptyList(),
+    ) = block(
+        "candidature-$electionId-$slug", ArticleType.CANDIDATURE, "[EXEMPLE] Candidature de $slug",
+        listOf(ScrutinTags.KIND, "presidentielle"),
+        listOf(DeciderTags.ELECTION, electionId, label, ""),
+        candidate(slug),
+        listOf(CandidacyTags.STATUS, status),
+        listOf(CandidacyTags.DECLARED, declaredOn, "[EXEMPLE] Déclaration publique", "https://example.org/exemple/declaration-$slug"),
+        *more.toTypedArray(),
+    )
+
+    private fun person(slug: String, name: String, vararg tags: List<String>) = block(slug, ArticleType.PERSONNE, name, *tags)
 
     private val voir = VoirCatalog.from(
         listOf(person("zoe", "[EXEMPLE] Zoé Durand"), person("alex", "[EXEMPLE] Alex Modèle"), person("emile", "[EXEMPLE] Émile Bernard"), person("camille", "[EXEMPLE] Camille Été")),
     )
 
+    private fun presidentialPage(): Scrutin? = Scrutin.from(
+        page("presidentielle", listOf(ScrutinTags.CALENDAR, "presidentielle-2027"), status = "annoncee", next = listOf(ScrutinTags.NEXT_VOTE, "18 avril 2027", "2027-04-18")),
+    )
+
     @Test
-    fun theCandidatesAreAllListedInAlphabeticalOrderAndASearchNeverReordersThem() {
-        val decider = DeciderCatalog.from(listOf(sheet("election-exemple", "[EXEMPLE] Comparateur", "zoe", "alex", "inconnu", "emile", "camille")))
-        val candidates = assertNotNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, null, decider, voir))
+    fun everyDeclaredCandidateIsListedInAlphabeticalOrderWithTheirCandidacyAndASearchNeverReordersThem() {
+        val candidacies = CandidacyCatalog.from(
+            listOf(
+                candidacy("election-exemple", "zoe", declaredOn = "2026-10-20"),
+                candidacy("election-exemple", "alex"),
+                candidacy("election-exemple", "inconnu"),
+                candidacy("election-exemple", "emile"),
+                candidacy("election-exemple", "camille"),
+            ),
+        )
+        val candidates = assertNotNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, null, candidacies, DeciderCatalog.EMPTY, voir, today))
         assertTrue(candidates.isExample)
+        assertEquals("election-exemple", candidates.electionId)
+        assertTrue(!candidates.officialList && candidates.withdrawn.isEmpty())
         // Accents and the [EXEMPLE] mark do not change the order; a sheet missing on the device keeps its line.
         assertEquals(
             listOf("[EXEMPLE] Alex Modèle", "[EXEMPLE] Camille Été", "[EXEMPLE] Émile Bernard", "inconnu", "[EXEMPLE] Zoé Durand"),
@@ -159,6 +192,9 @@ class ScrutinTest {
         )
         assertEquals(address("alex"), candidates.all.first().sheet)
         assertTrue(candidates.all.first().isExample)
+        // Each one carries the day and the source of the declaration.
+        assertEquals(CivilDate(2026, 10, 20), candidates.all.last().candidacy?.declared?.date)
+        assertEquals("https://example.org/exemple/declaration-zoe", candidates.all.last().candidacy?.declared?.url)
         assertEquals(candidates.all, candidates.matching("  "))
         // The [EXEMPLE] mark is not searched: « e » finds « Été » and « Émile », not every fictional name.
         assertEquals(listOf("[EXEMPLE] Camille Été", "[EXEMPLE] Émile Bernard"), candidates.matching("e").map { it.name })
@@ -168,23 +204,118 @@ class ScrutinTest {
     }
 
     @Test
-    fun theSheetOfABallotIsTheOneOfItsElectionAndTheExampleStandsForThePresidentialElectionOnly() {
+    fun fortyDeclaredCandidatesAreAllListedInOrderAndFoundByASearch() {
+        val slugs = (1..40).map { n -> "candidat-${n.toString().padStart(2, '0')}" }
+        val catalog = VoirCatalog.from(slugs.map { slug -> person(slug, "[EXEMPLE] Personne $slug") })
+        val candidacies = CandidacyCatalog.from(slugs.reversed().map { candidacy("presidentielle-2027", it) })
+        val candidates = assertNotNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, presidentialPage(), candidacies, DeciderCatalog.EMPTY, catalog, today))
+        assertEquals(40, candidates.all.size)
+        assertEquals(slugs, candidates.all.map { it.sheet.identifier })
+        assertEquals(listOf("candidat-07"), candidates.matching("candidat 07").map { it.sheet.identifier })
+        // A sheet that names no party has no party line and no link.
+        assertNull(candidates.all.first().party)
+        assertNull(candidates.all.first().partySheet)
+    }
+
+    @Test
+    fun theListFollowsTheOfficialListOncePublishedAndSaysTheWithdrawnCandidaciesApart() {
+        val official = listOf(CandidacyTags.OFFICIAL, "2027-03-26", "https://example.org/exemple/liste-officielle")
+        val withdrawal = listOf(CandidacyTags.WITHDRAWN, "2027-01-10", "[EXEMPLE] Annonce publique", "https://example.org/exemple/retrait-emile")
+        val candidacies = CandidacyCatalog.from(
+            listOf(
+                candidacy("presidentielle-2027", "alex", status = "officielle", more = listOf(official)),
+                candidacy("presidentielle-2027", "camille"),
+                candidacy("presidentielle-2027", "emile", status = "retiree", more = listOf(withdrawal)),
+                candidacy("presidentielle-2027", "zoe", declaredOn = "2027-02-01"),
+            ),
+        )
+        fun on(day: CivilDate) = assertNotNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, presidentialPage(), candidacies, DeciderCatalog.EMPTY, voir, day))
+        // Before the withdrawal and before a later declaration: the declared candidates of that day only.
+        val december = on(CivilDate(2026, 12, 1))
+        assertEquals(listOf("alex", "camille"), december.all.map { it.sheet.identifier })
+        assertTrue(december.withdrawn.isEmpty() && !december.officialList)
+        // After them: the withdrawn candidacy is said apart, the new one is listed.
+        val february = on(CivilDate(2027, 2, 15))
+        assertEquals(listOf("alex", "camille", "zoe"), february.all.map { it.sheet.identifier })
+        assertEquals(listOf("emile"), february.withdrawn.map { it.sheet.identifier })
+        assertEquals(CivilDate(2027, 1, 10), february.withdrawn.single().candidacy?.currentStep?.date)
+        // Once the official list is published, the rubric follows it.
+        val april = on(CivilDate(2027, 4, 1))
+        assertTrue(april.officialList)
+        assertEquals(listOf("alex"), april.all.map { it.sheet.identifier })
+        assertTrue(!april.isExample)
+    }
+
+    @Test
+    fun theDemonstrationStandsForThePresidentialElectionOnlyAndNeverBesideRealCandidacies() {
         val example = sheet("election-exemple", "[EXEMPLE] Comparateur", "alex")
         val real = sheet("presidentielle-2027", "Comparateur de 2027", "camille", "zoe")
-        val scrutin = Scrutin.from(
-            page("presidentielle", listOf(ScrutinTags.CALENDAR, "presidentielle-2027"), status = "annoncee", next = listOf(ScrutinTags.NEXT_VOTE, "18 avril 2027", "2027-04-18")),
-        )
-        // The sheet of the election named by the page comes first.
+        // The comparator sheet of the election named by the page lists its candidates when no candidacy is published.
         val both = DeciderCatalog.from(listOf(example, real))
-        assertEquals("presidentielle-2027", ScrutinCandidates.sheetFor(ElectionKind.PRESIDENTIELLE, scrutin, both)?.election?.id)
-        assertEquals(2, ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, scrutin, both, voir)?.all?.size)
-        // Without it, the demonstration sheet stands for the presidential election, and for no other ballot.
+        val fromSheet = assertNotNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, presidentialPage(), CandidacyCatalog.EMPTY, both, voir, today))
+        assertEquals("presidentielle-2027", fromSheet.electionId)
+        assertEquals(listOf("camille", "zoe"), fromSheet.all.map { it.sheet.identifier })
+        assertNull(fromSheet.all.first().candidacy)
+        assertTrue(!fromSheet.isExample)
+        // Real candidacies come before everything else, and the demonstration is not mixed with them.
+        val realCandidacies = CandidacyCatalog.from(listOf(candidacy("presidentielle-2027", "emile", label = "Élection présidentielle de 2027"), candidacy("election-exemple", "alex")))
+        assertEquals(listOf("emile"), ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, presidentialPage(), realCandidacies, both, voir, today)?.all?.map { it.sheet.identifier })
+        // Without anything real, the demonstration stands for the presidential election, and for no other ballot.
         val onlyExample = DeciderCatalog.from(listOf(example))
-        assertEquals("election-exemple", ScrutinCandidates.sheetFor(ElectionKind.PRESIDENTIELLE, scrutin, onlyExample)?.election?.id)
-        assertNull(ScrutinCandidates.sheetFor(ElectionKind.LEGISLATIVES, Scrutin.from(page("legislatives")), onlyExample))
-        assertNull(ScrutinCandidates.of(ElectionKind.EUROPEENNES, null, onlyExample, voir))
+        val demonstration = assertNotNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, presidentialPage(), CandidacyCatalog.EMPTY, onlyExample, voir, today))
+        assertEquals("election-exemple", demonstration.electionId)
+        assertTrue(demonstration.isExample)
+        assertNull(ScrutinCandidates.of(ElectionKind.LEGISLATIVES, Scrutin.from(page("legislatives")), CandidacyCatalog.EMPTY, onlyExample, voir, today))
+        assertNull(ScrutinCandidates.of(ElectionKind.EUROPEENNES, null, realCandidacies, onlyExample, voir, today))
         // A real sheet of another election never stands for a ballot.
-        assertNull(ScrutinCandidates.sheetFor(ElectionKind.PRESIDENTIELLE, null, DeciderCatalog.from(listOf(real))))
-        assertNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, null, DeciderCatalog.EMPTY, voir))
+        assertNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, null, CandidacyCatalog.EMPTY, DeciderCatalog.from(listOf(real)), voir, today))
+        assertNull(ScrutinCandidates.of(ElectionKind.PRESIDENTIELLE, null, CandidacyCatalog.EMPTY, DeciderCatalog.EMPTY, voir, today))
+    }
+
+    @Test
+    fun aCandidacyWithoutItsDeclarationItsSourceOrItsStepsInOrderIsNotReadAtAll() {
+        val read = assertNotNull(Candidacy.from(candidacy("presidentielle-2027", "alex")))
+        assertEquals(CandidacyStatus.DECLARED, read.status)
+        assertEquals(address("alex"), read.candidate)
+        assertEquals(CandidacyStep(CivilDate(2026, 10, 1), "[EXEMPLE] Déclaration publique", "https://example.org/exemple/declaration-alex"), read.declared)
+        assertEquals(read.declared, read.currentStep)
+        assertTrue(!read.isExample)
+        val official = listOf(CandidacyTags.OFFICIAL, "2027-03-26", "https://example.org/exemple/liste-officielle")
+        val withdrawal = listOf(CandidacyTags.WITHDRAWN, "2027-01-10", "[EXEMPLE] Annonce publique", "https://example.org/exemple/retrait")
+        assertEquals(CivilDate(2027, 3, 26), Candidacy.from(candidacy("presidentielle-2027", "alex", status = "officielle", more = listOf(official)))?.currentStep?.date)
+        // Official without the official list, withdrawn without its withdrawal, a withdrawal on a candidacy still declared.
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", status = "officielle")))
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", status = "retiree")))
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", more = listOf(withdrawal))))
+        // Steps before the declaration, an unknown status, an address that is not https.
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", declaredOn = "2027-04-01", status = "officielle", more = listOf(official))))
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", declaredOn = "2027-02-01", status = "retiree", more = listOf(withdrawal))))
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", status = "probable")))
+        assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", status = "officielle", more = listOf(listOf(CandidacyTags.OFFICIAL, "2027-03-26", "http://example.org/liste")))))
+        // No declaration, a declaration without its source or its page, two persons, no person, another type.
+        fun bare(tags: List<List<String>>, type: ArticleType = ArticleType.CANDIDATURE) = block(
+            "candidature", type, "[EXEMPLE] Candidature",
+            listOf(ScrutinTags.KIND, "presidentielle"), listOf(DeciderTags.ELECTION, "presidentielle-2027", "[EXEMPLE] Élection", ""), listOf(CandidacyTags.STATUS, "declaree"), *tags.toTypedArray(),
+        )
+        val declared = listOf(CandidacyTags.DECLARED, "2026-10-01", "[EXEMPLE] Déclaration publique", "https://example.org/exemple/declaration")
+        assertNotNull(Candidacy.from(bare(listOf(candidate("alex"), declared))))
+        assertNull(Candidacy.from(bare(listOf(candidate("alex")))))
+        assertNull(Candidacy.from(bare(listOf(candidate("alex"), listOf(CandidacyTags.DECLARED, "2026-10-01", "", "https://example.org/exemple/declaration")))))
+        assertNull(Candidacy.from(bare(listOf(candidate("alex"), listOf(CandidacyTags.DECLARED, "2026-10-01", "[EXEMPLE] Déclaration publique", "")))))
+        assertNull(Candidacy.from(bare(listOf(candidate("alex"), candidate("camille"), declared))))
+        assertNull(Candidacy.from(bare(listOf(declared))))
+        assertNull(Candidacy.from(bare(listOf(candidate("alex"), declared), type = ArticleType.SCRUTIN)))
+        // For one person and one election, the candidacy updated last counts.
+        val later = block(
+            "candidature-bis", ArticleType.CANDIDATURE, "[EXEMPLE] Candidature",
+            listOf(ScrutinTags.KIND, "presidentielle"), listOf(DeciderTags.ELECTION, "presidentielle-2027", "[EXEMPLE] Élection", ""), candidate("alex"),
+            listOf(CandidacyTags.STATUS, "retiree"), declared, withdrawal,
+            updatedAt = 1_794_500_000,
+        )
+        val catalog = CandidacyCatalog.from(listOf(candidacy("presidentielle-2027", "alex"), later))
+        assertEquals(1, catalog.all.size)
+        assertEquals(CandidacyStatus.WITHDRAWN, catalog.of("presidentielle-2027", address("alex"))?.status)
+        assertEquals(1, catalog.of(address("alex")).size)
+        assertEquals(listOf(ArticleType.CANDIDATURE), CandidacyCatalog.TYPES)
     }
 }
