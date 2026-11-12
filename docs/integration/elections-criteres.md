@@ -1,0 +1,331 @@
+# Comparateur « Élections » : l'arbre complet des critères
+
+Statut : **proposition à valider par la propriétaire** (12 novembre 2026). Demande d'origine : « il faut compléter les filtres et être le plus exhaustif possible » (`docs/integration/elections.md`, section 10.2). Ce document liste tout ce qu'on peut cocher à l'étape « Quoi ? » du comparateur, du plus large au plus précis. La frise de la fiche de candidat a sa propre liste de filtres (lot 4).
+
+## 0. Comment lire ce document
+
+Quatre niveaux, toujours du plus large au plus précis :
+
+1. la **famille** (dix familles, section 1) ;
+2. la **rubrique** dans la famille (par exemple « Mesures sociales », ou « Assemblée nationale ») ;
+3. le **critère** (par exemple « Santé », ou « Scrutins où il ou elle a voté contre ») ;
+4. la **précision** (par exemple « Hôpital public et urgences »).
+
+Cocher un niveau coche tout ce qu'il contient ; on déplie pour préciser. À l'écran, on ne voit jamais plus de deux niveaux à la fois, et un champ « Chercher un critère » trouve n'importe quelle ligne par ses mots (« retraite », « nucléaire », « mise en examen »).
+
+Pour chaque critère, les tableaux donnent :
+
+- **Mot à l'écran** : le texte exact de la ligne à cocher ;
+- **Source** : d'où vient la donnée ;
+- **Période** : si les pastilles « 1 an, 5 ans, 10 ans, Tout » s'appliquent ;
+- **Si c'est vide** : la phrase affichée, la même pour tous les candidats ;
+- **État** : `prototype` (déjà dans le code du premier jet), `à coder` (la donnée existe, l'écran reste à faire), `format à créer` (il faut d'abord un nouveau type de contenu), `à valider` (attend une décision ou une vérification juridique).
+
+Abréviations des sources : **DE-16** = positions du comparateur de Décider (résumé rédigé, citation courte du candidat, lien vers son document) ; **Voir** = faits sourcés de Voir (méthode M17) ; **AN, Sénat, PE** = données ouvertes de l'Assemblée nationale, du Sénat, du Parlement européen ; **CC** = Conseil constitutionnel ; **MI** = ministère de l'Intérieur ; **CNCCFP** = Commission nationale des comptes de campagne et des financements politiques ; **HATVP** = Haute Autorité pour la transparence de la vie publique.
+
+### Règles valables pour tous les critères
+
+- Mêmes critères, même ordre, mêmes mots pour tous les candidats ; candidats par ordre alphabétique ; rien de coché d'avance.
+- Une case vide est dite vide, avec sa raison en mots. Elle n'est jamais masquée ni comblée.
+- Aucune note, aucun classement, aucun score, aucune couleur de parti. Jamais le mot « mensonge ».
+- « Seulement les différences » n'existe que pour les chiffres officiels : résultats électoraux, votes, parrainages.
+- Paroles et actes, justice et probité : jamais de total, de compteur ni de chiffre comparé ; chaque fait porte son statut (établi, allégué, en cours d'enquête), sa date et ses sources.
+- Votes : toujours les quatre nombres ensemble (pour, contre, abstention, non-votant).
+- Rien n'est calculé à la place d'une personne ou d'un parti (pas de « position du parti », pas de « proximité »).
+- La veille et le jour du vote : rien de nouveau n'apparaît, les sondages sont masqués ; corrections, retraits et droits de réponse passent toujours.
+
+### La période
+
+Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Réglage de départ : « Tout » (rien n'est caché tant que la personne n'a pas choisi). Proposition d'ajouts, à valider : « Depuis le début du mandat en cours », « Depuis la dernière présidentielle », et un choix libre « du … au … ».
+
+| Famille | La période s'applique ? |
+|---|---|
+| Programme | Non : c'est la position en vigueur, avec sa date |
+| Résultats électoraux | Non : on coche les scrutins eux-mêmes (sauf « Autres scrutins », qui suit la période) |
+| Votes au Parlement | Oui |
+| Paroles et actes | Oui |
+| Justice et probité | Oui pour les faits datés ; les procédures en cours restent visibles quelle que soit la période |
+| Parti | Non pour l'état actuel ; oui pour « Partis successifs » |
+| Parcours | Oui pour les mandats passés |
+| Constitution Citoyenne et Démocratique | Non |
+| Candidature et parrainages | Non |
+| Popularité | Oui (date de terrain du sondage) |
+
+### Les phrases des cases vides
+
+| Situation | Phrase affichée |
+|---|---|
+| Rien n'est publié sur ce critère pour cette personne | « Rien de publié au 12 nov. 2026 » (la date du jour) |
+| La personne ne siège dans aucune assemblée aujourd'hui | « Pas de mandat parlementaire en cours » |
+| La personne ne siège pas dans cette assemblée | « Pas de mandat dans cette assemblée » |
+| Les votes nominatifs n'existent pas pour cette époque | « Votes nominatifs non disponibles avant le [date] » |
+| L'historique des scrutins n'est pas téléchargé | « L'historique des scrutins n'est pas encore sur cet appareil » (avec le bouton pour le télécharger en bloc) |
+| Résultats publiés, la personne n'était pas candidate | « N'était pas candidat ou candidate » |
+| Tour dont les bureaux ne sont pas fermés | « Résultats proclamés après la fermeture des bureaux de vote » |
+| Sa fiche ne nomme aucun parti | « Aucun parti indiqué sur sa fiche » |
+| La Constitution ne lui a pas été envoyée | « La Constitution ne lui a pas été envoyée » |
+| Parrainages pas encore publiés | « Parrainages pas encore publiés par le Conseil constitutionnel » |
+| Aucun sondage publié ne mentionne la personne | « Aucun sondage publié ne le ou la mentionne au 12 nov. 2026 » |
+| Veille et jour du vote, sondages | « Masqué la veille et le jour du vote » |
+| PPF ne publie pas encore ce type d'information | « PPF ne publie pas encore ce type d'information, pour personne » |
+
+## 1. Les dix familles, dans l'ordre de l'écran
+
+| N° | Famille (mot à l'écran) | Ce qu'on y compare | État |
+|---|---|---|---|
+| 1 | Programme | Ce que chaque candidat propose, par domaine, thème et sous-thème | prototype (thèmes), `format à créer` (sous-thèmes) |
+| 2 | Résultats électoraux | Ses résultats officiels passés, scrutin par scrutin, tour par tour | prototype (présidentielle), `à coder` (autres scrutins) |
+| 3 | Votes au Parlement | Ses votes, et à part ceux des élus de son parti | prototype (base), `à coder` (assemblée, thème, type) |
+| 4 | Paroles et actes | Promesses, déclarations, changements de position, parole et vote | prototype (3 critères), `format à créer` (2) |
+| 5 | Justice et probité | Procédures, condamnations, relaxes, intérêts déclarés | prototype (4 critères), `à coder` (le détail par étape) |
+| 6 | Parti | Le parti actuel, ses finances, ses élus, les partis successifs | prototype (3 critères), `format à créer` (partis successifs) |
+| 7 | Parcours | Mandats, fonctions, cumul | `à coder` |
+| 8 | Constitution Citoyenne et Démocratique | Sa réponse, mesure par mesure | prototype |
+| 9 | Candidature et parrainages | Déclaration de candidature, investiture, parrainages | `à coder` |
+| 10 | Popularité | Les sondages publiés, un par un, avec leurs mentions | `à coder` (modèle du lot 2 attendu) |
+
+La famille « Parcours » et la famille « Candidature et parrainages » sont nouvelles par rapport à la maquette. Si la propriétaire préfère moins de familles, « Candidature et parrainages » peut rejoindre « Parcours ».
+
+## 2. Programme
+
+Source de toutes les lignes : **DE-16**. Chaque case montre le résumé (280 caractères au plus), la citation courte du candidat avec son adresse et sa date, et le lien vers son document. Période : non. Si c'est vide : « Rien de publié au … ».
+
+Six domaines, 27 thèmes. Les 15 thèmes marqués « existant » sont ceux du mur des revendications ; les 12 marqués « nouveau » sont à créer (identifiant proposé entre parenthèses). Les sous-thèmes demandent une position par sous-thème : c'est une évolution du format des positions, `format à créer`.
+
+### 2.1 Mesures sociales
+
+| Thème (mot à l'écran) | Sous-thèmes (mots à l'écran) | État |
+|---|---|---|
+| Pouvoir d'achat | Salaires et SMIC ; Prix de l'alimentation ; Prix de l'énergie et des carburants ; Minima sociaux et prestations ; Épargne, crédit et surendettement | existant |
+| Travail et emploi | Temps de travail ; Contrats et précarité ; Chômage et assurance chômage ; Conditions de travail et santé au travail ; Droit syndical et négociation collective ; Formation professionnelle et apprentissage ; Égalité salariale ; Emploi des jeunes et des seniors | existant (`travail`) |
+| Retraites | Âge de départ ; Durée de cotisation ; Montant des pensions et minimum vieillesse ; Financement du système ; Pénibilité et carrières longues ; Régimes spéciaux | nouveau (`retraites`, aujourd'hui rangé dans Travail) |
+| Santé | Hôpital public et urgences ; Déserts médicaux et médecine de ville ; Assurance maladie et reste à charge ; Médicaments ; Santé mentale ; Prévention et santé publique ; Personnels soignants ; Fin de vie | existant |
+| Société et solidarités | Famille et petite enfance ; Handicap et autonomie ; Grand âge et dépendance ; Pauvreté et exclusion ; Jeunesse ; Égalité entre les femmes et les hommes ; Lutte contre les discriminations ; Bioéthique | existant (`societe`) |
+| Logement | Loyers et encadrement ; Logement social ; Construction et foncier ; Sans-abrisme et hébergement d'urgence ; Rénovation des logements ; Accession à la propriété ; Expulsions et rapports locatifs | existant |
+| Éducation et recherche | École primaire ; Collège et lycée ; Enseignement professionnel ; Enseignement supérieur et vie étudiante ; Recherche ; Recrutement et salaires des enseignants ; Orientation ; Cantine et périscolaire ; Laïcité à l'école | existant (`education`) |
+| Services publics | Services publics de proximité ; Fonction publique ; Guichets et démarches en ligne ; La Poste ; Services publics en zone rurale et dans les quartiers | existant |
+
+### 2.2 Mesures économiques
+
+| Thème | Sous-thèmes | État |
+|---|---|---|
+| Économie et entreprises | Industrie et réindustrialisation ; Petites entreprises, artisans et indépendants ; Commerce extérieur et protection des marchés ; Concurrence et régulation ; Banques et finance ; Nationalisations et privatisations ; Économie sociale et solidaire ; Tourisme | nouveau (`economie`) |
+| Fiscalité | Impôt sur le revenu ; Patrimoine et successions ; TVA et taxes sur la consommation ; Fiscalité des entreprises ; Fraude et évasion fiscales ; Niches fiscales ; Fiscalité locale | existant |
+| Finances publiques | Dette et déficit ; Dépense publique ; Financement de la sécurité sociale ; Priorités du budget de l'État | nouveau (`finances-publiques`, aujourd'hui rangé dans Fiscalité) |
+| Agriculture et alimentation | Revenu des agriculteurs ; Modèle agricole et pesticides ; Politique agricole commune ; Alimentation et grande distribution ; Bien-être animal ; Pêche ; Installation et foncier agricole | existant (`agriculture`) |
+| Transports et mobilités | Train ; Transports du quotidien ; Voiture, carburants et routes ; Avion et transport maritime ; Vélo et marche ; Fret et logistique | existant (`transports`) |
+| Numérique | Données personnelles et vie privée ; Intelligence artificielle ; Plateformes et réseaux sociaux ; Souveraineté numérique ; Couverture du territoire et accès au numérique ; Cybersécurité | existant |
+
+### 2.3 Mesures environnementales
+
+| Thème | Sous-thèmes | État |
+|---|---|---|
+| Écologie et climat | Objectifs climatiques ; Biodiversité et espaces naturels ; Eau ; Pollution de l'air et santé ; Déchets et économie circulaire ; Artificialisation des sols ; Adaptation au changement climatique ; Forêts ; Condition animale | existant (`environnement`) |
+| Énergie | Nucléaire ; Énergies renouvelables ; Prix et marché de l'électricité et du gaz ; Sobriété et rénovation énergétique ; Énergies fossiles ; Entreprises publiques et réseaux de l'énergie | nouveau (`energie`, aujourd'hui rangé dans Pouvoir d'achat) |
+
+### 2.4 Institutions, libertés, sécurité
+
+| Thème | Sous-thèmes | État |
+|---|---|---|
+| Institutions et démocratie | Référendum et initiative citoyenne ; Mode de scrutin et proportionnelle ; Pouvoirs du Président et du Parlement ; Révision de la Constitution ; Vote blanc, vote obligatoire, droit de vote ; Transparence et lutte contre la corruption ; Lobbies et conflits d'intérêts ; Décentralisation et collectivités ; Statut et cumul des élus ; Conventions citoyennes | existant (`democratie`) |
+| Libertés publiques | Droit de manifester ; Liberté de la presse et pluralisme des médias ; Surveillance et fichiers ; Liberté d'association ; Laïcité et cultes ; État d'urgence et mesures d'exception | nouveau (`libertes`, aujourd'hui rangé dans Justice) |
+| Sécurité | Police et gendarmerie ; Maintien de l'ordre ; Délinquance et prévention ; Terrorisme ; Drogues ; Violences faites aux femmes et aux enfants ; Sécurité civile | nouveau (`securite`) |
+| Justice | Moyens de la justice ; Indépendance de la justice ; Politique pénale et peines ; Prisons ; Justice des mineurs ; Accès au droit | existant |
+| Immigration et asile | Asile ; Immigration de travail ; Titres de séjour et régularisations ; Frontières et éloignement ; Intégration et nationalité ; Mineurs non accompagnés ; Accès aux soins | nouveau (`immigration`) |
+
+### 2.5 Europe et monde
+
+| Thème | Sous-thèmes | État |
+|---|---|---|
+| Europe | Traités et fonctionnement de l'Union ; Budget européen et règles budgétaires ; Euro et Banque centrale européenne ; Élargissement ; Frontières et espace Schengen ; Politique commerciale de l'Union | nouveau (`europe`) |
+| International | Diplomatie et alliances ; Guerres et conflits en cours ; Aide au développement ; Traités de commerce ; Droits humains dans le monde ; Francophonie | nouveau (`international`) |
+| Défense | Budget des armées ; OTAN et défense européenne ; Dissuasion nucléaire ; Service national ; Exportations d'armes ; Opérations extérieures | nouveau (`defense`) |
+
+### 2.6 Culture, médias, territoires
+
+| Thème | Sous-thèmes | État |
+|---|---|---|
+| Culture, médias et sport | Audiovisuel public ; Création et intermittents du spectacle ; Patrimoine ; Concentration des médias ; Sport ; Langues régionales | existant (`culture`) |
+| Outre-mer | Vie chère ; Statuts et institutions ; Services publics et santé ; Eau et environnement ; Développement économique | nouveau (`outre-mer`) |
+| Territoires | Ruralité ; Quartiers populaires ; Aménagement du territoire | nouveau (`territoires`) |
+
+Un thème que personne n'a rangé va dans « Autres thèmes » : il n'est jamais perdu.
+
+## 3. Résultats électoraux
+
+Source : résultats officiels (CC pour la présidentielle, MI pour les autres scrutins), importés tels quels. Chaque case montre le nombre de voix et la part des suffrages exprimés, calculée à partir des deux nombres officiels (jamais saisie à la main) ; le détail donne les inscrits, les votants et le lien vers la source. Jamais d'estimation, rien avant la fermeture des bureaux. « Seulement les différences » : oui.
+
+| Rubrique | Critère (mot à l'écran) | Précision | Si c'est vide | État |
+|---|---|---|---|---|
+| Présidentielle | Dernière présidentielle, 1er tour | | « N'était pas candidat ou candidate » | prototype |
+| Présidentielle | Dernière présidentielle, 2e tour | | idem | prototype |
+| Présidentielle | Présidentielles précédentes | une ligne par élection (2017, 2012, 2007…), 1er et 2e tour | idem | `à coder` |
+| Législatives | Dernières législatives | 1er tour, 2e tour, dans sa circonscription ; « Élu ou élue » en mots | idem | `à coder` |
+| Législatives | Législatives précédentes | une ligne par élection | idem | `à coder` |
+| Européennes | Dernières européennes | résultat de sa liste, sa place sur la liste | idem | `à coder` |
+| Européennes | Européennes précédentes | une ligne par élection | idem | `à coder` |
+| Régionales | Dernières régionales | 1er tour, 2e tour, liste conduite ou liste d'appartenance | idem | `à coder` |
+| Départementales | Dernières départementales | 1er tour, 2e tour, son canton | idem | `à coder` |
+| Municipales | Dernières municipales | 1er tour, 2e tour, sa commune | idem | `à coder` |
+| Outre-mer et Français de l'étranger | Derniers scrutins | assemblées d'outre-mer, conseillers des Français de l'étranger | idem | `à coder` |
+| Tous | Autres scrutins | tout ce qui n'est pas listé au-dessus, du plus récent au plus ancien (suit la période) | idem | prototype |
+
+Hors comparateur : les référendums (pas de candidat) ; les primaires des partis (ce ne sont pas des résultats officiels). À valider : faut-il une ligne « Sénatoriales » (suffrage indirect, résultats officiels du MI) pour les candidats qui ont été sénateurs ?
+
+## 4. Votes au Parlement
+
+Source : scrutins publics des assemblées (AN, Sénat, PE). Seuls les scrutins publics sont nominatifs : les votes à main levée n'existent pas en données, l'écran le dit. Période : oui. « Seulement les différences » : oui, sur les quatre nombres de la personne.
+
+Limite connue des données : les votes nominatifs ne couvrent aujourd'hui que le mandat en cours à l'Assemblée et au Parlement européen (le Sénat nominatif est à venir) ; avant, l'historique ne garde que les votes par parti, sans nom (D-066).
+
+### 4.1 Ses votes (ceux de la personne)
+
+| Rubrique | Critère (mot à l'écran) | Précision | Si c'est vide | État |
+|---|---|---|---|---|
+| Ensemble | Ses votes | les quatre nombres sur la période, puis la liste des scrutins | « Pas de mandat parlementaire en cours » | prototype |
+| Par position | Scrutins où il ou elle a voté pour | la liste ; les quatre nombres restent affichés | idem | `à coder` |
+| Par position | Scrutins où il ou elle a voté contre | idem | idem | prototype |
+| Par position | Scrutins où il ou elle s'est abstenu ou abstenue | idem | idem | `à coder` |
+| Par position | Scrutins où il ou elle était non-votant ou non-votante | idem, avec le motif officiel quand il existe (présidence de séance, membre du Gouvernement) | idem | `à coder` |
+| Par assemblée | À l'Assemblée nationale | | « Pas de mandat dans cette assemblée » | `à coder` |
+| Par assemblée | Au Sénat | | idem | `à coder` (données à venir) |
+| Par assemblée | Au Parlement européen | | idem | `à coder` |
+| Par type de scrutin | Scrutins solennels | catégorie officielle de l'Assemblée | « Rien de publié au … » | `à coder` |
+| Par type de scrutin | Motions de censure | catégorie officielle | idem | `à coder` |
+| Par type de scrutin | Scrutins ordinaires | catégorie officielle | idem | `à coder` |
+| Par thème | Ses votes par thème | les 27 thèmes du programme ; un scrutin est rangé par les mots publiés de la fiche du comparateur (D-117), jamais à la main ; les scrutins hors thème restent listés à part | idem | `à coder` |
+| Par texte | Son vote sur un texte suivi | un critère par projet ou proposition de loi suivi dans Voir | « N'a pas pris part à ce scrutin » | `à coder` |
+| Corrections | Mises au point après le vote | le vote enregistré et la correction déclarée, côte à côte | « Rien de publié au … » | `à coder` |
+| Délégations | Votes par délégation | quand la source le dit | idem | `à coder` |
+
+Non proposé, et pourquoi : un « taux de participation » comparé entre candidats reviendrait à les classer (D-065) ; « non-votant » ne veut pas dire « absent ».
+
+### 4.2 Votes des élus de son parti (toujours à part, jamais attribués à la personne)
+
+Scrutin par scrutin, les quatre nombres des élus du parti auquel la personne appartenait à la date du vote ; aucune « position du parti » n'est calculée (D-117).
+
+| Critère (mot à l'écran) | Précision | Si c'est vide | État |
+|---|---|---|---|
+| Votes des élus de son parti | tous les scrutins de la période | « Aucun parti relié à cette candidature dans l'historique des scrutins » | prototype |
+| Par assemblée | Assemblée nationale (depuis 2012), Sénat (depuis 2006), Parlement européen (depuis 2019) | idem | `à coder` |
+| Par thème | les 27 thèmes, même règle de mots | idem | `à coder` |
+| Par type de scrutin | solennels, motions de censure, ordinaires | idem | `à coder` |
+| Par parti successif | une pastille par parti précédent, bornée à la période d'appartenance | idem | `format à créer` (partis successifs) |
+
+## 5. Paroles et actes
+
+Source : faits de **Voir** (M17). Chaque ligne est un fait avec son statut, sa date, ses sources, le droit de réponse. Jamais de total ni de compteur ; « Seulement les différences » : non. Période : oui. Si c'est vide : « Rien de publié au … ».
+
+| Rubrique | Critère (mot à l'écran) | Précision | État |
+|---|---|---|---|
+| Promesses | Promesses | toutes, de la plus récente à la plus ancienne | prototype |
+| Promesses | Promesses tenues | | `à coder` |
+| Promesses | Promesses en cours | | `à coder` |
+| Promesses | Promesses abandonnées | | `à coder` |
+| Promesses | Promesses contredites par les actes | | `à coder` |
+| Promesses | Promesses par thème | les 27 thèmes | `à coder` |
+| Déclarations | Déclarations contredites par les faits | la phrase exacte, puis le fait et sa source | prototype |
+| Déclarations | Prises de position publiques | ses propos sourcés, par thème | `format à créer` (type « déclaration ») |
+| Changements | Changements de position | deux déclarations datées côte à côte, sans commentaire | `format à créer` (type « changement de position ») |
+| Parole et vote | Paroles et votes côte à côte | la déclaration, puis le vote, sans aucun verdict | prototype |
+| Parole et vote | Parole et vote par thème | les 27 thèmes | `à coder` |
+
+## 6. Justice et probité
+
+Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enquêtes de presse identifiées. L'étape exacte et datée de la procédure est toujours écrite en toutes lettres ; la présomption d'innocence est rappelée sur chaque ligne tant que rien n'est définitif ; relaxes, non-lieux et classements figurent au même endroit pour tous. Jamais de compteur, de total ni de badge ; « Seulement les différences » : non. Si c'est vide : « Rien de publié au … ». Relecture par un avocat due avant l'ouverture au public.
+
+| Rubrique | Critère (mot à l'écran) | Précision (mots exacts des étapes) | État |
+|---|---|---|---|
+| Procédures en cours | Procédures en cours | toutes | prototype |
+| Procédures en cours | par étape | « Enquête en cours » ; « Mise en examen » ; « Procès en cours » ; « Condamnation en première instance, appel possible » ; « Procès en appel » | `à coder` |
+| Décisions définitives | Condamnations définitives | avec la peine prononcée et la peine exécutée | prototype |
+| Fins sans condamnation | Relaxes et classements | toutes | prototype |
+| Fins sans condamnation | par issue | « Relaxe ou acquittement » ; « Non-lieu » ; « Classement sans suite » | `à coder` |
+| Transparence | Déclaration d'intérêts | lien vers la déclaration sur le site de la HATVP, et les intérêts déclarés relevés par Voir | prototype |
+| Transparence | Déclaration de patrimoine | lien HATVP quand elle est publique | `à coder` |
+| Transparence | Rencontres avec des représentants d'intérêts | faits « influence » de Voir | `à coder` |
+| Argent public | Usage de l'argent public | faits « argent public » de Voir | `à coder` |
+| Comptes de campagne | Comptes de campagne | décision de la CNCCFP (approuvés, réformés, rejetés), par élection | `à valider` (source officielle à importer) |
+
+À valider avec l'avocat avant toute personne réelle : le sort des condamnations anciennes, amnistiées ou réhabilitées (jamais affichées, selon la règle proposée D-161) ; le classement de chaque affaire par domaine (« Exercice des fonctions », « Probité », « Vie privée »).
+
+## 7. Parti
+
+Source : fiches de parti de **Voir** (D-054) et, pour les comptes, CNCCFP. Tout ce qui est dit ici concerne le parti, jamais la personne ; chaque parti nommé est un lien vers sa fiche. Période : non, sauf « Partis successifs ». Si c'est vide : « Aucun parti indiqué sur sa fiche ».
+
+| Critère (mot à l'écran) | Précision | État |
+|---|---|---|
+| Parti actuel | nom, sigle, date de fondation, depuis quand la personne en est membre | `à coder` |
+| Fonction dans le parti | dirigeant ou dirigeante, quand la fiche du parti le dit | `à coder` |
+| Partis successifs | du plus récent au plus ancien, avec les dates et la source | `format à créer` (appartenances : parti, du, au, source) |
+| Financement | association de financement agréée ou mandataire financier | prototype |
+| Aide publique | montant de l'année, avec son décret | prototype |
+| Comptes du parti | recettes, dons, cotisations, publiés par la CNCCFP | `à valider` (import officiel) |
+| Élus | nombre de sièges par assemblée, avec la source et la date | prototype |
+| Parti européen et groupe | parti européen, groupe au Parlement européen | `à coder` |
+| Promesses du programme du parti | faits de Voir liés au parti lui-même | `à coder` |
+| Procédures visant le parti | celles du parti comme personne morale, jamais celles de ses membres | `à coder` |
+
+## 8. Parcours
+
+Source : fiche de personne de **Voir** (mandats) et Répertoire national des élus. Période : oui pour les mandats passés. Si c'est vide : « Rien de publié au … ».
+
+| Critère (mot à l'écran) | Précision | État |
+|---|---|---|
+| Fonction actuelle | | `à coder` |
+| Mandats en cours | titre, territoire, depuis quand | `à coder` |
+| Mandats passés | du plus récent au plus ancien | `à coder` |
+| Fonctions au Gouvernement | ministre, secrétaire d'État, avec les dates | `à coder` |
+| Cumul de mandats | les mandats exercés en même temps aujourd'hui, listés | `à coder` |
+| Premier mandat | date et nature du premier mandat électif | `à coder` |
+| Candidatures précédentes | à quels scrutins la personne s'est déjà présentée (renvoie aux résultats) | `à coder` |
+
+Non proposé, et pourquoi : l'âge et la profession sont exclus des fiches par minimisation des données (D-064).
+
+## 9. Constitution Citoyenne et Démocratique
+
+Source : tableau public de Décider (D-060, D-062). Période : non. Si c'est vide : « La Constitution ne lui a pas été envoyée ».
+
+| Critère (mot à l'écran) | Valeurs possibles | État |
+|---|---|---|
+| Réponse d'ensemble | « A répondu le … » ; « En attente » ; « Sans réponse » ; « Réponse reçue après la date limite, non comptée » | `à coder` |
+| Une ligne par mesure (son titre) | « Signé » ; « Refusé » ; « En attente » ; « Sans réponse », avec son commentaire | prototype |
+| Suites données après l'élection | faits de Voir reliés à une mesure | `à coder` |
+
+## 10. Candidature et parrainages
+
+Source : déclarations publiques (avec leur source et leur date, D-251), liste officielle et parrainages publiés par le CC. « Seulement les différences » : oui pour les parrainages. Période : non.
+
+| Critère (mot à l'écran) | Précision | Si c'est vide | État |
+|---|---|---|---|
+| Déclaration de candidature | date et source de la déclaration publique | « Rien de publié au … » | `à coder` |
+| Liste officielle | « Inscrit ou inscrite sur la liste officielle du … », après sa publication | « Liste officielle pas encore publiée » | `à coder` |
+| Soutiens et investiture | partis qui l'ont investi ou qui le soutiennent, avec la source | « Rien de publié au … » | `format à créer` |
+| Parrainages validés | nombre publié par le Conseil constitutionnel, à la date de la dernière publication | « Parrainages pas encore publiés par le Conseil constitutionnel » | `à coder` (données déjà lues par Voir) |
+| Parrainages par mandat | maires, parlementaires, conseillers départementaux et régionaux… | idem | `à coder` |
+| Parrainages par département | | idem | `à coder` |
+
+Les règles des parrainages (nombre requis, répartition par département) seront relues sur le site du Conseil constitutionnel le jour de l'écriture du texte, avec leur source.
+
+## 11. Popularité
+
+Décision de la propriétaire (D-252) : les sondages publiés sont listés **un par un**, chacun avec ses mentions légales ; **aucune moyenne, aucun agrégat** pour l'instant (sa demande d'une moyenne est à l'étude juridique) ; tout est **masqué la veille et le jour du vote**. Source : sondages publiés, saisis avec relecture ; modèle du lot 2 (`core/elections/scrutins/Polls.kt`). « Seulement les différences » : non. Période : oui (dates de terrain).
+
+Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le nombre de personnes interrogées, la méthode, la marge d'erreur, la question posée, et le lien vers sa notice à la Commission des sondages.
+
+| Rubrique | Critère (mot à l'écran) | Précision | Si c'est vide | État |
+|---|---|---|---|---|
+| Intentions de vote | Intentions de vote, 1er tour | un sondage par ligne, du plus récent au plus ancien | « Aucun sondage publié ne le ou la mentionne au … » | `à coder` |
+| Intentions de vote | Intentions de vote, 2e tour | par hypothèse de second tour testée | idem | `à coder` |
+| Image | Cote de popularité | baromètres de popularité ou de confiance, un par ligne, avec la question exacte | idem | `à coder` |
+| Filtres | Par institut | | idem | `à coder` |
+| Filtres | Par commanditaire | | idem | `à coder` |
+
+## 12. Ce qui reste à décider
+
+1. Le nombre de familles : dix comme ci-dessus, ou « Candidature et parrainages » rangée dans « Parcours ».
+2. Les douze nouveaux thèmes du programme et les sous-thèmes : cette liste, ou une autre.
+3. Les périodes en plus : « Depuis le début du mandat en cours », « Depuis la dernière présidentielle », dates libres.
+4. « Sénatoriales » dans les résultats électoraux.
+5. Comptes de campagne et comptes des partis (CNCCFP) : à importer ou non.
+6. Les deux nouveaux types de faits de Voir (« déclaration », « changement de position ») et le modèle des partis successifs : ils demandent une évolution des formats signés.
