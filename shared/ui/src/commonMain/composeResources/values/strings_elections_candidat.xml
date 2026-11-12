@@ -13,6 +13,7 @@
     <string name="candidat_tab_public_votes">Votes publics</string>
     <string name="candidat_tab_speech">Discours</string>
     <string name="candidat_tab_justice">Affaires judiciaires</string>
+    <string name="candidat_tab_money">Argent et intérêts</string>
     <string name="candidat_tab_party">Parti</string>
     <string name="candidat_tab_history">Historique</string>
 
@@ -297,6 +298,67 @@
     <string name="candidat_mandate_in">%1$s, %2$s</string>
     <string name="candidat_round_result_first">1er tour : %1$s</string>
     <string name="candidat_round_result_second">2e tour : %1$s</string>
+
+    <!-- « Argent et intérêts »: the same sheet for everyone, « néant » included, each line with its source, date and state -->
+    <string name="candidat_widget_money">Argent et intérêts</string>
+    <string name="candidat_money_intro">Les mêmes rubriques pour chaque candidat, « néant » compris, recopiées sans retouche avec leur source et leur date.</string>
+    <string name="candidat_money_remuneration">Rémunérations</string>
+    <string name="candidat_money_income">Revenus déclarés</string>
+    <string name="candidat_money_functions">Fonctions et participations</string>
+    <string name="candidat_money_assets">Patrimoine</string>
+    <string name="candidat_money_integrity">Intégrité</string>
+    <string name="candidat_money_campaigns">Campagnes</string>
+    <string name="candidat_money_section_none">Rien de publié dans cette rubrique au %1$s.</string>
+    <string name="candidat_money_income_note">Revenus nets avant impôt, par activité et par année, tels que déclarés à la HATVP.</string>
+    <string name="candidat_money_income_none">Aucune déclaration d’intérêts publiée au %1$s.</string>
+    <string name="candidat_money_activity">Activité</string>
+    <string name="candidat_money_holdings">Participations dans des sociétés</string>
+    <string name="candidat_money_holdings_none">Aucune participation déclarée.</string>
+    <string name="candidat_money_holding_shares">Parts : %1$s</string>
+    <string name="candidat_money_holding_percent">Part du capital : %1$s</string>
+    <string name="candidat_money_holding_value">Valeur déclarée : %1$s</string>
+    <string name="candidat_money_functions_title">Fonctions dirigeantes et activités de conseil</string>
+    <string name="candidat_money_dated">Mis à jour le %1$s</string>
+    <string name="candidat_money_planned">Publication prévue au plus tard le %1$s.</string>
+    <string name="candidat_money_never_shown">Ne sont jamais affichés : le nom du conjoint et de la famille, les adresses, les banques et les numéros de comptes, les noms des collaborateurs.</string>
+    <string name="candidat_money_current_allowance">Indemnité actuelle</string>
+    <string name="candidat_money_latest_income">Derniers revenus déclarés (%1$d)</string>
+    <plurals name="candidat_money_holdings_count">
+        <item quantity="one">%1$d participation déclarée</item>
+        <item quantity="other">%1$d participations déclarées</item>
+    </plurals>
+    <string name="candidat_money_no_holding">Aucune participation déclarée</string>
+    <string name="candidat_money_more_activities">et %1$d autres activités</string>
+    <string name="candidat_state_official">Barème officiel</string>
+    <string name="candidat_state_declared">Montant déclaré</string>
+    <string name="candidat_state_nothing">Néant déclaré</string>
+    <string name="candidat_state_unchecked">Déclaration non contrôlée par la HATVP</string>
+    <string name="candidat_state_planned">Publication prévue</string>
+    <string name="candidat_state_not_public">Non public : la loi interdit sa diffusion</string>
+
+    <!-- « Activité au Parlement », bodies, groups and sanctions -->
+    <string name="candidat_activity_title">Activité au Parlement</string>
+    <string name="candidat_activity_note">Nombres bruts tirés des données ouvertes de l’assemblée. Ils ne mesurent ni la qualité ni l’importance d’un travail, et personne n’est classé selon eux.</string>
+    <string name="candidat_activity_none">Aucune donnée d’activité au Parlement intégrée au %1$s.</string>
+    <string name="candidat_activity_period">%1$s, du %2$s au %3$s</string>
+    <string name="candidat_activity_bills">Propositions de loi déposées : %1$s</string>
+    <string name="candidat_activity_amendments">Amendements déposés : %1$s, dont adoptés : %2$s</string>
+    <string name="candidat_activity_amendments_plain">Amendements déposés : %1$s</string>
+    <string name="candidat_activity_written">Questions écrites : %1$s</string>
+    <string name="candidat_activity_oral">Questions orales : %1$s</string>
+    <string name="candidat_activity_interventions">Interventions en séance : %1$s</string>
+    <string name="candidat_activity_reports">Rapports : %1$s</string>
+    <string name="candidat_activity_definitions">Une proposition de loi ou un amendement compte pour chacun de ses signataires ; une intervention est une prise de parole en séance publique, quelle que soit sa durée.</string>
+    <string name="candidat_kind_body_joined">Entrée dans un organisme ou un groupe</string>
+    <string name="candidat_kind_body_left">Sortie d’un organisme ou d’un groupe</string>
+    <string name="candidat_kind_sanction">Sanction disciplinaire au Parlement</string>
+    <string name="candidat_sub_extra_parliamentary">Organismes extra-parlementaires</string>
+    <string name="candidat_sub_friendship">Groupes d’amitié et d’études</string>
+    <string name="candidat_body_extra">Organisme extra-parlementaire</string>
+    <string name="candidat_body_friendship">Groupe d’amitié</string>
+    <string name="candidat_body_study">Groupe d’études</string>
+    <string name="candidat_body_role">Rôle : %1$s</string>
+    <string name="candidat_sanction_ground">Motif officiel : %1$s</string>
 
     <!-- Popularity curve -->
     <string name="candidat_trend_intentions">Intentions de vote au premier tour</string>

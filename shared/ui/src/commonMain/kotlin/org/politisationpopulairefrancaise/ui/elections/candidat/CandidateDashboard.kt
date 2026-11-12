@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.elections.candidat.Candidacy
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidacyStatus
@@ -112,6 +113,7 @@ internal fun CandidateDashboard(
                         CandidateWidget.HISTORY -> HistoryWidget(profile, state, tagged)
                         CandidateWidget.PROGRAMME -> ProgrammeWidget(profile, state, tagged)
                         CandidateWidget.JUSTICE -> JusticeWidget(profile, state, tagged)
+                        CandidateWidget.MONEY -> MoneyWidget(profile, state, tagged)
                         CandidateWidget.TRANSPARENCY -> TransparencyWidget(profile, state, tagged)
                     }
                 }
@@ -399,6 +401,9 @@ internal fun entryTitle(event: TimelineEvent): String = when (event) {
     is TimelineEvent.MandateEnded -> mandateLine(event.mandate)
     is TimelineEvent.FunctionBegan -> functionLine(event.function)
     is TimelineEvent.FunctionEnded -> functionLine(event.function)
+    is TimelineEvent.BodyJoined -> event.body.name
+    is TimelineEvent.BodyLeft -> event.body.name
+    is TimelineEvent.SanctionPronounced -> event.sanction.sanction
     is TimelineEvent.AboutFact -> event.fact.title
     is TimelineEvent.RoundResult -> event.result.election.label + " · " + stringResource(
         if (event.result.round == 2) Res.string.candidat_round_result_second else Res.string.candidat_round_result_first,
@@ -448,6 +453,35 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
             )
         }
         Text(stringResource(Res.string.candidat_presumption_short), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Money and interests: the current allowance, the latest incomes declared, the number of participations declared
+
+@Composable
+private fun MoneyWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
+    val money = profile.money
+    DashboardWidget(CandidateWidget.MONEY, state, modifier, emptyReason = stringResource(Res.string.candidat_money_section_none, profile.today.toFrench()).takeIf { money.isEmpty }) {
+        money.currentAllowance?.let { line ->
+            WidgetLine(line.value ?: stringResource(line.state.label), label = stringResource(Res.string.candidat_money_current_allowance), supporting = stringResource(line.state.label))
+        }
+        val income = money.income
+        val year = income?.latestYear
+        if (income != null && year != null) {
+            val amounts = income.of(year)
+            val first = amounts.firstOrNull()
+            WidgetLine(
+                first?.let { "${it.first} : ${it.second}" } ?: stringResource(Res.string.candidat_state_nothing),
+                label = stringResource(Res.string.candidat_money_latest_income, year),
+                supporting = stringResource(Res.string.candidat_money_more_activities, amounts.size - 1).takeIf { amounts.size > 1 },
+            )
+        }
+        val holdings = money.holdings.size
+        WidgetLine(
+            if (holdings == 0) stringResource(Res.string.candidat_money_no_holding) else pluralStringResource(Res.plurals.candidat_money_holdings_count, holdings, holdings),
+            label = stringResource(Res.string.candidat_money_holdings),
+        )
     }
 }
 

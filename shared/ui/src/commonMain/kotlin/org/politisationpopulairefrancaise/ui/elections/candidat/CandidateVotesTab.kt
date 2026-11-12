@@ -28,6 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.decider.CandidateParty
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
 import org.politisationpopulairefrancaise.core.decider.PartyBallot
+import org.politisationpopulairefrancaise.core.elections.candidat.ActivityKind
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.MandateParticipation
 import org.politisationpopulairefrancaise.core.elections.candidat.OwnVote
@@ -102,6 +103,7 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
             val detail = MandateParticipation.of(participation, official)
             item(key = "votes-participation") { ParticipationCard(detail) }
         }
+        item(key = "votes-activity") { ActivityBlock(profile) }
         item(key = "votes-press") { PressBlock(profile) }
         filters()
         val listed = PublicVotes.filterOwn(own, state.voteFilter, rules, profile.today)
@@ -257,6 +259,49 @@ private fun ParticipationCard(detail: MandateParticipation) {
         Text(stringResource(Res.string.parl_participation_no_ranking), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         // No individual presence is in the data of the device yet (VO-35 counts it by group): said so, never guessed.
         Text(stringResource(Res.string.candidat_presence_none), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/**
+ * « Activité au Parlement » (contract, section 10.7): the bills and amendments tabled (and adopted), the written and
+ * oral questions, the interventions, the reports, by assembly and mandate, in raw numbers with their definition.
+ * Nobody is ranked by them.
+ */
+@Composable
+private fun ActivityBlock(profile: CandidateProfile) {
+    val palette = PpfTheme.palette
+    fun n(value: Int) = FrenchNumbers.format(value.toDouble())
+    InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("activite"))) {
+        Text(stringResource(Res.string.candidat_activity_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        Text(stringResource(Res.string.candidat_activity_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        if (profile.activity.isEmpty()) {
+            Quiet(stringResource(Res.string.candidat_activity_none, profile.today.toFrench()), Modifier.padding(top = 6.dp))
+            return@InfoCard
+        }
+        profile.activity.forEach { activity ->
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(Res.string.candidat_activity_period, activity.chamber, activity.from?.toFrench() ?: "?", activity.to?.toFrench() ?: "?"),
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.inkMuted,
+            )
+            activity.counts.forEach { count ->
+                val adopted = count.adopted
+                Text(
+                    when (count.kind) {
+                        ActivityKind.BILLS -> stringResource(Res.string.candidat_activity_bills, n(count.count))
+                        ActivityKind.AMENDMENTS -> if (adopted != null) stringResource(Res.string.candidat_activity_amendments, n(count.count), n(adopted)) else stringResource(Res.string.candidat_activity_amendments_plain, n(count.count))
+                        ActivityKind.WRITTEN_QUESTIONS -> stringResource(Res.string.candidat_activity_written, n(count.count))
+                        ActivityKind.ORAL_QUESTIONS -> stringResource(Res.string.candidat_activity_oral, n(count.count))
+                        ActivityKind.INTERVENTIONS -> stringResource(Res.string.candidat_activity_interventions, n(count.count))
+                        ActivityKind.REPORTS -> stringResource(Res.string.candidat_activity_reports, n(count.count))
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            activity.source?.let { SourceLine(it) }
+        }
+        Text(stringResource(Res.string.candidat_activity_definitions), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 6.dp))
     }
 }
 

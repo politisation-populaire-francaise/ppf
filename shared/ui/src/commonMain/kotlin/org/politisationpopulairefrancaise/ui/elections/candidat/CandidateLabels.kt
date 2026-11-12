@@ -165,6 +165,7 @@ internal val CandidateTab.label: StringResource get() = when (this) {
     CandidateTab.PUBLIC_VOTES -> Res.string.candidat_tab_public_votes
     CandidateTab.SPEECH -> Res.string.candidat_tab_speech
     CandidateTab.JUSTICE -> Res.string.candidat_tab_justice
+    CandidateTab.MONEY -> Res.string.candidat_tab_money
     CandidateTab.PARTY -> Res.string.candidat_tab_party
     CandidateTab.HISTORY -> Res.string.candidat_tab_history
 }
@@ -178,6 +179,7 @@ internal val CandidateWidget.title: StringResource get() = when (this) {
     CandidateWidget.HISTORY -> Res.string.candidat_widget_history
     CandidateWidget.PROGRAMME -> Res.string.candidat_widget_programme
     CandidateWidget.JUSTICE -> Res.string.candidat_widget_justice
+    CandidateWidget.MONEY -> Res.string.candidat_widget_money
     CandidateWidget.TRANSPARENCY -> Res.string.candidat_widget_transparency
 }
 
@@ -191,6 +193,7 @@ internal val CandidateWidget.icon: ImageVector get() = when (this) {
     CandidateWidget.HISTORY -> Lucide.Clock
     CandidateWidget.PROGRAMME -> Lucide.ListChecks
     CandidateWidget.JUSTICE -> Lucide.ScrollText
+    CandidateWidget.MONEY -> Lucide.Building2
     CandidateWidget.TRANSPARENCY -> Lucide.Eye
 }
 
@@ -238,6 +241,9 @@ internal fun subtypeLabel(subtype: TimelineSubtype): String = when (subtype) {
     TimelineSubtype.MANDATE_ENDED -> stringResource(Res.string.candidat_kind_mandate_ended)
     TimelineSubtype.FUNCTION_BEGAN -> stringResource(Res.string.candidat_kind_function_began)
     TimelineSubtype.FUNCTION_ENDED -> stringResource(Res.string.candidat_kind_function_ended)
+    TimelineSubtype.EXTRA_PARLIAMENTARY -> stringResource(Res.string.candidat_sub_extra_parliamentary)
+    TimelineSubtype.FRIENDSHIP_GROUP -> stringResource(Res.string.candidat_sub_friendship)
+    TimelineSubtype.DISCIPLINARY_SANCTION -> stringResource(Res.string.candidat_kind_sanction)
     TimelineSubtype.CANDIDACY -> stringResource(Res.string.candidat_kind_candidacy)
     TimelineSubtype.FIRST_ROUND -> stringResource(Res.string.candidat_sub_first_round)
     TimelineSubtype.SECOND_ROUND -> stringResource(Res.string.candidat_sub_second_round)
@@ -309,6 +315,9 @@ internal fun kindLabel(event: TimelineEvent): String = when (event) {
     is TimelineEvent.MandateEnded -> stringResource(Res.string.candidat_kind_mandate_ended)
     is TimelineEvent.FunctionBegan -> stringResource(Res.string.candidat_kind_function_began)
     is TimelineEvent.FunctionEnded -> stringResource(Res.string.candidat_kind_function_ended)
+    is TimelineEvent.BodyJoined -> stringResource(Res.string.candidat_kind_body_joined)
+    is TimelineEvent.BodyLeft -> stringResource(Res.string.candidat_kind_body_left)
+    is TimelineEvent.SanctionPronounced -> stringResource(Res.string.candidat_kind_sanction)
     is TimelineEvent.AboutFact -> stringResource(event.fact.kind.label)
     is TimelineEvent.RoundResult -> stringResource(Res.string.candidat_kind_election)
     is TimelineEvent.CandidacyDeclared -> stringResource(Res.string.candidat_kind_candidacy)

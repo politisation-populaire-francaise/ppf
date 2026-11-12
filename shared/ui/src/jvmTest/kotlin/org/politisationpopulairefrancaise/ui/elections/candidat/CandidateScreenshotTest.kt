@@ -41,7 +41,7 @@ import kotlin.test.assertTrue
 
 /**
  * The sheet of a candidate on a fictitious person of the bundled examples ([EXEMPLE] Alex Modèle). One real
- * check: the sheet opens, each of its seven tabs composes and the widgets lead to their tabs. The rest is a camera (see ScreenshotTest): PNG files
+ * check: the sheet opens, each of its eight tabs composes and the widgets lead to their tabs. The rest is a camera (see ScreenshotTest): PNG files
  * are written to PPF_SCREENSHOTS_DIR when the variable is set, nothing otherwise.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -126,6 +126,10 @@ class CandidateScreenshotTest {
         onNodeWithTag(CandidateTags.LIST).performScrollToNode(hasTestTag(CandidateTags.entry("justice-affaire-alex-relaxe")))
         settle()
         assertTrue(exists(CandidateTags.entry("justice-affaire-alex-relaxe")))
+
+        // « Argent et intérêts »: the six sections are there for everyone, each said empty when it is.
+        openTab(CandidateTab.MONEY)
+        assertTrue(exists(CandidateTags.section("remunerations")))
 
         // « Parti »: the party of today and the parties of the career, each a link.
         openTab(CandidateTab.PARTY)
@@ -221,6 +225,9 @@ class CandidateScreenshotTest {
 
     @Test
     fun justicePhoneLight() = tab(360, 760, CandidateTab.JUSTICE, "candidat-affaires-judiciaires-telephone-clair")
+
+    @Test
+    fun moneyPhoneLight() = tab(360, 760, CandidateTab.MONEY, "candidat-argent-interets-telephone-clair")
 
     @Test
     fun partyPhoneLight() = tab(360, 760, CandidateTab.PARTY, "candidat-parti-telephone-clair")

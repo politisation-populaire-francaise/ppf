@@ -33,6 +33,8 @@ import org.politisationpopulairefrancaise.core.elections.candidat.CandidateRound
 import org.politisationpopulairefrancaise.core.elections.candidat.ConstitutionAnswer
 import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
 import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
+import org.politisationpopulairefrancaise.core.elections.candidat.BodyKind
+import org.politisationpopulairefrancaise.core.elections.candidat.ParliamentaryBody
 import org.politisationpopulairefrancaise.core.elections.candidat.ProgrammeTheme
 import org.politisationpopulairefrancaise.core.elections.candidat.PublicFunction
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultFormat
@@ -250,6 +252,14 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
         is TimelineEvent.MandateEnded -> MandateText(event.mandate)
         is TimelineEvent.FunctionBegan -> FunctionText(event.function)
         is TimelineEvent.FunctionEnded -> FunctionText(event.function)
+        is TimelineEvent.BodyJoined -> BodyText(event.body)
+        is TimelineEvent.BodyLeft -> BodyText(event.body)
+        is TimelineEvent.SanctionPronounced -> {
+            Text(event.sanction.sanction, style = MaterialTheme.typography.titleSmall)
+            Text(event.sanction.chamber, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
+            event.sanction.ground?.let { Text(stringResource(Res.string.candidat_sanction_ground, it), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted) }
+            event.sanction.source?.let { SourceLine(it) }
+        }
         is TimelineEvent.AboutFact -> FactRow(event.fact, entry.key, state)
         is TimelineEvent.RoundResult -> RoundResultContent(entry.key, event.result, profile, state)
         is TimelineEvent.CandidacyDeclared -> {
@@ -271,6 +281,26 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
 private fun MembershipContent(membership: PartyMembership, onOpenParty: (org.politisationpopulairefrancaise.core.signing.ContentAddress) -> Unit) {
     PartyLink(membership.name, membership.party, onOpenParty, supporting = membershipPeriod(membership), movement = membership.kind == MembershipKind.MOVEMENT)
     membership.source?.let { SourceLine(it) }
+}
+
+/** A body besides the assembly or a group: its kind and name, the role held there, its source. */
+@Composable
+private fun BodyText(body: ParliamentaryBody) {
+    val palette = PpfTheme.palette
+    Text(
+        stringResource(
+            when (body.kind) {
+                BodyKind.EXTRA_PARLIAMENTARY -> Res.string.candidat_body_extra
+                BodyKind.FRIENDSHIP_GROUP -> Res.string.candidat_body_friendship
+                BodyKind.STUDY_GROUP -> Res.string.candidat_body_study
+            },
+        ),
+        style = MaterialTheme.typography.labelMedium,
+        color = palette.inkSubtle,
+    )
+    Text(body.name, style = MaterialTheme.typography.titleSmall)
+    body.role?.let { Text(stringResource(Res.string.candidat_body_role, it), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted) }
+    body.source?.let { SourceLine(it) }
 }
 
 /** A function that is not an elective mandate: its title, its organisation, its source. */

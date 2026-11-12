@@ -47,6 +47,8 @@ import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateJusticeSource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateMoneySource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateParliamentSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePressSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTrendSource
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
@@ -86,16 +88,17 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
 /**
  * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, sections 5 and 10):
- * seven tabs (dashboard of widgets, programme, public votes, speech, judicial cases, party, vertical timeline). It shows the sheet of the
+ * eight tabs (dashboard of widgets, programme, public votes, speech, judicial cases, money and interests, party, vertical timeline). It shows the sheet of the
  * person of « Voir » another way: [candidate] is the address of that sheet, and nothing is copied from it.
  *
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
  * to the team; [results], [polls], [statements] and [candidacies] replace what is read from the device (tests,
  * previews); [press], [justice] (domains and public accusations) and [trends] (daily line of the average,
- * barometers) are provisional sources, until the types of content of the ballots lot exist.
+ * barometers), [money] (money and interests) and [parliament] (activity, bodies, sanctions) are provisional
+ * sources, until the types of content of the ballots lot exist.
  * [initialTab] opens the sheet on a tab, by its stable identifier (`tableau-de-bord`, `programme`, `votes-publics`,
- * `discours`, `affaires-judiciaires`, `parti`, `historique`).
+ * `discours`, `affaires-judiciaires`, `argent-interets`, `parti`, `historique`).
  */
 @Composable
 fun CandidatePage(
@@ -115,6 +118,8 @@ fun CandidatePage(
     press: CandidatePressSource = CandidatePressSource.None,
     justice: CandidateJusticeSource = CandidateJusticeSource.Provisional,
     trends: CandidateTrendSource = CandidateTrendSource.None,
+    money: CandidateMoneySource = CandidateMoneySource.None,
+    parliament: CandidateParliamentSource = CandidateParliamentSource.None,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
     val session = requests ?: rememberVoirRequestSession(dependencies, messaging = null)
@@ -131,10 +136,10 @@ fun CandidatePage(
         // The official results of the ballots, only the rounds whose polling stations are closed.
         val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
         // The published polls of the device; their catalog hides them all on the eve and the day of a ballot.
-        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, justice, trends, today) {
+        val profile = remember(catalogs, candidate, source, polls, statements, candidacies, press, justice, trends, money, parliament, today) {
             CandidateProfile.build(
                 candidate, catalogs.voir, catalogs.decider, source, today, polls ?: catalogs.polls, now,
-                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press, justice, trends,
+                statements ?: catalogs.statements, candidacies ?: catalogs.candidacies, press, justice, trends, money, parliament,
             )
         }
         if (profile == null) {
@@ -356,6 +361,7 @@ internal fun CandidateSheet(
                         tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes)
                         tab == CandidateTab.SPEECH -> speechTab(profile, state, wide)
                         tab == CandidateTab.JUSTICE -> justiceTab(profile, state)
+                        tab == CandidateTab.MONEY -> moneyTab(profile)
                         tab == CandidateTab.PARTY -> partyTab(profile, voir, wide, onOpenParty)
                         else -> historyTab(profile, state, years, onOpenParty)
                     }

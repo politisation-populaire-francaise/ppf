@@ -399,12 +399,12 @@ class CandidateProfileTest {
     fun theDashboardIsTheSameForEveryone() {
         val widgets = CandidateWidget.dashboard
         assertEquals(
-            listOf("identite", "resultats", "popularite", "parti", "prises-de-position", "historique", "programme", "justice-et-probite", "transparence-et-engagements"),
+            listOf("identite", "resultats", "popularite", "parti", "prises-de-position", "historique", "programme", "justice-et-probite", "argent-et-interets", "transparence-et-engagements"),
             widgets.map { it.id },
         )
         assertTrue(widgets.size <= CandidateWidget.MAX)
         assertEquals(
-            listOf("tableau-de-bord", "programme", "votes-publics", "discours", "affaires-judiciaires", "parti", "historique"),
+            listOf("tableau-de-bord", "programme", "votes-publics", "discours", "affaires-judiciaires", "argent-interets", "parti", "historique"),
             CandidateTab.entries.map { it.id },
             "the order the owner fixed on 12 November 2026",
         )
@@ -413,6 +413,7 @@ class CandidateProfileTest {
         assertEquals(CandidateTab.JUSTICE, CandidateWidget.JUSTICE.tab)
         assertEquals(CandidateDetail.POPULARITY, CandidateWidget.POPULARITY.detail)
         assertEquals(CandidateTab.PARTY, CandidateWidget.PARTY.tab)
+        assertEquals(CandidateTab.MONEY, CandidateWidget.MONEY.tab)
         assertTrue(widgets.all { it == CandidateWidget.IDENTITY || (it.tab != null) != (it.detail != null) })
     }
 
@@ -662,6 +663,56 @@ class CandidateProfileTest {
         assertEquals(10, plain.total)
         assertEquals(7, plain.voted)
         assertEquals(3, plain.withoutVote)
+    }
+
+    @Test
+    fun moneyAndInterestsAreReadAsTheSourceGivesThemTheSameSectionsForEveryone() {
+        val source = Source(SourceKind.REPORT, "[EXEMPLE] Déclaration d’intérêts publiée par la HATVP", "https://example.org/exemple/hatvp", CivilDate(2026, 6, 1))
+        val money = CandidateMoney(
+            remuneration = listOf(
+                MoneyLine("Indemnité de sénateur", "[EXEMPLE] 5 676,12 euros nets par mois", MoneyState.OFFICIAL_SCALE, CivilDate(2026, 1, 1), source),
+                MoneyLine("Frais de mandat", "[EXEMPLE] 7 238,04 euros par mois", MoneyState.OFFICIAL_SCALE, null, source, note = "Ce n’est pas un salaire."),
+            ),
+            income = IncomeTable(
+                years = listOf(2022, 2023, 2024),
+                rows = listOf(IncomeRow("[EXEMPLE] Mandat de maire", mapOf(2022 to "20 000 €", 2023 to "20 400 €")), IncomeRow("[EXEMPLE] Conseil", mapOf(2024 to "3 000 €"))),
+                date = CivilDate(2026, 6, 1),
+                source = source,
+            ),
+            functions = emptyList(),
+            holdings = listOf(Holding("[EXEMPLE] Société d’exemple", "10", null, "1 000 €", CivilDate(2026, 6, 1), source)),
+            assets = listOf(MoneyLine("Déclaration de patrimoine", "Consultable à la préfecture de [EXEMPLE] Exempleville ; la loi interdit sa diffusion", MoneyState.NOT_PUBLIC, null, null)),
+            integrity = emptyList(),
+            campaigns = emptyList(),
+        )
+        val parliament = object : CandidateParliamentSource {
+            override fun activityOf(candidate: ContentAddress) = listOf(ParliamentActivity("Sénat", CivilDate(2023, 10, 1), null, listOf(ActivityCount(ActivityKind.AMENDMENTS, 40, adopted = 6)), null, null))
+            override fun bodiesOf(candidate: ContentAddress) = listOf(
+                ParliamentaryBody(BodyKind.FRIENDSHIP_GROUP, "[EXEMPLE] Groupe d’amitié", "membre", PartialDate(2023, 11), null, null),
+                ParliamentaryBody(BodyKind.EXTRA_PARLIAMENTARY, "[EXEMPLE] Conseil d’exemple", null, PartialDate(2018), PartialDate(2020), null),
+            )
+            override fun sanctionsOf(candidate: ContentAddress) = listOf(DisciplinarySanction(CivilDate(2025, 3, 3), "Sénat", "[EXEMPLE] Rappel à l’ordre", null, null))
+        }
+        val p = assertNotNull(
+            CandidateProfile.build(
+                address("alex"), voir, decider(), CandidateResultsSource.None, today,
+                money = object : CandidateMoneySource { override fun moneyOf(candidate: ContentAddress) = money },
+                parliament = parliament,
+            ),
+        )
+        assertEquals("[EXEMPLE] 5 676,12 euros nets par mois", p.money.currentAllowance?.value)
+        assertEquals(2024, p.money.income?.latestYear)
+        assertEquals(listOf("[EXEMPLE] Conseil" to "3 000 €"), p.money.income?.of(2024), "only what was declared for that year")
+        assertEquals(1, p.money.holdings.size)
+        assertEquals(MoneyState.NOT_PUBLIC, p.money.assets.single().state)
+        assertEquals(listOf("remunerations", "revenus-declares", "fonctions-et-participations", "patrimoine", "integrite", "campagnes"), MoneySection.entries.map { it.id })
+        assertTrue(profile("alex").money.isEmpty, "without a source, every section says it is empty")
+        // The activity at Parliament, the bodies (the current one first) and the sanctions.
+        assertEquals(6, p.activity.single().counts.single().adopted)
+        assertEquals(listOf("[EXEMPLE] Groupe d’amitié", "[EXEMPLE] Conseil d’exemple"), p.bodies.map { it.name })
+        assertEquals(listOf("organisme-0-debut"), p.timeline.filtered(TimelineSelection(category = TimelineCategory.MANDATE, subtype = TimelineSubtype.FRIENDSHIP_GROUP), today).map { it.key })
+        assertEquals(listOf("organisme-1-fin", "organisme-1-debut"), p.timeline.filtered(TimelineSelection(category = TimelineCategory.MANDATE, subtype = TimelineSubtype.EXTRA_PARLIAMENTARY), today).map { it.key })
+        assertEquals(listOf("sanction-0"), p.timeline.filtered(TimelineSelection(category = TimelineCategory.JUSTICE, subtype = TimelineSubtype.DISCIPLINARY_SANCTION), today).map { it.key })
     }
 
     @Test

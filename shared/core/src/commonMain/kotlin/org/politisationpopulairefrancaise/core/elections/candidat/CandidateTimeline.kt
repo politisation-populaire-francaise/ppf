@@ -61,6 +61,8 @@ enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
     MANDATE_ENDED("fin-de-mandat", TimelineCategory.MANDATE),
     FUNCTION_BEGAN("debut-de-fonction", TimelineCategory.MANDATE),
     FUNCTION_ENDED("fin-de-fonction", TimelineCategory.MANDATE),
+    EXTRA_PARLIAMENTARY("organismes-extra-parlementaires", TimelineCategory.MANDATE),
+    FRIENDSHIP_GROUP("groupes-d-amitie-et-d-etudes", TimelineCategory.MANDATE),
 
     CANDIDACY("candidature", TimelineCategory.ELECTION),
     FIRST_ROUND("resultat-premier-tour", TimelineCategory.ELECTION),
@@ -92,6 +94,7 @@ enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
     ACQUITTAL("relaxe", TimelineCategory.JUSTICE),
     DISMISSAL("non-lieu", TimelineCategory.JUSTICE),
     NO_FURTHER_ACTION("classement-sans-suite", TimelineCategory.JUSTICE),
+    DISCIPLINARY_SANCTION("sanctions-disciplinaires-au-parlement", TimelineCategory.JUSTICE),
 
     PARTY_JOINED("adhesion", TimelineCategory.PARTY),
     PARTY_LEFT("depart", TimelineCategory.PARTY),
@@ -227,6 +230,15 @@ sealed interface TimelineEvent {
     /** Such a function ended. */
     data class FunctionEnded(val function: PublicFunction) : TimelineEvent
 
+    /** The person joined a body besides the assembly, or a group of friendship or of study. */
+    data class BodyJoined(val body: ParliamentaryBody) : TimelineEvent
+
+    /** The person left it. */
+    data class BodyLeft(val body: ParliamentaryBody) : TimelineEvent
+
+    /** An assembly pronounced a disciplinary sanction against the person. */
+    data class SanctionPronounced(val sanction: DisciplinarySanction) : TimelineEvent
+
     /** The person took another position on a subject: placed at the day of the later statement. */
     data class PositionChanged(val change: PositionChangePair) : TimelineEvent
 }
@@ -309,6 +321,8 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
             constitution: ConstitutionAnswer? = null,
             changes: List<PositionChangePair> = emptyList(),
             functions: List<PublicFunction> = emptyList(),
+            bodies: List<ParliamentaryBody> = emptyList(),
+            sanctions: List<DisciplinarySanction> = emptyList(),
         ): CandidateTimeline {
             val plain = mandates.map { it.mandate }
             val entries = buildList {
@@ -322,6 +336,14 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                 functions.forEachIndexed { index, function ->
                     function.from?.let { add(TimelineEntry("fonction-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.FunctionBegan(function), TimelineSubtype.FUNCTION_BEGAN, precision = it.precision)) }
                     function.to?.let { add(TimelineEntry("fonction-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.FunctionEnded(function), TimelineSubtype.FUNCTION_ENDED, precision = it.precision)) }
+                }
+                bodies.forEachIndexed { index, body ->
+                    val subtype = if (body.kind == BodyKind.EXTRA_PARLIAMENTARY) TimelineSubtype.EXTRA_PARLIAMENTARY else TimelineSubtype.FRIENDSHIP_GROUP
+                    body.from?.let { add(TimelineEntry("organisme-$index-debut", it.start, TimelineCategory.MANDATE, TimelineEvent.BodyJoined(body), subtype, precision = it.precision)) }
+                    body.to?.let { add(TimelineEntry("organisme-$index-fin", it.end, TimelineCategory.MANDATE, TimelineEvent.BodyLeft(body), subtype, precision = it.precision)) }
+                }
+                sanctions.forEachIndexed { index, sanction ->
+                    add(TimelineEntry("sanction-$index", sanction.date, TimelineCategory.JUSTICE, TimelineEvent.SanctionPronounced(sanction), TimelineSubtype.DISCIPLINARY_SANCTION))
                 }
                 facts.distinctBy { it.address }.forEach { fact ->
                     add(
@@ -395,6 +417,9 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                 is TimelineEvent.MandateEnded -> event.mandate.title
                 is TimelineEvent.FunctionBegan -> event.function.title
                 is TimelineEvent.FunctionEnded -> event.function.title
+                is TimelineEvent.BodyJoined -> event.body.name
+                is TimelineEvent.BodyLeft -> event.body.name
+                is TimelineEvent.SanctionPronounced -> event.sanction.sanction
                 is TimelineEvent.AboutFact -> event.fact.title.removePrefix(VoirCatalog.EXAMPLE_MARKER).trim()
                 is TimelineEvent.RoundResult -> event.result.election.label
                 is TimelineEvent.CandidacyDeclared -> event.candidacy.election.label
