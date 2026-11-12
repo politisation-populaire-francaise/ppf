@@ -46,17 +46,29 @@
     <!-- Block 3: « Candidats ». -->
     <string name="elections_scrutin_candidates">Candidats</string>
     <plurals name="elections_scrutin_candidates_count">
-        <item quantity="one">%1$d candidat</item>
-        <item quantity="other">%1$d candidats, par ordre alphabétique</item>
+        <item quantity="one">%1$d candidat déclaré</item>
+        <item quantity="other">%1$d candidats déclarés, par ordre alphabétique</item>
+    </plurals>
+    <plurals name="elections_scrutin_candidates_official">
+        <item quantity="one">%1$d candidat sur la liste officielle</item>
+        <item quantity="other">%1$d candidats sur la liste officielle, par ordre alphabétique</item>
     </plurals>
     <string name="elections_scrutin_candidates_example">Candidats fictifs, pour montrer la page. Les vrais candidats s’afficheront ici, tous présentés de la même façon.</string>
     <string name="elections_scrutin_search">Chercher un candidat</string>
     <string name="elections_scrutin_search_none">Aucun candidat ne correspond à « %1$s ».</string>
-    <string name="elections_scrutin_candidate_open">Ouvrir la fiche de %1$s</string>
+    <string name="elections_scrutin_candidacy_declared">Candidature déclarée le %1$s</string>
+    <string name="elections_scrutin_candidacy_official">Candidature officielle depuis le %1$s</string>
+    <string name="elections_scrutin_candidacy_withdrawn">Candidature retirée le %1$s</string>
+    <string name="elections_scrutin_portraits_note">Photos à venir : en attendant une photo libre de droits pour chacun, la même silhouette pour tous.</string>
+    <string name="elections_scrutin_declarations_show">Voir les sources des déclarations</string>
+    <string name="elections_scrutin_declarations_hide">Masquer les sources des déclarations</string>
+    <string name="elections_scrutin_declaration_source">%1$s, le %2$s : %3$s</string>
+    <string name="elections_scrutin_withdrawn_title">Candidatures retirées</string>
+    <string name="elections_scrutin_withdrawn_line">%1$s, candidature retirée le %2$s</string>
     <string name="elections_scrutin_candidate_no_party">Parti non indiqué</string>
     <string name="elections_scrutin_compare">Comparer les candidats</string>
     <string name="elections_scrutin_unknown">Les candidats ne sont pas encore connus</string>
-    <string name="elections_scrutin_unknown_detail">Ils s’afficheront ici dès qu’ils seront connus, tous présentés de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_detail">Tous les candidats déclarés publiquement s’afficheront ici, puis la liste officielle, tous présentés de la même façon, par ordre alphabétique.</string>
     <string name="elections_scrutin_notify">Me prévenir</string>
     <string name="elections_scrutin_notify_done">Rappels activés sur cet appareil. Vous pouvez les régler dans « Dates clés ».</string>
 

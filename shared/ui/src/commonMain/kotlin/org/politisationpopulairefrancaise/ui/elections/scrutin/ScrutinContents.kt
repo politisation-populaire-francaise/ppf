@@ -10,7 +10,9 @@ import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
+import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.ScrutinCatalog
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
@@ -20,8 +22,9 @@ import org.politisationpopulairefrancaise.ui.resources.Res
 
 /**
  * Everything the page of a ballot reads, assembled on the device: the pages of the ballots, the results of the past
- * elections, and the contents of « Décider » (electoral calendar, comparator sheets) and « Voir » (the sheets of the
- * candidates) it reuses without copying them. Nothing is asked to the server for one ballot or one candidate: the
+ * elections, the candidacies, the published polls (handed out only through [PollCatalog.visible]), and the contents
+ * of « Décider » (electoral calendar, comparator sheets) and « Voir » (the sheets of the candidates and of their
+ * parties) it reuses without copying them. Nothing is asked to the server for one ballot or one candidate: the
  * whole set is on the device, so the server never learns which one a person looks at.
  */
 internal class ScrutinContents(
@@ -29,6 +32,8 @@ internal class ScrutinContents(
     val results: ElectionResultsCatalog,
     val decider: DeciderCatalog,
     val voir: VoirCatalog,
+    val candidacies: CandidacyCatalog = CandidacyCatalog.EMPTY,
+    val polls: PollCatalog = PollCatalog.EMPTY,
 ) {
     companion object {
         val EMPTY = ScrutinContents(ScrutinCatalog.EMPTY, ElectionResultsCatalog.EMPTY, DeciderCatalog.EMPTY, VoirCatalog.from(emptyList()))
@@ -65,7 +70,7 @@ internal object ScrutinContentsLoader {
             types.flatMap { type -> local.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = LIMIT) }.filter { trust.isTrusted(it.pubkey) }
         }.orEmpty()
 
-        val own = bundled(BUNDLE) + stored(ScrutinCatalog.TYPES + ElectionResultsCatalog.TYPES)
+        val own = bundled(BUNDLE) + stored(ScrutinCatalog.TYPES + ElectionResultsCatalog.TYPES + CandidacyCatalog.TYPES + PollCatalog.TYPES)
         val voirStored = stored(VoirCatalog.TYPES)
         val voirEvents = voirStored.ifEmpty { bundled(VOIR_BUNDLE) }
         val deciderStored = stored(DeciderCatalog.TYPES)
@@ -77,6 +82,8 @@ internal object ScrutinContentsLoader {
             results = ElectionResultsCatalog.from(ownArticles),
             decider = DeciderCatalog.from(deciderEvents.mapNotNull(Article::from)),
             voir = VoirCatalog.from(voirEvents.mapNotNull(Article::from)),
+            candidacies = CandidacyCatalog.from(ownArticles),
+            polls = PollCatalog.from(ownArticles),
         )
     }
 }
