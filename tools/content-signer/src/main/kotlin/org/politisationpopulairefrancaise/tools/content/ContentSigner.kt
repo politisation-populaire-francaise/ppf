@@ -74,6 +74,7 @@ fun main(args: Array<String>) {
     bundles.forEach { bundle -> write(output.resolve(bundle.file), bundle.events.map { signer.signChecked(it) }) }
     signAgenda(content, output, keys) // content/agenda -> agenda.json (AgendaContent.kt)
     signDecider(content, output, keys, bundles.single { it.file == VOIR_BUNDLE }.events) // content/decider -> decider.json (DeciderContent.kt)
+    signElections(content, output, keys, bundles.single { it.file == VOIR_BUNDLE }.events) // content/decider/elections (scrutin, resultats-election) -> elections.json (ElectionsContent.kt)
     signSolidarity(content, output, keys) // content/solidarite -> solidarite.json (SolidarityContent.kt)
     signFollowUps(content, output, keys) // content/suites -> suites.json (FollowUpContent.kt, AG-62)
 
