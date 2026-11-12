@@ -1,8 +1,8 @@
 # Rubrique « Élections » : conception et contrat de découpage
 
-Statut : **prototype en cours, avec des candidats fictifs marqués [EXEMPLE]**. Rien ici ne vaut publication de personnes réelles. Les points encore ouverts sont dans `docs/projet/brainstorming-cahier-fonctionnel.md` (entrée du 12 novembre 2026) et `docs/projet/brainstorming-ergonomie.md` (E-07).
+Statut : **prototype en cours**. Les décisions de la propriétaire du 12 novembre 2026 après la maquette sont en **section 10 : elles priment sur tout ce qui précède**. Le code et ses tests gardent des jeux fictifs [EXEMPLE] ; les vraies informations se constituent dans une base tenue hors du dépôt public (section 10.3).
 
-Session directrice : la session « Élections » (branche d'intégration `feature/elections`). Quatre sous-sessions, une par lot (section 7). Bloc de décisions : D-250 à D-259.
+Session directrice : la session « Élections » (branche d'intégration `feature/elections`). Quatre sous-sessions de code, une par lot (section 7), et une session « base de données » (section 10.3). Bloc de décisions : D-250 à D-259.
 
 ## 0. La demande de la propriétaire (12 novembre 2026, ses mots)
 
@@ -32,14 +32,14 @@ Session directrice : la session « Élections » (branche d'intégration `featur
 - personnes réelles (CLAUDE.md, section 7) : dans le dépôt public et les tests, les personnes restent fictives et marquées [EXEMPLE] ; la vraie information publique officielle se charge en préproduction ; la relecture par un avocat est due avant l'ouverture publique, sans bloquer le développement ; le comparateur reste [EXEMPLE] avant la liste officielle des candidats ;
 - les textes sur les scrutins eux-mêmes (règles, dates, démarches) sont de vrais contenus sourcés, « Rédigé par l'IA ».
 
-**En attente de sa décision (ne rien coder qui en dépende)** :
+**Points ouverts le matin du 12 novembre, tranchés depuis (voir la section 10)** :
 1. Cote de popularité : la conception du comparateur validée le 7 novembre dit « Pas de sondage » ; sa demande du 12 novembre veut une cote « basée sur des infos sourcées ». La loi n° 77-808 permet de reprendre un sondage publié avec ses mentions, et l'interdit la veille et le jour du vote. Reste à choisir la forme : le widget et le critère « Popularité » ont leur emplacement, vide, tant qu'elle n'a pas choisi.
 2. Qui est « candidat » avant la liste officielle (attendue fin mars 2027) : la règle du 7 novembre (D-117) dit « les candidats déclarés qui le demandent » ; sa demande dit « tous les candidats qui se présentent ».
 3. Jeux (« à l'aveugle », quiz de connaissance) et partage d'une comparaison en image : après le premier jet.
 
 ## 2. Menu et espace
 
-- Nouvel espace `Space.ELECTIONS` (identifiant stable `elections`), ajouté à `Space.more`. Nouvelle rubrique du menu `MenuRubric.ELECTIONS`, placée entre « Se politiser » et « Agir », icône `Lucide.Vote`, `home = Space.ELECTIONS`.
+- Nouvel espace `Space.ELECTIONS` (identifiant stable `elections`), ajouté à `Space.more`. Nouvelle rubrique du menu `MenuRubric.ELECTIONS`, placée **en tête du menu, avant « S'informer »** (décision du 12 novembre, section 10), icône `Lucide.Vote`, `home = Space.ELECTIONS`.
 - Lignes, dans cet ordre :
   1. **Comparateur** : première ligne, c'est l'accueil de la rubrique. Elle tient la place des lignes « Accueil de … » des autres rubriques et porte exactement la même mise en évidence qu'elles (si un style d'accueil permanent est ajouté, il vaut pour toutes ces lignes à la fois). Toucher le titre « Élections » ouvre aussi le comparateur.
   2. **Élections présidentielles** : texte en `palette.accent` et en gras, en permanence. Jamais de fond rouge ni de pastille (le rouge plein reste au bouton AIDE).
@@ -96,7 +96,7 @@ Chaque scrutin porte un type (`ElectionKind`) qui fixe l'ordre du menu. Les text
 
 ## 5. Fiche de candidat
 
-Quatre onglets : **Tableau de bord**, Programme, Votes et paroles, Historique. Les sources se déplient sous chaque élément (pas d'onglet à part).
+Cinq onglets (décision du 12 novembre, section 10.2) : **Tableau de bord**, Programme, Votes publics, Parti, Historique. Les sources se déplient sous chaque élément (pas d'onglet à part).
 
 Tableau de bord : les mêmes widgets, dans le même ordre et à la même taille pour tous ; un widget vide reste affiché avec sa raison en mots. Pas de personnalisation de l'ordre. Neuf cartes au plus, chacune en pleine largeur sur téléphone (aucun demi-widget).
 
@@ -173,3 +173,36 @@ Questions pour l'avocat : application de l'article 80 à PPF pour les enquêtes 
 - Avec relecture humaine : candidats déclarés, sondages, index des discours, photos.
 - Entièrement éditorial : programmes par thème, promesses, changements de position, paroles et votes, enquêtes et condamnations, frise de carrière. Estimation pour douze candidats : 250 à 400 heures de relecture, puis 5 à 10 heures par semaine jusqu'au vote.
 - Aujourd'hui dans `main`, toute la matière sur les personnes est fictive [EXEMPLE] ; aucun import réel n'a encore tourné.
+
+## 10. Décisions de la propriétaire du 12 novembre 2026, après la maquette (elles priment)
+
+Ses mots : « C'est parfait vraiment, je vais juste faire des remarques pour paufiner ça et on va devoir approfondir les fonctionnalités mais oui dans l'idée c'est très bon ! »
+
+### 10.1 Ce qu'elle a tranché
+
+- Menu : « Sa place dans le menu : ça doit être la toute première rubrique ». « Élections » passe en tête, avant « S'informer ». « ordre des scrutins : je valide ». Les deux doublons quittent « Se politiser » (« oui en effet »).
+- Candidats : « oui tous les candidats déclarés publiquement jusqu'à la liste officielle ». Chaque candidature porte la source et la date de sa déclaration ; à la publication de la liste officielle, la rubrique s'y aligne. Cette décision remplace, pour la rubrique, la règle du 7 novembre « les candidats déclarés qui le demandent » (D-117, Q1).
+- Cote de popularité : « oui on respectera la loi ». Les sondages publiés sont listés un par un, chacun avec ses mentions légales (institut, commanditaire, dates, effectif, marges d'erreur, lien vers la notice de la Commission des sondages), masqués la veille et le jour du vote. Elle demande aussi une moyenne globale sous cette liste : vérification juridique en cours, rien n'est codé sur la moyenne avant sa décision.
+- Jeux : « non pas de jeux, c'est un site quand même sérieux, je veux surtout de l'ux, ergonomie, interactivité, présentation claire et facile d'accès des infos ». Aucun jeu, aucun quiz. L'interactivité est celle de la lecture : dépliage, filtres, passage fluide d'un résumé à son détail.
+- Vraies informations : « je ne veux pas d'exemples fictifs, commence dès maintenant à mettre des vraies infos stp, à constituer la base de données » ; « il faut que tu missionnes une session pour constituer cette base de données ».
+- Compilation : « pas besoin de compiler pour le moment on fera ça à la fin du brainstorming pour tout tester ». Aucune sous-session ne compile ni n'attend le lanceur ; la session directrice donnera le signal.
+- Enquêtes et condamnations : elles figurent dans la base et dans l'outil, selon la méthode M17 (étape exacte et datée de la procédure, présomption d'innocence tant que rien n'est définitif, relaxes, non-lieux et classements compris, sources primaires ou presse identifiée). La relecture par un avocat reste due avant l'ouverture au public.
+
+### 10.2 Ses remarques sur les écrans
+
+- Cartes : « le fond de couleur des card contenant les info doit être un petit peu plus foncé pour mieux les voir car là ça fait trop "blanc sur blanc" ». Les cartes d'information de la rubrique se détachent nettement de la page, en clair comme en sombre, avec des jetons de `PpfPalette` (aucune couleur en dur). Le lot 4 fixe la carte commune (fond teinté et filet), tous les lots l'emploient.
+- Photos : « pour chaque candidat ajoute une photo publique et libre de droit de lui à la place du rond de couleur avec ses initiales ». Une photo sous licence libre par candidat, hébergée par PPF, avec auteur, licence et source affichables. La même règle vaut pour tous : faute de photo libre, une silhouette neutre identique et la mention « pas de photo libre de droits », jamais des initiales colorées pour certains seulement.
+- Partis : « Les partis politiques doivent être des liens cliquables qui redirige vers la fiche du parti en question », partout où un parti est nommé.
+- Onglet « Votes publics », entre Programme et Historique : « la liste de tous les votes public de ce candidat, contenant lui même deux onglets : votes en tant qu'élu, votes du parti (parti = celui auquel il appartient à l'instant T) ». Sous-onglets « Votes en tant qu'élu » et « Votes du parti ». Lecture retenue : par défaut le parti actuel ; des pastilles donnent ses partis précédents, chacun borné à la période où il en était membre.
+- Onglet « Parti », avant Historique : « les infos condensés les plus importantes de son parti actuel et dans une card float à droite, indiquer la liste des partis qu'il a rejoins au fil de sa carrière, du plus récent au plus ancien, ce sont des liens cliquables aussi vers la fiche de leur parti ». Sur téléphone, cette carte passe sous les informations du parti. Il faut un modèle des appartenances successives (parti, du, au, source).
+- Onglets de la fiche, dans l'ordre : Tableau de bord, Programme, Votes publics, Parti, Historique. Les paroles, promesses, changements de position et la justice s'ouvrent depuis leurs widgets du tableau de bord (page de détail) et se retrouvent dans la frise de l'onglet Historique par ses filtres.
+- Filtres : « il faut compléter les filtres et être le plus exhaustif possible ». Le lot 3 écrit l'arbre complet des critères du comparateur dans `docs/integration/elections-criteres.md` (toutes les familles, tous les thèmes et sous-thèmes, toutes les périodes, tous les types de faits), et le lot 4 fait de même pour les filtres de la frise.
+
+### 10.3 La base de données réelle
+
+- Tenue par la session « base de données » dans `C:\Users\clair\.ppf\donnees\elections\`, **hors du dépôt public** : le dépôt est sur GitHub, y déposer des fiches sur des personnes réelles, affaires judiciaires comprises, reviendrait à les publier avant la relecture de l'avocat (CLAUDE.md, section 7 : jeux fictifs pour les personnes dans le dépôt, vraie information publique en préproduction, avocat avant l'ouverture publique).
+- Mêmes formats que `content/` (Markdown avec en-tête), pour être signée et chargée dans l'application des essais et en préproduction sans réécriture.
+- Point de départ : les vrais contenus déjà rédigés sur la branche locale `feature/voir-presence` (partis, dirigeants, faits), à revérifier et à étendre.
+- Ordre de travail, critère par critère pour tous les candidats à la fois, afin que le traitement reste identique à chaque étape : candidatures déclarées et identité, partis successifs, mandats, photo, résultats électoraux ; identifiants parlementaires pour relier les votes ; sondages publiés ; programme par thème ; paroles et actes ; justice.
+- Les tests du code gardent leurs jeux fictifs [EXEMPLE] : un test ne doit pas dépendre d'une personne réelle.
+
