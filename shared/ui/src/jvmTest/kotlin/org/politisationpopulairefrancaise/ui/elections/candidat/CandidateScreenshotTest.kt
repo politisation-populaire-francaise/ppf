@@ -95,7 +95,10 @@ class CandidateScreenshotTest {
     }
 
     private fun ComposeUiTest.openTab(tab: CandidateTab) {
-        onNodeWithTag(CandidateTags.tab(tab.ordinal)).performScrollTo().performClick()
+        val node = onNodeWithTag(CandidateTags.tab(tab.ordinal))
+        // On a wide screen the tabs wrap onto lines and nothing scrolls: bring the tab on screen only on a phone.
+        runCatching { node.performScrollTo() }
+        node.performClick()
         settle()
     }
 
