@@ -26,7 +26,13 @@ enum class Space(val id: String) {
     MON_ESPACE("mon-espace"),
 
     /** The wall of calls of "Agir" (strike, demonstrate, support, block…), on its own (D-215). */
-    APPELS("appels");
+    APPELS("appels"),
+
+    /**
+     * The elections (owner's request of 12 November 2026): its home is the comparator of candidates,
+     * then one page per ballot a French citizen votes in.
+     */
+    ELECTIONS("elections");
 
     companion object {
         /** The screen shown after the tutorial, and where the system's back leads. */
@@ -39,11 +45,13 @@ enum class Space(val id: String) {
         val pillars: List<Space> = listOf(VOIR, COMPRENDRE, AGIR, DECIDER)
 
         /**
-         * The rest of the navigation, after the daily entries: the pillars that are not already among
-         * them, then the demands wall. Shown in the menu of phones, under the daily entries of the
-         * rail and of the side bar. The messages are in the top bar, "Mon espace" behind the avatar.
+         * The rest of the navigation, after the daily entries: the elections first (decision of the
+         * owner, 12 November 2026: « ça doit être la toute première rubrique »), the pillars that are
+         * not already among the daily entries, then the demands wall. Shown in the menu of phones,
+         * under the daily entries of the rail and of the side bar. The messages are in the top bar,
+         * "Mon espace" behind the avatar.
          */
-        val more: List<Space> = pillars.filterNot { it in quickAccess } + REVENDICATIONS
+        val more: List<Space> = listOf(ELECTIONS) + pillars.filterNot { it in quickAccess } + REVENDICATIONS
 
         /** Every space with its own page on the web site, in display order. */
         val primary: List<Space> = quickAccess + more.filterNot { it in quickAccess } + MESSAGES

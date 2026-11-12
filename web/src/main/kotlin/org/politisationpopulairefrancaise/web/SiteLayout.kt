@@ -47,6 +47,7 @@ val spaceLabels: Map<Space, String> = mapOf(
     Space.DECIDER to "Décider",
     Space.MON_ESPACE to "Mon espace",
     Space.APPELS to "Appels",
+    Space.ELECTIONS to "Élections",
 )
 
 /** The preview of a shared link: the description, the image (absolute, on the main domain) and its alternative text. */
@@ -68,8 +69,11 @@ internal fun HTMLTag.icon(name: String, classes: String = "icon") {
  * pillar opening its sub-sections in an accordion (`details`). The menu folds into a rail of icons
  * to leave room to the content; on a phone it opens over the page. All of it without script (a
  * check box and CSS), with the self-hosted stylesheet and icons only. The content goes in <main>.
+ *
+ * [currentPath] names the sub-rubric of the menu to mark as the current page when it is not the home
+ * of [currentSpace] (the page of a ballot of « Élections », for example).
  */
-fun HTML.siteLayout(pageTitle: String, currentSpace: Space? = null, content: MAIN.() -> Unit) {
+fun HTML.siteLayout(pageTitle: String, currentSpace: Space? = null, currentPath: String? = null, content: MAIN.() -> Unit) {
     lang = "fr"
     head {
         meta(charset = "utf-8")
@@ -153,7 +157,8 @@ fun HTML.siteLayout(pageTitle: String, currentSpace: Space? = null, content: MAI
                     }
                 }
                 div(classes = "nav-divider") { attributes["role"] = "separator" }
-                ul(classes = "nav-list") { SiteNavigation.rubrics.forEach { li { navRubric(it, currentSpace) } } }
+                val currentPage = currentPath ?: currentSpace?.let { "/${it.id}" }
+                ul(classes = "nav-list") { SiteNavigation.rubrics.forEach { li { navRubric(it, currentSpace, currentPage) } } }
                 p(classes = "nav-disclaimer") { +NAV_DISCLAIMER }
             }
             // On a phone, a tap beside the open menu closes it.
@@ -180,7 +185,7 @@ private fun FlowContent.topIcon(space: Space, currentSpace: Space?) {
     }
 }
 
-private fun LI.navRubric(rubric: NavRubric, currentSpace: Space?) {
+private fun LI.navRubric(rubric: NavRubric, currentSpace: Space?, currentPage: String?) {
     val current = currentSpace != null && currentSpace in rubric.spaces
     // In the rail of icons, the rubric is a plain link to its home.
     a(href = rubric.href, classes = "nav-link nav-rail-link") {
@@ -196,16 +201,16 @@ private fun LI.navRubric(rubric: NavRubric, currentSpace: Space?) {
             span(classes = "nav-label") { +rubric.label }
             icon("chevron-down", classes = "icon chevron")
         }
-        ul(classes = "nav-sub") {
+        ul(classes = if (rubric.startsWithHome) "nav-sub nav-sub-home" else "nav-sub") {
             rubric.children.forEach { child ->
                 li {
                     val href = child.href
                     if (href == null) {
                         span(classes = "nav-soon") { +child.label; span(classes = "soon-badge") { +"Bientôt" } }
                     } else {
-                        a(href = href) {
-                            // The page of the current space itself.
-                            if (currentSpace != null && href == "/${currentSpace.id}") attributes["aria-current"] = "page"
+                        a(href = href, classes = if (child.emphasis == NavEmphasis.ACCENT) "nav-accent" else null) {
+                            // The page on screen: the home of the current space, or the page named by the layout.
+                            if (href == currentPage) attributes["aria-current"] = "page"
                             +child.label
                         }
                     }

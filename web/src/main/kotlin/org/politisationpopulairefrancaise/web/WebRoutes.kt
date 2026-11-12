@@ -18,6 +18,7 @@ import kotlinx.html.ul
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.web.decider.DeciderSource
 import org.politisationpopulairefrancaise.web.decider.deciderPages
+import org.politisationpopulairefrancaise.web.elections.electionsPages
 import org.politisationpopulairefrancaise.web.comprendre.ComprendreSource
 import org.politisationpopulairefrancaise.web.comprendre.comprendrePages
 import org.politisationpopulairefrancaise.web.voir.VoirSource
@@ -72,8 +73,10 @@ fun Route.webRoutes(
     // The lists of parties and public persons of "Voir", and the search over the whole site.
     voir?.let { voirListPages(it) }
     searchPage(voir, comprendre, decider, agirSearch)
+    // « Élections »: the list of the ballots and one page per ballot (12 November 2026).
+    electionsPages()
 
-    Space.entries.filter { it != Space.EN_DIRECT && it !in appSpaces }.filter { (voir == null || it != Space.VOIR) && (comprendre == null || it != Space.COMPRENDRE) && (decider == null || (it != Space.DECIDER && it != Space.REVENDICATIONS)) }.forEach { space ->
+    Space.entries.filter { it != Space.EN_DIRECT && it != Space.ELECTIONS && it !in appSpaces }.filter { (voir == null || it != Space.VOIR) && (comprendre == null || it != Space.COMPRENDRE) && (decider == null || (it != Space.DECIDER && it != Space.REVENDICATIONS)) }.forEach { space ->
         get("/${space.id}") {
             call.respondHtml {
                 siteLayout(pageTitle = spaceLabels.getValue(space), currentSpace = space) {

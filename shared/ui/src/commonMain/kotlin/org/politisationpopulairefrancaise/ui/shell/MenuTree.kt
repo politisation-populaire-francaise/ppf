@@ -7,6 +7,8 @@ import org.politisationpopulairefrancaise.core.voir.VoirAxis
 import org.politisationpopulairefrancaise.ui.agir.AgirRoute
 import org.politisationpopulairefrancaise.ui.content.ComprendreSection
 import org.politisationpopulairefrancaise.ui.decider.DeciderHighlight
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.messages.MessagesView
 import org.politisationpopulairefrancaise.ui.resources.Res
@@ -15,7 +17,8 @@ import org.politisationpopulairefrancaise.ui.voir.VoirDestination
 
 /**
  * Where an entry of the menu leads: a space, or a precise page inside one (decision of the owner,
- * 11 November 2026, D-240: seven rubrics, each with its sub-rubrics shown as an accordion).
+ * 11 November 2026, D-240: seven rubrics, each with its sub-rubrics shown as an accordion; an
+ * eighth, « Élections », since her request of 12 November 2026).
  */
 sealed interface MenuTarget {
     data class OpenSpace(val space: Space) : MenuTarget
@@ -25,6 +28,9 @@ sealed interface MenuTarget {
     data class Comprendre(val section: ComprendreSection) : MenuTarget
     data class Decider(val highlight: DeciderHighlight?) : MenuTarget
     data object DeciderDocuments : MenuTarget
+
+    /** A page of « Élections »: the comparator (its home), a ballot or a candidate. */
+    data class Elections(val destination: ElectionsDestination) : MenuTarget
     data class Revendications(val viewId: String) : MenuTarget
     data object ProposeRevendication : MenuTarget
     data class Messages(val view: MessagesView) : MenuTarget
@@ -35,8 +41,22 @@ sealed interface MenuTarget {
     data object Soon : MenuTarget
 }
 
-/** A sub-rubric: its label, where it leads, and the space it belongs to (to mark it current). */
-data class MenuEntry(val id: String, val label: StringResource, val target: MenuTarget) {
+/** How a sub-rubric stands out in the menu, whatever the screen shown (the blue bar alone says « you are here »). */
+enum class MenuEmphasis {
+    NONE,
+
+    /** The home of its rubric (« Accueil de … », and the comparator of « Élections »): dark and bold. */
+    HOME,
+
+    /**
+     * The owner's request of 12 November 2026 for « Élections présidentielles »: the red of the
+     * application and bold, as a text only (never a red background nor a pill: those stay to AIDE).
+     */
+    ACCENT,
+}
+
+/** A sub-rubric: its label, where it leads, how it stands out, and the space it belongs to (to mark it current). */
+data class MenuEntry(val id: String, val label: StringResource, val target: MenuTarget, val emphasis: MenuEmphasis = MenuEmphasis.NONE) {
     val space: Space?
         get() = when (target) {
             is MenuTarget.OpenSpace -> target.space
@@ -44,6 +64,7 @@ data class MenuEntry(val id: String, val label: StringResource, val target: Menu
             is MenuTarget.VoirAxisHome, is MenuTarget.Voir -> Space.VOIR
             is MenuTarget.Comprendre -> Space.COMPRENDRE
             is MenuTarget.Decider, MenuTarget.DeciderDocuments -> Space.DECIDER
+            is MenuTarget.Elections -> Space.ELECTIONS
             is MenuTarget.Revendications, MenuTarget.ProposeRevendication -> Space.REVENDICATIONS
             is MenuTarget.Messages -> Space.MESSAGES
             MenuTarget.HelpSheet, MenuTarget.HarassmentKit, MenuTarget.Soon -> null
@@ -51,10 +72,13 @@ data class MenuEntry(val id: String, val label: StringResource, val target: Menu
 }
 
 /**
- * The seven rubrics of the menu, a logical journey from getting informed to acting (D-240). They
- * replace the four pillars in the menu; the spaces and their stable identifiers do not change.
+ * The rubrics of the menu: « Élections » first (decision of the owner, 12 November 2026: « ça doit
+ * être la toute première rubrique »), then a logical journey from getting informed to acting
+ * (D-240). They replace the four pillars in the menu; the spaces and their stable identifiers do
+ * not change.
  */
 enum class MenuRubric(val id: String, val title: StringResource, val icon: ImageVector, val home: Space?) {
+    ELECTIONS("elections", Res.string.menu_elections, Lucide.Vote, Space.ELECTIONS),
     INFORMER("s-informer", Res.string.menu_informer, Lucide.Newspaper, Space.VOIR),
     COMPRENDRE("comprendre", Res.string.menu_comprendre, Lucide.BookOpen, Space.COMPRENDRE),
     TEMOIGNER("temoigner", Res.string.menu_temoigner, Lucide.Camera, null),
@@ -64,13 +88,39 @@ enum class MenuRubric(val id: String, val title: StringResource, val icon: Image
     AGIR("agir", Res.string.menu_agir, Lucide.HandFist, Space.AGIR);
 
     val entries: List<MenuEntry> get() = menuEntries.getValue(this)
+
+    /**
+     * What unfolding the rubric opens at once, if anything: the home of « Élections » is its first
+     * line, the comparator, so touching the title « Élections » opens it too.
+     */
+    val opensWhenUnfolded: MenuEntry? get() = if (this == ELECTIONS) this.entries.first() else null
 }
 
 private fun e(id: String, label: StringResource, target: MenuTarget) = MenuEntry(id, label, target)
 
+/** The home of a rubric, first of its lines. */
+private fun home(id: String, label: StringResource, target: MenuTarget) = MenuEntry(id, label, target, MenuEmphasis.HOME)
+
+/** The page of a ballot of « Élections », under its stable identifier. */
+private fun scrutin(id: String, label: StringResource, emphasis: MenuEmphasis = MenuEmphasis.NONE) =
+    MenuEntry(id, label, MenuTarget.Elections(ElectionsDestination.Scrutin(id)), emphasis)
+
 private val menuEntries: Map<MenuRubric, List<MenuEntry>> = mapOf(
+    // The comparator first, as the home of the rubric; then the ballots a French citizen votes in, in the
+    // owner's order. The elections of the Senate (indirect suffrage) have no line.
+    MenuRubric.ELECTIONS to listOf(
+        home(ElectionsScrutins.COMPARATOR, Res.string.menu_elections_comparateur, MenuTarget.Elections(ElectionsDestination.Comparator)),
+        scrutin(ElectionsScrutins.PRESIDENTIELLE, Res.string.menu_elections_presidentielle, MenuEmphasis.ACCENT),
+        scrutin(ElectionsScrutins.LEGISLATIVES, Res.string.menu_elections_legislatives),
+        scrutin(ElectionsScrutins.EUROPEENNES, Res.string.menu_elections_europeennes),
+        scrutin(ElectionsScrutins.REGIONALES, Res.string.menu_elections_regionales),
+        scrutin(ElectionsScrutins.DEPARTEMENTALES, Res.string.menu_elections_departementales),
+        scrutin(ElectionsScrutins.MUNICIPALES, Res.string.menu_elections_municipales),
+        scrutin(ElectionsScrutins.OUTRE_MER_ETRANGER, Res.string.menu_elections_outre_mer_etranger),
+        scrutin(ElectionsScrutins.REFERENDUMS, Res.string.menu_elections_referendums),
+    ),
     MenuRubric.INFORMER to listOf(
-        e("informer-accueil", Res.string.menu_home_informer, MenuTarget.OpenSpace(Space.VOIR)),
+        home("informer-accueil", Res.string.menu_home_informer, MenuTarget.OpenSpace(Space.VOIR)),
         e("actu", Res.string.menu_actu, MenuTarget.OpenSpace(Space.FIL)),
         e("mouvement", Res.string.menu_mouvement, MenuTarget.VoirAxisHome(VoirAxis.MOUVEMENT)),
         e("pouvoir", Res.string.menu_pouvoir, MenuTarget.VoirAxisHome(VoirAxis.POUVOIR)),
@@ -82,7 +132,7 @@ private val menuEntries: Map<MenuRubric, List<MenuEntry>> = mapOf(
         e("transparence", Res.string.menu_transparence, MenuTarget.Voir(VoirDestination.Transparency)),
     ),
     MenuRubric.COMPRENDRE to listOf(
-        e("comprendre-accueil", Res.string.menu_home_comprendre, MenuTarget.OpenSpace(Space.COMPRENDRE)),
+        home("comprendre-accueil", Res.string.menu_home_comprendre, MenuTarget.OpenSpace(Space.COMPRENDRE)),
         e("cap", Res.string.menu_cap, MenuTarget.Comprendre(ComprendreSection.CAP)),
         e("cinq-minutes", Res.string.menu_cinq_minutes, MenuTarget.Comprendre(ComprendreSection.COURSES)),
         e("qui-decide", Res.string.menu_qui_decide, MenuTarget.Comprendre(ComprendreSection.WHO)),
@@ -117,15 +167,15 @@ private val menuEntries: Map<MenuRubric, List<MenuEntry>> = mapOf(
         e("proches", Res.string.menu_proches, MenuTarget.Agir(AgirRoute.PROCHES)),
         e("solidarite", Res.string.menu_solidarite, MenuTarget.Agir(AgirRoute.SOLIDARITY)),
     ),
+    // « Prochaines élections » and « Comparer les candidats » left for the rubric « Élections » (12 November 2026):
+    // both led to the top of the home of "Décider", whose sections stay in place.
     MenuRubric.POLITISER to listOf(
         e("s-engager", Res.string.menu_s_engager, MenuTarget.Agir(AgirRoute.ENGAGER)),
-        e("elections", Res.string.menu_elections, MenuTarget.Decider(null)),
-        e("comparer", Res.string.menu_comparer, MenuTarget.Decider(null)),
         e("interpeller", Res.string.menu_interpeller, MenuTarget.Decider(null)),
         e("documents", Res.string.menu_documents, MenuTarget.DeciderDocuments),
     ),
     MenuRubric.AGIR to listOf(
-        e("agir-accueil", Res.string.menu_home_agir, MenuTarget.OpenSpace(Space.AGIR)),
+        home("agir-accueil", Res.string.menu_home_agir, MenuTarget.OpenSpace(Space.AGIR)),
         e("appels", Res.string.menu_appels, MenuTarget.OpenSpace(Space.APPELS)),
         e("carte", Res.string.menu_carte, MenuTarget.OpenSpace(Space.CARTE)),
         e("kits", Res.string.menu_kits, MenuTarget.Agir(AgirRoute.KITS)),

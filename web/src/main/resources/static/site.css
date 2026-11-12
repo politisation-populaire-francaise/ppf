@@ -358,6 +358,24 @@ summary.nav-link:focus-visible {
   border-left-color: var(--brand);
 }
 
+/* The home of a rubric, its first line, stands out on every page; the brand colour and its border still say « you are here ». */
+.nav-sub-home > li:first-child > a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.nav-sub-home > li:first-child > a[aria-current="page"] {
+  color: var(--brand);
+}
+
+/* « Élections présidentielles »: the red of the application and bold, as a text only, on every page. */
+.nav-sub a.nav-accent,
+.nav-sub a.nav-accent:hover,
+.nav-sub a.nav-accent[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .nav-soon {
   display: flex;
   align-items: center;
