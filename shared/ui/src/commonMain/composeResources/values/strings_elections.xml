@@ -4,12 +4,4 @@
 <resources>
     <string name="space_elections">Élections</string>
     <string name="desc_elections">Comparer les candidats et suivre chaque scrutin.</string>
-
-    <string name="elections_slot_soon">Bientôt</string>
-    <string name="elections_slot_comparator_text">Le comparateur arrive ici : vous choisirez au moins deux candidats, puis ce que vous voulez comparer.</string>
-    <string name="elections_slot_scrutin_title">Scrutin</string>
-    <string name="elections_slot_scrutin_text">La page de ce scrutin arrive ici : l’essentiel, les dates clés et tous les candidats.</string>
-    <string name="elections_slot_candidate_title">Fiche de candidat</string>
-    <string name="elections_slot_candidate_text">La fiche de candidat arrive ici : tableau de bord, programme, votes et paroles, historique.</string>
-    <string name="elections_slot_back">Retour</string>
 </resources>

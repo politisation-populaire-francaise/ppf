@@ -20,6 +20,9 @@ import org.politisationpopulairefrancaise.ui.decider.DeciderTags
 import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
 import org.politisationpopulairefrancaise.ui.elections.ElectionsTags
+import org.politisationpopulairefrancaise.ui.elections.comparateur.ElectionsComparatorTags
+import org.politisationpopulairefrancaise.ui.elections.scrutin.ScrutinPageTags
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.ui.theme.DarkPalette
 import org.politisationpopulairefrancaise.ui.theme.LightPalette
 import kotlin.test.Test
@@ -117,7 +120,7 @@ class MenuTreeTest {
         waitForIdle()
         // The title « Élections » unfolds its lines and shows its home, the comparator.
         onNodeWithTag(ElectionsTags.SCREEN).assertExists()
-        onNodeWithTag(ElectionsTags.SLOT + "comparateur").assertExists()
+        onNodeWithTag(ElectionsComparatorTags.PAGE).assertExists()
         val labels = listOf(
             ShellTags.navItem(Space.ELECTIONS) to "Comparateur",
             ShellTags.subItem("presidentielle") to "Élections présidentielles",
@@ -133,10 +136,10 @@ class MenuTreeTest {
 
         onNodeWithTag(ShellTags.subItem("presidentielle")).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(ElectionsTags.SLOT + "scrutin-presidentielle").assertExists()
+        onNodeWithTag(ScrutinPageTags.page(ElectionKind.PRESIDENTIELLE)).assertExists()
         onNodeWithTag(ShellTags.navItem(Space.ELECTIONS)).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(ElectionsTags.SLOT + "comparateur").assertExists()
+        onNodeWithTag(ElectionsComparatorTags.PAGE).assertExists()
 
         // « Se politiser » lost its two duplicates; "Décider" is still one touch away, nothing built is removed.
         onNodeWithTag(rubricTag(MenuRubric.POLITISER)).performScrollTo().performClick()
