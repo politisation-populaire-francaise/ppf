@@ -88,10 +88,10 @@ class SiteLayoutTest {
     @Test
     fun theNavigationFollowsTheMenuOfTheApplication() {
         // D-240: « En direct », then the rubrics of the application, in its order and with its labels;
-        // « Élections » between « Se politiser » and « Agir » since 12 November 2026.
+        // « Élections » is the very first rubric (decision of the owner, 12 November 2026).
         val html = render()
         val menu = html.substring(html.indexOf("<nav class=\"sidenav\""), html.indexOf("</nav>"))
-        val labels = listOf("En direct", "S’informer", "Comprendre", "Témoigner", "Revendiquer", "S’unir et s’organiser", "Se politiser", "Élections", "Agir")
+        val labels = listOf("En direct", "Élections", "S’informer", "Comprendre", "Témoigner", "Revendiquer", "S’unir et s’organiser", "Se politiser", "Agir")
         val positions = labels.map { menu.indexOf("<span class=\"nav-label\">$it</span>") }
         assertTrue(positions.all { it >= 0 }, "every label is in the navigation: $positions")
         assertTrue(positions == positions.sorted(), "in this order: $labels")

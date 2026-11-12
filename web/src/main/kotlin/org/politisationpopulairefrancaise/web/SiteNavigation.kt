@@ -39,9 +39,10 @@ data class NavRubric(
 
 /**
  * The menu of the site, the same as the one of the application (owner's session « Ergonomie »,
- * D-240): « En direct », then the rubrics from getting informed to acting (« Élections » among them
- * since 12 November 2026), with the same labels and in the same order (`ui/shell/MenuTree.kt`, `strings_menu.xml`). A sub-rubric that only
- * exists in the application leads to the page of its space, which says so.
+ * D-240): « En direct », then « Élections » (the very first rubric, decision of the owner of
+ * 12 November 2026) and the rubrics from getting informed to acting, with the same labels and in
+ * the same order (`ui/shell/MenuTree.kt`, `strings_menu.xml`). A sub-rubric that only exists in the
+ * application leads to the page of its space, which says so.
  */
 object SiteNavigation {
     const val HELP_PATH: String = "/aide"
@@ -68,6 +69,13 @@ object SiteNavigation {
     private fun home(label: String, href: String) = NavLink(label, href, NavEmphasis.HOME)
 
     val rubrics: List<NavRubric> = listOf(
+        // The comparator first, as the home of the rubric, then one page per ballot (`ElectionsLinks`).
+        NavRubric(
+            "elections", "Élections", "vote", ElectionsLinks.HOME, setOf(Space.ELECTIONS),
+            listOf(home("Comparateur", ElectionsLinks.HOME)) + ElectionsLinks.scrutins.map { scrutin ->
+                NavLink(scrutin.label, ElectionsLinks.scrutin(scrutin), if (scrutin.id == ElectionsLinks.PRESIDENTIELLE) NavEmphasis.ACCENT else null)
+            },
+        ),
         NavRubric(
             "s-informer", "S’informer", "newspaper", VoirLinks.HOME, setOf(Space.VOIR, Space.FIL),
             listOf(
@@ -138,13 +146,6 @@ object SiteNavigation {
                 NavLink("Interpeller mes élus", "/decider#courriers"),
                 NavLink("Demander un document administratif", "/decider"),
             ),
-        ),
-        // The comparator first, as the home of the rubric, then one page per ballot (`ElectionsLinks`).
-        NavRubric(
-            "elections", "Élections", "vote", ElectionsLinks.HOME, setOf(Space.ELECTIONS),
-            listOf(home("Comparateur", ElectionsLinks.HOME)) + ElectionsLinks.scrutins.map { scrutin ->
-                NavLink(scrutin.label, ElectionsLinks.scrutin(scrutin), if (scrutin.id == ElectionsLinks.PRESIDENTIELLE) NavEmphasis.ACCENT else null)
-            },
         ),
         NavRubric(
             "agir", "Agir", "hand-fist", "/agir", setOf(Space.AGIR, Space.APPELS, Space.CARTE),

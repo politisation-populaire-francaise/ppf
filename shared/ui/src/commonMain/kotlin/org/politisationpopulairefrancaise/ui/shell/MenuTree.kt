@@ -72,18 +72,19 @@ data class MenuEntry(val id: String, val label: StringResource, val target: Menu
 }
 
 /**
- * The rubrics of the menu, a logical journey from getting informed to acting (D-240), with
- * « Élections » between « Se politiser » and « Agir » (12 November 2026). They replace the four
- * pillars in the menu; the spaces and their stable identifiers do not change.
+ * The rubrics of the menu: « Élections » first (decision of the owner, 12 November 2026: « ça doit
+ * être la toute première rubrique »), then a logical journey from getting informed to acting
+ * (D-240). They replace the four pillars in the menu; the spaces and their stable identifiers do
+ * not change.
  */
 enum class MenuRubric(val id: String, val title: StringResource, val icon: ImageVector, val home: Space?) {
+    ELECTIONS("elections", Res.string.menu_elections, Lucide.Vote, Space.ELECTIONS),
     INFORMER("s-informer", Res.string.menu_informer, Lucide.Newspaper, Space.VOIR),
     COMPRENDRE("comprendre", Res.string.menu_comprendre, Lucide.BookOpen, Space.COMPRENDRE),
     TEMOIGNER("temoigner", Res.string.menu_temoigner, Lucide.Camera, null),
     REVENDIQUER("revendiquer", Res.string.menu_revendiquer, Lucide.Megaphone, Space.REVENDICATIONS),
     UNIR("s-unir", Res.string.menu_unir, Lucide.Users, null),
     POLITISER("se-politiser", Res.string.menu_politiser, Lucide.Landmark, Space.DECIDER),
-    ELECTIONS("elections", Res.string.menu_elections, Lucide.Vote, Space.ELECTIONS),
     AGIR("agir", Res.string.menu_agir, Lucide.HandFist, Space.AGIR);
 
     val entries: List<MenuEntry> get() = menuEntries.getValue(this)
@@ -92,7 +93,7 @@ enum class MenuRubric(val id: String, val title: StringResource, val icon: Image
      * What unfolding the rubric opens at once, if anything: the home of « Élections » is its first
      * line, the comparator, so touching the title « Élections » opens it too.
      */
-    val opensWhenUnfolded: MenuEntry? get() = if (this == ELECTIONS) entries.first() else null
+    val opensWhenUnfolded: MenuEntry? get() = if (this == ELECTIONS) this.entries.first() else null
 }
 
 private fun e(id: String, label: StringResource, target: MenuTarget) = MenuEntry(id, label, target)
@@ -105,6 +106,19 @@ private fun scrutin(id: String, label: StringResource, emphasis: MenuEmphasis = 
     MenuEntry(id, label, MenuTarget.Elections(ElectionsDestination.Scrutin(id)), emphasis)
 
 private val menuEntries: Map<MenuRubric, List<MenuEntry>> = mapOf(
+    // The comparator first, as the home of the rubric; then the ballots a French citizen votes in, in the
+    // owner's order. The elections of the Senate (indirect suffrage) have no line.
+    MenuRubric.ELECTIONS to listOf(
+        home(ElectionsScrutins.COMPARATOR, Res.string.menu_elections_comparateur, MenuTarget.Elections(ElectionsDestination.Comparator)),
+        scrutin(ElectionsScrutins.PRESIDENTIELLE, Res.string.menu_elections_presidentielle, MenuEmphasis.ACCENT),
+        scrutin(ElectionsScrutins.LEGISLATIVES, Res.string.menu_elections_legislatives),
+        scrutin(ElectionsScrutins.EUROPEENNES, Res.string.menu_elections_europeennes),
+        scrutin(ElectionsScrutins.REGIONALES, Res.string.menu_elections_regionales),
+        scrutin(ElectionsScrutins.DEPARTEMENTALES, Res.string.menu_elections_departementales),
+        scrutin(ElectionsScrutins.MUNICIPALES, Res.string.menu_elections_municipales),
+        scrutin(ElectionsScrutins.OUTRE_MER_ETRANGER, Res.string.menu_elections_outre_mer_etranger),
+        scrutin(ElectionsScrutins.REFERENDUMS, Res.string.menu_elections_referendums),
+    ),
     MenuRubric.INFORMER to listOf(
         home("informer-accueil", Res.string.menu_home_informer, MenuTarget.OpenSpace(Space.VOIR)),
         e("actu", Res.string.menu_actu, MenuTarget.OpenSpace(Space.FIL)),
@@ -159,19 +173,6 @@ private val menuEntries: Map<MenuRubric, List<MenuEntry>> = mapOf(
         e("s-engager", Res.string.menu_s_engager, MenuTarget.Agir(AgirRoute.ENGAGER)),
         e("interpeller", Res.string.menu_interpeller, MenuTarget.Decider(null)),
         e("documents", Res.string.menu_documents, MenuTarget.DeciderDocuments),
-    ),
-    // The comparator first, as the home of the rubric; then the ballots a French citizen votes in, in the
-    // owner's order. The elections of the Senate (indirect suffrage) have no line.
-    MenuRubric.ELECTIONS to listOf(
-        home(ElectionsScrutins.COMPARATOR, Res.string.menu_elections_comparateur, MenuTarget.Elections(ElectionsDestination.Comparator)),
-        scrutin(ElectionsScrutins.PRESIDENTIELLE, Res.string.menu_elections_presidentielle, MenuEmphasis.ACCENT),
-        scrutin(ElectionsScrutins.LEGISLATIVES, Res.string.menu_elections_legislatives),
-        scrutin(ElectionsScrutins.EUROPEENNES, Res.string.menu_elections_europeennes),
-        scrutin(ElectionsScrutins.REGIONALES, Res.string.menu_elections_regionales),
-        scrutin(ElectionsScrutins.DEPARTEMENTALES, Res.string.menu_elections_departementales),
-        scrutin(ElectionsScrutins.MUNICIPALES, Res.string.menu_elections_municipales),
-        scrutin(ElectionsScrutins.OUTRE_MER_ETRANGER, Res.string.menu_elections_outre_mer_etranger),
-        scrutin(ElectionsScrutins.REFERENDUMS, Res.string.menu_elections_referendums),
     ),
     MenuRubric.AGIR to listOf(
         home("agir-accueil", Res.string.menu_home_agir, MenuTarget.OpenSpace(Space.AGIR)),

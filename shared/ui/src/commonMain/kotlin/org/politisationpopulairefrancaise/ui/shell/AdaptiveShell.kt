@@ -237,7 +237,7 @@ object ShellTags {
  * - compact width (phone): a top bar (menu, name, the red AIDE button, messages, notifications,
  *   avatar of the account that opens "Mon espace"), a fixed bottom bar with the daily entries in
  *   the owner's order (D-215: En direct, Actu, Carte, Agir, Appels), the rest in a menu opened over
- *   the screen (Voir, Comprendre, Décider, Élections, Revendications);
+ *   the screen (Élections, Voir, Comprendre, Décider, Revendications);
  * - medium width and low window (phone in landscape): the same top bar with its menu, and a narrow
  *   rail with the five daily entries only, so that each one is visible without scrolling;
  * - medium width (tablet): the top bar without the menu button and a rail on the left with every

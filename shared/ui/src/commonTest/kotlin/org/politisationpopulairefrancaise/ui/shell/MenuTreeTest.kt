@@ -29,8 +29,8 @@ import kotlin.test.assertTrue
 
 /**
  * The tree of the menu around the rubric « Élections » (owner's request of 12 November 2026,
- * `docs/integration/elections.md`, section 2): its place, its nine lines in her order, what stands
- * out, and the two lines that left « Se politiser ».
+ * `docs/integration/elections.md`, sections 2 and 10): the very first rubric, its nine lines in her
+ * order, what stands out, and the two lines that left « Se politiser ».
  */
 @OptIn(ExperimentalTestApi::class)
 class MenuTreeTest {
@@ -38,11 +38,15 @@ class MenuTreeTest {
     private val lines = MenuRubric.ELECTIONS.entries
 
     @Test
-    fun electionsSitsBetweenSePolitiserAndAgirAndOpensItsSpace() {
+    fun electionsIsTheVeryFirstRubricAndOpensItsSpace() {
+        // « Sa place dans le menu : ça doit être la toute première rubrique » (owner, 12 November 2026).
         val rubrics = MenuRubric.entries
-        assertEquals(rubrics.indexOf(MenuRubric.POLITISER) + 1, rubrics.indexOf(MenuRubric.ELECTIONS))
-        assertEquals(rubrics.indexOf(MenuRubric.ELECTIONS) + 1, rubrics.indexOf(MenuRubric.AGIR))
-        assertEquals(MenuRubric.AGIR, rubrics.last(), "Agir stays the last rubric")
+        assertEquals(
+            listOf(MenuRubric.ELECTIONS, MenuRubric.INFORMER, MenuRubric.COMPRENDRE, MenuRubric.TEMOIGNER, MenuRubric.REVENDIQUER, MenuRubric.UNIR, MenuRubric.POLITISER, MenuRubric.AGIR),
+            rubrics.toList(),
+        )
+        // The same place on the rail of tablets, under the daily entries.
+        assertEquals(Space.ELECTIONS, Space.more.first())
         assertEquals(Space.ELECTIONS, MenuRubric.ELECTIONS.home)
         assertEquals(MenuRubric.ELECTIONS, rubricFor(Space.ELECTIONS))
         assertEquals("elections", MenuRubric.ELECTIONS.id)
@@ -72,7 +76,7 @@ class MenuTreeTest {
         assertEquals(listOf("presidentielle"), accent.map { it.id })
         // The comparator stands out exactly as the « Accueil de … » lines do, and nothing else does.
         val homes = MenuRubric.entries.flatMap { it.entries }.filter { it.emphasis == MenuEmphasis.HOME }
-        assertEquals(listOf("informer-accueil", "comprendre-accueil", "comparateur", "agir-accueil"), homes.map { it.id })
+        assertEquals(listOf("comparateur", "informer-accueil", "comprendre-accueil", "agir-accueil"), homes.map { it.id })
         for (rubric in MenuRubric.entries) {
             assertTrue(rubric.entries.drop(1).none { it.emphasis == MenuEmphasis.HOME }, "${rubric.id}: a home is the first line")
         }

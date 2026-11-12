@@ -61,7 +61,7 @@ fun ElectionsScreen(
     state: ElectionsState,
     windowClass: WindowClass,
     modifier: Modifier = Modifier,
-    /** Opens the sheet of a party in "Voir", where each party has one sheet. */
+    /** Opens the sheet of a party in "Voir", where each party has one: every party named on a page is a link to it. */
     onOpenParty: (ContentAddress) -> Unit = {},
 ) {
     SystemBack(enabled = state.stack.isNotEmpty()) { state.back() }
@@ -69,8 +69,8 @@ fun ElectionsScreen(
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(ElectionsTags.SCREEN)) {
         val page = Modifier.fillMaxSize()
         when (val destination = state.current) {
-            ElectionsDestination.Comparator -> ComparatorSlot(dependencies, state, compact, page)
-            is ElectionsDestination.Scrutin -> key(destination) { ScrutinSlot(destination.id, dependencies, state, compact, page) }
+            ElectionsDestination.Comparator -> ComparatorSlot(dependencies, state, onOpenParty, compact, page)
+            is ElectionsDestination.Scrutin -> key(destination) { ScrutinSlot(destination.id, dependencies, state, onOpenParty, compact, page) }
             is ElectionsDestination.Candidate -> key(destination) { CandidateSlot(destination.address, dependencies, state, onOpenParty, compact, page) }
         }
     }
@@ -78,14 +78,15 @@ fun ElectionsScreen(
 
 // ---------------------------------------------------------------------------------------------
 // The three slots. Each is replaced at assembly by the single call written in its comment
-// (signatures of `docs/integration/elections.md`, section 7); `compact` then goes away with the card.
+// (signatures of `docs/integration/elections.md`, section 7, with `onOpenParty` on the three pages since the
+// owner's decisions of section 10.2); `compact` then goes away with the card.
 
 /**
  * Lot 3, the comparator:
- * `ElectionsComparatorPage(dependencies, preselected = state.preselected, onOpenCandidate = { state.open(ElectionsDestination.Candidate(it)) }, modifier = modifier)`
+ * `ElectionsComparatorPage(dependencies, preselected = state.preselected, onOpenCandidate = { state.open(ElectionsDestination.Candidate(it)) }, onOpenParty = onOpenParty, modifier = modifier)`
  */
 @Composable
-private fun ComparatorSlot(dependencies: AppDependencies, state: ElectionsState, compact: Boolean, modifier: Modifier) {
+private fun ComparatorSlot(dependencies: AppDependencies, state: ElectionsState, onOpenParty: (ContentAddress) -> Unit, compact: Boolean, modifier: Modifier) {
     SoonPage(
         title = stringResource(Res.string.menu_elections_comparateur),
         text = stringResource(Res.string.elections_slot_comparator_text),
@@ -96,10 +97,10 @@ private fun ComparatorSlot(dependencies: AppDependencies, state: ElectionsState,
 
 /**
  * Lot 2, the page of a ballot ([id] is the `id` of its `ElectionKind`):
- * `ScrutinPage(kind, dependencies, onOpenCandidate = { state.open(ElectionsDestination.Candidate(it)) }, onCompare = { state.home() }, modifier = modifier)`
+ * `ScrutinPage(kind, dependencies, onOpenCandidate = { state.open(ElectionsDestination.Candidate(it)) }, onCompare = { state.home() }, onOpenParty = onOpenParty, modifier = modifier)`
  */
 @Composable
-private fun ScrutinSlot(id: String, dependencies: AppDependencies, state: ElectionsState, compact: Boolean, modifier: Modifier) {
+private fun ScrutinSlot(id: String, dependencies: AppDependencies, state: ElectionsState, onOpenParty: (ContentAddress) -> Unit, compact: Boolean, modifier: Modifier) {
     // The label of the line of the menu, until the page brings its own title.
     val label = MenuRubric.ELECTIONS.entries.firstOrNull { it.id == id }?.label
     SoonPage(
