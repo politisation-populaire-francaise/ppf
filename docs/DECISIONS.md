@@ -1798,3 +1798,25 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 
 - Décisions de la propriétaire, 12 novembre 2026 (mots exacts dans `docs/integration/elections.md`, section 10.2) : onglets Tableau de bord, Programme, « Votes publics » (sous-onglets « votes en tant qu'élu » et « votes du parti »), « Parti » (parti actuel et liste des partis rejoints, du plus récent au plus ancien), Historique ; une photo publique et libre de droits par candidat ; chaque parti nommé est un lien vers sa fiche ; cartes d'information un peu plus foncées ; filtres « le plus exhaustif possible ».
 
+## D-256 (2026-11-12) Moyenne des sondages publiés, avec ses précautions
+
+- Contexte : la propriétaire demande pourquoi une moyenne globale ne peut pas suivre la liste des sondages. Vérification du jour (loi n° 77-808, articles 1, 2, 11 et 12 ; communiqués et rapports de la Commission des sondages) : aucun texte ne l'interdit ; il reste à faire trancher par l'avocat si une moyenne est une « simulation de vote » au sens de l'article 1.
+- Décision de la propriétaire, 12 novembre 2026 : « je valide tes précautions ».
+- Choix : moyenne affichée à part, sous la liste, jamais appelée « sondage », libellé « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. », méthode publiée, sondages à notice seulement, masquée la veille et le jour du vote.
+
+## D-257 (2026-11-12) Rubrique « Élections » : les chiffres calculés sont permis, aucun classement
+
+- Décision de la propriétaire, 12 novembre 2026 : « oui supprime la règle "jamais une note unique et aucune position calculée" » ; « on ne classe rien du tout, on liste et affiche des faits ».
+- Choix : dans la rubrique « Élections », un chiffre calculé à partir de faits publics est permis (moyenne des sondages, participation aux scrutins, position majoritaire des élus d'un parti sur un scrutin), avec sa méthode publiée, la même pour tous, et les nombres bruts à côté. Aucun classement, ordre alphabétique. Cela lève, pour cette rubrique, « aucune position majoritaire calculée » (D-066, D-117, choix techniques des sessions) et « aucune note » de la conception du comparateur du 7 novembre.
+- Non touché : la phrase « jamais une note unique » des cahiers porte sur l'indice de gravité des violences policières (D-057), sans rapport ; le « score de proximité » avec le lecteur reste exclu.
+
+## D-258 (2026-11-12) Fiche de candidat : onglets « Discours » et « Affaires judiciaires », votes des anciens partis
+
+- Décisions de la propriétaire, 12 novembre 2026 : « il faut ajouter les onglets "affaires judiciaires" et "discours" (regroupe les engagements, promesses, les contradictions doivent être mises en avant) » ; « on doit aussi accéder aux votes qu'il a fait dans ses anciens partis, du plus récent au plus anciens, on peut les mettre en accordéon ».
+- Choix : onglets Tableau de bord, Programme, Votes publics, Discours, Affaires judiciaires, Parti, Historique ; dans « Votes du parti », un accordéon par parti, du plus récent au plus ancien.
+
+## D-259 (2026-11-12) Critères du comparateur validés, participation et présence ajoutées
+
+- Décisions de la propriétaire, 12 novembre 2026 : « je valide ta liste du comparateur » (`docs/integration/elections-criteres.md`) ; « ah si si le taux de présence il faut le mettre, c'est public ça non ? et on ne classe rien du tout, on liste et affiche des faits ».
+- Choix : la participation aux scrutins publics (taux, nombres bruts, définition) et la présence là où une source officielle la donne deviennent des critères, sans aucun classement. Bloc D-250 à D-259 épuisé : les décisions suivantes de la rubrique prennent D-260 et suivants.
+
