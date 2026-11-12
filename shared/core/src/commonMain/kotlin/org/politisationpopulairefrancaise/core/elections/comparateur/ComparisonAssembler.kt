@@ -63,6 +63,8 @@ class ComparisonSources(
     val justice: JusticeSource = JusticeSource.NONE,
     /** The curve of the voting intentions; none until the polls are on the device. */
     val trend: PollTrendSource = PollTrendSource.NONE,
+    /** The criteria whose format the ballots block is still writing (money and interests, activity, candidacy…). */
+    val pending: PendingFormatsSource = PendingFormatsSource.NONE,
     /** The identified press mentions, by person and criterion; none until the type of content exists. */
     val press: PressMentionsSource = PressMentionsSource.NONE,
     /** The catalog of the themes of the programme: the list changes there, never in the screens. */
@@ -230,11 +232,20 @@ object ComparisonAssembler {
             CriterionKind.CASES_IN_DOMAINS -> domains(candidate, criterion)
             CriterionKind.PUBLIC_ACCUSATIONS -> accusations(candidate, criterion)
             CriterionKind.INTERESTS_DECLARATION -> interests(candidate, criterion)
+            CriterionKind.DISCIPLINARY_SANCTIONS, CriterionKind.FUNCTION_ALLOWANCES, CriterionKind.MANDATE_MEANS, CriterionKind.DECLARED_INCOME,
+            CriterionKind.DIRECTORSHIPS, CriterionKind.SHAREHOLDINGS, CriterionKind.RECUSALS, CriterionKind.GIFTS, CriterionKind.DECLARED_MEETINGS,
+            CriterionKind.HATVP_OPINIONS, CriterionKind.CAMPAIGN_ACCOUNTS, CriterionKind.PARTY_LOANS, CriterionKind.PARLIAMENTARY_RESERVE,
+            CriterionKind.EXTRA_PARLIAMENTARY_BODIES, CriterionKind.FRIENDSHIP_GROUPS, CriterionKind.CANDIDACY_DECLARATION, CriterionKind.OFFICIAL_LIST,
+            CriterionKind.ENDORSEMENTS, CriterionKind.SPONSORSHIPS, CriterionKind.CAMPAIGN_TEAM, CriterionKind.MANDATE_ALLOWANCE,
+            -> pending(candidate, criterion)
+            CriterionKind.PARLIAMENT_ACTIVITY -> activity(candidate, criterion)
+            CriterionKind.ASSETS_DECLARATION -> pending(candidate, criterion) { AssetsRule.apply(it) }
+            // Not shown, for anyone, until the owner decides.
+            CriterionKind.SPOUSE_ACTIVITY -> empty(candidate, criterion, EmptyReason.AWAITING_DECISION)
+            CriterionKind.MANAGEMENT_MANDATE -> managementMandate(candidate, criterion)
             CriterionKind.LOBBYING -> filled(candidate, criterion, facts(candidate, FactKind.LOBBYING).map(::factLine))
             CriterionKind.PUBLIC_MONEY -> filled(candidate, criterion, facts(candidate, FactKind.PUBLIC_MONEY).map(::factLine))
-            // Prepared as criteria; the official data (HATVP, CNCCFP) will be imported later.
-            CriterionKind.ASSETS_DECLARATION, CriterionKind.CAMPAIGN_ACCOUNTS -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
-            CriterionKind.PARTY_ACCOUNTS -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET, Attribution.PARTY)
+            CriterionKind.PARTY_ACCOUNTS -> pending(candidate, criterion, Attribution.PARTY)
             CriterionKind.PARTY_HISTORY -> memberships(candidate, criterion)
             CriterionKind.PARTY_CURRENT, CriterionKind.PARTY_ROLE, CriterionKind.PARTY_FINANCING, CriterionKind.PARTY_PUBLIC_AID, CriterionKind.PARTY_SEATS,
             CriterionKind.PARTY_EUROPEAN, CriterionKind.PARTY_PROMISES, CriterionKind.PARTY_CASES,
@@ -425,6 +436,39 @@ object ComparisonAssembler {
                 endedWithoutConviction = stages.count { it.endedWithoutConviction },
             )
             return ComparisonCell(candidate, criterion, lines, justice = counts)
+        }
+
+        /**
+         * The lines of a format the ballots block is still writing, copied as they come, the most recent first; the
+         * period narrows what is dated. [rule] applies the legal limits of the criterion (the declarations of assets).
+         */
+        private fun pending(
+            candidate: ContentAddress,
+            criterion: Criterion,
+            attribution: Attribution = Attribution.PERSON,
+            rule: (PublishedEntry) -> PublishedEntry = { it },
+        ): ComparisonCell {
+            val entries = s.pending.entriesOf(candidate, criterion.id) ?: return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET, attribution)
+            val lines = entries.map(rule)
+                .filter { entry -> entry.date == null || entry.state == EntryState.PUBLICATION_PLANNED || inPeriod(entry.date) }
+                .sortedWith(compareByDescending<PublishedEntry> { it.date })
+                .map { entry -> CellLine(text = entry.text, mark = LineMark.Entry(entry), detail = entry.detail, date = entry.date, sources = entry.sources, url = entry.url) }
+            return filled(candidate, criterion, lines, attribution)
+        }
+
+        /** The activity in Parliament: raw numbers with their definition, for a person who sits there. */
+        private fun activity(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val person = s.voir.person(candidate)
+            val sits = person?.let { ParliamentLinks.memberId(it.article.event) } != null || person?.roles.orEmpty().any { it in PARLIAMENTARY }
+            if (!sits) return empty(candidate, criterion, EmptyReason.NO_PARLIAMENT_MANDATE)
+            return pending(candidate, criterion)
+        }
+
+        /** The fixed mention of the members of the Government (loi n° 2013-907, article 8), the same words for each of them. */
+        private fun managementMandate(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val minister = s.voir.person(candidate)?.roles.orEmpty().contains(PublicRole.MINISTER)
+            if (!minister) return empty(candidate, criterion, EmptyReason.ONLY_MINISTERS)
+            return ComparisonCell(candidate, criterion, listOf(CellLine(text = null, mark = LineMark.ManagementMandate)))
         }
 
         /** The plain statements the editorial team published, most recent first, each with its date and its source. */

@@ -208,7 +208,9 @@ class ElectionsComparatorTest {
     fun theTreeGoesFromTheWidestToTheMostPrecise() {
         val tree = sources().tree
         assertEquals(
-            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.CAREER, CriterionFamily.PACTE, CriterionFamily.POPULARITY),
+            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.MONEY, CriterionFamily.PARTY, CriterionFamily.CAREER, CriterionFamily.PACTE,
+                CriterionFamily.CANDIDACY, CriterionFamily.POPULARITY,
+            ),
             tree.families.map { it.family },
         )
         assertEquals(listOf(CriteriaTree.POLLS_FIRST_ROUND, CriteriaTree.POLLS_SECOND_ROUND, CriteriaTree.POLLS_OTHER), tree.node(CriterionFamily.POPULARITY)!!.criteria.map { it.id })
@@ -231,7 +233,7 @@ class ElectionsComparatorTest {
         assertNull(small.node(CriterionFamily.PACTE), "no pact sent: no line at all")
         assertEquals(listOf("constitution:ric", "constitution:vote-blanc"), tree.node(CriterionFamily.PACTE)!!.criteria.map { it.id })
         assertEquals(
-            listOf(CriteriaTree.OWN_VOTES, CriteriaTree.OWN_VOTES_AGAINST, CriteriaTree.PARTICIPATION, CriteriaTree.PRESENCE, CriteriaTree.PARTY_VOTES),
+            listOf(CriteriaTree.OWN_VOTES, CriteriaTree.OWN_VOTES_AGAINST, CriteriaTree.PARTICIPATION, CriteriaTree.PRESENCE, CriteriaTree.ACTIVITY, CriteriaTree.PARTY_VOTES),
             tree.node(CriterionFamily.PARLIAMENT_VOTES)!!.criteria.map { it.id },
         )
         assertEquals(ProgrammeDomain.OTHER, ProgrammeDomain.of("chasse"))
@@ -262,7 +264,7 @@ class ElectionsComparatorTest {
         val node = sources().tree.node(CriterionFamily.JUSTICE)!!
         val all = ComparisonSelection.EMPTY.toggleFamily(node)
         assertEquals(CheckState.ALL, all.stateOf(node))
-        val some = all.toggleCriterion(CriteriaTree.INTERESTS)
+        val some = all.toggleCriterion(CriteriaTree.ACQUITTALS)
         assertEquals(CheckState.SOME, some.stateOf(node))
         assertEquals(CheckState.ALL, some.toggleFamily(node).stateOf(node), "ticking a family partly ticked completes it")
         assertEquals(CheckState.NONE, all.toggleFamily(node).stateOf(node))
@@ -534,6 +536,61 @@ class ElectionsComparatorTest {
         assertEquals(CivilDate(2026, 8, 12), TrendPeriod.THREE_MONTHS.since(CivilDate(2026, 11, 12)))
         assertEquals(CivilDate(2026, 2, 28), TrendPeriod.THREE_MONTHS.since(CivilDate(2026, 5, 31)))
         assertNull(TrendPeriod.ALL.since(CivilDate(2026, 11, 12)))
+    }
+
+    @Test
+    fun moneyAndInterestsAreCopiedAsPublishedWithinTheLimitsOfTheLaw() {
+        val tree = sources().tree
+        val money = assertNotNull(tree.node(CriterionFamily.MONEY))
+        assertEquals(CriteriaTree.MANDATE_ALLOWANCE, money.criteria.first().id)
+        // The lines of « Transparence », « Argent public » and « Comptes de campagne » left « Justice et probité ».
+        assertTrue(listOf(CriteriaTree.INTERESTS, CriteriaTree.ASSETS, CriteriaTree.LOBBYING, CriteriaTree.PUBLIC_MONEY, CriteriaTree.CAMPAIGN_ACCOUNTS).all { it in money.ids })
+        assertTrue(tree.node(CriterionFamily.JUSTICE)!!.ids.none { it.startsWith("argent:") })
+        // Shares and recusals side by side.
+        val ids = money.criteria.map { it.id }
+        assertEquals(ids.indexOf(CriteriaTree.SHAREHOLDINGS) + 1, ids.indexOf(CriteriaTree.RECUSALS))
+        fun entry(text: String, cents: Long?, state: EntryState, url: String? = "https://www.hatvp.fr/exemple", place: String? = null) =
+            PublishedEntry(text = text, value = cents?.let { "[EXEMPLE] $it" }, amountCents = cents, state = state, date = CivilDate(2026, 1, 1), place = place, url = url)
+        val pending = InMemoryPendingFormats(
+            mapOf(
+                (address("camille") to CriteriaTree.MANDATE_ALLOWANCE) to listOf(entry("[EXEMPLE] Indemnité nette", 595_334, EntryState.OFFICIAL_SCALE)),
+                (address("alex") to CriteriaTree.MANDATE_ALLOWANCE) to listOf(entry("[EXEMPLE] Indemnité nette", 595_334, EntryState.OFFICIAL_SCALE)),
+                // A figure of assets that does not come from the HATVP, and one seen at a prefecture: never shown.
+                (address("camille") to CriteriaTree.ASSETS) to listOf(entry("[EXEMPLE] Patrimoine", 10_000_000, EntryState.DECLARED_AMOUNT, url = "https://example.org/exemple")),
+                (address("alex") to CriteriaTree.ASSETS) to listOf(entry("[EXEMPLE] Patrimoine", 10_000_000, EntryState.AT_PREFECTURE, url = null, place = "[EXEMPLE] Exempleville")),
+                (address("dominique") to CriteriaTree.ASSETS) to listOf(entry("[EXEMPLE] Patrimoine", 20_000_000, EntryState.NOT_CHECKED_BY_HATVP)),
+                (address("zoe") to CriteriaTree.SHAREHOLDINGS) to listOf(entry("[EXEMPLE] Néant", null, EntryState.NOTHING_DECLARED)),
+            ),
+            published = setOf(CriteriaTree.MANDATE_ALLOWANCE, CriteriaTree.ASSETS, CriteriaTree.SHAREHOLDINGS),
+        )
+        val s = ComparisonSources(sheet = sheet, decider = decider, voir = voir, nowSeconds = noon, parliament = parliament, pending = pending)
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        fun entryOf(criterion: String, who: String) = (c.cell(criterion, who).lines.single().mark as LineMark.Entry).entry
+        assertEquals(EntryState.NOT_PUBLIC, entryOf(CriteriaTree.ASSETS, "camille").state)
+        assertNull(entryOf(CriteriaTree.ASSETS, "camille").amountCents)
+        assertEquals(EntryState.AT_PREFECTURE, entryOf(CriteriaTree.ASSETS, "alex").state)
+        assertNull(entryOf(CriteriaTree.ASSETS, "alex").value)
+        assertEquals(20_000_000L, entryOf(CriteriaTree.ASSETS, "dominique").amountCents, "published online by the HATVP: shown")
+        // « Néant déclaré » is a line like any other, never an empty cell.
+        assertEquals(EntryState.NOTHING_DECLARED, entryOf(CriteriaTree.SHAREHOLDINGS, "zoe").state)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.SHAREHOLDINGS, "alex").empty)
+        // Not published yet, for anyone; the spouse waits for the owner whatever the source says.
+        slugs.forEach { assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell(CriteriaTree.GIFTS, it).empty) }
+        slugs.forEach { assertEquals(EmptyReason.AWAITING_DECISION, c.cell(CriteriaTree.SPOUSE_ACTIVITY, it).empty) }
+        // The fixed mention concerns the members of the Government only.
+        assertEquals(LineMark.ManagementMandate, c.cell(CriteriaTree.MANAGEMENT_MANDATE, "dominique").lines.single().mark)
+        assertEquals(EmptyReason.ONLY_MINISTERS, c.cell(CriteriaTree.MANAGEMENT_MANDATE, "alex").empty)
+        // « Seulement les différences » on the official amounts: the same allowance for two candidates is not a difference.
+        val two = assertNotNull(ComparisonAssembler.assemble(s, everything(s, "alex", "camille")))
+        val shown = two.family(CriterionFamily.MONEY)!!.rows(onlyDifferences = true).map { it.criterion.id }
+        assertFalse(CriteriaTree.MANDATE_ALLOWANCE in shown)
+        assertTrue(CriteriaTree.SHAREHOLDINGS in shown, "a line without an official figure is never hidden")
+        // The activity in Parliament concerns the persons who sit there.
+        assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.ACTIVITY, "dominique").empty)
+        assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell(CriteriaTree.ACTIVITY, "camille").empty)
+        assertTrue(CriteriaTree.SANCTIONS in tree.node(CriterionFamily.JUSTICE)!!.ids)
+        assertTrue(CriteriaTree.CAMPAIGN_TEAM in tree.node(CriterionFamily.CANDIDACY)!!.ids)
+        assertTrue(listOf(CriteriaTree.EXTRA_PARLIAMENTARY, CriteriaTree.FRIENDSHIP_GROUPS).all { it in tree.node(CriterionFamily.CAREER)!!.ids })
     }
 
     @Test

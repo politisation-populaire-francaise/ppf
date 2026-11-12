@@ -6,7 +6,7 @@ Statut : **proposition à valider par la propriétaire** (12 novembre 2026). Dem
 
 Quatre niveaux, toujours du plus large au plus précis :
 
-1. la **famille** (dix familles, section 1) ;
+1. la **famille** (onze familles, section 1) ;
 2. la **rubrique** dans la famille (par exemple « Mesures sociales », ou « Assemblée nationale ») ;
 3. le **critère** (par exemple « Santé », ou « Scrutins où il ou elle a voté contre ») ;
 4. la **précision** (par exemple « Hôpital public et urgences »).
@@ -70,7 +70,9 @@ Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Rég
 | Veille et jour du vote, sondages | « Masqué la veille et le jour du vote » |
 | PPF ne publie pas encore ce type d'information | « PPF ne publie pas encore ce type d'information, pour personne » |
 
-## 1. Les dix familles, dans l'ordre de l'écran
+## 1. Les onze familles
+
+Numérotées dans l'ordre où elles ont été ajoutées. À l'écran, l'ordre est : Programme, Résultats électoraux, Votes au Parlement, Paroles et actes, Justice et probité, Argent et intérêts, Parti, Parcours, Constitution Citoyenne et Démocratique, Candidature et parrainages, Popularité.
 
 | N° | Famille (mot à l'écran) | Ce qu'on y compare | État |
 |---|---|---|---|
@@ -84,6 +86,7 @@ Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Rég
 | 8 | Constitution Citoyenne et Démocratique | Sa réponse, mesure par mesure | prototype |
 | 9 | Candidature et parrainages | Déclaration de candidature, investiture, parrainages | `à coder` |
 | 10 | Popularité | La courbe des intentions de vote, puis les sondages publiés un par un avec leurs mentions, et la moyenne à part | prototype (intentions de vote et courbe), `format à créer` (cote de popularité) |
+| 11 | Argent et intérêts | Indemnités, moyens du mandat, revenus et participations déclarés, déports, dons, patrimoine dans les limites de la loi, comptes de campagne (section 12) | prototype, formats du lot 2 attendus |
 
 Mise à jour du 12 novembre 2026, après les arbitrages de la session directrice : en plus des lignes notées `prototype` dans les tableaux, le code du prototype porte maintenant, sans avoir été compilé :
 
@@ -211,6 +214,7 @@ Limite connue des données : les votes nominatifs ne couvrent aujourd'hui que le
 | Corrections | Mises au point après le vote | le vote enregistré et la correction déclarée, côte à côte | « Rien de publié au … » | `à coder` |
 | Délégations | Votes par délégation | quand la source le dit | idem | `à coder` |
 | Participation | Participation aux scrutins publics | dans la case : « A voté à 412 scrutins sur 980 ». Dans le détail, par assemblée et par mandat : le total des scrutins publics du mandat ; le nombre et la part de ceux où la personne a voté ; le nombre et la part de ceux où elle n'a pas voté (non-votant enregistré avec son motif officiel, sans vote enregistré, votes par délégation) ; la définition (D-065) ; puis le bloc « Dans la presse » | « Pas de mandat parlementaire en cours » | prototype |
+| Activité | Activité au Parlement | propositions de loi, amendements déposés et adoptés, questions écrites et orales, interventions, rapports : nombres bruts avec leur définition, d'après data.assemblee-nationale.fr et data.senat.fr ; personne n'est classé | « Pas de mandat parlementaire en cours » | prototype, format du lot 2 attendu |
 | Participation | Présence et délégations | sur les scrutins solennels de l'Assemblée nationale : a voté en personne, par délégation, non-votant, sans vote enregistré (VO-35) | « Les données officielles de cette assemblée ne le donnent pas » | prototype |
 
 
@@ -272,11 +276,7 @@ Limite légale qui demeure : une condamnation amnistiée ou effacée par la réh
 | Décisions définitives | Condamnations définitives | avec la peine prononcée et la peine exécutée | prototype |
 | Fins sans condamnation | Relaxes et classements | toutes ; par issue : « Relaxe ou acquittement » ; « Non-lieu » ; « Classement sans suite » | prototype |
 | Accusations | Accusations publiques | attribution, nombre de personnes qui accusent, réponse, suite connue, statut « allégué » | prototype, type « accusation publique » du lot 2 attendu |
-| Transparence | Déclaration d'intérêts | lien vers la déclaration sur le site de la HATVP, et les intérêts déclarés relevés par Voir | prototype |
-| Transparence | Déclaration de patrimoine | lien HATVP quand elle est publique | `à coder` (données à venir) |
-| Transparence | Rencontres avec des représentants d'intérêts | faits « influence » de Voir | prototype |
-| Argent public | Usage de l'argent public | faits « argent public » de Voir | prototype |
-| Comptes de campagne | Comptes de campagne | décision de la CNCCFP (approuvés, réformés, rejetés), par élection | `à coder` (critère prêt, import officiel à venir) |
+| Parlement | Sanctions disciplinaires au Parlement | rappel à l'ordre avec inscription au procès-verbal, censure, censure avec exclusion temporaire, d'après les comptes rendus officiels | prototype, format du lot 2 attendu |
 
 ## 7. Parti
 
@@ -304,6 +304,8 @@ Source : fiche de personne de **Voir** (mandats) et Répertoire national des él
 | Fonction actuelle | | `à coder` |
 | Mandats en cours | titre, territoire, depuis quand | `à coder` |
 | Mandats passés | du plus récent au plus ancien | `à coder` |
+| Organismes extra-parlementaires | les organismes où la personne siège au titre de son mandat, d'après les sites des assemblées | prototype, format du lot 2 attendu |
+| Groupes d'amitié et d'études | les groupes dont la personne est membre ou qu'elle préside, d'après les sites des assemblées | prototype, format du lot 2 attendu |
 | Fonctions au Gouvernement | ministre, secrétaire d'État, avec les dates | `à coder` |
 | Cumul de mandats | les mandats exercés en même temps aujourd'hui, listés | `à coder` |
 | Premier mandat | date et nature du premier mandat électif | `à coder` |
@@ -333,6 +335,7 @@ Source : déclarations publiques (avec leur source et leur date, D-251), liste o
 | Parrainages validés | nombre publié par le Conseil constitutionnel, à la date de la dernière publication | « Parrainages pas encore publiés par le Conseil constitutionnel » | `à coder` (données déjà lues par Voir) |
 | Parrainages par mandat | maires, parlementaires, conseillers départementaux et régionaux… | idem | `à coder` |
 | Parrainages par département | | idem | `à coder` |
+| Équipe de campagne | les personnes publiques seulement (directeur ou directrice de campagne, porte-parole, mandataire financier quand il est une personne publique), avec la source | « Rien de publié au … » | prototype, format du lot 2 attendu |
 
 Les règles des parrainages (nombre requis, répartition par département) seront relues sur le site du Conseil constitutionnel le jour de l'écriture du texte, avec leur source.
 
@@ -353,7 +356,45 @@ Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le 
 | Filtres | Par institut | | idem | `à coder` |
 | Filtres | Par commanditaire | | idem | `à coder` |
 
-## 12. Ce qui reste à décider
+## 12. Argent et intérêts
+
+Demande de la propriétaire du 12 novembre 2026 (section 10.7 du contrat) : « les salaires surtout, très importants, et leurs actions […] ça permet de mettre en lumière sans le dire des conflits d'intérêts ». La famille reprend « Transparence », « Argent public » et « Comptes de campagne », qui étaient dans « Justice et probité ».
+
+Règles de la famille :
+- tout est recopié sans retouche, avec sa source, sa date et son lien, la même fiche pour tous, « néant » compris (une ligne « Néant déclaré » n'est pas une case vide) ;
+- chaque ligne porte son état en mots : « Barème officiel », « Montant déclaré », « Néant déclaré », « Déclaration non contrôlée par la HATVP », « Publication prévue au plus tard le 3 avril 2027 », « Non public : la loi interdit sa diffusion » ;
+- jamais un patrimoine de parlementaire ou d'élu local, même un seul chiffre : la case dit « Consultable à la préfecture de … ; la loi interdit sa diffusion » (loi n° 2013-907, article 26 III). Le code n'affiche un montant de patrimoine que s'il vient du site de la HATVP ; tout autre montant est écarté et la case dit « Non public » ;
+- jamais d'adresse, de nom de conjoint ou de famille, de numéro de compte, de nom de collaborateur (le nombre et le lien vers la liste officielle suffisent) : le modèle n'a pas de champ pour eux ;
+- aucun mot comme « conflit », aucune couleur, aucune mise en avant ; participations et déports côte à côte ; aucun rapprochement automatique avec les votes, sauf un lien objectif (la même société nommée dans le texte ou la décision), jamais sur un secteur choisi par PPF ;
+- « Seulement les différences » : oui, sur les montants officiels seulement ; les autres lignes restent toujours affichées. Période : oui pour ce qui est daté (revenus par année).
+
+| Critère (mot à l'écran) | Source | Personnes couvertes | Affichage | Si c'est vide | État |
+|---|---|---|---|---|---|
+| Indemnité du mandat actuel | barèmes officiels (Assemblée, Sénat, Parlement européen, collectivités) | tout élu en fonction | brut et net par mois, « Barème officiel » | « Rien de publié au … » | prototype, format du lot 2 attendu |
+| Indemnités de fonction et cumul | barèmes officiels, déclaration d'intérêts | tout élu en fonction | chaque indemnité, puis l'écrêtement du cumul | idem | idem |
+| Moyens du mandat | barèmes officiels (frais de mandat, crédit collaborateurs) | parlementaires | « Moyens pour exercer le mandat : ce n'est pas un salaire » ; nombre de collaborateurs et lien vers la liste officielle | idem | idem |
+| Revenus déclarés | déclaration d'intérêts (HATVP) | parlementaires, ministres, députés européens, exécutifs locaux visés | par activité et par année, sur cinq ans, nets avant impôt, « Montant déclaré » | idem | idem |
+| Fonctions dirigeantes et activités de conseil | déclaration d'intérêts | idem | telles que déclarées, avec leurs dates | idem | idem |
+| Participations dans des sociétés | déclaration d'intérêts | idem | société, nombre de parts, pourcentage s'il est connu, valeur déclarée ; les placements en fonds n'y figurent pas | idem | idem |
+| Déports déclarés | registres des déports (Assemblée, Sénat, Gouvernement) | parlementaires, ministres | le sujet et la date, tels que publiés, juste après les participations | idem | idem |
+| Déclaration de patrimoine | HATVP | ministres en fonction, candidats à la présidentielle | lien et courte citation des totaux par catégorie, dettes comprises, « Déclaration non contrôlée par la HATVP » ou « Publication prévue au plus tard le 3 avril 2027 » ; pour un parlementaire : « Consultable à la préfecture de … ; la loi interdit sa diffusion » ; pour un élu local : « Non public : la loi interdit sa diffusion » | idem | idem |
+| Activité professionnelle du conjoint | déclaration d'intérêts (jamais le nom) | idem | en attente de la décision de la propriétaire | « Pas encore affiché : en attente d'une décision, pour tous » | prototype |
+| Dons, avantages et invitations reçus | registres de l'Assemblée et du Sénat (plus de 150 euros) | parlementaires | tels que publiés, avec leur date | « Rien de publié au … » | prototype, format du lot 2 attendu |
+| Réunions déclarées | Parlement européen | députés européens | telles que publiées | idem | idem |
+| Avis de la HATVP sur les reconversions | HATVP (seuls les avis d'incompatibilité ou avec réserves sont publics) | anciens ministres et responsables visés | l'avis, sa date, son lien | idem | idem |
+| Comptes de campagne | CNCCFP | candidats | approuvés, réformés ou rejetés, par élection, avec les montants publiés | idem | idem |
+| Prêts et flux avec le parti | CNCCFP (loi n° 88-227, article 11-7) | candidats | tels que publiés | idem | idem |
+| Réserve parlementaire et dotation d'action parlementaire | listes officielles (2013 à 2016 ; dotation du Sénat) | parlementaires concernés | bénéficiaire et montant, tels que publiés | idem | idem |
+| Mandat de gestion des titres | loi n° 2013-907, article 8 | membres du Gouvernement | mention fixe : « Mandat de gestion obligatoire : pendant leurs fonctions, les membres du Gouvernement font gérer leurs instruments financiers sans aucun droit de regard » | « Concerne les membres du Gouvernement » | prototype |
+| Déclaration d'intérêts : lien et faits relevés | HATVP, faits « intérêts » de Voir | idem | le lien vers la déclaration et les faits relevés | « Rien de publié au … » | prototype |
+| Rencontres avec des représentants d'intérêts | faits « influence » de Voir | tous | tels que relevés | idem | prototype |
+| Usage de l'argent public | faits « argent public » de Voir | tous | tels que relevés | idem | prototype |
+
+Les seize critères de la section 10.7 sont les seize premières lignes ; les trois dernières sont les lignes de Voir déjà codées, gardées pour ne rien perdre (à confirmer).
+
+Écartés, et pourquoi : frais de mandat individuels (non publiés), noms des donateurs particuliers (des tiers), pensions individuelles (non publiques), questionnaires d'organisations (sélection inégale).
+
+## 13. Ce qui reste à décider
 
 En attente de la propriétaire :
 

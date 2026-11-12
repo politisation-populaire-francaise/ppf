@@ -24,17 +24,22 @@ enum class CriterionFamily(val id: String) {
     PARLIAMENT_VOTES("votes"),
     WORDS_AND_ACTS("paroles-et-actes"),
     JUSTICE("justice"),
+
+    /** Section 10.7 of the contract: copied without any change from the declarations and the official sources. */
+    MONEY("argent-et-interets"),
     PARTY("parti"),
     CAREER("parcours"),
     PACTE("constitution"),
+    CANDIDACY("candidature"),
     POPULARITY("popularite"),
     ;
 
     /**
-     * Official figures only (results, votes): the one place where « Seulement les différences » is offered.
-     * Everywhere else a difference would be an editorial reading.
+     * Official figures only (results, votes, the official amounts of money, the sponsorships): the only places where
+     * « Seulement les différences » is offered, and only on the lines that carry such a figure. Everywhere else a
+     * difference would be an editorial reading.
      */
-    val officialFigures: Boolean get() = this == RESULTS || this == PARLIAMENT_VOTES
+    val officialFigures: Boolean get() = this == RESULTS || this == PARLIAMENT_VOTES || this == MONEY || this == CANDIDACY
 
     /**
      * Words and acts: never a total, never a counter, never a figure set against another. Popularity: each poll on
@@ -44,7 +49,7 @@ enum class CriterionFamily(val id: String) {
     val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == POPULARITY
 
     /** What it shows is dated: the period of the selection narrows it, the same for every candidate. */
-    val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE || this == CAREER || this == POPULARITY
+    val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE || this == MONEY || this == CAREER || this == POPULARITY
 
     companion object {
         fun fromId(id: String?): CriterionFamily? = entries.firstOrNull { it.id == id }
@@ -77,6 +82,9 @@ enum class CriterionKind {
 
     /** In person, by delegation, not voting, without vote, over the major ballots (VO-35). */
     PRESENCE_AND_DELEGATIONS,
+
+    /** Bills, amendments tabled and adopted, questions, speeches, reports: raw numbers with their definition. */
+    PARLIAMENT_ACTIVITY,
     PARTY_VOTES,
     PROMISES,
 
@@ -96,6 +104,28 @@ enum class CriterionKind {
     /** Every case and accusation in some domains; [Criterion.key] lists the ids of the domains, separated by `+`. */
     CASES_IN_DOMAINS,
     PUBLIC_ACCUSATIONS,
+    DISCIPLINARY_SANCTIONS,
+    MANDATE_ALLOWANCE,
+    FUNCTION_ALLOWANCES,
+    MANDATE_MEANS,
+    DECLARED_INCOME,
+    DIRECTORSHIPS,
+    SHAREHOLDINGS,
+    RECUSALS,
+    SPOUSE_ACTIVITY,
+    GIFTS,
+    DECLARED_MEETINGS,
+    HATVP_OPINIONS,
+    PARTY_LOANS,
+    PARLIAMENTARY_RESERVE,
+    MANAGEMENT_MANDATE,
+    EXTRA_PARLIAMENTARY_BODIES,
+    FRIENDSHIP_GROUPS,
+    CANDIDACY_DECLARATION,
+    OFFICIAL_LIST,
+    ENDORSEMENTS,
+    SPONSORSHIPS,
+    CAMPAIGN_TEAM,
     INTERESTS_DECLARATION,
     ASSETS_DECLARATION,
     LOBBYING,
@@ -203,11 +233,34 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val ONGOING_PROCEDURES: String = "justice:procedures-en-cours"
         const val FINAL_CONVICTIONS: String = "justice:condamnations-definitives"
         const val ACQUITTALS: String = "justice:relaxes-et-classements"
-        const val INTERESTS: String = "justice:declaration-d-interets"
-        const val ASSETS: String = "justice:declaration-de-patrimoine"
-        const val LOBBYING: String = "justice:representants-d-interets"
-        const val PUBLIC_MONEY: String = "justice:argent-public"
-        const val CAMPAIGN_ACCOUNTS: String = "justice:comptes-de-campagne"
+        const val SANCTIONS: String = "justice:sanctions-disciplinaires"
+        const val MANDATE_ALLOWANCE: String = "argent:indemnite-du-mandat"
+        const val FUNCTION_ALLOWANCES: String = "argent:indemnites-de-fonction-et-cumul"
+        const val MANDATE_MEANS: String = "argent:moyens-du-mandat"
+        const val DECLARED_INCOME: String = "argent:revenus-declares"
+        const val DIRECTORSHIPS: String = "argent:fonctions-dirigeantes-et-conseil"
+        const val SHAREHOLDINGS: String = "argent:participations"
+        const val RECUSALS: String = "argent:deports"
+        const val ASSETS: String = "argent:declaration-de-patrimoine"
+        const val SPOUSE_ACTIVITY: String = "argent:activite-du-conjoint"
+        const val GIFTS: String = "argent:dons-avantages-invitations"
+        const val DECLARED_MEETINGS: String = "argent:reunions-declarees"
+        const val HATVP_OPINIONS: String = "argent:avis-hatvp-reconversions"
+        const val CAMPAIGN_ACCOUNTS: String = "argent:comptes-de-campagne"
+        const val PARTY_LOANS: String = "argent:prets-et-flux-avec-le-parti"
+        const val PARLIAMENTARY_RESERVE: String = "argent:reserve-parlementaire"
+        const val MANAGEMENT_MANDATE: String = "argent:mandat-de-gestion"
+        const val INTERESTS: String = "argent:declaration-d-interets"
+        const val LOBBYING: String = "argent:representants-d-interets"
+        const val PUBLIC_MONEY: String = "argent:argent-public"
+        const val ACTIVITY: String = "votes:activite-au-parlement"
+        const val EXTRA_PARLIAMENTARY: String = "parcours:organismes-extra-parlementaires"
+        const val FRIENDSHIP_GROUPS: String = "parcours:groupes-d-amitie-et-d-etudes"
+        const val CANDIDACY_DECLARATION: String = "candidature:declaration"
+        const val OFFICIAL_LIST: String = "candidature:liste-officielle"
+        const val ENDORSEMENTS: String = "candidature:soutiens-et-investiture"
+        const val SPONSORSHIPS: String = "candidature:parrainages"
+        const val CAMPAIGN_TEAM: String = "candidature:equipe-de-campagne"
         const val PARTY_CURRENT: String = "parti:actuel"
         const val PARTY_ROLE: String = "parti:fonction"
         const val PARTY_HISTORY: String = "parti:partis-successifs"
@@ -265,6 +318,8 @@ class CriteriaTree(val families: List<FamilyNode>) {
             val justice = CriterionFamily.JUSTICE
             val party = CriterionFamily.PARTY
             val career = CriterionFamily.CAREER
+            val money = CriterionFamily.MONEY
+            val candidacy = CriterionFamily.CANDIDACY
             val families = listOf(
                 FamilyNode(CriterionFamily.PROGRAMME, programme, subThemes),
                 FamilyNode(
@@ -282,6 +337,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(OWN_VOTES_AGAINST, votes, CriterionKind.OWN_VOTES_AGAINST),
                         fixed(PARTICIPATION, votes, CriterionKind.PARTICIPATION),
                         fixed(PRESENCE, votes, CriterionKind.PRESENCE_AND_DELEGATIONS),
+                        fixed(ACTIVITY, votes, CriterionKind.PARLIAMENT_ACTIVITY),
                         fixed(PARTY_VOTES, votes, CriterionKind.PARTY_VOTES),
                     ),
                     mapOf(
@@ -316,16 +372,37 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(FINAL_CONVICTIONS, justice, CriterionKind.FINAL_CONVICTIONS),
                         fixed(ACQUITTALS, justice, CriterionKind.ACQUITTALS_AND_DISMISSALS),
                         fixed(PUBLIC_ACCUSATIONS, justice, CriterionKind.PUBLIC_ACCUSATIONS),
-                        fixed(INTERESTS, justice, CriterionKind.INTERESTS_DECLARATION),
-                        fixed(ASSETS, justice, CriterionKind.ASSETS_DECLARATION),
-                        fixed(LOBBYING, justice, CriterionKind.LOBBYING),
-                        fixed(PUBLIC_MONEY, justice, CriterionKind.PUBLIC_MONEY),
-                        fixed(CAMPAIGN_ACCOUNTS, justice, CriterionKind.CAMPAIGN_ACCOUNTS),
+                        fixed(SANCTIONS, justice, CriterionKind.DISCIPLINARY_SANCTIONS),
                     ),
                     mapOf(
                         VIOLENCE to listOf(CaseDomain.VIOLENCE, CaseDomain.SEXUAL_VIOLENCE).map { fixed(domainId(it), justice, CriterionKind.CASES_IN_DOMAINS, key = it.id, parent = VIOLENCE) },
                         ONGOING_PROCEDURES to ONGOING_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ONGOING_PROCEDURES) },
                         ACQUITTALS to CLOSED_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ACQUITTALS) },
+                    ),
+                ),
+                FamilyNode(
+                    money,
+                    listOf(
+                        fixed(MANDATE_ALLOWANCE, money, CriterionKind.MANDATE_ALLOWANCE),
+                        fixed(FUNCTION_ALLOWANCES, money, CriterionKind.FUNCTION_ALLOWANCES),
+                        fixed(MANDATE_MEANS, money, CriterionKind.MANDATE_MEANS),
+                        fixed(DECLARED_INCOME, money, CriterionKind.DECLARED_INCOME),
+                        fixed(DIRECTORSHIPS, money, CriterionKind.DIRECTORSHIPS),
+                        // Side by side: the shares declared, then the recusals declared.
+                        fixed(SHAREHOLDINGS, money, CriterionKind.SHAREHOLDINGS),
+                        fixed(RECUSALS, money, CriterionKind.RECUSALS),
+                        fixed(ASSETS, money, CriterionKind.ASSETS_DECLARATION),
+                        fixed(SPOUSE_ACTIVITY, money, CriterionKind.SPOUSE_ACTIVITY),
+                        fixed(GIFTS, money, CriterionKind.GIFTS),
+                        fixed(DECLARED_MEETINGS, money, CriterionKind.DECLARED_MEETINGS),
+                        fixed(HATVP_OPINIONS, money, CriterionKind.HATVP_OPINIONS),
+                        fixed(CAMPAIGN_ACCOUNTS, money, CriterionKind.CAMPAIGN_ACCOUNTS),
+                        fixed(PARTY_LOANS, money, CriterionKind.PARTY_LOANS),
+                        fixed(PARLIAMENTARY_RESERVE, money, CriterionKind.PARLIAMENTARY_RESERVE),
+                        fixed(MANAGEMENT_MANDATE, money, CriterionKind.MANAGEMENT_MANDATE),
+                        fixed(INTERESTS, money, CriterionKind.INTERESTS_DECLARATION),
+                        fixed(LOBBYING, money, CriterionKind.LOBBYING),
+                        fixed(PUBLIC_MONEY, money, CriterionKind.PUBLIC_MONEY),
                     ),
                 ),
                 FamilyNode(
@@ -349,9 +426,21 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(CURRENT_FUNCTION, career, CriterionKind.CURRENT_FUNCTION),
                         fixed(CURRENT_MANDATES, career, CriterionKind.CURRENT_MANDATES),
                         fixed(PAST_MANDATES, career, CriterionKind.PAST_MANDATES),
+                        fixed(EXTRA_PARLIAMENTARY, career, CriterionKind.EXTRA_PARLIAMENTARY_BODIES),
+                        fixed(FRIENDSHIP_GROUPS, career, CriterionKind.FRIENDSHIP_GROUPS),
                     ),
                 ),
                 FamilyNode(CriterionFamily.PACTE, measures),
+                FamilyNode(
+                    candidacy,
+                    listOf(
+                        fixed(CANDIDACY_DECLARATION, candidacy, CriterionKind.CANDIDACY_DECLARATION),
+                        fixed(OFFICIAL_LIST, candidacy, CriterionKind.OFFICIAL_LIST),
+                        fixed(ENDORSEMENTS, candidacy, CriterionKind.ENDORSEMENTS),
+                        fixed(SPONSORSHIPS, candidacy, CriterionKind.SPONSORSHIPS),
+                        fixed(CAMPAIGN_TEAM, candidacy, CriterionKind.CAMPAIGN_TEAM),
+                    ),
+                ),
                 FamilyNode(
                     CriterionFamily.POPULARITY,
                     listOf(

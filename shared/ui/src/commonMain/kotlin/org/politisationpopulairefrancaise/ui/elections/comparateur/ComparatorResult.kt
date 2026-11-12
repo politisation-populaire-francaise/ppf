@@ -123,6 +123,8 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_face_to_fac
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_frozen
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_frozen_title
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_more_ballots
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_note_activity
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_note_means
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_note_party_votes
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_only_differences
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_only_differences_hint
@@ -360,9 +362,7 @@ private fun CriterionCard(row: CriterionRow, columns: List<ComparisonCandidate>,
     val palette = PpfTheme.palette
     ComparatorCard(Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.card(row.criterion.id))) {
         Text(criterionLabel(row.criterion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-        if (row.criterion.kind == CriterionKind.PARTY_VOTES) {
-            Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        }
+        cardNote(row.criterion.kind)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
         Spacer(Modifier.height(4.dp))
         // Nothing of this kind is published for anyone: said once, not once per candidate.
         if (row.cells.isNotEmpty() && row.cells.all { it.empty == EmptyReason.NOT_COLLECTED_YET }) {
@@ -464,9 +464,7 @@ private fun ComparisonTable(
                     Row(Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.card(row.criterion.id))) {
                         Column(Modifier.width(CRITERION_WIDTH).padding(8.dp)) {
                             Text(criterionLabel(row.criterion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-                            if (row.criterion.kind == CriterionKind.PARTY_VOTES) {
-                                Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-                            }
+                            cardNote(row.criterion.kind)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
                         }
                         Row(Modifier.weight(1f).horizontalScroll(sideways)) {
                             candidates.forEach { candidate ->
@@ -765,6 +763,14 @@ private fun ChangeDetail(pair: PositionChangePair) {
             }
         }
     }
+}
+
+/** The one line under the title of a card that says what it measures; null when it needs none. */
+private fun cardNote(kind: CriterionKind) = when (kind) {
+    CriterionKind.PARTY_VOTES -> Res.string.elections_cmp_note_party_votes
+    CriterionKind.MANDATE_MEANS -> Res.string.elections_cmp_note_means
+    CriterionKind.PARLIAMENT_ACTIVITY -> Res.string.elections_cmp_note_activity
+    else -> null
 }
 
 private val SWIPE = 56.dp

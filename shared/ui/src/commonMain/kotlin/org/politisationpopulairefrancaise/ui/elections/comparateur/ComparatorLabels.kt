@@ -6,7 +6,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.elections.comparateur.CaseDomain
 import org.politisationpopulairefrancaise.core.elections.comparateur.CellLine
+import org.politisationpopulairefrancaise.core.elections.comparateur.EntryState
 import org.politisationpopulairefrancaise.core.elections.comparateur.JusticeCounts
+import org.politisationpopulairefrancaise.core.elections.comparateur.PublishedEntry
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCell
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonPeriod
 import org.politisationpopulairefrancaise.core.elections.comparateur.Criterion
@@ -81,6 +83,8 @@ internal val CriterionFamily.label: StringResource
         CriterionFamily.PARLIAMENT_VOTES -> Res.string.elections_cmp_family_votes
         CriterionFamily.WORDS_AND_ACTS -> Res.string.elections_cmp_family_words
         CriterionFamily.JUSTICE -> Res.string.elections_cmp_family_justice
+        CriterionFamily.MONEY -> Res.string.elections_cmp_family_money
+        CriterionFamily.CANDIDACY -> Res.string.elections_cmp_family_candidacy
         CriterionFamily.PARTY -> Res.string.elections_cmp_family_party
         CriterionFamily.CAREER -> Res.string.elections_cmp_family_career
         CriterionFamily.PACTE -> Res.string.elections_cmp_family_pacte
@@ -93,6 +97,8 @@ internal val CriterionFamily.note: StringResource?
         CriterionFamily.PARLIAMENT_VOTES -> Res.string.elections_cmp_note_votes
         CriterionFamily.WORDS_AND_ACTS -> Res.string.elections_cmp_note_words
         CriterionFamily.JUSTICE -> Res.string.elections_cmp_note_justice
+        CriterionFamily.MONEY -> Res.string.elections_cmp_note_money
+        CriterionFamily.CANDIDACY -> Res.string.elections_cmp_note_candidacy
         CriterionFamily.PARTY -> Res.string.elections_cmp_note_party
         CriterionFamily.POPULARITY -> Res.string.elections_cmp_note_popularity
         else -> null
@@ -192,7 +198,30 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.ONGOING_PROCEDURES -> stringResource(Res.string.elections_cmp_ongoing)
     CriterionKind.FINAL_CONVICTIONS -> stringResource(Res.string.elections_cmp_convictions)
     CriterionKind.ACQUITTALS_AND_DISMISSALS -> stringResource(Res.string.elections_cmp_acquittals)
-    CriterionKind.INTERESTS_DECLARATION -> stringResource(Res.string.elections_cmp_interests)
+    CriterionKind.INTERESTS_DECLARATION -> stringResource(Res.string.elections_cmp_interests_link)
+    CriterionKind.PARLIAMENT_ACTIVITY -> stringResource(Res.string.elections_cmp_activity)
+    CriterionKind.DISCIPLINARY_SANCTIONS -> stringResource(Res.string.elections_cmp_sanctions)
+    CriterionKind.MANDATE_ALLOWANCE -> stringResource(Res.string.elections_cmp_mandate_allowance)
+    CriterionKind.FUNCTION_ALLOWANCES -> stringResource(Res.string.elections_cmp_function_allowances)
+    CriterionKind.MANDATE_MEANS -> stringResource(Res.string.elections_cmp_mandate_means)
+    CriterionKind.DECLARED_INCOME -> stringResource(Res.string.elections_cmp_declared_income)
+    CriterionKind.DIRECTORSHIPS -> stringResource(Res.string.elections_cmp_directorships)
+    CriterionKind.SHAREHOLDINGS -> stringResource(Res.string.elections_cmp_shareholdings)
+    CriterionKind.RECUSALS -> stringResource(Res.string.elections_cmp_recusals)
+    CriterionKind.SPOUSE_ACTIVITY -> stringResource(Res.string.elections_cmp_spouse_activity)
+    CriterionKind.GIFTS -> stringResource(Res.string.elections_cmp_gifts)
+    CriterionKind.DECLARED_MEETINGS -> stringResource(Res.string.elections_cmp_declared_meetings)
+    CriterionKind.HATVP_OPINIONS -> stringResource(Res.string.elections_cmp_hatvp_opinions)
+    CriterionKind.PARTY_LOANS -> stringResource(Res.string.elections_cmp_party_loans)
+    CriterionKind.PARLIAMENTARY_RESERVE -> stringResource(Res.string.elections_cmp_parliamentary_reserve)
+    CriterionKind.MANAGEMENT_MANDATE -> stringResource(Res.string.elections_cmp_management_mandate)
+    CriterionKind.EXTRA_PARLIAMENTARY_BODIES -> stringResource(Res.string.elections_cmp_extra_parliamentary)
+    CriterionKind.FRIENDSHIP_GROUPS -> stringResource(Res.string.elections_cmp_friendship_groups)
+    CriterionKind.CANDIDACY_DECLARATION -> stringResource(Res.string.elections_cmp_candidacy_declaration)
+    CriterionKind.OFFICIAL_LIST -> stringResource(Res.string.elections_cmp_official_list)
+    CriterionKind.ENDORSEMENTS -> stringResource(Res.string.elections_cmp_endorsements)
+    CriterionKind.SPONSORSHIPS -> stringResource(Res.string.elections_cmp_sponsorships)
+    CriterionKind.CAMPAIGN_TEAM -> stringResource(Res.string.elections_cmp_campaign_team)
     CriterionKind.PARTY_FINANCING -> stringResource(Res.string.elections_cmp_party_financing)
     CriterionKind.PARTY_PUBLIC_AID -> stringResource(Res.string.elections_cmp_party_aid)
     CriterionKind.PARTY_SEATS -> stringResource(Res.string.elections_cmp_party_seats)
@@ -214,6 +243,8 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
     EmptyReason.NOT_SENT -> stringResource(Res.string.elections_cmp_empty_not_sent)
     EmptyReason.NO_MANDATE_IN_CHAMBER -> stringResource(Res.string.elections_cmp_empty_no_chamber)
     EmptyReason.NOT_IN_OFFICIAL_DATA -> stringResource(Res.string.elections_cmp_empty_not_in_data)
+    EmptyReason.AWAITING_DECISION -> stringResource(Res.string.elections_cmp_empty_awaiting)
+    EmptyReason.ONLY_MINISTERS -> stringResource(Res.string.elections_cmp_empty_only_ministers)
     EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll, cell.asOf?.toFrenchShort().orEmpty())
     EmptyReason.MASKED_BEFORE_VOTE -> stringResource(Res.string.elections_cmp_empty_masked)
 }
@@ -239,6 +270,19 @@ internal fun justiceCountText(cell: ComparisonCell, counts: JusticeCounts): Stri
             pluralStringResource(Res.plurals.elections_cmp_count_ended, counts.endedWithoutConviction, counts.endedWithoutConviction)
         else -> pluralStringResource(Res.plurals.elections_cmp_count_ongoing, counts.ongoing, counts.ongoing)
     }
+}
+
+/** The state of a line of a pending format, in the words of section 10.7 of the contract. */
+@Composable
+internal fun entryStateText(entry: PublishedEntry): String? = when (entry.state) {
+    null -> null
+    EntryState.OFFICIAL_SCALE -> stringResource(Res.string.elections_cmp_state_official_scale)
+    EntryState.DECLARED_AMOUNT -> stringResource(Res.string.elections_cmp_state_declared)
+    EntryState.NOTHING_DECLARED -> stringResource(Res.string.elections_cmp_state_nothing)
+    EntryState.NOT_CHECKED_BY_HATVP -> stringResource(Res.string.elections_cmp_state_not_checked)
+    EntryState.PUBLICATION_PLANNED -> stringResource(Res.string.elections_cmp_state_planned, entry.date?.toFrench().orEmpty())
+    EntryState.NOT_PUBLIC -> stringResource(Res.string.elections_cmp_state_not_public)
+    EntryState.AT_PREFECTURE -> entry.place?.let { stringResource(Res.string.elections_cmp_state_prefecture, it) } ?: stringResource(Res.string.elections_cmp_state_prefecture_unknown)
 }
 
 /** « Position la plus nombreuse : contre », « Élus partagés » at a tie, nothing when nobody voted. */
@@ -278,6 +322,9 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.Mandate -> datesText(mark.start, mark.end)
     LineMark.EuropeanParty -> stringResource(Res.string.elections_cmp_european_party)
     LineMark.EuropeanGroup -> stringResource(Res.string.elections_cmp_european_group)
+    // The value as the source gives it, then its state in words.
+    is LineMark.Entry -> listOfNotNull(mark.entry.value?.withoutExample(), entryStateText(mark.entry)).joinToString(" · ").ifEmpty { null }
+    LineMark.ManagementMandate -> stringResource(Res.string.elections_cmp_management_mention)
     is LineMark.Accusation -> stringResource(Res.string.elections_cmp_accusation_by, mark.accusation.attribution.withoutExample())
     is LineMark.PositionChange -> stringResource(Res.string.elections_cmp_change_dates, mark.pair.earlier.saidOn.toFrenchShort(), mark.pair.later.saidOn.toFrenchShort())
     // The figure as the institute published it: never rounded, never recomputed.

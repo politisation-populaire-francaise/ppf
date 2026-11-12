@@ -48,6 +48,12 @@ enum class EmptyReason {
     /** The official data of the person's assembly do not give this. */
     NOT_IN_OFFICIAL_DATA,
 
+    /** PPF does not show it yet, for anyone, while the owner has not decided (the professional activity of a spouse). */
+    AWAITING_DECISION,
+
+    /** Concerns the members of the Government only. */
+    ONLY_MINISTERS,
+
     /** No published poll mentions this person at the date of the cell. */
     NO_POLL,
 
@@ -139,6 +145,12 @@ sealed interface LineMark {
     /** A public accusation: always « allégué », attributed, with the answer of the person and what became of it. */
     data class Accusation(val accusation: PublicAccusation) : LineMark
 
+    /** A line of a format of the ballots block, copied from its source, with its state in words. */
+    data class Entry(val entry: PublishedEntry) : LineMark
+
+    /** The fixed mention of the members of the Government: their financial instruments are managed without any say of theirs. */
+    data object ManagementMandate : LineMark
+
     /** A change of position: the earlier and the later statement, side by side, without comment. */
     data class PositionChange(val pair: PositionChangePair) : LineMark
 
@@ -214,6 +226,10 @@ data class ComparisonCell(
                 CriterionKind.OWN_VOTES_NOT_VOTING, CriterionKind.OWN_VOTES_IN_CHAMBER, CriterionKind.OWN_VOTES_OF_KIND,
                 ->
                     counts?.let { "${it.inFavour}/${it.against}/${it.abstention}/${it.notVoting}" }
+                // The official amounts and numbers of the pending formats, line by line.
+                CriterionKind.MANDATE_ALLOWANCE, CriterionKind.FUNCTION_ALLOWANCES, CriterionKind.MANDATE_MEANS, CriterionKind.DECLARED_INCOME,
+                CriterionKind.CAMPAIGN_ACCOUNTS, CriterionKind.PARLIAMENTARY_RESERVE, CriterionKind.PARLIAMENT_ACTIVITY, CriterionKind.SPONSORSHIPS,
+                -> lines.mapNotNull { it.mark as? LineMark.Entry }.joinToString("|") { "${it.entry.text}:${it.entry.amountCents ?: it.entry.value}" }
                 CriterionKind.PARTICIPATION -> lines.mapNotNull { (it.mark as? LineMark.ParticipationRate)?.participation?.figures }.joinToString("|") { "${it.voted}/${it.total}" }
                 CriterionKind.PRESENCE_AND_DELEGATIONS ->
                     lines.mapNotNull { (it.mark as? LineMark.Presence)?.figures }.joinToString("|") { "${it.personal}/${it.delegated}/${it.notVoting}/${it.withoutVote}" }
