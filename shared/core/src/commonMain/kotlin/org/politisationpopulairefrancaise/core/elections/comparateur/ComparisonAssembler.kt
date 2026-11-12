@@ -202,23 +202,24 @@ object ComparisonAssembler {
             CriterionKind.INTERESTS_DECLARATION -> interests(candidate, criterion)
             CriterionKind.PARTY_FINANCING, CriterionKind.PARTY_PUBLIC_AID, CriterionKind.PARTY_SEATS -> party(candidate, criterion)
             CriterionKind.PACTE_MEASURE -> pacte(candidate, criterion)
-            CriterionKind.POLLS_FIRST_ROUND -> polls(candidate, criterion, PollKind.VOTING_INTENTION_FIRST_ROUND)
-            CriterionKind.POLLS_SECOND_ROUND -> polls(candidate, criterion, PollKind.VOTING_INTENTION_SECOND_ROUND)
-            CriterionKind.POLLS_POPULARITY -> polls(candidate, criterion, PollKind.POPULARITY)
+            CriterionKind.POLLS_FIRST_ROUND -> polls(candidate, criterion, PollSlot.FIRST_ROUND)
+            CriterionKind.POLLS_SECOND_ROUND -> polls(candidate, criterion, PollSlot.SECOND_ROUND)
+            CriterionKind.POLLS_OTHER_HYPOTHESES -> polls(candidate, criterion, PollSlot.OTHER)
         }
 
         /**
-         * The published polls that mention the person, one line each with its mentions, most recent first. Never
-         * an average, a total nor a trend; nothing at all on the eve and on the day of the vote.
+         * The published polls that tested the person, one line per poll and hypothesis with its mentions, most
+         * recently published first. Never an average, a total, a trend nor a rank; nothing at all the day before
+         * and the day of a round (the source itself hides them: this only says why the cell is empty).
          */
-        private fun polls(candidate: ContentAddress, criterion: Criterion, kind: PollKind): ComparisonCell {
-            if (round != null) return empty(candidate, criterion, EmptyReason.MASKED_BEFORE_VOTE)
-            val figures = s.polls.figuresOf(candidate, kind).filter { inPeriod(it.poll.fieldworkTo) }
-            if (figures.isEmpty()) return empty(candidate, criterion, EmptyReason.NO_POLL)
+        private fun polls(candidate: ContentAddress, criterion: Criterion, slot: PollSlot): ComparisonCell {
+            if (s.polls.masked) return empty(candidate, criterion, EmptyReason.MASKED_BEFORE_VOTE)
+            val scores = s.polls.scoresOf(candidate, slot).filter { inPeriod(it.poll.fieldworkTo) }
+            if (scores.isEmpty()) return empty(candidate, criterion, EmptyReason.NO_POLL)
             return ComparisonCell(
                 candidate,
                 criterion,
-                figures.map { CellLine(text = it.poll.institute, mark = LineMark.Poll(it), date = it.poll.fieldworkTo, sources = it.poll.sources, url = it.poll.noticeUrl) },
+                scores.map { CellLine(text = it.poll.institute, mark = LineMark.Poll(it), detail = it.hypothesis.label, date = it.poll.publishedOn, sources = it.poll.sources, url = it.poll.noticeUrl) },
             )
         }
 

@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.core.elections.comparateur
 
 import org.politisationpopulairefrancaise.core.decider.CellStatus
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.Chamber
@@ -43,7 +44,7 @@ enum class EmptyReason {
     /** No published poll mentions this person at the date of the cell. */
     NO_POLL,
 
-    /** The eve and the day of the vote: no poll is shown (loi n° 77-808, article 11). */
+    /** The day before and the day of a round: no poll is shown (loi n° 77-808, article 11). */
     MASKED_BEFORE_VOTE,
 }
 
@@ -91,8 +92,8 @@ sealed interface LineMark {
     /** A link to an official page (declaration of interests on the site of the HATVP). */
     data object OfficialLink : LineMark
 
-    /** What one published poll says of the person, with the poll and its legal mentions. */
-    data class Poll(val figure: PollFigure) : LineMark
+    /** What one hypothesis of one published poll says of the person, with the poll and its legal mentions. */
+    data class Poll(val score: PollCandidateScore) : LineMark
 }
 
 /**

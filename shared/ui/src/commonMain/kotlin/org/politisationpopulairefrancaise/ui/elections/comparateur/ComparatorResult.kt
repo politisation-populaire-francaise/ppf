@@ -58,6 +58,7 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionRo
 import org.politisationpopulairefrancaise.core.elections.comparateur.EmptyReason
 import org.politisationpopulairefrancaise.core.elections.comparateur.FamilyComparison
 import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
+import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
@@ -89,7 +90,11 @@ import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_sheet
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_margin
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_method
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_notice
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_question
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_fieldwork
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_hypothesis
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_institute
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_published
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_sample_described
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_sample
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_poll_sponsor
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_quote
@@ -465,13 +470,18 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             // The legal mentions of the poll, each time it is shown.
             is LineMark.Poll -> {
-                val poll = mark.figure.poll
-                val mentions = listOfNotNull(
-                    poll.sponsor?.let { stringResource(Res.string.elections_cmp_poll_sponsor, it.withoutExample()) },
-                    poll.sampleSize?.let { stringResource(Res.string.elections_cmp_poll_sample, it.toString()) },
-                    poll.method?.let { stringResource(Res.string.elections_cmp_poll_method, it) },
-                    poll.marginOfError?.let { stringResource(Res.string.elections_cmp_poll_margin, it) },
-                    poll.question?.let { stringResource(Res.string.elections_cmp_poll_question, it) },
+                val poll = mark.score.poll
+                val sample = FrenchNumbers.format(poll.sampleSize.toDouble())
+                val mentions = listOf(
+                    stringResource(Res.string.elections_cmp_poll_hypothesis, mark.score.hypothesis.label.withoutExample()),
+                    stringResource(Res.string.elections_cmp_poll_institute, poll.institute.withoutExample()),
+                    stringResource(Res.string.elections_cmp_poll_sponsor, poll.sponsor.withoutExample()),
+                    stringResource(Res.string.elections_cmp_poll_fieldwork, poll.fieldworkFrom.toFrenchShort(), poll.fieldworkTo.toFrenchShort()),
+                    poll.sampleDescription?.let { stringResource(Res.string.elections_cmp_poll_sample_described, sample, it.withoutExample()) }
+                        ?: stringResource(Res.string.elections_cmp_poll_sample, sample),
+                    stringResource(Res.string.elections_cmp_poll_method, poll.method.withoutExample()),
+                    stringResource(Res.string.elections_cmp_poll_margin, poll.marginsMention.withoutExample()),
+                    stringResource(Res.string.elections_cmp_poll_published, poll.publishedOn.toFrenchShort(), poll.publishedBy.withoutExample()),
                 )
                 mentions.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             }
@@ -482,7 +492,7 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
             else -> Unit
         }
         line.quote?.let { Text(stringResource(Res.string.elections_cmp_quote, it.withoutExample()), style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 4.dp)) }
-        line.detail?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp)) }
+        line.detail?.takeIf { line.mark !is LineMark.Poll }?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp)) }
         line.sources.forEach { SourceLine(it) }
         if (line.sources.none { it.url == line.url }) {
             line.url?.let { url ->

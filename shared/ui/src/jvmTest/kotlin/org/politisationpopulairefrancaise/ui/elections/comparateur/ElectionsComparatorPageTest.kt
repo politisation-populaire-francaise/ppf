@@ -21,6 +21,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriteriaTree
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
+import org.politisationpopulairefrancaise.core.elections.scrutins.ExamplePolls
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.time.CivilDate
@@ -62,7 +64,7 @@ class ElectionsComparatorPageTest {
             val text = runBlocking { Res.readBytes(path) }.decodeToString()
             return Json.decodeFromString(ListSerializer(SignedEvent.serializer()), text).filter { it.verify() && trust.isTrusted(it.pubkey) }.mapNotNull(Article::from)
         }
-        ComparatorContents(DeciderCatalog.from(read("files/contents/decider.json")), VoirCatalog.from(read("files/contents/voir.json")), results = ExampleElectionResults.catalog())
+        ComparatorContents(DeciderCatalog.from(read("files/contents/decider.json")), VoirCatalog.from(read("files/contents/voir.json")), results = ExampleElectionResults.catalog(), polls = ExamplePolls.catalog())
     }
 
     private fun has(text: String): SemanticsMatcher = hasText(text, substring = true) or hasAnyDescendant(hasText(text, substring = true))
@@ -151,13 +153,14 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.family("resultats")).performClick()
         onNodeWithTag(ElectionsComparatorTags.family("votes")).performClick()
         onNodeWithTag(ElectionsComparatorTags.family("justice")).performClick()
+        onNodeWithTag(ElectionsComparatorTags.family("popularite")).performClick()
         onNodeWithTag(ElectionsComparatorTags.COMPARE).performClick()
         // One family at a time: the official results first, with the switch of the official figures.
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertExists()
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.RESULT_FIRST_ROUND)).assert(has("23,00 % des suffrages exprimés"))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.RESULT_SECOND_ROUND)).assert(has("N’était pas candidat ou candidate"))
         onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.OWN_VOTES)).assertDoesNotExist()
-        onNodeWithTag(ElectionsComparatorTags.shown("votes")).performClick()
+        onNodeWithTag(ElectionsComparatorTags.shown("votes")).performScrollTo().performClick()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertExists()
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.OWN_VOTES)).assert(has("Pas de mandat parlementaire en cours"))
         onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.ONGOING_PROCEDURES)).assertDoesNotExist()
@@ -168,11 +171,16 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.FACE_NEXT).performClick()
         onNodeWithTag(ElectionsComparatorTags.cell("sacha-temoin", CriteriaTree.OWN_VOTES)).assertExists()
         // Justice: no switch of differences, the stage in words, an empty cell at the same place for everyone.
-        onNodeWithTag(ElectionsComparatorTags.shown("justice")).performClick()
+        onNodeWithTag(ElectionsComparatorTags.shown("justice")).performScrollTo().performClick()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         onNodeWithTag(ElectionsComparatorTags.FACE_TO_FACE).performClick()
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Enquête en cours"))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Rien de publié au 12 nov. 2026"))
+        // Popularity: each published poll on its own line with its mentions, the most recent first; no switch of differences.
+        onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick()
+        onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
+        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_FIRST_ROUND)).assert(has("Institut d’exemple B pour Radio d’exemple"))
+        onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_SECOND_ROUND)).assert(has("Aucun sondage publié ne le ou la mentionne au 12 nov. 2026"))
     }
 
     @Test

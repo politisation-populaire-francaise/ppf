@@ -30,11 +30,13 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
 import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogElectionResults
+import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogPublishedPolls
 import org.politisationpopulairefrancaise.core.elections.comparateur.Comparison
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonAssembler
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonScrutins
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSources
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriteriaTree
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
@@ -133,8 +135,10 @@ internal fun ElectionsComparatorContent(
         }
         val votes = partyVotes ?: loader?.partyVotes(sheet, selection.candidates)
         val results = remember(contents, nowSeconds) { CatalogElectionResults(contents.results, nowSeconds) }
+        // Every round known on the device hides the polls, the day before and the day of the vote.
+        val polls = remember(contents, sheet, nowSeconds) { CatalogPublishedPolls(contents.polls, sheet.election.id, nowSeconds, PollFreeze.roundsOf(contents.decider)) }
         val sources = remember(contents, sheet, votes, nowSeconds) {
-            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes, contents.polls)
+            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes, polls)
         }
         val comparison = remember(sources, selection) { ComparisonAssembler.assemble(sources, selection) }
         val actions = ResultActions(sources, onOpenCandidate, onOpenParty, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))

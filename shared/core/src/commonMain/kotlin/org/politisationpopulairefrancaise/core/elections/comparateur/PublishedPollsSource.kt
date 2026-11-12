@@ -1,74 +1,70 @@
 package org.politisationpopulairefrancaise.core.elections.comparateur
 
+import org.politisationpopulairefrancaise.core.decider.ElectionRound
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
-import org.politisationpopulairefrancaise.core.time.CivilDate
-import org.politisationpopulairefrancaise.core.voir.Source
 
 /*
- * Where the comparator reads the published polls (owner's decision of 12 November 2026, D-252: « oui on respectera
- * la loi »). The model of the polls belongs to the block of the ballots (`core/elections/scrutins/Polls.kt`);
- * until it is delivered the comparator only knows this small port, and an adapter will plug the real model into it.
+ * How the comparator reads the published polls of the block of the ballots (`core/elections/scrutins/Polls.kt`;
+ * owner's decision of 12 November 2026, D-252: « oui on respectera la loi »).
  *
- * The rules, whatever the model (loi n° 77-808 du 19 juillet 1977, articles 2 and 11): every poll is listed on its
- * own, with its legal mentions; nothing here adds polls up, averages them or draws a trend (the owner's request
- * for an average is under legal review); everything is hidden on the eve and on the day of the vote.
+ * The rules, kept here whatever the screen (loi n° 77-808 du 19 juillet 1977, articles 2 and 11): every poll is
+ * listed on its own, with its legal mentions; nothing adds polls up, averages them, draws a trend or ranks anyone
+ * (the owner's request for an average is under legal review); everything is hidden the day before and the day of
+ * every round. The polls are read through [PollCatalog.visibleScoresOf] only, which applies the two silent days.
  */
 
-/** What a published poll measured. */
-enum class PollKind {
-    /** Voting intentions for the first round. */
-    VOTING_INTENTION_FIRST_ROUND,
+/** Which hypotheses of the polls a criterion reads. */
+enum class PollSlot {
+    /** The hypotheses about the first round. */
+    FIRST_ROUND,
 
-    /** Voting intentions for one hypothesis of second round. */
-    VOTING_INTENTION_SECOND_ROUND,
+    /** The hypotheses about a second round. */
+    SECOND_ROUND,
 
-    /** A barometer of popularity or of confidence. */
-    POPULARITY,
-}
-
-/** One published poll with the mentions the law asks for at each publication or mention of it. */
-data class PublishedPoll(
-    val id: String,
-    val kind: PollKind,
-    /** The institute that carried it out. */
-    val institute: String,
-    /** Who ordered it, and who paid for it when it is someone else. */
-    val sponsor: String?,
-    val fieldworkFrom: CivilDate,
-    val fieldworkTo: CivilDate,
-    /** The number of persons questioned. */
-    val sampleSize: Int?,
-    /** How they were questioned (online, by telephone…), as the notice says it. */
-    val method: String?,
-    /** The margins of error, as the notice gives them. */
-    val marginOfError: String?,
-    /** The exact question asked. */
-    val question: String?,
-    /** The notice of the poll on the site of the Commission des sondages. */
-    val noticeUrl: String?,
-    val sources: List<Source>,
-)
-
-/**
- * What one poll says of one candidate, in the words of its publication (« 18 % », « 17 à 19 % »): kept as a text
- * so that nothing can be computed from it by mistake.
- */
-data class PollFigure(val poll: PublishedPoll, val value: String)
-
-interface PublishedPollsSource {
-    /** The polls of [kind] that mention [candidate], most recent fieldwork first; empty when none does. */
-    fun figuresOf(candidate: ContentAddress, kind: PollKind): List<PollFigure>
+    /** The hypotheses whose publication names no round: listed too, never dropped. */
+    OTHER,
+    ;
 
     companion object {
-        /** No poll on the device. */
-        val NONE: PublishedPollsSource = object : PublishedPollsSource {
-            override fun figuresOf(candidate: ContentAddress, kind: PollKind): List<PollFigure> = emptyList()
+        fun of(round: Int?): PollSlot = when (round) {
+            1 -> FIRST_ROUND
+            2 -> SECOND_ROUND
+            else -> OTHER
         }
     }
 }
 
-/** Polls held in memory: the tests, and the adapter of the real model. */
-class InMemoryPublishedPolls(private val figures: Map<ContentAddress, List<PollFigure>>) : PublishedPollsSource {
-    override fun figuresOf(candidate: ContentAddress, kind: PollKind): List<PollFigure> =
-        figures[candidate].orEmpty().filter { it.poll.kind == kind }.sortedWith(compareByDescending<PollFigure> { it.poll.fieldworkTo }.thenBy { it.poll.id })
+interface PublishedPollsSource {
+    /** True during the two silent days of a round: every cell then says so, for everyone. */
+    val masked: Boolean
+
+    /** The scores of [candidate] in the visible polls, one per poll and hypothesis, most recently published first. */
+    fun scoresOf(candidate: ContentAddress, slot: PollSlot): List<PollCandidateScore>
+
+    companion object {
+        /** No poll on the device. */
+        val NONE: PublishedPollsSource = object : PublishedPollsSource {
+            override val masked: Boolean = false
+            override fun scoresOf(candidate: ContentAddress, slot: PollSlot): List<PollCandidateScore> = emptyList()
+        }
+    }
+}
+
+/**
+ * The polls of the catalog about the election named [electionId], as visible at [nowSeconds]. [rounds] are every
+ * round known on the device ([PollFreeze.roundsOf]): a round of any election hides the polls of all of them.
+ */
+class CatalogPublishedPolls(
+    private val catalog: PollCatalog,
+    private val electionId: String,
+    private val nowSeconds: Long,
+    private val rounds: List<ElectionRound>,
+) : PublishedPollsSource {
+    override val masked: Boolean get() = PollFreeze.isFrozen(nowSeconds, rounds)
+
+    override fun scoresOf(candidate: ContentAddress, slot: PollSlot): List<PollCandidateScore> =
+        catalog.visibleScoresOf(candidate, nowSeconds, rounds).filter { it.poll.election.id == electionId && PollSlot.of(it.hypothesis.round) == slot }
 }

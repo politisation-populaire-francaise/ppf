@@ -126,7 +126,7 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.PARTY_SEATS -> stringResource(Res.string.elections_cmp_party_seats)
     CriterionKind.POLLS_FIRST_ROUND -> stringResource(Res.string.elections_cmp_polls_first)
     CriterionKind.POLLS_SECOND_ROUND -> stringResource(Res.string.elections_cmp_polls_second)
-    CriterionKind.POLLS_POPULARITY -> stringResource(Res.string.elections_cmp_polls_popularity)
+    CriterionKind.POLLS_OTHER_HYPOTHESES -> stringResource(Res.string.elections_cmp_polls_other)
 }
 
 /** Why a cell is empty, in words: the same sentence for everyone. */
@@ -169,19 +169,22 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.PublicAid -> stringResource(Res.string.elections_cmp_aid, euros(mark.amountCents), mark.year)
     is LineMark.Seats -> stringResource(Res.string.elections_cmp_seats, stringResource(mark.chamber.label), mark.count)
     LineMark.OfficialLink -> stringResource(Res.string.elections_cmp_official_link)
-    // The figure in the words of its publication: never rounded, never recomputed.
-    is LineMark.Poll -> mark.figure.value
+    // The figure as the institute published it: never rounded, never recomputed.
+    is LineMark.Poll -> mark.score.score.share.toFrench()
 }
 
 /** The words of a line as the short value shows them: the election and its round, or the title of the content. */
 @Composable
 internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
     is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
+    // The mentions that travel with the figure wherever it is shown; the others are in the detail.
     is LineMark.Poll -> stringResource(
         Res.string.elections_cmp_poll_line,
-        mark.figure.poll.institute.withoutExample(),
-        mark.figure.poll.fieldworkFrom.toFrenchShort(),
-        mark.figure.poll.fieldworkTo.toFrenchShort(),
+        mark.score.poll.institute.withoutExample(),
+        mark.score.poll.sponsor.withoutExample(),
+        mark.score.poll.fieldworkFrom.toFrenchShort(),
+        mark.score.poll.fieldworkTo.toFrenchShort(),
+        FrenchNumbers.format(mark.score.poll.sampleSize.toDouble()),
     )
     // The cell of the party already names what it is about; the name of the party goes to the detail.
     is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats, is LineMark.Answer -> null

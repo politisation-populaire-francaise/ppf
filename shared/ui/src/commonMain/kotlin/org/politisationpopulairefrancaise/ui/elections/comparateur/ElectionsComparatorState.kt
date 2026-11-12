@@ -21,8 +21,8 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSelection
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
-import org.politisationpopulairefrancaise.core.elections.comparateur.PublishedPollsSource
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
@@ -130,8 +130,8 @@ class ComparatorContents(
     val parliament: ParliamentCatalog? = null,
     /** The official results of the past elections (block of the ballots), read with the other contents. */
     val results: ElectionResultsCatalog = ElectionResultsCatalog.EMPTY,
-    /** The published polls, with their legal mentions; none until the model of the ballots block is plugged in. */
-    val polls: PublishedPollsSource = PublishedPollsSource.NONE,
+    /** The published polls (block of the ballots): read only through what the catalog lets a screen see. */
+    val polls: PollCatalog = PollCatalog.EMPTY,
 )
 
 /**
@@ -163,15 +163,20 @@ class ElectionsComparatorLoader(
         if (started) return
         started = true
         scope.launch {
-            val (voir, decider, results) = withContext(Dispatchers.Default) {
+            val loaded = withContext(Dispatchers.Default) {
                 fun read(types: List<org.politisationpopulairefrancaise.core.editorial.ArticleType>): List<Article> =
                     types.flatMap { type -> store?.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCKS_LIMIT).orEmpty() }
                         .filter { trust.isTrusted(it.pubkey) }
                         .mapNotNull(Article::from)
-                Triple(VoirCatalog.from(read(VoirCatalog.TYPES)), DeciderCatalog.from(read(DeciderCatalog.TYPES)), ElectionResultsCatalog.from(read(ElectionResultsCatalog.TYPES)))
+                ComparatorContents(
+                    decider = DeciderCatalog.from(read(DeciderCatalog.TYPES)),
+                    voir = VoirCatalog.from(read(VoirCatalog.TYPES)),
+                    results = ElectionResultsCatalog.from(read(ElectionResultsCatalog.TYPES)),
+                    polls = PollCatalog.from(read(PollCatalog.TYPES)),
+                )
             }
             // The contents first: the candidates can be chosen while the parliamentary data open.
-            contents = ComparatorContents(decider, voir, results = results)
+            contents = loaded
             val opening = lock.withLock { withContext(Dispatchers.Default) { runCatching { repository.open() }.getOrNull() } }
             if (opening is ParliamentOpening.Ready) {
                 val snapshot = opening.snapshot
@@ -180,7 +185,7 @@ class ElectionsComparatorLoader(
                     historyNames = names
                     historyOnDevice = true
                 }
-                contents = ComparatorContents(decider, voir, snapshot.catalog, results)
+                contents = ComparatorContents(loaded.decider, loaded.voir, snapshot.catalog, loaded.results, loaded.polls)
             }
         }
     }

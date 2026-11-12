@@ -69,7 +69,7 @@ enum class CriterionKind {
     PACTE_MEASURE,
     POLLS_FIRST_ROUND,
     POLLS_SECOND_ROUND,
-    POLLS_POPULARITY,
+    POLLS_OTHER_HYPOTHESES,
 }
 
 /** The domains of the programme, from the owner's own words (« mesures sociales, économiques, environnementales »). */
@@ -145,7 +145,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val PARTY_SEATS: String = "parti:elus"
         const val POLLS_FIRST_ROUND: String = "popularite:intentions-1er-tour"
         const val POLLS_SECOND_ROUND: String = "popularite:intentions-2e-tour"
-        const val POLLS_POPULARITY: String = "popularite:cote"
+        const val POLLS_OTHER: String = "popularite:autres-hypotheses"
 
         /**
          * The tree of the ballot of [sheet]: the themes of the sheet for the programme (by domain, then in the order
@@ -208,7 +208,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
                     listOf(
                         fixed(POLLS_FIRST_ROUND, CriterionFamily.POPULARITY, CriterionKind.POLLS_FIRST_ROUND),
                         fixed(POLLS_SECOND_ROUND, CriterionFamily.POPULARITY, CriterionKind.POLLS_SECOND_ROUND),
-                        fixed(POLLS_POPULARITY, CriterionFamily.POPULARITY, CriterionKind.POLLS_POPULARITY),
+                        fixed(POLLS_OTHER, CriterionFamily.POPULARITY, CriterionKind.POLLS_OTHER_HYPOTHESES),
                     ),
                 ),
             )

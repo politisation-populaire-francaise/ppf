@@ -82,7 +82,7 @@ Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Rég
 | 7 | Parcours | Mandats, fonctions, cumul | `à coder` |
 | 8 | Constitution Citoyenne et Démocratique | Sa réponse, mesure par mesure | prototype |
 | 9 | Candidature et parrainages | Déclaration de candidature, investiture, parrainages | `à coder` |
-| 10 | Popularité | Les sondages publiés, un par un, avec leurs mentions | `à coder` (modèle du lot 2 attendu) |
+| 10 | Popularité | Les sondages publiés, un par un, avec leurs mentions | prototype (intentions de vote), `format à créer` (cote de popularité) |
 
 La famille « Parcours » et la famille « Candidature et parrainages » sont nouvelles par rapport à la maquette. Si la propriétaire préfère moins de familles, « Candidature et parrainages » peut rejoindre « Parcours ».
 
@@ -315,9 +315,10 @@ Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le 
 
 | Rubrique | Critère (mot à l'écran) | Précision | Si c'est vide | État |
 |---|---|---|---|---|
-| Intentions de vote | Intentions de vote, 1er tour | un sondage par ligne, du plus récent au plus ancien | « Aucun sondage publié ne le ou la mentionne au … » | `à coder` |
-| Intentions de vote | Intentions de vote, 2e tour | par hypothèse de second tour testée | idem | `à coder` |
-| Image | Cote de popularité | baromètres de popularité ou de confiance, un par ligne, avec la question exacte | idem | `à coder` |
+| Intentions de vote | Intentions de vote, 1er tour | un sondage par ligne, du plus récent au plus ancien | « Aucun sondage publié ne le ou la mentionne au … » | prototype |
+| Intentions de vote | Intentions de vote, 2e tour | par hypothèse de second tour testée | idem | prototype |
+| Intentions de vote | Autres hypothèses testées | les hypothèses dont la publication ne précise pas le tour : listées aussi, jamais écartées | idem | prototype |
+| Image | Cote de popularité | baromètres de popularité ou de confiance, un par ligne, avec la question exacte | idem | `format à créer` (le modèle des sondages ne porte aujourd'hui que les intentions de vote) |
 | Filtres | Par institut | | idem | `à coder` |
 | Filtres | Par commanditaire | | idem | `à coder` |
 
