@@ -113,7 +113,8 @@ sealed interface AverageOfPollsResult {
  * 1. only polls a screen may show at that moment ([PollCatalog.visible]: none the day before and the day of a round,
  *    none dated in the future), about the election, with a notice at the Commission des sondages;
  * 2. first published during the last [PERIOD_DAYS] days, the day of the calculation included;
- * 3. only first-round voting intentions: a second-round question or a question without a round is left out;
+ * 3. only first-round voting intentions: a second-round question, a question without a round and every barometer of
+ *    popularity ([PollMeasure.POPULARITY]) are left out;
  * 4. for each institute, its most recent poll only;
  * 5. for each candidate, their figure in each of these polls: the published figure, or the plain mean of the
  *    published figures when the poll tested the candidate in several first-round hypotheses;
@@ -147,11 +148,91 @@ object AverageOfPollsMethod {
     ): AverageOfPollsResult {
         if (PollFreeze.isFrozen(epochSeconds, rounds)) return AverageOfPollsResult.Hidden
         val today = ParisTime.moment(epochSeconds).date
-        val periodFrom = CivilDate.fromEpochDays(today.toEpochDays() - (periodDays - 1))
-        val polls = catalog.visibleOf(electionId, epochSeconds, rounds)
-            .filter { it.noticeUrl.startsWith("https://") && it.publishedOn >= periodFrom && it.publishedOn <= today }
-        return if (sameCandidatesOnly) strict(polls, electionId, periodFrom, today) else global(polls, electionId, periodFrom, today)
+        return averageOn(catalog.visibleOf(electionId, epochSeconds, rounds), electionId, today, periodDays, sameCandidatesOnly)
     }
+
+    /**
+     * The curve of the published polls of one election (decision of the owner of 12 November 2026, section 10.6):
+     * every first-round voting intention as a raw point (day of the end of the interviews, institute, figure, poll);
+     * the average of each candidate as this method gives it at the end of each day a voting-intention poll was first
+     * published, only where it can be computed (three institutes); and the barometers of popularity, one series per
+     * institute and per question, never merged nor averaged. Nothing at all during the two silent days of a round.
+     *
+     * [from] limits what is drawn (the raw points by the end of their interviews, the averages by their day); each
+     * average still looks back over its own [periodDays]. The value of a day is the one the method gave that day,
+     * from the polls published by then: a poll counts from its first publication, never before.
+     */
+    fun series(
+        catalog: PollCatalog,
+        electionId: String,
+        epochSeconds: Long,
+        rounds: List<ElectionRound>,
+        from: CivilDate? = null,
+        periodDays: Int = PERIOD_DAYS,
+    ): PollSeriesResult {
+        if (PollFreeze.isFrozen(epochSeconds, rounds)) return PollSeriesResult.Hidden
+        val today = ParisTime.moment(epochSeconds).date
+        val start = from ?: CivilDate(1, 1, 1)
+        val visible = catalog.visibleOf(electionId, epochSeconds, rounds)
+        val voting = visible.filter { it.measure == PollMeasure.VOTING_INTENTION }
+
+        val rawPoints = voting.filter { it.fieldworkTo >= start && it.fieldworkTo <= today }
+            .flatMap { poll -> poll.hypotheses.filter { it.round == ROUND }.flatMap { hypothesis -> hypothesis.scores.map { PollPoint(poll, hypothesis, it) } } }
+            .sortedWith(POINT_ORDER)
+
+        val days = voting.filter { poll -> poll.hypotheses.any { it.round == ROUND } && poll.publishedOn >= start && poll.publishedOn <= today }
+            .map { it.publishedOn }.distinct().sorted()
+        val pointsByCandidate = LinkedHashMap<String, MutableList<AveragePoint>>()
+        val names = HashMap<String, Pair<ContentAddress?, String?>>()
+        var listsDiffer = false
+        days.forEach { day ->
+            val average = (averageOn(voting, electionId, day, periodDays, sameCandidatesOnly = false) as? AverageOfPollsResult.Computed)?.averages?.single() ?: return@forEach
+            listsDiffer = listsDiffer || average.candidateListsDiffer
+            average.lines.forEach { line ->
+                val key = line.candidate?.toString() ?: ("nom:" + FrenchText.fold(line.name.orEmpty()))
+                pointsByCandidate.getOrPut(key) { mutableListOf() }.add(AveragePoint(day, line.mean, line.instituteCount))
+                names.getOrPut(key) { line.candidate to line.name }
+            }
+        }
+        val averages = pointsByCandidate.entries.sortedBy { it.key }.map { (key, points) ->
+            val (candidate, name) = names.getValue(key)
+            CandidateAverageSeries(candidate, name, points)
+        }
+
+        val popularity = visible.filter { it.measure == PollMeasure.POPULARITY && it.fieldworkTo >= start && it.fieldworkTo <= today }
+            .flatMap { poll -> poll.hypotheses.map { hypothesis -> Triple(FrenchText.fold(poll.institute), FrenchText.fold(hypothesis.label), poll to hypothesis) } }
+            .groupBy { (institute, question, _) -> institute to question }
+            .entries.sortedBy { it.key.first + "\u0000" + it.key.second }
+            .map { (_, asked) ->
+                val first = asked.first().third
+                PopularitySeries(
+                    institute = first.first.institute,
+                    question = first.second.label,
+                    points = asked.flatMap { (_, _, pair) -> pair.second.scores.map { PollPoint(pair.first, pair.second, it) } }.sortedWith(POINT_ORDER),
+                )
+            }
+
+        return PollSeriesResult.Computed(
+            votingIntentions = VotingIntentionSeries(electionId, start.takeIf { from != null }, today, today, averages, rawPoints, listsDiffer),
+            popularity = popularity,
+        )
+    }
+
+    /**
+     * The average as the method gives it at the end of [day], from [polls] already visible to the reader: the
+     * voting-intention polls with a notice, first published during the [periodDays] days that end on [day].
+     */
+    private fun averageOn(polls: List<PublishedPoll>, electionId: String, day: CivilDate, periodDays: Int, sameCandidatesOnly: Boolean): AverageOfPollsResult {
+        val periodFrom = CivilDate.fromEpochDays(day.toEpochDays() - (periodDays - 1))
+        val kept = polls.filter {
+            it.measure == PollMeasure.VOTING_INTENTION && it.noticeUrl.startsWith("https://") && it.publishedOn >= periodFrom && it.publishedOn <= day
+        }
+        return if (sameCandidatesOnly) strict(kept, electionId, periodFrom, day) else global(kept, electionId, periodFrom, day)
+    }
+
+    /** The raw points by the end of their interviews, then by institute, poll, hypothesis and candidate: a fixed order, never a figure. */
+    private val POINT_ORDER: Comparator<PollPoint> = compareBy<PollPoint>({ it.day }, { FrenchText.fold(it.institute) }, { it.poll.address?.identifier.orEmpty() }, { it.poll.publishedOn })
+        .thenBy { it.hypothesis.id }.thenBy { candidateKey(it.score) }
 
     /** One average over every institute: each candidate over the institutes whose most recent poll tested them. */
     private fun global(polls: List<PublishedPoll>, electionId: String, periodFrom: CivilDate, today: CivilDate): AverageOfPollsResult {

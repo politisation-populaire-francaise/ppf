@@ -45,9 +45,21 @@ Un candidat que **moins de trois instituts** ont testé n'a pas de moyenne : sa 
 
 La moyenne s'affiche **à part**, sous la liste des sondages, jamais mêlée à elle.
 
+## La courbe
+
+Décision de la propriétaire du 12 novembre 2026 (section 10.6 du contrat) : au-dessus des cartes des sondages, une courbe dans le temps.
+
+- **Les points** : chaque intention de vote du premier tour publiée est un point, placé au dernier jour des interrogations, reconnaissable par son institut ; le toucher ouvre le sondage et toutes ses mentions.
+- **La ligne de la moyenne** : pour chaque candidat, la moyenne telle que la méthode ci-dessus la donnait à la fin de chaque jour où un sondage d'intentions de vote a été publié pour la première fois. Un sondage compte à partir de sa publication, jamais avant : la valeur d'un jour est celle qu'un lecteur aurait vue ce jour-là. Elle n'est tracée que les jours où elle est calculable (trois instituts au moins), et elle porte toujours le libellé de la moyenne.
+- **Les baromètres de popularité** : une série par institut et par question, avec les mots exacts de la question ; jamais fusionnées entre elles, jamais moyennées.
+- **La période** choisie à l'écran (3 mois, 6 mois, 1 an, tout) limite ce qui est tracé ; chaque point de la moyenne garde sa propre période de 30 jours, même si elle commence avant.
+- Un tableau des valeurs est toujours affiché sous la courbe, et chaque ligne est nommée en bout de ligne, jamais par sa seule couleur.
+
+Code : `AverageOfPollsMethod.series`, `shared/core/.../core/elections/scrutins/PollSeries.kt`.
+
 ## La veille et le jour du vote
 
-La loi interdit de publier, de diffuser et de commenter des sondages la veille et le jour de chaque tour de scrutin (loi n° 77-808 du 19 juillet 1977, article 11). Pendant ces deux jours, la moyenne est **masquée comme les sondages** : elle n'est ni affichée, ni recalculée, ni annoncée par une notification. Le masquage commence à 0 h, heure de Paris, la veille du premier jour de vote (certains territoires d'outre-mer votent un jour plus tôt) et dure jusqu'à la fin du jour du vote. Un tour de n'importe quelle élection connue de l'application masque tout.
+La loi interdit de publier, de diffuser et de commenter des sondages la veille et le jour de chaque tour de scrutin (loi n° 77-808 du 19 juillet 1977, article 11). Pendant ces deux jours, la moyenne et la courbe sont **masquées comme les sondages** : elle n'est ni affichée, ni recalculée, ni annoncée par une notification. Le masquage commence à 0 h, heure de Paris, la veille du premier jour de vote (certains territoires d'outre-mer votent un jour plus tôt) et dure jusqu'à la fin du jour du vote. Un tour de n'importe quelle élection connue de l'application masque tout.
 
 ## Ce que la méthode ne fait pas
 
