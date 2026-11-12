@@ -22,9 +22,12 @@ class ElectionsPagesTest {
             listOf("presidentielle", "legislatives", "europeennes", "regionales", "departementales", "municipales", "outre-mer-etranger", "referendums"),
             ElectionsLinks.scrutins.map { it.id },
         )
-        // What is already published stays one link away: the comparator by theme and the calendar of "Décider".
-        assertTrue(main.contains("href=\"/decider#comparateur\""))
-        assertTrue(main.contains("href=\"/decider#calendrier\""))
+        // What is already published stays one link away: the comparator by theme and the calendar of "Décider",
+        // each link naming the rubric it leads to.
+        assertTrue(main.contains("<a href=\"/decider#comparateur\">Le comparateur par thème, dans Se politiser</a>"))
+        assertTrue(main.contains("<a href=\"/decider#calendrier\">Le calendrier électoral, dans Se politiser</a>"))
+        // The blocks are the tinted cards of the rubric (decision 10.2: not « blanc sur blanc »).
+        assertEquals(2, Regex("<section class=\"info-card\"").findAll(main).count())
         // Readable without script; no address carries a choice of candidates or of criteria.
         assertFalse(html.contains("<script"))
         assertFalse(html.contains("<form"))
@@ -42,6 +45,9 @@ class ElectionsPagesTest {
         val scrutin = ElectionsLinks.scrutins.first { it.id == "municipales" }
         val page = createHTML().html { electionsScrutinDocument(scrutin) }
         assertTrue(page.contains("<h1>Élections municipales</h1>"))
+        // A real breadcrumb: a landmark for screen readers, the page on screen named last.
+        assertTrue(Regex("<nav class=\"breadcrumb\"[^>]*aria-label=\"Fil d’Ariane\"").containsMatchIn(page))
+        assertTrue(Regex("<span aria-current=\"page\">\\s*Élections municipales\\s*</span>").containsMatchIn(page))
         assertTrue(page.contains("<a href=\"/elections/municipales\" aria-current=\"page\">Élections municipales</a>"))
         assertTrue(page.contains("<a href=\"/elections\">Comparateur</a>"), "the comparator is not marked on the page of a ballot")
         assertEquals(1, Regex("<details class=\"nav-group\" open").findAll(page).count())

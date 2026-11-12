@@ -51,15 +51,19 @@ object ResultBarsTags {
     const val TABLE_TOGGLE = "result-bars-table-toggle"
 }
 
-/** The track of a share: a quiet line filled up to [percent], which grows once when it appears. */
+/**
+ * The track of a share: a quiet line filled up to [percent], which grows once when it appears. On a card the empty
+ * part takes the marked rule colour, so that the scale stays visible and a small share never looks like nothing.
+ */
 @Composable
 private fun ShareTrack(percent: Double, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val fraction by animateFloatAsState(if (shown) (percent / 100.0).toFloat().coerceIn(0f, 1f) else 0f, tween(600))
+    val track = if (LocalInsideInfoCard.current) palette.borderStrong else palette.border
     // Purely visual: the figure is in the text beside it.
-    Box(modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(palette.border).clearAndSetSemantics { }) {
+    Box(modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(track).clearAndSetSemantics { }) {
         if (fraction > 0f) Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(palette.brand))
     }
 }
@@ -96,6 +100,11 @@ fun ResultBars(
                 }
                 Spacer(Modifier.height(4.dp))
                 ShareTrack(bar.percent)
+                // The votes in words under the bar: nothing to open to see them.
+                bar.detail?.let { detail ->
+                    Spacer(Modifier.height(2.dp))
+                    Text(detail, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                }
             }
         }
         PpfTextButton(onClick = { table = !table }, text = if (table) hideTable else showTable, modifier = Modifier.testTag(ResultBarsTags.TABLE_TOGGLE))
@@ -130,6 +139,7 @@ private fun ResultTable(bars: List<ResultBar>, labelHeader: String, valueHeader:
 /**
  * A tile for one figure of a result (« 1er tour », « 27,85 % »): the label, the figure in large, its share as a
  * track, and a line of [detail]. Without a figure ([value] null) the tile keeps its place and [detail] says why.
+ * The figure is never cut: in a narrow tile or with an enlarged text it goes on a second line.
  */
 @Composable
 fun ResultTile(label: String, value: String?, percent: Double?, modifier: Modifier = Modifier, detail: String? = null) {
@@ -137,7 +147,7 @@ fun ResultTile(label: String, value: String?, percent: Double?, modifier: Modifi
     Inset(modifier.semantics(mergeDescendants = true) { }) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
         if (value != null) {
-            Text(value, style = MaterialTheme.typography.headlineSmall, color = palette.ink, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.headlineSmall, color = palette.ink)
             if (percent != null) {
                 Spacer(Modifier.height(6.dp))
                 ShareTrack(percent)

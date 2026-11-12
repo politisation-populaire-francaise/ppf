@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.ui.elections.candidat
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,9 +24,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.SpeechBlock
+import org.politisationpopulairefrancaise.core.elections.candidat.SpokenWords
 import org.politisationpopulairefrancaise.core.elections.candidat.ThemeStatements
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
@@ -57,25 +61,16 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     if (speech.hasNoContradiction) {
         item(key = "speech-contradictions-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_speech_contradictions_none, profile.today.toFrench())) } }
     }
-    if (speech.contradicted.isNotEmpty()) {
-        item(key = "speech-contradicted-head") { GroupTitle(stringResource(Res.string.candidat_family_contradicted)) }
-        items(count = speech.contradicted.size, key = { "speech-contradicted-${speech.contradicted[it].address.identifier}" }) { index ->
-            val fact = speech.contradicted[index]
-            TwoSidedFact(fact, "contredite-${fact.address.identifier}", state) { ContradictedSides(fact, wide) }
-        }
+    // Each group shows its first cards, then « Afficher les N autres éléments »: a pair (said and established, before
+    // and after, words and vote) is always shown whole, both sides together.
+    speechGroup(state, "contredites", Res.string.candidat_family_contradicted, speech.contradicted, keyOf = { _, fact -> "speech-contradicted-${fact.address.identifier}" }) { _, fact ->
+        TwoSidedFact(fact, "contredite-${fact.address.identifier}", state) { ContradictedSides(fact, wide) }
     }
-    if (speech.changes.isNotEmpty()) {
-        item(key = "speech-changes-head") { GroupTitle(stringResource(Res.string.candidat_family_changes)) }
-        items(count = speech.changes.size, key = { "speech-change-$it" }) { index ->
-            InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry("changement-$index"))) { ChangeContent(speech.changes[index], wide) }
-        }
+    speechGroup(state, "changements", Res.string.candidat_family_changes, speech.changes, keyOf = { index, _ -> "speech-change-$index" }) { index, change ->
+        InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry("changement-$index"))) { ChangeContent(change, wide) }
     }
-    if (speech.wordsAndVotes.isNotEmpty()) {
-        item(key = "speech-words-votes-head") { GroupTitle(stringResource(Res.string.candidat_family_words_votes)) }
-        items(count = speech.wordsAndVotes.size, key = { "speech-words-votes-${speech.wordsAndVotes[it].address.identifier}" }) { index ->
-            val fact = speech.wordsAndVotes[index]
-            TwoSidedFact(fact, "paroles-et-votes-${fact.address.identifier}", state) { SaidAndVoted(fact, wide) }
-        }
+    speechGroup(state, "paroles-et-votes", Res.string.candidat_family_words_votes, speech.wordsAndVotes, keyOf = { _, fact -> "speech-words-votes-${fact.address.identifier}" }) { _, fact ->
+        TwoSidedFact(fact, "paroles-et-votes-${fact.address.identifier}", state) { SaidAndVoted(fact, wide) }
     }
 
     // 2. Commitments and promises
@@ -89,8 +84,7 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     if (speech.promises.isEmpty()) {
         item(key = "speech-promises-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_speech_promises_none, profile.today.toFrench())) } }
     }
-    items(count = speech.promises.size, key = { "speech-promise-${speech.promises[it].address.identifier}" }) { index ->
-        val fact = speech.promises[index]
+    speechGroup(state, "promesses", null, speech.promises, keyOf = { _, fact -> "speech-promise-${fact.address.identifier}" }) { _, fact ->
         val key = "promesse-${fact.address.identifier}"
         InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
             DateLabel(fact.date.toFrench())
@@ -103,7 +97,36 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     if (speech.byTheme.isEmpty()) {
         item(key = "speech-positions-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_speech_positions_none, profile.today.toFrench())) } }
     }
-    items(count = speech.byTheme.size, key = { "speech-theme-${speech.byTheme[it].theme ?: "sans-theme"}" }) { index -> ThemeCard(speech.byTheme[index]) }
+    items(count = speech.byTheme.size, key = { "speech-theme-${speech.byTheme[it].theme ?: "sans-theme"}" }) { index -> ThemeCard(speech.byTheme[index], state) }
+}
+
+/** The cards each group of « Discours » shows before « Afficher les N autres éléments »: the same number for everyone. */
+private const val SPEECH_FIRST = 3
+
+/**
+ * One group of a block: its small title when it has one, its first [SPEECH_FIRST] cards, then « Afficher les N
+ * autres éléments » (remembered by the sheet, one key per group).
+ */
+private fun <T> LazyListScope.speechGroup(
+    state: CandidateSheetState,
+    id: String,
+    title: StringResource?,
+    elements: List<T>,
+    keyOf: (Int, T) -> String,
+    card: @Composable (Int, T) -> Unit,
+) {
+    if (elements.isEmpty()) return
+    if (title != null) item(key = "speech-$id-head") { GroupTitle(stringResource(title)) }
+    val moreKey = "speech-plus-$id"
+    val all = state.isUnfolded(moreKey)
+    val shown = if (all) elements else elements.take(SPEECH_FIRST)
+    items(count = shown.size, key = { keyOf(it, shown[it]) }) { index -> card(index, shown[index]) }
+    if (elements.size > SPEECH_FIRST) {
+        item(key = "speech-$id-more") {
+            val hidden = elements.size - SPEECH_FIRST
+            MoreToggle(all, pluralStringResource(Res.plurals.candidat_show_more, hidden, hidden), onToggle = { state.toggle(moreKey) }, modifier = Modifier.testTag(CandidateTags.more("discours-$id")))
+        }
+    }
 }
 
 /** The head of a block: its pictogram, its title (a heading), and what the reader must know before reading it. */
@@ -187,23 +210,47 @@ private fun StatementInset(statement: PublicStatement, modifier: Modifier) {
     }
 }
 
-/** The positions taken on one theme, the latest first, each with its date, its words and its source. */
+/**
+ * The positions taken on one theme: the latest first, then « Afficher les N autres déclarations ». Each one gives its
+ * date and its words (three lines while folded); its whole words, its context and its sources unfold under it.
+ */
 @Composable
-private fun ThemeCard(group: ThemeStatements) {
+private fun ThemeCard(group: ThemeStatements, state: CandidateSheetState) {
     val palette = PpfTheme.palette
     val theme = group.theme
-    InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.section("theme-${theme ?: "sans-theme"}"))) {
+    val id = theme ?: "sans-theme"
+    val allKey = "theme-paroles-$id"
+    val all = state.isUnfolded(allKey)
+    InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.section("theme-$id"))) {
         Text(
             if (theme != null) themeLabel(theme) else stringResource(Res.string.candidat_speech_no_theme),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() },
         )
-        group.statements.forEachIndexed { index, statement ->
+        val shown = if (all) group.statements else group.statements.take(1)
+        shown.forEachIndexed { index, statement ->
             if (index > 0) HorizontalDivider(color = palette.borderStrong, modifier = Modifier.padding(vertical = 8.dp)) else Spacer(Modifier.height(6.dp))
-            DateLabel(statement.date.toFrench())
-            NeutralQuote(stringResource(Res.string.candidat_said), statement.text)
+            StatementWords(statement, "parole-$id-$index", state)
+        }
+        if (group.statements.size > 1) {
+            val hidden = group.statements.size - 1
+            MoreToggle(all, pluralStringResource(Res.plurals.candidat_statements_more, hidden, hidden), onToggle = { state.toggle(allKey) }, modifier = Modifier.testTag(CandidateTags.more("theme-$id")))
+        }
+    }
+}
+
+/** One statement of a theme: its date, its words cut while folded, then its whole words, context and sources. */
+@Composable
+private fun ColumnScope.StatementWords(statement: SpokenWords, key: String, state: CandidateSheetState) {
+    val palette = PpfTheme.palette
+    val unfolded = state.isUnfolded(key)
+    DateLabel(statement.date.toFrench())
+    NeutralQuote(stringResource(Res.string.candidat_said), statement.text, maxLines = if (unfolded) Int.MAX_VALUE else 3)
+    UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
+    AnimatedVisibility(unfolded) {
+        Column(Modifier.fillMaxWidth()) {
             statement.context?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-            statement.sources.forEach { SourceLine(it) }
+            SourceLines(statement.sources)
         }
     }
 }

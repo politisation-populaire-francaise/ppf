@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +31,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -38,10 +42,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.core.WindowHeightClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
@@ -96,7 +102,9 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  * previews), as do [accusations] and [money]; [press] (mentions of the press) and [parliament] (bodies, groups,
  * disciplinary sanctions) are provisional sources, until their types of content exist.
  * [initialTab] opens the sheet on a tab, by its stable identifier (`tableau-de-bord`, `programme`, `votes-publics`,
- * `discours`, `affaires-judiciaires`, `argent-interets`, `parti`, `historique`).
+ * `discours`, `affaires-judiciaires`, `argent-interets`, `parti`, `historique`); a new value moves the open sheet to
+ * that tab without forgetting what the reader unfolded. [onTabChange] is told the stable identifier of every tab the
+ * sheet moves to (chosen by the reader, opened by a widget, or by the way back), never the tab it opens on.
  */
 @Composable
 fun CandidatePage(
@@ -107,7 +115,9 @@ fun CandidatePage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     initialTab: String? = null,
-    onNavigate: (Space) -> Unit = {},
+    onTabChange: (String) -> Unit = {},
+    /** Opens another space of the application; null when the shell does not give it (the buttons that need it are then not shown). */
+    onNavigate: ((Space) -> Unit)? = null,
     requests: VoirRequestSession? = null,
     results: CandidateResultsSource? = null,
     polls: PollCatalog? = null,
@@ -149,6 +159,12 @@ fun CandidatePage(
         LaunchedEffect(photos, sheet?.article?.event?.id) { if (sheet != null) photos.load(sheet) }
         val image = sheet?.let { photos.photos(it)?.get(candidate.identifier) }
         val credits = profile.photo?.let { PortraitCredits(it.author, it.licence, it.source) }
+        // The state of the sheet lives as long as the sheet of this person: a link to another tab moves it there.
+        val state = remember(profile.address) { CandidateSheetState(tabOf(initialTab)) }
+        LaunchedEffect(state, initialTab) {
+            val wanted = tabOf(initialTab)
+            if (initialTab != null && state.tab != wanted) state.show(wanted)
+        }
         CandidateSheet(
             profile = profile,
             voir = catalogs.voir,
@@ -161,8 +177,8 @@ fun CandidatePage(
             onBack = onBack,
             onNavigate = onNavigate,
             requests = session,
-            // A link may open the sheet on one of its tabs; a new link moves an open sheet to the tab it names.
-            state = remember(profile.address, initialTab) { CandidateSheetState(tabOf(initialTab)) },
+            onTabChange = onTabChange,
+            state = state,
         )
     }
 }
@@ -275,12 +291,18 @@ internal fun CandidateSheet(
     onCompareWith: (ContentAddress) -> Unit,
     onOpenParty: (ContentAddress) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (Space) -> Unit,
+    onNavigate: ((Space) -> Unit)?,
     requests: VoirRequestSession,
     modifier: Modifier = Modifier,
+    onTabChange: (String) -> Unit = {},
     state: CandidateSheetState = remember(profile.address) { CandidateSheetState() },
 ) {
     var request by remember(profile.address) { mutableStateOf<CandidateRequest?>(null) }
+    // Every tab the sheet moves to is told to the page around it (the first value is the tab it opens on).
+    val tabChanged = rememberUpdatedState(onTabChange)
+    LaunchedEffect(state) {
+        snapshotFlow { state.tab }.drop(1).collect { tabChanged.value(it.id) }
+    }
     val item = VoirItem.OfPerson(profile.person)
     val actions = CandidateActions(
         compare = { onCompareWith(profile.address) },
@@ -291,15 +313,16 @@ internal fun CandidateSheet(
         reply = { request = CandidateRequest.REPLY },
         report = { request = CandidateRequest.REPORT },
     )
+    // The way back: a form first, then a page of detail, then the tab a « Voir tout » left, and only then the sheet.
     val back: () -> Unit = {
         when {
             request != null -> request = null
-            state.detail != null -> state.closeDetail()
-            else -> onBack()
+            // state.back() closes what it can inside the sheet; false when nothing is left there.
+            !state.back() -> onBack()
         }
     }
-    // The system's back (Android button or gesture, Escape) closes an open form or page of detail before leaving the sheet.
-    SystemBack(enabled = request != null || state.detail != null, onBack = back)
+    // The system's back (Android button or gesture, Escape) follows the same order before leaving the sheet.
+    SystemBack(enabled = request != null || state.canGoBack, onBack = back)
 
     // The history of the assemblies is opened when the votes are looked at: the index first, then the candidate's party.
     if (state.tab == CandidateTab.PUBLIC_VOTES) {
@@ -311,15 +334,17 @@ internal fun CandidateSheet(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val width = WindowWidthClass.fromWidthDp(maxWidth.value)
         val padding = if (width == WindowWidthClass.COMPACT) 16.dp else 24.dp
+        // A phone in landscape: the name scrolls with the content, only the row of tabs stays in sight.
+        val short = WindowHeightClass.fromHeightDp(maxHeight.value) == WindowHeightClass.COMPACT
         Column(Modifier.fillMaxSize()) {
-            SheetHeader(profile, padding, back)
             val open = request
+            if (open != null || !short) SheetHeader(profile, padding, back)
             if (open != null) {
                 val callbacks = RequestCallbacks(
-                    createAccount = { onNavigate(Space.MON_ESPACE) },
+                    createAccount = { onNavigate?.invoke(Space.MON_ESPACE) },
                     openMessages = {
                         requests.openTeamConversation()
-                        onNavigate(Space.MESSAGES)
+                        onNavigate?.invoke(Space.MESSAGES)
                     },
                     back = { request = null },
                 )
@@ -334,15 +359,7 @@ internal fun CandidateSheet(
                 }
                 return@Column
             }
-            val tabs = CandidateTab.entries
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = padding)) {
-                PpfTabs(
-                    labels = tabs.map { stringResource(it.label) },
-                    selected = state.tab.ordinal,
-                    onSelect = { state.show(tabs[it]) },
-                    tagFor = CandidateTags::tab,
-                )
-            }
+            SheetTabs(state, wrap = width != WindowWidthClass.COMPACT && !short, padding = padding)
             HorizontalDivider(color = PpfTheme.palette.border)
             // Each choice of filters of the timeline remembers its own open years.
             val years = rememberTimelineYearsState(profile.address, state.selection)
@@ -357,13 +374,14 @@ internal fun CandidateSheet(
                     contentPadding = PaddingValues(padding),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (short) item(key = "header") { SheetHeader(profile, 8.dp, back) }
                     when {
                         detail != null -> detailPage(detail, profile, state)
                         tab == CandidateTab.DASHBOARD -> item(key = "dashboard") {
                             CandidateDashboard(profile, state, actions, portrait, widgetColumns(width))
                         }
                         tab == CandidateTab.PROGRAMME -> programmeTab(profile, state)
-                        tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes)
+                        tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes, onOpenParty, onOpenVoir = onNavigate?.let { navigate -> { navigate(Space.VOIR) } })
                         tab == CandidateTab.SPEECH -> speechTab(profile, state, wide)
                         tab == CandidateTab.JUSTICE -> justiceTab(profile, state)
                         tab == CandidateTab.MONEY -> moneyTab(profile)
@@ -392,6 +410,44 @@ private fun SheetHeader(profile: CandidateProfile, padding: Dp, onBack: () -> Un
             Spacer(Modifier.width(8.dp))
             ExampleBadge()
         }
+    }
+}
+
+/**
+ * The row of the eight tabs. On a phone it scrolls sideways and follows the tab shown, at the first display too
+ * (a link or a « Voir tout » may open a tab far on the right). On wider windows ([wrap]) it goes to the line when it
+ * does not fit, every tab in sight, one tab of the common component each.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SheetTabs(state: CandidateSheetState, wrap: Boolean, padding: Dp) {
+    val tabs = CandidateTab.entries
+    val labels = tabs.map { stringResource(it.label) }
+    if (wrap) {
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = padding), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            tabs.forEachIndexed { index, tab ->
+                PpfTabs(
+                    labels = listOf(labels[index]),
+                    selected = if (state.tab == tab) 0 else -1,
+                    onSelect = { state.show(tab) },
+                    tagFor = { CandidateTags.tab(index) },
+                )
+            }
+        }
+        return
+    }
+    val scroll = rememberScrollState()
+    // The same rule as the other rows of tabs of the application: the place of the tab in the row gives the scroll.
+    LaunchedEffect(state.tab, scroll.maxValue) {
+        scroll.animateScrollTo(scroll.maxValue * state.tab.ordinal / (tabs.size - 1))
+    }
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = padding)) {
+        PpfTabs(
+            labels = labels,
+            selected = state.tab.ordinal,
+            onSelect = { state.show(tabs[it]) },
+            tagFor = CandidateTags::tab,
+        )
     }
 }
 

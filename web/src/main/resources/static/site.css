@@ -336,10 +336,11 @@ summary.nav-link:focus-visible {
   list-style: none;
 }
 
+/* The lines of a rubric are stacked without a gap: each one is a whole 48 px target, as in the application. */
 .nav-sub a {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0.25rem 0.75rem 0.25rem 1rem;
   border-left: 2px solid var(--border);
   color: var(--ink-muted);
@@ -376,11 +377,12 @@ summary.nav-link:focus-visible {
   font-weight: 700;
 }
 
+/* Not a link, but the same rhythm as the lines around it. */
 .nav-soon {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0.25rem 0.75rem 0.25rem 1rem;
   border-left: 2px solid var(--border);
   color: var(--ink-subtle);
@@ -527,6 +529,17 @@ main > article {
   box-shadow: var(--shadow-card);
   padding: 1rem 1.25rem;
   margin: 0 0 1rem;
+}
+
+/*
+ * The cards of information of « Élections » (decision of the owner of 12 November 2026: not « blanc sur
+ * blanc »): a tinted background and a strong border that stand out from the page, in light and dark, as the
+ * common card of the application does.
+ */
+.info-card {
+  background: var(--brand-tint);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
 }
 
 h1 {

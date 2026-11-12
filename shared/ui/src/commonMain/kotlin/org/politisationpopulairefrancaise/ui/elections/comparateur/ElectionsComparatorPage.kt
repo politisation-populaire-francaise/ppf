@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.elections.comparateur
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -13,22 +14,32 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
+import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
 import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogElectionResults
 import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogJustice
 import org.politisationpopulairefrancaise.core.elections.comparateur.MoneyFormats
@@ -46,21 +57,35 @@ import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.components.SystemBack
+import org.politisationpopulairefrancaise.ui.decider.ComparatorPhotosState
+import org.politisationpopulairefrancaise.ui.decider.rememberComparatorPhotosState
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_compare
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_compare_hint
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_continue
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_continue_hint
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_failed
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_failed_detail
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_loading
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_missing
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_missing_detail
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_missing_next
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_none
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_none_detail
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_pane_hint
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_retry
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_named
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_result
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_what
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_step_who
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_tab_candidates
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_tab_criteria
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_title
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_to_criteria
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_what_title
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /**
@@ -69,13 +94,16 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
  * one family at a time. Identical treatment (cahier des charges, 9.2; code électoral, article L. 52-8): the same
  * cards in alphabetical order, nothing ticked in advance, the same criteria for everyone, no score, no ranking.
  *
- * On a phone, three steps of three blocks at most; on a tablet, the choice on the left and the result on the
- * right; on a computer, the result is a table whose header and first column stay in place.
+ * On a phone, three steps of three blocks at most (also on a phone held sideways, the content not too wide); on a
+ * tablet, the choice on the left (two tabs: the candidates, the criteria) and the result on the right; on a
+ * computer, the result is a table whose header and first column stay in place.
  *
  * The selection lives in [state], in memory only: keep one instance in the caller so that « Reprendre ma
- * comparaison » works after a visit elsewhere. [preselected] ticks candidates on arrival (« Comparer avec… »).
- * Every party named is a link to its sheet ([onOpenParty]). A cell of « Paroles et actes » or of « Justice et
- * probité » opens the sheet of the candidate on its tab ([onOpenCandidateTab], identifiers of [CandidateTabs]).
+ * comparaison » works after a visit elsewhere. Another page opens the comparator through [state]
+ * ([ElectionsComparatorState.startFrom], [ElectionsComparatorState.startWith]); [preselected] is still accepted
+ * (ticks candidates on arrival) but the host no longer uses it. Every party named is a link to its sheet
+ * ([onOpenParty]). A cell of « Paroles et actes » or of « Justice et probité » opens the sheet of the candidate on
+ * its tab ([onOpenCandidateTab], identifiers of [CandidateTabs]).
  */
 @Composable
 fun ElectionsComparatorPage(
@@ -88,7 +116,9 @@ fun ElectionsComparatorPage(
     state: ElectionsComparatorState = rememberElectionsComparatorState(),
 ) {
     val loader = rememberElectionsComparatorLoader(dependencies)
-    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader, onOpenCandidateTab = onOpenCandidateTab)
+    // The photos are asked for every candidate of a ballot at once, never for one alone.
+    val photos = rememberComparatorPhotosState(dependencies)
+    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader, onOpenCandidateTab = onOpenCandidateTab, photos = photos)
 }
 
 /** The stable identifiers of the tabs of the candidate sheet (contract, section 10.5). */
@@ -129,23 +159,62 @@ internal fun ElectionsComparatorContent(
     partyVotes: Map<ContentAddress, CandidateVotes>? = null,
     now: () -> Long = ::currentEpochSeconds,
     onOpenCandidateTab: (ContentAddress, String) -> Unit = { candidate, _ -> onOpenCandidate(candidate) },
+    /** The photos of the candidates, asked for a whole ballot at once; null: the same silhouette for everyone (tests). */
+    photos: ComparatorPhotosState? = null,
 ) {
     val palette = PpfTheme.palette
     LaunchedEffect(preselected) { state.preselect(preselected) }
-    // The page on the lightest surface, the information cards tinted on it (ComparatorCard): they stand out.
-    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface2).testTag(ElectionsComparatorTags.PAGE)) {
+    DisposableEffect(state) { onDispose { state.leave() } }
+    // The page colour; the information cards (InfoCard) are tinted and ruled on it, in light and in dark.
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface1).testTag(ElectionsComparatorTags.PAGE)) {
         if (contents == null) {
-            Message(stringResource(Res.string.elections_cmp_loading), null)
+            if (loader != null && loader.failed) {
+                Message(
+                    title = stringResource(Res.string.elections_cmp_failed),
+                    detail = stringResource(Res.string.elections_cmp_failed_detail),
+                    modifier = Modifier.testTag(ElectionsComparatorTags.FAILED),
+                    action = {
+                        PpfSecondaryButton(onClick = { loader.retry() }, text = stringResource(Res.string.elections_cmp_retry), modifier = Modifier.testTag(ElectionsComparatorTags.RETRY))
+                    },
+                )
+            } else {
+                Message(stringResource(Res.string.elections_cmp_loading), null, loading = true)
+            }
             return@BoxWithConstraints
         }
         val nowSeconds = remember { now() }
         val today = CivilDate.fromEpochSeconds(nowSeconds)
         val sheets = remember(contents) { ComparisonScrutins.ordered(contents.decider.comparators, today) }
-        val sheet = sheets.firstOrNull { it.address == state.scrutin } ?: ComparisonScrutins.default(sheets, today)
+        val next = ComparisonScrutins.default(sheets, today)
+        // What another page asked (a ballot, a candidate's sheet): applied before the page shows any ballot.
+        val request = state.request
+        if (request != null) {
+            LaunchedEffect(request, sheets) { state.applyRequest(request, sheets, next) }
+            Message(stringResource(Res.string.elections_cmp_loading), null, loading = true)
+            return@BoxWithConstraints
+        }
+        // The ballot asked has no comparison yet: said as such, never another ballot in its place.
+        if (state.missingElection != null) {
+            Message(
+                title = stringResource(Res.string.elections_cmp_missing),
+                detail = stringResource(Res.string.elections_cmp_missing_detail),
+                modifier = Modifier.testTag(ElectionsComparatorTags.MISSING),
+                action = {
+                    if (next != null) {
+                        PpfSecondaryButton(onClick = { state.startFrom(null) }, text = stringResource(Res.string.elections_cmp_missing_next), modifier = Modifier.testTag(ElectionsComparatorTags.MISSING_NEXT))
+                    }
+                },
+            )
+            return@BoxWithConstraints
+        }
+        val sheet = sheets.firstOrNull { it.address == state.scrutin } ?: next
         if (sheet == null) {
             Message(stringResource(Res.string.elections_cmp_none), stringResource(Res.string.elections_cmp_none_detail))
             return@BoxWithConstraints
         }
+        // The photos of every candidate of the ballot, asked together; all or none (the same rule for everyone).
+        LaunchedEffect(photos, sheet.article.event.id) { photos?.load(sheet) }
+        val images = photos?.photos(sheet)
         val selection = state.selection
         val wantsPartyVotes = CriteriaTree.PARTY_VOTES in selection.criteria
         if (loader != null && wantsPartyVotes) {
@@ -170,24 +239,49 @@ internal fun ElectionsComparatorContent(
         val actions = ResultActions(sources, onOpenCandidate, onOpenParty, onOpenCandidateTab, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
         val layout = when {
             maxWidth < 600.dp -> ComparatorLayout.PHONE
+            // A phone held sideways (about 900 x 400 dp): too low for two panes; the steps of the phone instead.
+            maxHeight < LOW_HEIGHT -> ComparatorLayout.PHONE
             maxWidth < 960.dp -> ComparatorLayout.TABLET
             else -> ComparatorLayout.DESKTOP
         }
         if (layout == ComparatorLayout.PHONE) {
-            PhoneSteps(sources, sheets, state, comparison, actions)
+            // Never wider than a line can be read, centred on a wide and low screen.
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = PHONE_MAX_WIDTH).fillMaxSize()) {
+                    PhoneSteps(sources, sheets, state, comparison, actions, images)
+                }
+            }
         } else {
-            TwoPanes(sources, sheets, state, comparison, actions, table = layout == ComparatorLayout.DESKTOP)
+            // A small tablet keeps most of its width for the result; a computer has room for its table.
+            val left = if (layout == ComparatorLayout.DESKTOP) DESKTOP_CHOICE_WIDTH else (maxWidth * 0.4f).coerceIn(280.dp, 360.dp)
+            TwoPanes(sources, sheets, state, comparison, actions, images, table = layout == ComparatorLayout.DESKTOP, choiceWidth = left)
         }
     }
 }
 
+/** A short message in the middle of the page: what happens, why, and the one thing to do about it. */
 @Composable
-private fun Message(title: String, detail: String?) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+private fun Message(
+    title: String,
+    detail: String?,
+    modifier: Modifier = Modifier,
+    loading: Boolean = false,
+    action: (@Composable () -> Unit)? = null,
+) {
+    val palette = PpfTheme.palette
+    Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (loading) {
+            CircularProgressIndicator(color = palette.brand)
+            Spacer(Modifier.height(16.dp))
+        }
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         if (detail != null) {
             Spacer(Modifier.height(4.dp))
-            Text(detail, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, textAlign = TextAlign.Center)
+        }
+        if (action != null) {
+            Spacer(Modifier.height(16.dp))
+            action()
         }
     }
 }
@@ -196,10 +290,11 @@ private fun Message(title: String, detail: String?) {
 @Composable
 private fun PhoneSteps(
     sources: ComparisonSources,
-    sheets: List<org.politisationpopulairefrancaise.core.decider.ComparatorSheet>,
+    sheets: List<ComparatorSheet>,
     state: ElectionsComparatorState,
     comparison: Comparison?,
     actions: ResultActions,
+    images: Map<String, ImageBitmap>?,
 ) {
     // A result needs a comparison: a selection that lost a candidate falls back on the first step.
     val step = if (state.step == ComparatorStep.RESULT && (comparison == null || comparison.families.isEmpty())) ComparatorStep.WHO else state.step
@@ -210,12 +305,13 @@ private fun PhoneSteps(
     when (step) {
         ComparatorStep.WHO -> Column(Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_WHO)) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = padding) {
+                // One title; the step in small words under it.
                 item("title") {
                     PageHeader(stringResource(Res.string.elections_cmp_title))
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(4.dp))
                     StepLabel(1, stringResource(Res.string.elections_cmp_step_who))
                 }
-                whoItems(sources, sheets, state, actions.onOpenParty)
+                whoItems(sources, sheets, state, actions.onOpenParty, images)
             }
             val count = state.selection.candidates.size
             BottomBar(
@@ -228,13 +324,14 @@ private fun PhoneSteps(
         }
         ComparatorStep.WHAT -> Column(Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_WHAT)) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = padding) {
+                // The question of the step is its only title; the candidates chosen in a compact band under it.
                 item("candidates") {
-                    StepLabel(2, stringResource(Res.string.elections_cmp_step_what))
-                    Spacer(Modifier.height(8.dp))
+                    StepLabel(2, stringResource(Res.string.elections_cmp_what_title), asTitle = true)
+                    Spacer(Modifier.height(4.dp))
                     ChosenCandidates(sources, state, onModify = { state.step = ComparatorStep.WHO })
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
-                whatItems(sources, state)
+                whatItems(sources, state, title = false)
             }
             BottomBar(
                 text = stringResource(Res.string.elections_cmp_compare),
@@ -251,62 +348,111 @@ private fun PhoneSteps(
             table = false,
             contentPadding = padding,
             modifier = Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT),
+            compact = true,
+            faceFits = true,
             header = {
-                StepLabel(3, stringResource(Res.string.elections_cmp_step_result))
-                Spacer(Modifier.height(8.dp))
+                StepLabel(3, stringResource(Res.string.elections_cmp_step_result), isHeading = true)
+                Spacer(Modifier.height(4.dp))
                 ChosenCandidates(sources, state, onModify = { state.step = ComparatorStep.WHO }, onModifyCriteria = { state.step = ComparatorStep.WHAT })
             },
         )
     }
 }
 
-/** Tablet and computer: the choice on the left, the result on the right, kept up to date as boxes are ticked. */
+/**
+ * Tablet and computer: the choice on the left, the result on the right, kept up to date as boxes are ticked. The
+ * choice has two tabs, the candidates and the criteria, so that the criteria are found at once, never under the
+ * whole list of the candidates.
+ */
 @Composable
 private fun TwoPanes(
     sources: ComparisonSources,
-    sheets: List<org.politisationpopulairefrancaise.core.decider.ComparatorSheet>,
+    sheets: List<ComparatorSheet>,
     state: ElectionsComparatorState,
     comparison: Comparison?,
     actions: ResultActions,
+    images: Map<String, ImageBitmap>?,
     table: Boolean,
+    choiceWidth: Dp,
 ) {
     val palette = PpfTheme.palette
+    var tab by remember { mutableStateOf(0) }
     Row(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.width(if (table) 360.dp else 320.dp).fillMaxHeight().testTag(ElectionsComparatorTags.STEP_WHO), contentPadding = PaddingValues(24.dp)) {
+        LazyColumn(Modifier.width(choiceWidth).fillMaxHeight().testTag(ElectionsComparatorTags.STEP_WHO), contentPadding = PaddingValues(24.dp)) {
             item("title") {
                 PageHeader(stringResource(Res.string.elections_cmp_title))
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.elections_cmp_step_who), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Spacer(Modifier.height(8.dp))
+                PpfTabs(
+                    labels = listOf(
+                        stringResource(Res.string.elections_cmp_tab_candidates, state.selection.candidates.size),
+                        stringResource(Res.string.elections_cmp_tab_criteria, state.selection.criteria.size),
+                    ),
+                    selected = tab,
+                    onSelect = { tab = it },
+                    tagFor = { ElectionsComparatorTags.paneTab(it) },
+                )
+                HorizontalDivider(color = palette.border)
+                Spacer(Modifier.height(12.dp))
             }
-            whoItems(sources, sheets, state, actions.onOpenParty)
-            item("what-gap") { Spacer(Modifier.height(24.dp)) }
-            whatItems(sources, state)
+            if (tab == 0) {
+                whoItems(sources, sheets, state, actions.onOpenParty, images)
+                if (state.selection.hasEnoughCandidates) {
+                    item("to-criteria") {
+                        PpfSecondaryButton(
+                            onClick = { tab = 1 },
+                            text = stringResource(Res.string.elections_cmp_to_criteria),
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(ElectionsComparatorTags.TO_CRITERIA),
+                        )
+                    }
+                }
+            } else {
+                whatItems(sources, state, title = true)
+            }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(palette.border))
         if (comparison == null || comparison.families.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxHeight().padding(24.dp).testTag(ElectionsComparatorTags.PANE_HINT), contentAlignment = Alignment.Center) {
-                Text(stringResource(Res.string.elections_cmp_pane_hint), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
+                Text(stringResource(Res.string.elections_cmp_pane_hint), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted, textAlign = TextAlign.Center)
             }
         } else {
-            ComparisonResult(
-                comparison = comparison,
-                state = state,
-                actions = actions,
-                table = table,
-                contentPadding = PaddingValues(24.dp),
-                modifier = Modifier.weight(1f).fillMaxHeight().testTag(ElectionsComparatorTags.STEP_RESULT),
-                header = null,
-            )
+            BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+                // Face to face needs two readable columns (about 140 dp each) beside the margins: not in a narrow pane.
+                ComparisonResult(
+                    comparison = comparison,
+                    state = state,
+                    actions = actions,
+                    table = table,
+                    contentPadding = PaddingValues(24.dp),
+                    modifier = Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT),
+                    compact = false,
+                    faceFits = maxWidth >= FACE_MIN_PANE,
+                    header = null,
+                )
+            }
         }
     }
 }
 
-/** « Étape 2 sur 3 » and the name of the step, as the heading of the screen. */
+/**
+ * « Étape 1 sur 3 · Qui ? » in small words under the title of the page; with [asTitle], « Étape 2 sur 3 » then the
+ * question of the step as the heading of the screen. [isHeading] makes the small line itself a heading (the result,
+ * which has no other title).
+ */
 @Composable
-internal fun StepLabel(number: Int, name: String) {
-    Column {
-        Text(stringResource(Res.string.elections_cmp_step, number), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkMuted)
-        Text(name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+internal fun StepLabel(number: Int, name: String, asTitle: Boolean = false, isHeading: Boolean = false) {
+    val palette = PpfTheme.palette
+    if (asTitle) {
+        Column {
+            Text(stringResource(Res.string.elections_cmp_step, number), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
+            Text(name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        }
+    } else {
+        Text(
+            stringResource(Res.string.elections_cmp_step_named, number, name),
+            style = MaterialTheme.typography.labelMedium,
+            color = palette.inkMuted,
+            modifier = if (isHeading) Modifier.semantics { heading() } else Modifier,
+        )
     }
 }
 
@@ -327,3 +473,15 @@ private fun BottomBar(text: String, enabled: Boolean, hint: String, tag: String,
         }
     }
 }
+
+/** Below this height, two panes leave no room to read: a phone held sideways. */
+private val LOW_HEIGHT: Dp = 480.dp
+
+/** The widest the steps of the phone are drawn, centred on a wide and low screen. */
+private val PHONE_MAX_WIDTH: Dp = 600.dp
+
+/** The column of the choice on a computer: the rest is the table, room for five candidates. */
+private val DESKTOP_CHOICE_WIDTH: Dp = 320.dp
+
+/** The narrowest pane of the result where two columns face to face stay readable. */
+private val FACE_MIN_PANE: Dp = 380.dp

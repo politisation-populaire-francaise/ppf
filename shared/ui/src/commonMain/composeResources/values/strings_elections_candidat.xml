@@ -78,7 +78,7 @@
     <!-- Party -->
     <string name="candidat_widget_party">Parti</string>
     <string name="candidat_party_none">Aucun parti n’est indiqué sur sa fiche.</string>
-    <string name="candidat_party_since">Membre depuis le %1$s</string>
+    <string name="candidat_party_member">Membre %1$s</string>
     <string name="candidat_party_since_unknown">Date d’adhésion non renseignée</string>
     <string name="candidat_party_open">Voir la fiche du parti</string>
     <string name="candidat_party_open_named">Ouvrir la fiche du parti %1$s</string>
@@ -86,9 +86,18 @@
     <string name="candidat_party_history">Ses partis au fil de sa carrière</string>
     <string name="candidat_party_history_note">Du plus récent au plus ancien. Chaque parti qui a une fiche est un lien.</string>
     <string name="candidat_party_history_none">Aucune appartenance à un parti n’est publiée au %1$s.</string>
-    <string name="candidat_membership_since">depuis le %1$s</string>
-    <string name="candidat_membership_from_to">du %1$s au %2$s</string>
-    <string name="candidat_membership_until">jusqu’au %1$s</string>
+    <!-- Dates as precise as their source: « depuis le 3 juin 2017 », « depuis juin 2017 », « depuis 2017 » -->
+    <string name="candidat_date_since_day">depuis le %1$s</string>
+    <string name="candidat_date_since">depuis %1$s</string>
+    <string name="candidat_date_until_day">jusqu’au %1$s</string>
+    <string name="candidat_date_until">jusqu’en %1$s</string>
+    <string name="candidat_date_from_day">du %1$s</string>
+    <string name="candidat_date_from">de %1$s</string>
+    <string name="candidat_date_from_vowel">d’%1$s</string>
+    <string name="candidat_date_to_day">au %1$s</string>
+    <string name="candidat_date_to">à %1$s</string>
+    <string name="candidat_date_period">%1$s %2$s</string>
+    <string name="candidat_date_unknown">date non renseignée</string>
     <string name="candidat_membership_undated">dates non renseignées</string>
     <string name="candidat_membership_current">Parti actuel</string>
     <string name="candidat_party_no_sheet">Ce parti n’a pas encore de fiche.</string>
@@ -111,7 +120,11 @@
 
     <!-- Programme -->
     <string name="candidat_widget_programme">Programme</string>
-    <string name="candidat_programme_none">N’est inscrit(e) dans aucun comparateur : son programme n’a pas été recueilli thème par thème.</string>
+    <string name="candidat_programme_none">Son programme n’a pas encore été relevé thème par thème.</string>
+    <plurals name="candidat_programme_more">
+        <item quantity="one">Afficher l’autre thème</item>
+        <item quantity="other">Afficher les %1$d autres thèmes</item>
+    </plurals>
     <string name="candidat_programme_intro">Les mêmes thèmes, dans le même ordre, pour chaque candidat. Chaque résumé s’appuie sur une citation du candidat, avec sa source.</string>
     <string name="candidat_theme_none">Rien de publié sur ce thème au %1$s.</string>
     <string name="candidat_quote_label">Ses mots</string>
@@ -136,8 +149,8 @@
     <string name="candidat_constitution_no_answer">Sans réponse à la date limite.</string>
     <string name="candidat_constitution_measures">Sa réponse, mesure par mesure</string>
     <string name="candidat_interests">Déclaration d’intérêts</string>
-    <string name="candidat_interests_open">Voir sa déclaration auprès de la HATVP</string>
-    <string name="candidat_interests_none">Lien vers la HATVP non renseigné.</string>
+    <string name="candidat_interests_open">Voir sa déclaration auprès de la Haute Autorité pour la transparence de la vie publique (HATVP)</string>
+    <string name="candidat_interests_none">Lien vers sa déclaration à la Haute Autorité pour la transparence de la vie publique (HATVP) non renseigné.</string>
 
     <!-- Public votes -->
     <string name="candidat_votes_as_elected">Votes en tant qu’élu</string>
@@ -150,7 +163,7 @@
     <string name="candidat_votes_theme_rule">Thèmes : classement automatique par les mots du titre officiel, il peut contenir des erreurs.</string>
     <string name="candidat_votes_none">Aucun scrutin ne correspond à ces filtres.</string>
     <string name="candidat_votes_more">Afficher 20 scrutins de plus</string>
-    <string name="candidat_participation_mandate">%1$s, scrutins publics du %2$s au %3$s présents sur cet appareil</string>
+    <string name="candidat_participation_mandate">%1$s, scrutins publics du %2$s au %3$s téléchargés sur cet appareil</string>
     <string name="candidat_participation_total">Scrutins publics pendant son mandat : %1$s</string>
     <string name="candidat_participation_voted">A voté : %1$s scrutins, soit %2$s</string>
     <string name="candidat_participation_delegated">dont %1$s par délégation</string>
@@ -224,7 +237,24 @@
     <string name="candidat_domain_other">Autres infractions</string>
     <string name="candidat_domain_line">Domaine : %1$s</string>
     <string name="candidat_domain_missing">Domaine non renseigné</string>
-    <string name="candidat_justice_counts_short">Définitives : %1$d · En cours : %2$d · Accusations : %3$d · Relaxes, non-lieux, classements : %4$d</string>
+    <plurals name="candidat_justice_final_count">
+        <item quantity="one">%1$d condamnation définitive</item>
+        <item quantity="other">%1$d condamnations définitives</item>
+    </plurals>
+    <plurals name="candidat_justice_ongoing_count">
+        <item quantity="one">%1$d procédure en cours</item>
+        <item quantity="other">%1$d procédures en cours</item>
+    </plurals>
+    <plurals name="candidat_justice_accusations_count">
+        <item quantity="one">%1$d accusation publique</item>
+        <item quantity="other">%1$d accusations publiques</item>
+    </plurals>
+    <plurals name="candidat_justice_ended_count">
+        <item quantity="one">%1$d relaxe, non-lieu ou classement</item>
+        <item quantity="other">%1$d relaxes, non-lieux ou classements</item>
+    </plurals>
+    <string name="candidat_justice_none_all">Aucune procédure judiciaire ni accusation publique n’est publiée au %1$s, dans aucun des quatre domaines : violences et violences sexistes et sexuelles, probité et argent public, exercice des fonctions, autres infractions.</string>
+    <string name="candidat_justice_rule_show">Ce que la loi interdit de rappeler</string>
     <string name="candidat_justice_counts">Condamnations définitives : %1$d. Procédures en cours : %2$d. Accusations publiques : %3$d. Relaxes, non-lieux et classements : %4$d.</string>
     <string name="candidat_justice_section_none">Rien de publié dans ce domaine au %1$s.</string>
     <string name="candidat_justice_final">Condamnations définitives</string>
@@ -303,12 +333,12 @@
 
     <!-- « Argent et intérêts »: the same sheet for everyone, « néant » included, each line with its source, date and state -->
     <string name="candidat_widget_money">Argent et intérêts</string>
-    <string name="candidat_money_intro">Les mêmes rubriques pour chaque candidat, « néant » compris, recopiées sans retouche avec leur source et leur date.</string>
+    <string name="candidat_money_intro">Les mêmes rubriques pour chaque candidat, « néant » compris, recopiées sans retouche avec leur source et leur date. HATVP : Haute Autorité pour la transparence de la vie publique. CNCCFP : Commission nationale des comptes de campagne et des financements politiques.</string>
     <string name="candidat_money_remuneration">Rémunérations</string>
     <string name="candidat_money_income">Revenus déclarés</string>
     <string name="candidat_money_functions">Fonctions et participations</string>
     <string name="candidat_money_assets">Patrimoine</string>
-    <string name="candidat_money_integrity">Intégrité</string>
+    <string name="candidat_money_integrity">Registres publics (déports, dons, réunions, reconversions)</string>
     <string name="candidat_money_campaigns">Campagnes</string>
     <string name="candidat_money_section_none">Rien de publié dans cette rubrique au %1$s.</string>
     <string name="candidat_money_income_note">Revenus nets avant impôt, par activité et par année, tels que déclarés à la HATVP.</string>
@@ -358,7 +388,7 @@
     <string name="candidat_money_filed_on">Déclaration déposée le %1$s</string>
     <string name="candidat_money_declaration_open">Voir la déclaration sur le site de la HATVP</string>
     <string name="candidat_money_remuneration_of">Rémunération déclarée : %1$s</string>
-    <string name="candidat_money_funds_note">Les placements en fonds (OPCVM) ne figurent pas dans les déclarations d’intérêts.</string>
+    <string name="candidat_money_funds_note">Les placements en fonds (OPCVM, organismes de placement collectif en valeurs mobilières) ne figurent pas dans les déclarations d’intérêts.</string>
     <string name="candidat_money_assets_declaration">Déclaration de patrimoine</string>
     <string name="candidat_money_prefecture">Consultable à la préfecture ; la loi interdit sa diffusion.</string>
     <string name="candidat_asset_real_estate">Biens immobiliers</string>
@@ -429,9 +459,62 @@
     <string name="candidat_trend_barometer_series">%1$s, %2$s</string>
     <string name="candidat_trend_lists_differ">Les listes de candidats testées diffèrent d’un sondage à l’autre.</string>
 
+    <!-- Review of 12 November 2026: identity, links named for screen readers, progressive disclosure -->
+    <string name="candidat_photo_none">Pas de photo libre de droits</string>
+    <string name="candidat_photo_not_shown">Photo non affichée sur cet appareil pour l’instant</string>
+    <string name="candidat_photo_credit">Photo : %1$s, licence %2$s</string>
+    <string name="candidat_photo_source">Source de la photo</string>
+    <string name="candidat_source_short">Source</string>
+    <string name="candidat_own_votes">Ses votes</string>
+    <string name="candidat_own_votes_description">Ses votes, dans l’onglet Votes publics</string>
+    <string name="candidat_show_less">Afficher moins</string>
+    <string name="candidat_show_detail">Afficher le détail</string>
+    <plurals name="candidat_show_more">
+        <item quantity="one">Afficher l’autre élément</item>
+        <item quantity="other">Afficher les %1$d autres éléments</item>
+    </plurals>
+    <plurals name="candidat_statements_more">
+        <item quantity="one">Afficher l’autre déclaration</item>
+        <item quantity="other">Afficher les %1$d autres déclarations</item>
+    </plurals>
+    <string name="candidat_search_votes_label">Rechercher un scrutin</string>
+    <string name="candidat_search_clear">Effacer la recherche</string>
+    <string name="candidat_votes_not_linked">Sa fiche n’est pas encore reliée aux votes nominatifs des assemblées : ils ne peuvent pas encore être listés ici.</string>
+    <string name="candidat_votes_not_on_device">Les votes nominatifs de son mandat ne sont pas encore sur cet appareil.</string>
+    <string name="candidat_votes_download_in_voir">Ils se téléchargent dans Voir, rubrique Parlementaires, en un geste et avec leur taille affichée avant. Ils restent ensuite sur cet appareil.</string>
+    <string name="candidat_votes_open_voir">Ouvrir Voir</string>
+    <string name="candidat_votes_none_on_device">Aucun scrutin public enregistré à son nom parmi ceux de cet appareil au %1$s.</string>
+    <string name="candidat_votes_party_none_on_device">Aucun scrutin public de ses élus sur cette période parmi ceux de cet appareil au %1$s.</string>
+    <string name="candidat_vote_unspecified">Position non précisée par la source</string>
+    <string name="candidat_vote_official_named">Voir le scrutin du %1$s sur le site officiel</string>
+    <string name="candidat_participation_more">Délégations, motifs et présence</string>
+    <string name="candidat_activity_press_title">Activité au Parlement et presse</string>
+    <string name="candidat_activity_press_summary">Propositions de loi, amendements, questions, interventions et rapports, puis les mentions de presse identifiées.</string>
+    <string name="candidat_reading_show">Comment lire ces chiffres</string>
+    <string name="candidat_reading_hide">Masquer les explications</string>
+    <string name="candidat_press_open_named">Lire l’article de %1$s du %2$s</string>
+    <string name="candidat_money_source_named">Voir la source : %1$s</string>
+    <string name="candidat_money_cell_empty">-</string>
+    <string name="candidat_money_cell_empty_spoken">aucune ligne pour cette année dans la déclaration</string>
+    <string name="candidat_money_row_description">%1$s : %2$s</string>
+    <string name="candidat_money_table_scroll">Faites glisser le tableau pour voir les autres années.</string>
+    <string name="candidat_accusation_response_short">Réponse publique le %1$s</string>
+    <string name="candidat_accusation_response_open_named">Lire sa réponse publique du %1$s</string>
+    <string name="candidat_accusation_follow_up_open_named">Voir la source de la suite : %1$s</string>
+    <string name="candidat_accusation_source_open_named">Lire la source de l’accusation : %1$s, %2$s</string>
+    <string name="candidat_poll_notice_named">Notice de la Commission des sondages : %1$s</string>
+    <string name="candidat_poll_publication_named">Publication d’origine : %1$s</string>
+
     <!-- Portrait (shared component): a free photo hosted by PPF, or the same neutral silhouette for everyone -->
     <string name="portrait_photo_of">Photo de %1$s</string>
     <string name="portrait_none">Pas de photo libre de droits</string>
+    <string name="portrait_none_of">%1$s, pas de photo libre de droits</string>
+    <string name="portrait_until_everyone">Même silhouette pour tous, en attendant une photo libre de droits pour chaque candidat.</string>
+    <string name="portrait_until_everyone_of">%1$s : même silhouette pour tous, en attendant une photo libre de droits pour chaque candidat</string>
+    <string name="portrait_loading">Photo en cours de chargement</string>
+    <string name="portrait_loading_of">Photo de %1$s en cours de chargement</string>
+    <string name="portrait_failed">Photo non chargée (hors connexion)</string>
+    <string name="portrait_failed_of">Photo de %1$s non chargée (hors connexion)</string>
     <string name="portrait_credit">Photo : %1$s, licence %2$s</string>
     <string name="portrait_source">Source de la photo</string>
 
@@ -444,8 +527,12 @@
     <string name="trend_point_line">%1$s, %2$s : %3$s</string>
     <string name="trend_table_title">Tableau des valeurs</string>
     <string name="trend_table_date">Date</string>
-    <string name="trend_table_series">Série</string>
+    <string name="trend_table_series">Courbe</string>
     <string name="trend_table_value">Valeur</string>
     <string name="trend_table_show">Voir le tableau des valeurs</string>
     <string name="trend_table_hide">Masquer le tableau des valeurs</string>
+    <string name="trend_table_more">Afficher %1$d lignes de plus</string>
+    <string name="trend_table_last">Afficher la dernière ligne</string>
+    <string name="trend_detail_close">Fermer le détail de ce point</string>
+    <string name="trend_too_many">Plus de %1$d courbes : le dessin ne serait plus lisible. Toutes les valeurs sont dans le tableau.</string>
 </resources>

@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -83,7 +86,10 @@ internal val MoneySection.title: StringResource get() = when (this) {
     MoneySection.CAMPAIGNS -> Res.string.candidat_money_campaigns
 }
 
-/** One line: what it is, its value, a quieter detail (state, date, fixed note), and the link to its source. */
+/**
+ * One line: what it is, its value, a quieter detail (state, date, fixed note), and the link to its source, short on
+ * screen and named for screen readers (« Voir la source : Indemnité parlementaire »).
+ */
 @Composable
 private fun Line(label: String, value: String?, detail: List<String>, url: String?) {
     val palette = PpfTheme.palette
@@ -93,7 +99,10 @@ private fun Line(label: String, value: String?, detail: List<String>, url: Strin
         value?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         detail.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
     }
-    url?.let { PpfTextButton(onClick = { open(it) }, text = stringResource(Res.string.candidat_money_source)) }
+    url?.let {
+        val describe = stringResource(Res.string.candidat_money_source_named, label)
+        PpfTextButton(onClick = { open(it) }, text = stringResource(Res.string.candidat_money_source), modifier = Modifier.semantics { contentDescription = describe })
+    }
 }
 
 @Composable
@@ -155,25 +164,37 @@ private fun Income(profile: CandidateProfile) {
     Text(stringResource(Res.string.candidat_money_income_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
     val years = interests.incomes.map { it.year }.distinct().sortedDescending()
     val activities = interests.incomes.map { it.activity }.distinct()
-    // Five years and their activities may be wider than a phone: the table scrolls sideways.
-    Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp).testTag(CandidateTags.block("revenus"))) {
-        Row(Modifier.padding(vertical = 4.dp)) {
-            Text(stringResource(Res.string.candidat_money_activity), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, modifier = Modifier.width(ACTIVITY))
-            years.forEach { Text(it.toString(), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT)) }
-        }
-        activities.forEach { activity ->
-            HorizontalDivider(color = palette.borderStrong, modifier = Modifier.width(ACTIVITY + AMOUNT * years.size))
-            Row(Modifier.padding(vertical = 6.dp).semantics(mergeDescendants = true) { }) {
-                Text(activity, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(ACTIVITY))
-                years.forEach { year ->
-                    val line = interests.incomes.firstOrNull { it.activity == activity && it.year == year }
-                    // « néant » is written as declared; a blank where the year is not in the declaration for this activity.
-                    val text = when {
-                        line == null -> ""
-                        line.netBeforeTax == null -> stringResource(Res.string.candidat_money_none_word)
-                        else -> line.netBeforeTax!!.toFrench()
+    val noneWord = stringResource(Res.string.candidat_money_none_word)
+    // A year without a line for an activity: a visible dash, said in words (never « non déclaré », which would suggest an omission).
+    val emptyCell = stringResource(Res.string.candidat_money_cell_empty)
+    val emptySpoken = stringResource(Res.string.candidat_money_cell_empty_spoken)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tableWidth = ACTIVITY + AMOUNT * years.size
+        Column(Modifier.fillMaxWidth()) {
+            // Five years and their activities may be wider than a phone: the table scrolls sideways, and says so.
+            if (tableWidth > maxWidth) {
+                Text(stringResource(Res.string.candidat_money_table_scroll), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp))
+            }
+            Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp).testTag(CandidateTags.block("revenus"))) {
+                Row(Modifier.padding(vertical = 4.dp)) {
+                    Text(stringResource(Res.string.candidat_money_activity), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, modifier = Modifier.width(ACTIVITY))
+                    years.forEach { Text(it.toString(), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT)) }
+                }
+                activities.forEach { activity ->
+                    // Each cell as shown, and as heard: « néant » is written as declared.
+                    val cells = years.map { year ->
+                        val amount = interests.incomes.firstOrNull { it.activity == activity && it.year == year }?.let { line -> line.netBeforeTax?.toFrench() ?: noneWord }
+                        if (amount == null) emptyCell to emptySpoken else amount to amount
                     }
-                    Text(text, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT))
+                    // Screen readers hear the row with its years: « Député : 2025, 85 000 € ; 2024, … ».
+                    val spoken = stringResource(Res.string.candidat_money_row_description, activity, years.zip(cells).joinToString(" ; ") { (year, cell) -> "$year, ${cell.second}" })
+                    HorizontalDivider(color = palette.borderStrong, modifier = Modifier.width(tableWidth))
+                    Row(Modifier.padding(vertical = 6.dp).clearAndSetSemantics { contentDescription = spoken }) {
+                        Text(activity, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(ACTIVITY))
+                        cells.forEach { cell ->
+                            Text(cell.first, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, modifier = Modifier.width(AMOUNT))
+                        }
+                    }
                 }
             }
         }

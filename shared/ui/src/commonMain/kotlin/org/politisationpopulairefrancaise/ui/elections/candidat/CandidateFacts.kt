@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.voir.Fact
@@ -53,27 +55,32 @@ import org.politisationpopulairefrancaise.ui.voir.label
  * candidate), and the stage of a procedure is written in full, acquittals included.
  */
 
-/** Words of the person, set apart by a rule in the brand colour. */
+/** Words of the person, set apart by a rule in the brand colour; [maxLines] cuts them while their element is folded. */
 @Composable
-internal fun NeutralQuote(label: String, quote: String, modifier: Modifier = Modifier) {
+internal fun NeutralQuote(label: String, quote: String, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
     val palette = PpfTheme.palette
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Box(Modifier.width(4.dp).fillMaxHeight().background(palette.brand, RoundedCornerShape(2.dp)))
         Spacer(Modifier.width(12.dp))
         Column {
             Text(label, style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
-            Text("« $quote »", style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
+            Text("« $quote »", style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** The status of a fact and what is proper to its kind, each on its line, in words. */
+/**
+ * The status of a fact and what is proper to its kind, each on its line, in words. A procedure still under way
+ * carries the presumption of innocence on the element itself, always in sight (contract, sections 1 and 10.6): on the
+ * cards of the judicial cases and on the points of the timeline alike.
+ */
 @Composable
 internal fun FactStatusWords(fact: Fact, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
     val lines = buildList {
         add(stringResource(Res.string.candidat_fact_status, stringResource(fact.status.label)))
         fact.procedure?.let { add(stringResource(Res.string.candidat_procedure_stage, stringResource(it.label))) }
+        if (fact.kind == FactKind.CASE && fact.procedure?.presumedInnocent == true) add(stringResource(Res.string.candidat_presumption_short))
         fact.promise?.let { add(stringResource(Res.string.candidat_promise_status, stringResource(it.label))) }
         if (fact.kind == FactKind.VOTE || fact.kind == FactKind.STATEMENT_VS_VOTE) {
             fact.vote?.let { add(stringResource(Res.string.voir_vote_position, stringResource(it.label))) }
@@ -84,9 +91,12 @@ internal fun FactStatusWords(fact: Fact, modifier: Modifier = Modifier) {
     }
 }
 
-/** The line that unfolds what is under an element: a button that says whether it is open. */
+/**
+ * The line that unfolds what is under an element: a button that says whether it is open. [foldedLabel] replaces
+ * « Détail et sources » when what unfolds holds no source.
+ */
 @Composable
-internal fun UnfoldToggle(unfolded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+internal fun UnfoldToggle(unfolded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, foldedLabel: String? = null) {
     val palette = PpfTheme.palette
     val state = stringResource(if (unfolded) Res.string.candidat_year_open else Res.string.candidat_year_folded)
     Row(
@@ -97,7 +107,11 @@ internal fun UnfoldToggle(unfolded: Boolean, onToggle: () -> Unit, modifier: Mod
             .semantics { stateDescription = state },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(if (unfolded) Res.string.candidat_details_hide else Res.string.candidat_details_show), style = MaterialTheme.typography.labelLarge, color = palette.brand)
+        Text(
+            if (unfolded) stringResource(Res.string.candidat_details_hide) else foldedLabel ?: stringResource(Res.string.candidat_details_show),
+            style = MaterialTheme.typography.labelLarge,
+            color = palette.brand,
+        )
         Spacer(Modifier.width(4.dp))
         Icon(if (unfolded) Lucide.ChevronUp else Lucide.ChevronDown, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
     }
@@ -117,10 +131,12 @@ internal fun SourceLines(sources: List<Source>, modifier: Modifier = Modifier) {
     }
 }
 
-/** What unfolds under a fact: the words quoted, the summary, the sentence, the presumption of innocence, the text, the sources. */
+/**
+ * What unfolds under a fact: the words quoted, the summary, the sentence, the text, the sources. The presumption of
+ * innocence is not here: it stays in sight with the status ([FactStatusWords]).
+ */
 @Composable
 internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: Boolean = true, showSentence: Boolean = true) {
-    val procedure = fact.procedure
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showQuote) fact.quote?.let { NeutralQuote(stringResource(Res.string.candidat_said), it) }
         fact.article.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -130,10 +146,6 @@ internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: B
                 fact.sentenceServed?.let { Text(stringResource(Res.string.voir_sentence_served, it), style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        if (fact.kind == FactKind.CASE && procedure != null && procedure.presumedInnocent) {
-            // An inset, not a tinted box: the card around it is already tinted.
-            Inset(Modifier.fillMaxWidth()) { Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall) }
-        }
         if (fact.article.body.isNotBlank()) MarkdownText(fact.article.body, glossary = false)
         SourceLines(fact.sources)
         CorrectionsSection(fact.corrections)
@@ -141,16 +153,24 @@ internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: B
 }
 
 /**
- * A fact in a list of the sheet: its title, its status in words, and « Détail et sources » under it. [key] is
- * what the sheet remembers as unfolded.
+ * A fact in a list of the sheet: its title, its status in words, what must stay in sight with it ([inSight], the
+ * sentences of a case), and « Détail et sources » under it. [key] is what the sheet remembers as unfolded.
  */
 @Composable
-internal fun FactRow(fact: Fact, key: String, state: CandidateSheetState, modifier: Modifier = Modifier, showSentence: Boolean = true) {
+internal fun FactRow(
+    fact: Fact,
+    key: String,
+    state: CandidateSheetState,
+    modifier: Modifier = Modifier,
+    showSentence: Boolean = true,
+    inSight: @Composable ColumnScope.() -> Unit = {},
+) {
     val unfolded = state.isUnfolded(key)
     Column(modifier.fillMaxWidth()) {
         VoirTitle(fact.title, maxLines = if (unfolded) Int.MAX_VALUE else 3)
         Spacer(Modifier.height(4.dp))
         FactStatusWords(fact)
+        inSight()
         UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
         AnimatedVisibility(unfolded) { FactDetails(fact, showSentence = showSentence) }
     }

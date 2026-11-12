@@ -151,6 +151,23 @@ class MenuTreeTest {
         onNodeWithTag(DeciderTags.SCREEN).assertExists()
     }
 
+    @Test
+    fun aTabletReachesThePagesOfTheBallotsThroughItsMenu() = runComposeUiTest {
+        // A tablet in portrait: the rail shows the spaces, the menu of the top bar their sub-rubrics.
+        setContent { Box(Modifier.requiredSize(800.dp, 740.dp)) { PpfApp() } }
+        onNodeWithTag(ShellTags.SHELL_MEDIUM).assertExists()
+        onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
+        waitForIdle()
+        onNodeWithTag(rubricTag(MenuRubric.ELECTIONS)).performScrollTo().performClick()
+        waitForIdle()
+        // The lines keep their own tags there: the rail carries the tag of the space, once.
+        onNodeWithTag(ShellTags.navItem(Space.ELECTIONS)).assertExists()
+        onNodeWithTag(ShellTags.subItem(ElectionsScrutins.COMPARATOR)).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(ShellTags.subItem(ElectionsScrutins.LEGISLATIVES)).performScrollTo().assertIsDisplayed().performClick()
+        waitForIdle()
+        onNodeWithTag(ScrutinPageTags.page(ElectionKind.LEGISLATIVES)).assertExists()
+    }
+
     private fun contrast(a: Color, b: Color): Double {
         val (light, dark) = listOf(a.luminance().toDouble(), b.luminance().toDouble()).sortedDescending()
         return (light + 0.05) / (dark + 0.05)

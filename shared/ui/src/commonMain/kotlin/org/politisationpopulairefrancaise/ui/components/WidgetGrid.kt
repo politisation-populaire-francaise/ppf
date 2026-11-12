@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
+import kotlin.math.ceil
 
 /*
  * A dashboard made of widgets: a grid of cards of the same kind, one column on phones, two on tablets, three on
@@ -145,6 +147,9 @@ fun WidgetCard(
             content()
         }
         if (seeAll != null && onSeeAll != null) {
+            // In a row of the grid every card takes the height of the highest: « Voir tout » then sits at the bottom of
+            // each, at the same height from one card to the next (the space takes nothing when the card is free).
+            Spacer(Modifier.weight(1f))
             Spacer(Modifier.height(6.dp))
             Row(
                 Modifier
@@ -167,7 +172,10 @@ fun WidgetCard(
 
 /**
  * One line of a widget: an optional small [label] above, then the text, cut after [maxLines] lines (the whole is
- * one touch away, behind « Voir tout »). [supporting] is a quieter second part (a status, a date).
+ * one touch away, behind « Voir tout »; give `Int.MAX_VALUE` for a text that must never be cut, such as numbers
+ * whose last one would vanish). With an enlarged text the lines grow in number with it ([widgetLineCount]), so that
+ * an enlarged text never shows less than the normal one. [supporting] is a quieter second part (a status, a date).
+ * Screen readers read the line as one: « label, text, supporting ».
  */
 @Composable
 fun WidgetLine(
@@ -178,9 +186,17 @@ fun WidgetLine(
     maxLines: Int = 2,
 ) {
     val palette = PpfTheme.palette
-    Column(modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    val fontScale = LocalDensity.current.fontScale
+    Column(modifier.fillMaxWidth().padding(vertical = 3.dp).semantics(mergeDescendants = true) { }) {
         if (label != null) Text(label, style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.ink, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-        if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.ink, maxLines = widgetLineCount(maxLines, fontScale), overflow = TextOverflow.Ellipsis)
+        if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = widgetLineCount(2, fontScale), overflow = TextOverflow.Ellipsis)
     }
 }
+
+/**
+ * The lines a text of a widget may take: [maxLines] at the normal size, as many more as the text is enlarged
+ * (an enlarged text holds fewer words per line), never fewer. `Int.MAX_VALUE` stays without a limit.
+ */
+internal fun widgetLineCount(maxLines: Int, fontScale: Float): Int =
+    if (maxLines == Int.MAX_VALUE) maxLines else ceil(maxLines * fontScale.coerceAtLeast(1f)).toInt().coerceAtLeast(maxLines)

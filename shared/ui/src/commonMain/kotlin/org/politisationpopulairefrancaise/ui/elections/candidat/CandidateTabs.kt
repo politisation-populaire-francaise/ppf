@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -72,31 +73,48 @@ import org.politisationpopulairefrancaise.ui.voir.SourceLine
  */
 
 // ---------------------------------------------------------------------------------------------
-// « Programme »: the themes of the comparator, then the answer to the Constitution Citoyenne et Démocratique
+// « Programme »: « Transparence et engagements » (the answer to the Constitution Citoyenne et Démocratique and the
+// declaration of interests, together), then the themes of the comparator, one card each
+
+/** The themes shown before « Afficher les N autres thèmes »: the same number for everyone. */
+private const val FIRST_THEMES = 3
+
+private const val PROGRAMME_ALL = "programme-tous-les-themes"
 
 internal fun LazyListScope.programmeTab(profile: CandidateProfile, state: CandidateSheetState) {
-    item(key = "programme-themes") {
-        InfoCard(Modifier.fillMaxWidth()) {
-            BlockTitle(stringResource(Res.string.candidat_widget_programme))
-            when (val programme = profile.programme) {
-                is Slot.Empty -> Quiet(stringResource(Res.string.candidat_programme_none))
-                is Slot.Filled -> {
-                    Quiet(stringResource(Res.string.candidat_programme_intro))
-                    programme.value.themes.forEachIndexed { index, theme ->
-                        if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 8.dp)) else Spacer(Modifier.height(8.dp))
-                        ThemeRow(theme, profile, state)
-                    }
-                }
-            }
-        }
-    }
+    // First, short (the measures stay folded): the place « Voir tout » of « Transparence et engagements » leads to.
     item(key = "programme-constitution") {
-        InfoCard(Modifier.fillMaxWidth()) {
-            BlockTitle(stringResource(Res.string.candidat_constitution))
+        InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("transparence"))) {
+            BlockTitle(stringResource(Res.string.candidat_widget_transparency))
+            Text(stringResource(Res.string.candidat_constitution), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted, modifier = Modifier.semantics { heading() })
             Text(constitutionLine(profile), style = MaterialTheme.typography.bodyMedium)
             profile.constitution.valueOrNull?.let { ConstitutionMeasures(it, state) }
             Spacer(Modifier.height(10.dp))
             InterestsLine(profile)
+        }
+    }
+    item(key = "programme-head") {
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            BlockTitle(stringResource(Res.string.candidat_widget_programme))
+            if (profile.programme is Slot.Filled) Quiet(stringResource(Res.string.candidat_programme_intro))
+        }
+    }
+    when (val programme = profile.programme) {
+        is Slot.Empty -> item(key = "programme-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_programme_none)) } }
+        is Slot.Filled -> {
+            // One idea per card, in the order of the sheet; the first ones, then the others one touch away.
+            val themes = programme.value.themes
+            val all = state.isUnfolded(PROGRAMME_ALL)
+            val shown = if (all) themes else themes.take(FIRST_THEMES)
+            items(count = shown.size, key = { "programme-theme-${shown[it].theme}" }) { index ->
+                InfoCard(Modifier.fillMaxWidth()) { ThemeRow(shown[index], profile, state) }
+            }
+            if (themes.size > FIRST_THEMES) {
+                item(key = "programme-more") {
+                    val hidden = themes.size - FIRST_THEMES
+                    MoreToggle(all, pluralStringResource(Res.plurals.candidat_programme_more, hidden, hidden), onToggle = { state.toggle(PROGRAMME_ALL) }, modifier = Modifier.testTag(CandidateTags.more("programme")))
+                }
+            }
         }
     }
 }
@@ -111,8 +129,9 @@ private fun ThemeRow(theme: ProgrammeTheme, profile: CandidateProfile, state: Ca
             Quiet(stringResource(Res.string.candidat_theme_none, profile.today.toFrench()))
             return@Column
         }
-        Text(position.summary, style = MaterialTheme.typography.bodyMedium)
         val unfolded = state.isUnfolded(key)
+        // Three lines while folded; the whole summary, the words and the source unfold together.
+        Text(position.summary, style = MaterialTheme.typography.bodyMedium, maxLines = if (unfolded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
         UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
         AnimatedVisibility(unfolded) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,8 +230,10 @@ private fun TimelineFilterBar(state: CandidateSheetState) {
                     label = stringResource(category.label),
                     selected = active,
                     onClick = { state.selection = selection.with(if (active) null else category) },
-                    // The pictogram of the family, the same one as on its points.
-                    leadingIcon = category.icon,
+                    // The pictogram of the family, the same one as on its points; chosen, the chip shows the check mark
+                    // in its place, so that the choice is never told by a tint alone (WCAG 1.4.1), as the shared
+                    // filters of the timeline do.
+                    leadingIcon = if (active) null else category.icon,
                     modifier = Modifier.testTag(CandidateTags.filter(category.id)),
                 )
             }
@@ -427,6 +448,15 @@ internal fun BlockTitle(text: String) {
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
     }
+}
+
+/**
+ * « Afficher les N autres … » under the first elements of a list, then « Afficher moins »: the same threshold for
+ * every candidate, chosen by each list. [moreText] names what is hidden.
+ */
+@Composable
+internal fun MoreToggle(expanded: Boolean, moreText: String, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    PpfTextButton(onClick = onToggle, text = if (expanded) stringResource(Res.string.candidat_show_less) else moreText, modifier = modifier)
 }
 
 /** A quiet sentence: a reason, a note, a rule. */

@@ -177,11 +177,13 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertExists()
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.OWN_VOTES)).assert(has("Pas de mandat parlementaire en cours"))
         onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.ONGOING_PROCEDURES)).assertDoesNotExist()
-        // Beyond two candidates, « Face à face » is offered, with buttons beside the swipe.
+        // Beyond two candidates, « Face à face » is offered, with a button above each column beside the swipe.
         onNodeWithTag(ElectionsComparatorTags.FACE_TO_FACE).performClick()
-        onNodeWithTag(ElectionsComparatorTags.FACE_NEXT).assertExists()
+        onNodeWithTag(ElectionsComparatorTags.FACE_LEFT).assertExists()
+        onNodeWithTag(ElectionsComparatorTags.FACE_RIGHT).assertExists()
         onNodeWithTag(ElectionsComparatorTags.cell("sacha-temoin", CriteriaTree.OWN_VOTES)).assertDoesNotExist()
-        onNodeWithTag(ElectionsComparatorTags.FACE_NEXT).performClick()
+        onNodeWithTag(ElectionsComparatorTags.FACE_RIGHT).performClick()
+        onNodeWithTag(ElectionsComparatorTags.faceChoice(ElectionsComparatorTags.SIDE_RIGHT, "sacha-temoin")).performClick()
         onNodeWithTag(ElectionsComparatorTags.cell("sacha-temoin", CriteriaTree.OWN_VOTES)).assertExists()
         // Justice: no switch of differences, the stage in words, an empty cell at the same place for everyone.
         onNodeWithTag(ElectionsComparatorTags.shown("justice")).performScrollTo().performClick()
@@ -205,8 +207,11 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToIndex(0)
         onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick().assertIsOn()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
-        // The curve above the cards, with its table of values.
+        // The curve above the cards, with its table of values folded behind its button, one touch away.
         onNodeWithTag(ElectionsComparatorTags.TREND).assertExists()
+        onNodeWithTag(ElectionsComparatorTags.TREND_TABLE).assertDoesNotExist()
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.TREND_TABLE_TOGGLE))
+        onNodeWithTag(ElectionsComparatorTags.TREND_TABLE_TOGGLE).performClick()
         onNodeWithTag(ElectionsComparatorTags.TREND_TABLE).assert(has("Institut d’exemple A : 24,5"))
         onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.POLLS_FIRST_ROUND)))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_FIRST_ROUND)).assert(has("Institut d’exemple B pour Radio d’exemple"))
@@ -226,6 +231,8 @@ class ElectionsComparatorPageTest {
             onNodeWithTag(ElectionsComparatorTags.candidate(it)).assertIsOn()
         }
         assertEquals(null, party)
+        // The criteria have their own tab on the left, beside the candidates.
+        onNodeWithTag(ElectionsComparatorTags.paneTab(1)).performClick()
         onNodeWithTag(ElectionsComparatorTags.STEP_WHO).performScrollToNode(hasTestTag(ElectionsComparatorTags.family("programme")))
         onNodeWithTag(ElectionsComparatorTags.family("programme")).performClick()
         onNodeWithTag(ElectionsComparatorTags.PANE_HINT).assertDoesNotExist()

@@ -50,7 +50,8 @@ private val sections: Map<Space, SectionSpec> = listOf(
     SectionSpec(Space.VOIR, Res.string.space_voir, Res.string.desc_voir, Lucide.Eye),
     SectionSpec(Space.COMPRENDRE, Res.string.space_comprendre, Res.string.desc_comprendre, Lucide.BookOpen),
     SectionSpec(Space.AGIR, Res.string.space_agir, Res.string.desc_agir, Lucide.Megaphone),
-    SectionSpec(Space.DECIDER, Res.string.space_decider, Res.string.desc_decider, Lucide.Vote),
+    // The landmark of its rubric « Se politiser »: the ballot box is the sign of « Élections », on the same rail.
+    SectionSpec(Space.DECIDER, Res.string.space_decider, Res.string.desc_decider, Lucide.Landmark),
     SectionSpec(Space.MON_ESPACE, Res.string.space_mon_espace, Res.string.desc_mon_espace, Lucide.CircleUserRound),
     SectionSpec(Space.APPELS, Res.string.space_appels, Res.string.desc_appels, Lucide.HandFist),
     SectionSpec(Space.ELECTIONS, Res.string.space_elections, Res.string.desc_elections, Lucide.Vote),

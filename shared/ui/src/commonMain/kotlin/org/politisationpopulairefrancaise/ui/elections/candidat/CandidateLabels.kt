@@ -25,6 +25,8 @@ import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSelection
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSubtype
 import org.politisationpopulairefrancaise.core.elections.candidat.VoteFilter
+import org.politisationpopulairefrancaise.core.elections.candidat.precision
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Mandate
@@ -49,10 +51,13 @@ object CandidateTags {
     const val FILTERS = "candidate-filters"
     const val FILTERS_RESET = "candidate-filters-reset"
     const val VOTES_SEARCH = "candidate-votes-search"
+    const val VOTES_SEARCH_CLEAR = "candidate-votes-search-clear"
+    const val VOTES_OPEN_VOIR = "candidate-votes-open-voir"
     const val VOTES_MORE = "candidate-votes-more"
     const val VOTES_DOWNLOAD = "candidate-votes-download"
     const val PARTY_HISTORY = "candidate-party-history"
     const val PARTY_TODAY = "candidate-party-today"
+    const val OWN_VOTES = "candidate-own-votes"
     fun tab(index: Int) = "candidate-tab-$index"
     fun widget(id: String) = "candidate-widget-$id"
     fun seeAll(id: String) = "candidate-see-all-$id"
@@ -121,9 +126,21 @@ internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOAR
         unfolded[key] = !isUnfolded(key)
     }
 
-    /** A tab chosen by the reader: any page of detail closes. */
+    /**
+     * The tab a « Voir tout » (or « Ses votes ») left, so that the way back returns to it instead of leaving the
+     * sheet; null once the reader chooses a tab, and when the sheet was opened on a tab by a link (the way back then
+     * returns to the page of origin).
+     */
+    var returnTab: CandidateTab? by mutableStateOf(null)
+        private set
+
+    /** True while the way back has something to close inside the sheet: a page of detail, or a tab opened by a widget. */
+    val canGoBack: Boolean get() = detail != null || returnTab != null
+
+    /** A tab chosen by the reader: any page of detail closes, and the way back no longer returns to a widget. */
     fun show(tab: CandidateTab) {
         detail = null
+        returnTab = null
         this.tab = tab
     }
 
@@ -136,6 +153,7 @@ internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOAR
         val page = widget.detail
         if (page != null) {
             tab = CandidateTab.DASHBOARD
+            returnTab = null
             detail = page
             return
         }
@@ -145,7 +163,35 @@ internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOAR
             CandidateWidget.HISTORY -> selection = TimelineSelection()
             else -> Unit
         }
-        show(target)
+        moveTo(target)
+    }
+
+    /** « Ses votes » under the last vote of the dashboard: the person's own votes, the way back returning to the widget. */
+    fun openOwnVotes() {
+        votesView = VotesView.OWN
+        moveTo(CandidateTab.PUBLIC_VOTES)
+    }
+
+    private fun moveTo(target: CandidateTab) {
+        val from = tab
+        detail = null
+        tab = target
+        returnTab = from.takeIf { it != target }
+    }
+
+    /**
+     * The way back inside the sheet: it closes a page of detail, then returns to the tab a widget left. False when
+     * nothing is left to close, and the page around the sheet then takes the way back.
+     */
+    fun back(): Boolean {
+        if (detail != null) {
+            detail = null
+            return true
+        }
+        val previous = returnTab ?: return false
+        returnTab = null
+        tab = previous
+        return true
     }
 
     /** A filter of the votes changed: every list starts again from its first page. */
@@ -337,18 +383,55 @@ internal fun mandateLine(mandate: Mandate): String =
 internal fun functionLine(function: PublicFunction): String =
     function.organisation?.let { stringResource(Res.string.candidat_mandate_in, function.title, it) } ?: function.title
 
-/** The period of a membership in words; « dates non renseignées » when the sheet does not give them. */
+/**
+ * The period of a membership in words; « dates non renseignées » when the sheet does not give them. The preposition
+ * follows the precision of the source (a year alone stays a year): « depuis le 3 juin 2017 », « depuis juin 2017 »,
+ * « depuis 2017 », « de 2012 à 2017 », « du 3 juin 2012 au 5 mai 2017 ».
+ */
 @Composable
 internal fun membershipPeriod(membership: PartyMembership): String {
     val from = membership.from
     val to = membership.to
     return when {
-        from != null && to != null -> stringResource(Res.string.candidat_membership_from_to, from.toFrench(), to.toFrench())
-        from != null -> stringResource(Res.string.candidat_membership_since, from.toFrench())
-        to != null -> stringResource(Res.string.candidat_membership_until, to.toFrench())
+        from != null && to != null -> stringResource(Res.string.candidat_date_period, fromWords(from), toWords(to))
+        from != null -> sinceWords(from)
+        to != null -> untilWords(to)
         else -> stringResource(Res.string.candidat_membership_undated)
     }
 }
+
+/** « depuis le 3 juin 2017 », « depuis juin 2017 », « depuis 2017 ». */
+@Composable
+internal fun sinceWords(date: PartialDate): String =
+    if (date.precision == DatePrecision.DAY) stringResource(Res.string.candidat_date_since_day, date.toFrench())
+    else stringResource(Res.string.candidat_date_since, date.toFrench())
+
+/** « jusqu’au 3 juin 2017 », « jusqu’en juin 2017 », « jusqu’en 2017 ». */
+@Composable
+internal fun untilWords(date: PartialDate): String =
+    if (date.precision == DatePrecision.DAY) stringResource(Res.string.candidat_date_until_day, date.toFrench())
+    else stringResource(Res.string.candidat_date_until, date.toFrench())
+
+/** The start of a period: « du 3 juin 2012 », « de juin 2012 », « d’avril 2012 », « de 2012 ». */
+@Composable
+private fun fromWords(date: PartialDate): String {
+    val month = date.month
+    return when {
+        date.precision == DatePrecision.DAY -> stringResource(Res.string.candidat_date_from_day, date.toFrench())
+        // « avril », « août » and « octobre » start with a vowel: « d’avril 2012 », never « de avril 2012 ».
+        month != null && month in VOWEL_MONTHS -> stringResource(Res.string.candidat_date_from_vowel, date.toFrench())
+        else -> stringResource(Res.string.candidat_date_from, date.toFrench())
+    }
+}
+
+/** The end of a period: « au 5 mai 2017 », « à mai 2017 », « à 2017 ». */
+@Composable
+private fun toWords(date: PartialDate): String =
+    if (date.precision == DatePrecision.DAY) stringResource(Res.string.candidat_date_to_day, date.toFrench())
+    else stringResource(Res.string.candidat_date_to, date.toFrench())
+
+/** The months whose French name starts with a vowel: avril, août, octobre. */
+private val VOWEL_MONTHS = setOf(4, 8, 10)
 
 /**
  * The date of a point of the timeline, as precisely as its source gives it: a year alone stays a year, a month a

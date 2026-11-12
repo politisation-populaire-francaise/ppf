@@ -7,11 +7,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.ui.elections.comparateur.ElectionsComparatorState
 
 /** What « Élections » can show (owner's request of 12 November 2026, `docs/integration/elections.md`). */
 sealed interface ElectionsDestination {
     /** The comparator of candidates: the home of the rubric, there is no other. */
     data object Comparator : ElectionsDestination
+
+    /**
+     * The same comparator, with the same comparison, opened above the page it was asked from (« Comparer les
+     * candidats » on the page of a ballot, « Comparer avec… » on a candidate's sheet): the back button comes back
+     * to that page. [electionId] is the election it was asked to start from; null for the next ballot, or when it
+     * was opened from a candidate (the comparator then finds the ballot of that candidate itself).
+     */
+    data class CompareFrom(val electionId: String?) : ElectionsDestination
 
     /** The page of a ballot, under its stable identifier ([ElectionsScrutins]). */
     data class Scrutin(val id: String) : ElectionsDestination
@@ -46,30 +55,51 @@ object ElectionsScrutins {
 }
 
 /**
- * The state of « Élections », kept by the shell for the whole run so that a visit elsewhere does not
- * lose the open page: the stack of pages opened above the comparator (the back button pops it).
+ * The state of « Élections », kept by the shell for the whole run so that a visit elsewhere (a party opened in
+ * "Voir", the messages, the bell) loses neither the open page nor the comparison: the stack of pages opened above
+ * the comparator (the back button pops it) and the [comparator] itself (ticked candidates, criteria, step,
+ * « Reprendre ma comparaison »).
  *
- * Nothing here leaves the device: which ballot or which candidate a person looks at is never sent
- * to the server (an interest in a candidate can reveal an opinion).
+ * Nothing here leaves the device nor is written anywhere: which ballot or which candidate a person looks at is
+ * never sent to the server (an interest in a candidate can reveal an opinion), and the quick erase forgets it
+ * ([forget]).
  */
 class ElectionsState {
     val stack = mutableStateListOf<ElectionsDestination>()
 
+    /** The comparison in progress, the same on the home and above a page ([ElectionsDestination.CompareFrom]). */
+    var comparator: ElectionsComparatorState by mutableStateOf(ElectionsComparatorState())
+        private set
+
     /** The page on screen: the top of the stack, the comparator when it is empty. */
     val current: ElectionsDestination get() = stack.lastOrNull() ?: ElectionsDestination.Comparator
 
-    /** The candidates ticked when the comparator opens (« Comparer avec… » on a candidate's sheet). */
-    var preselected: List<ContentAddress> by mutableStateOf(emptyList())
-        private set
+    /**
+     * The line of the menu of the page on screen (« you are here »): the comparator, the ballot of its page, and
+     * for a candidate's sheet the page it was opened from, under it in the stack.
+     */
+    val menuLine: String
+        get() = stack.asReversed().firstNotNullOfOrNull { destination ->
+            when (destination) {
+                ElectionsDestination.Comparator, is ElectionsDestination.CompareFrom -> ElectionsScrutins.COMPARATOR
+                is ElectionsDestination.Scrutin -> destination.id
+                is ElectionsDestination.Candidate -> null
+            }
+        } ?: ElectionsScrutins.COMPARATOR
 
     /**
      * Opens a page above the current one; the comparator is the home, under every other page. The
-     * sheet of the candidate already on screen is not stacked again: it only changes tab.
+     * sheet of the candidate already on screen is not stacked again: it only changes tab. The comparator
+     * asked from a page ([ElectionsDestination.CompareFrom]) starts from the election it names.
      */
     fun open(destination: ElectionsDestination) {
         val top = stack.lastOrNull()
         when {
             destination == ElectionsDestination.Comparator -> home()
+            destination is ElectionsDestination.CompareFrom -> {
+                comparator.startFrom(destination.electionId)
+                if (top != destination) stack.add(destination)
+            }
             top == destination -> Unit
             destination is ElectionsDestination.Candidate && top is ElectionsDestination.Candidate && top.address == destination.address ->
                 stack[stack.lastIndex] = destination
@@ -83,14 +113,16 @@ class ElectionsState {
     /** From the menu or a shortcut: the page alone above the comparator, whatever was open. */
     fun show(destination: ElectionsDestination) {
         stack.clear()
-        preselected = emptyList()
         open(destination)
     }
 
-    /** « Comparer avec… »: back to the comparator, this candidate ticked. */
+    /**
+     * « Comparer avec… »: the comparator above the sheet, on the ballot of this candidate, this candidate alone
+     * ticked; the back button comes back to the sheet.
+     */
     fun compareWith(candidate: ContentAddress) {
-        preselected = listOf(candidate)
-        stack.clear()
+        comparator.startWith(candidate)
+        if (stack.lastOrNull() !is ElectionsDestination.CompareFrom) stack.add(ElectionsDestination.CompareFrom(null))
     }
 
     fun back(): Boolean {
@@ -100,6 +132,17 @@ class ElectionsState {
     }
 
     fun home() = stack.clear()
+
+    /** The quick erase (S-44): the open pages and the whole comparison, the one to resume included. */
+    fun forget() {
+        stack.clear()
+        comparator = ElectionsComparatorState()
+    }
+
+    companion object {
+        /** Its entry in the quick erase. */
+        const val ERASABLE_ID: String = "elections-comparaison"
+    }
 }
 
 @Composable

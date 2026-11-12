@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -28,7 +29,6 @@ import org.politisationpopulairefrancaise.core.elections.scrutins.PublishedPoll
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.InfoCard
-import org.politisationpopulairefrancaise.ui.components.Inset
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.TrendChart
 import org.politisationpopulairefrancaise.ui.components.TrendMarker
@@ -62,7 +62,10 @@ private fun LazyListScope.popularityDetail(profile: CandidateProfile) {
         PopularitySummary.Frozen -> item(key = "polls-frozen") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_polls_frozen)) } }
         PopularitySummary.NotPublished -> item(key = "polls-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_polls_none)) } }
         is PopularitySummary.Polls -> {
-            item(key = "polls-trend") { PopularityCharts(popularity.trend, profile.today, tableShown = true) }
+            // The curve and its table in a card of their own, like every block of information of the sheet.
+            if (!popularity.trend.isEmpty) {
+                item(key = "polls-trend") { InfoCard(Modifier.fillMaxWidth()) { PopularityCharts(popularity.trend, profile.today, tableShown = true) } }
+            }
             item(key = "polls-note") { Quiet(stringResource(Res.string.candidat_polls_note)) }
             items(count = popularity.all.size, key = { "poll-$it" }) { index -> PollCard(popularity.all[index]) }
             item(key = "polls-average") { AverageBlock(popularity) }
@@ -79,10 +82,12 @@ private val MARKERS = listOf(TrendMarker.CIRCLE, TrendMarker.SQUARE, TrendMarker
 /**
  * The curves of a candidate: first the first-round voting intentions (each institute a series of points, the average
  * of PPF a line, under its label), then the barometers (one series per institute and per question). Two different
- * kinds of question are never drawn on one curve.
+ * kinds of question are never drawn on one curve. [inWidget] is the small form of the dashboard: the same curves,
+ * periods, table and barometers, without the notes under the curve (they stay on the page of detail) and without the
+ * label of the average, which the widget gives on its own line just below.
  */
 @Composable
-internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableShown: Boolean) {
+internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableShown: Boolean, inWidget: Boolean = false) {
     if (trend.isEmpty) return
     Column(Modifier.fillMaxWidth().testTag(CandidateTags.block("courbe"))) {
         if (trend.points.isNotEmpty() || trend.average.isNotEmpty()) {
@@ -115,10 +120,14 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
                 description = stringResource(Res.string.candidat_trend_description, trend.points.map { it.poll }.distinct().size),
                 today = today,
                 tableInitiallyShown = tableShown,
+                // A lower drawing in the widget; the periods, the legend and the table stay.
+                compact = inWidget,
             )
-            if (trend.average.isNotEmpty()) Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
-            if (bounded > 0) Text(stringResource(Res.string.candidat_trend_bounded, bounded), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
-            if (trend.candidateListsDiffer) Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+            if (!inWidget) {
+                if (trend.average.isNotEmpty()) Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+                if (bounded > 0) Text(stringResource(Res.string.candidat_trend_bounded, bounded), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+                if (trend.candidateListsDiffer) Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+            }
         }
         if (trend.barometers.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -134,6 +143,7 @@ internal fun PopularityCharts(trend: PopularityTrend, today: CivilDate, tableSho
                 description = stringResource(Res.string.candidat_trend_barometer_description),
                 today = today,
                 tableInitiallyShown = tableShown,
+                compact = inWidget,
             )
         }
     }
@@ -209,8 +219,14 @@ private fun PollCard(line: PollCandidateScore) {
                 )
             }
         }
-        PpfTextButton(onClick = { open(poll.noticeUrl) }, text = stringResource(Res.string.candidat_poll_notice))
-        poll.publicationUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_poll_publication)) }
+        // Short words on screen; screen readers hear which poll each link belongs to.
+        val which = stringResource(Res.string.candidat_poll_line, poll.institute, poll.publishedOn.toFrench())
+        val notice = stringResource(Res.string.candidat_poll_notice_named, which)
+        PpfTextButton(onClick = { open(poll.noticeUrl) }, text = stringResource(Res.string.candidat_poll_notice), modifier = Modifier.semantics { contentDescription = notice })
+        poll.publicationUrl?.let { url ->
+            val publication = stringResource(Res.string.candidat_poll_publication_named, which)
+            PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_poll_publication), modifier = Modifier.semantics { contentDescription = publication })
+        }
     }
 }
 
@@ -225,15 +241,20 @@ private fun PollCard(line: PollCandidateScore) {
 @Composable
 private fun AverageBlock(popularity: PopularitySummary.Polls) {
     val palette = PpfTheme.palette
-    Inset(Modifier.fillMaxWidth().testTag(CandidateTags.block("moyenne"))) {
-        Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        val notEnough = popularity.notEnough
-        if (popularity.averages.isEmpty()) {
-            Text(stringResource(Res.string.elections_polls_average_not_enough, notEnough?.required ?: AverageOfPollsMethod.MIN_POLLS), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
-            return@Inset
+    // Apart from the polls: a wider space, its own heading, and its legal label opening the card, so that it is never
+    // read as one more poll (its card has no figure in head, unlike theirs).
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        BlockTitle(stringResource(Res.string.candidat_trend_average_series))
+        InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("moyenne"))) {
+            Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+            val notEnough = popularity.notEnough
+            if (popularity.averages.isEmpty()) {
+                Text(stringResource(Res.string.elections_polls_average_not_enough, notEnough?.required ?: AverageOfPollsMethod.MIN_POLLS), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                return@InfoCard
+            }
+            popularity.averages.forEach { AverageLineView(it) }
+            Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
-        popularity.averages.forEach { AverageLineView(it) }
-        Text(stringResource(Res.string.candidat_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
     }
 }
 

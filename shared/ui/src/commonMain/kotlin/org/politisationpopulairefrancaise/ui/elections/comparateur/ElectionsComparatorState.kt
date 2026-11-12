@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,6 +42,15 @@ import org.politisationpopulairefrancaise.ui.voir.parlement.bundledParliamentFil
 
 /** The three steps of the comparator on a phone. */
 enum class ComparatorStep { WHO, WHAT, RESULT }
+
+/** What another page asked the comparator to open, applied by the page once the sheets of the ballots are read. */
+internal sealed interface ComparatorRequest {
+    /** « Comparer les candidats » of the page of a ballot: that ballot, by the identifier of its election (null: the next one). */
+    data class From(val electionId: String?) : ComparatorRequest
+
+    /** « Comparer avec… » of a candidate's sheet: the ballot of this candidate, this candidate alone ticked. */
+    data class With(val candidate: ContentAddress) : ComparatorRequest
+}
 
 /**
  * What the person is comparing, in the memory of the device only: it never travels, is never written anywhere
@@ -90,12 +100,24 @@ class ElectionsComparatorState {
 
     private var appliedPreselection: List<ContentAddress> = emptyList()
 
+    /** What another page asked ([startFrom], [startWith]), until the page applies it; null: nothing pending. */
+    internal var request: ComparatorRequest? by mutableStateOf(null)
+        private set
+
+    /**
+     * The identifier of the election asked by [startFrom] when no comparator sheet exists for it on the device: the
+     * page says so, instead of showing another ballot. Null otherwise.
+     */
+    var missingElection: String? by mutableStateOf(null)
+        private set
+
     fun update(selection: ComparisonSelection) {
         this.selection = selection
     }
 
     /** Another ballot has other candidates: those ticked are dropped, the criteria stay. */
     fun chooseScrutin(sheet: ContentAddress) {
+        missingElection = null
         if (sheet == scrutin) return
         scrutin = sheet
         selection = selection.copy(candidates = emptySet())
@@ -110,6 +132,7 @@ class ElectionsComparatorState {
 
     fun resume() {
         val (sheet, last) = resumable ?: return
+        missingElection = null
         scrutin = sheet
         selection = last
         step = ComparatorStep.RESULT
@@ -117,10 +140,70 @@ class ElectionsComparatorState {
 
     /** A fresh start (the home of the rubric): nothing ticked; the last comparison stays one touch away. */
     fun restart() {
+        missingElection = null
         selection = ComparisonSelection.EMPTY
         step = ComparatorStep.WHO
         family = null
         search = ""
+    }
+
+    /**
+     * « Comparer les candidats » from the page of a ballot: the comparator sheet whose election has the identifier
+     * [electionId] (null: the next ballot), back on « Qui ? ». The selection stays when it is the ballot already
+     * shown, and is emptied otherwise. When no sheet exists for that election, the page says so ([missingElection])
+     * instead of showing another ballot. Applied by the page as soon as the sheets are read.
+     */
+    fun startFrom(electionId: String?) {
+        request = ComparatorRequest.From(electionId)
+    }
+
+    /**
+     * « Comparer avec… » from a candidate's sheet: the comparator sheet that holds [candidate] (the next ballot when it
+     * holds it), only this candidate ticked, back on « Qui ? ». Every call applies, whatever was asked before.
+     */
+    fun startWith(candidate: ContentAddress) {
+        request = ComparatorRequest.With(candidate)
+    }
+
+    /** Leaving the page: the words about a missing ballot belong to the visit that asked for it. */
+    internal fun leave() {
+        missingElection = null
+    }
+
+    /**
+     * Applies [pending] (the [request] the page read) against the sheets offered, [next] being the sheet of the next
+     * ballot. A newer request asked meanwhile is left for the next pass.
+     */
+    internal fun applyRequest(pending: ComparatorRequest, sheets: List<ComparatorSheet>, next: ComparatorSheet?) {
+        if (request != pending) return
+        request = null
+        search = ""
+        step = ComparatorStep.WHO
+        when (pending) {
+            is ComparatorRequest.From -> {
+                val sheet = if (pending.electionId == null) next else sheets.firstOrNull { it.election.id == pending.electionId }
+                if (sheet == null) {
+                    missingElection = pending.electionId
+                    return
+                }
+                missingElection = null
+                val current = sheets.firstOrNull { it.address == scrutin } ?: next
+                if (sheet.address != current?.address) {
+                    selection = ComparisonSelection.EMPTY
+                    family = null
+                    domain = null
+                }
+                scrutin = sheet.address
+            }
+            is ComparatorRequest.With -> {
+                missingElection = null
+                val sheet = next?.takeIf { pending.candidate in it.candidates } ?: sheets.firstOrNull { pending.candidate in it.candidates }
+                if (sheet != null) scrutin = sheet.address
+                val ticked: Set<ContentAddress> = if (sheet != null) linkedSetOf(pending.candidate) else emptySet()
+                selection = selection.copy(candidates = ticked)
+                family = null
+            }
+        }
     }
 
     /**
@@ -182,24 +265,47 @@ class ElectionsComparatorLoader(
 
     private var started = false
 
+    /** True when the contents could not be read from the device: the page says so and offers to try again ([retry]). */
+    var failed: Boolean by mutableStateOf(false)
+        private set
+
+    /** « Réessayer » : reads the contents again after a failure. */
+    fun retry() {
+        if (!failed) return
+        failed = false
+        started = false
+        start()
+    }
+
     fun start() {
         if (started) return
         started = true
         scope.launch {
-            val loaded = withContext(Dispatchers.Default) {
-                fun read(types: List<org.politisationpopulairefrancaise.core.editorial.ArticleType>): List<Article> =
-                    types.flatMap { type -> store?.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCKS_LIMIT).orEmpty() }
-                        .filter { trust.isTrusted(it.pubkey) }
-                        .mapNotNull(Article::from)
-                ComparatorContents(
-                    decider = DeciderCatalog.from(read(DeciderCatalog.TYPES)),
-                    voir = VoirCatalog.from(read(VoirCatalog.TYPES)),
-                    results = ElectionResultsCatalog.from(read(ElectionResultsCatalog.TYPES)),
-                    polls = PollCatalog.from(read(PollCatalog.TYPES)),
-                    statements = StatementCatalog.from(read(StatementCatalog.TYPES)),
-                    accusations = PublicAccusationCatalog.from(read(PublicAccusationCatalog.TYPES)),
-                    money = MoneyCatalog.from(read(MoneyCatalog.TYPES)),
-                )
+            val loaded = try {
+                withContext(Dispatchers.Default) {
+                    fun read(types: List<org.politisationpopulairefrancaise.core.editorial.ArticleType>): List<Article> =
+                        types.flatMap { type -> store?.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCKS_LIMIT).orEmpty() }
+                            .filter { trust.isTrusted(it.pubkey) }
+                            .mapNotNull(Article::from)
+                    ComparatorContents(
+                        decider = DeciderCatalog.from(read(DeciderCatalog.TYPES)),
+                        voir = VoirCatalog.from(read(VoirCatalog.TYPES)),
+                        results = ElectionResultsCatalog.from(read(ElectionResultsCatalog.TYPES)),
+                        polls = PollCatalog.from(read(PollCatalog.TYPES)),
+                        statements = StatementCatalog.from(read(StatementCatalog.TYPES)),
+                        accusations = PublicAccusationCatalog.from(read(PublicAccusationCatalog.TYPES)),
+                        money = MoneyCatalog.from(read(MoneyCatalog.TYPES)),
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                // A copy of the device that cannot be read: said on the page, never a page that waits forever.
+                null
+            }
+            if (loaded == null) {
+                failed = true
+                return@launch
             }
             // The contents first: the candidates can be chosen while the parliamentary data open.
             contents = loaded

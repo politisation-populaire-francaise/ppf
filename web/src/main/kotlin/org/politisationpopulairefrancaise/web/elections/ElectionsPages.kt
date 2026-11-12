@@ -8,8 +8,10 @@ import kotlinx.html.HTML
 import kotlinx.html.a
 import kotlinx.html.h1
 import kotlinx.html.li
+import kotlinx.html.nav
 import kotlinx.html.ol
 import kotlinx.html.p
+import kotlinx.html.span
 import kotlinx.html.ul
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.web.siteLayout
@@ -57,19 +59,23 @@ fun Route.electionsPages() {
     }
 }
 
-/** The home of « Élections »: the comparator to come, with what is already published, then the ballots in order. */
+/**
+ * The home of « Élections »: the comparator to come, with what is already published, then the ballots in order.
+ * Its blocks are the tinted cards of the rubric ([INFO_CARD]), as in the application (decision 10.2).
+ */
 fun HTML.electionsHomeDocument() {
     siteLayout(pageTitle = "Élections", currentSpace = Space.ELECTIONS) {
         h1 { +"Élections" }
         p(classes = "lead") { +"Comparer les candidats et suivre chaque scrutin où l’on vote en tant que citoyen français." }
-        pageSection("comparateur", "Comparateur") {
+        pageSection("comparateur", "Comparateur", classes = INFO_CARD) {
             p { +"Le comparateur de candidats arrive ici : au moins deux candidats, et ce que vous voulez comparer. Tous les candidats et tous les critères seront sur une même page, sans rien envoyer de vos choix à notre serveur." }
+            // Both pages live in another rubric of the site: the link says which.
             ul(classes = "link-list") {
-                li { a(href = ElectionsLinks.COMPARATOR_BY_THEME) { +"Le comparateur par thème déjà publié" } }
-                li { a(href = ElectionsLinks.CALENDAR) { +"Le calendrier électoral" } }
+                li { a(href = ElectionsLinks.COMPARATOR_BY_THEME) { +"Le comparateur par thème, dans Se politiser" } }
+                li { a(href = ElectionsLinks.CALENDAR) { +"Le calendrier électoral, dans Se politiser" } }
             }
         }
-        pageSection("scrutins", "Les scrutins") {
+        pageSection("scrutins", "Les scrutins", classes = INFO_CARD) {
             ol(classes = "link-list") {
                 ElectionsLinks.scrutins.forEach { scrutin -> li { a(href = ElectionsLinks.scrutin(scrutin)) { +scrutin.label } } }
             }
@@ -80,15 +86,24 @@ fun HTML.electionsHomeDocument() {
 /** The page of a ballot, until its contents are published: what will be there, and what is already on the site. */
 fun HTML.electionsScrutinDocument(scrutin: ElectionsScrutin) {
     siteLayout(pageTitle = scrutin.label, currentSpace = Space.ELECTIONS, currentPath = ElectionsLinks.scrutin(scrutin)) {
-        p(classes = "breadcrumb") { a(href = ElectionsLinks.HOME) { +"Élections" } }
+        nav(classes = "breadcrumb") {
+            attributes["aria-label"] = "Fil d’Ariane"
+            ol {
+                li { a(href = ElectionsLinks.HOME) { +"Élections" } }
+                li { span { attributes["aria-current"] = "page"; +scrutin.label } }
+            }
+        }
         h1 { +scrutin.label }
         p(classes = "notice") { +"Cette page arrive bientôt : l’essentiel du scrutin, ses dates clés et tous ses candidats, par ordre alphabétique." }
         ul(classes = "link-list") {
-            li { a(href = ElectionsLinks.CALENDAR) { +"Le calendrier électoral" } }
+            li { a(href = ElectionsLinks.CALENDAR) { +"Le calendrier électoral, dans Se politiser" } }
             li { a(href = ElectionsLinks.HOME) { +"Tous les scrutins" } }
         }
     }
 }
+
+/** The class of the cards of information of « Élections » (`site.css`): a tinted background and a strong border. */
+const val INFO_CARD: String = "info-card"
 
 fun HTML.electionsNotFoundDocument() {
     siteLayout(pageTitle = "Page introuvable", currentSpace = Space.ELECTIONS) {

@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -184,8 +185,11 @@ import org.politisationpopulairefrancaise.ui.decider.DeciderState
 import org.politisationpopulairefrancaise.ui.decider.DeciderRemindersState
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderReminders
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderState
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import org.politisationpopulairefrancaise.ui.elections.ElectionsScreen
 import org.politisationpopulairefrancaise.ui.elections.ElectionsState
+import org.politisationpopulairefrancaise.ui.elections.ballotOfElection
 import org.politisationpopulairefrancaise.ui.elections.rememberElectionsState
 import org.politisationpopulairefrancaise.ui.theme.LocalPpfDimens
 import org.politisationpopulairefrancaise.ui.theme.PpfDimens
@@ -240,8 +244,8 @@ object ShellTags {
  *   the screen (Élections, Voir, Comprendre, Décider, Revendications);
  * - medium width and low window (phone in landscape): the same top bar with its menu, and a narrow
  *   rail with the five daily entries only, so that each one is visible without scrolling;
- * - medium width (tablet): the top bar without the menu button and a rail on the left with every
- *   entry, the AIDE button at its head;
+ * - medium width (tablet): the top bar with its menu (the sub-rubrics of every rubric, the pages of
+ *   the ballots among them) and a rail on the left with every entry, the AIDE button at its head;
  * - expanded width (desktop): a 64 dp top bar with the search field and the "Mon espace" button,
  *   a 280 dp side bar with the daily entries, then the rest, then the disclaimer.
  *
@@ -357,8 +361,36 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     }
     // "Décider": the open page and the follows survive a visit to another space.
     val deciderState = rememberDeciderState(dependencies)
-    // « Élections »: the open page (comparator, ballot, candidate) survives a visit to another space; nothing of it is stored.
+    // « Élections »: the open page (comparator, ballot, candidate) and the comparison survive a visit to another
+    // space; nothing of it is stored, and the quick erase (S-44) forgets it, since it can reveal an opinion.
     val electionsState = rememberElectionsState()
+    RegisterErasable(dependencies, ElectionsState.ERASABLE_ID) { electionsState.forget() }
+    // The line of the menu of the page on screen in « Élections », read by the menu itself (« you are here »).
+    val menuLineOf: (Space) -> String? = remember(electionsState) { { space: Space -> if (space == Space.ELECTIONS) electionsState.menuLine else null } }
+    // A link to another space (a party touched in « Élections », a candidate touched in "Décider") opens its page
+    // there; closing that page (the back button, the arrow of the page) comes back to the space of the link. Any
+    // other way elsewhere (bars, menu, a link of the screen) forgets it ([navigate] below).
+    var crossLink by remember { mutableStateOf<CrossLink?>(null) }
+    // Watched outside the composition: a page opened or closed does not recompose the whole shell.
+    LaunchedEffect(voirState, electionsState) {
+        snapshotFlow { Triple(selected, voirState.stack.size, electionsState.stack.size) }.collect { now ->
+            val link = crossLink
+            val size = when (link?.to) {
+                Space.VOIR -> now.second
+                Space.ELECTIONS -> now.third
+                else -> null
+            }
+            if (link != null && size != null) {
+                if (now.first != link.to) {
+                    crossLink = null
+                } else if (size < link.depth) {
+                    crossLink = null
+                    selected = link.from
+                    centerOpen = false
+                }
+            }
+        }
+    }
     // The form to propose a demand: its draft survives a visit to another space (to create an account, for example).
     val proposalComposer = remember(dependencies) { ProposalComposer(dependencies.contentStore, dependencies.remote) }
     val accountKey = (accountSession.state as? AccountUiState.Ready)?.publicKey?.hex
@@ -411,6 +443,26 @@ fun AdaptiveShell(dependencies: AppDependencies) {
             val navigate: (Space) -> Unit = {
                 selected = it
                 centerOpen = false
+                crossLink = null
+            }
+            // A party touched in « Élections »: its sheet in "Voir", where it has one; closing it comes back to « Élections ».
+            val openPartyFromElections: (ContentAddress) -> Unit = { address ->
+                voirState.open(address)
+                navigate(Space.VOIR)
+                crossLink = CrossLink(from = Space.ELECTIONS, to = Space.VOIR, depth = voirState.stack.size)
+            }
+            // A person touched in "Décider": a candidate of a sheet of the comparator opens her sheet in « Élections »
+            // (one sheet per candidate), and closing it comes back to "Décider"; the other persons, the texts and the
+            // facts open in "Voir", where each has one.
+            val openFromDecider: (ContentAddress) -> Unit = { address ->
+                if (contentLibrary.decider.comparators.any { address in it.candidates }) {
+                    electionsState.openCandidate(address)
+                    navigate(Space.ELECTIONS)
+                    crossLink = CrossLink(from = Space.DECIDER, to = Space.ELECTIONS, depth = electionsState.stack.size)
+                } else {
+                    voirState.open(address)
+                    navigate(Space.VOIR)
+                }
             }
             // The menu in seven rubrics (D-240): each sub-rubric opens its space on the right page.
             val openMenuTarget: (MenuTarget) -> Unit = { target ->
@@ -495,8 +547,18 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     navigate(Space.VOIR)
                 } else if (target?.startsWith(DeciderRemindersState.ELECTION_TARGET) == true) {
                     val id = target.orEmpty().removePrefix(DeciderRemindersState.ELECTION_TARGET)
-                    contentLibrary.decider.elections.firstOrNull { it.election.id == id }?.let { deciderState.open(DeciderDestination.Election(it.address)) }
-                    navigate(Space.DECIDER)
+                    // The reminder of a ballot of « Élections » opens the page of that ballot, where it can be set; any
+                    // other election (a by-election, a past one) keeps its page in "Décider", whose dates are its own.
+                    shellScope.launch {
+                        val kind = ballotOfElection(dependencies, id)
+                        if (kind != null) {
+                            electionsState.show(ElectionsDestination.Scrutin(kind.id))
+                            navigate(Space.ELECTIONS)
+                        } else {
+                            contentLibrary.decider.elections.firstOrNull { it.election.id == id }?.let { deciderState.open(DeciderDestination.Election(it.address)) }
+                            navigate(Space.DECIDER)
+                        }
+                    }
                 } else if (target == DeciderRemindersState.DOCUMENT_TARGET) {
                     deciderState.open(DeciderDestination.Documents)
                     navigate(Space.DECIDER)
@@ -563,10 +625,16 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     liveBoard = liveBoard,
                     reminderStore = reminderStore,
                     openTarget = openTarget,
+                    onOpenPartyFromElections = openPartyFromElections,
+                    onOpenFromDecider = openFromDecider,
                 )
             }
             // AG-59: the kit against harassment, opened from the AIDE sheet, is drawn over the shell.
-            CompositionLocalProvider(LocalMenuTargetHandler provides openMenuTarget) {
+            // « Élections » says which line of the menu its page on screen is (the menu, the back button, a shortcut).
+            CompositionLocalProvider(
+                LocalMenuTargetHandler provides openMenuTarget,
+                LocalMenuCurrentLine provides menuLineOf,
+            ) {
             HarassmentKitLayer(help, windowClass) {
                 when {
                     // The tutorial takes the whole window; « Passer » or the end lead to « En direct » or to the chosen space.
@@ -631,6 +699,10 @@ private fun SpaceContent(
     liveBoard: LiveBoardState? = null,
     reminderStore: ReminderStore? = null,
     openTarget: (String?) -> Unit = {},
+    /** A party touched in « Élections » (its sheet is in "Voir"). */
+    onOpenPartyFromElections: (ContentAddress) -> Unit,
+    /** A person, a bill or a fact touched in "Décider". */
+    onOpenFromDecider: (ContentAddress) -> Unit,
 ) {
     // One library of « Comprendre » for its space and the blocks of « En direct » (the cap, my elected officials).
     val comprendreLibrary = rememberComprendreLibrary(dependencies)
@@ -764,11 +836,8 @@ private fun SpaceContent(
         }
         Space.DECIDER -> DeciderScreen(
             contentLibrary, deciderState, windowClass, modifier, onNavigate,
-            // A candidate, a bill or a fact opens in "Voir", where each has one sheet.
-            onOpenVoir = { address ->
-                voirState.open(address)
-                onNavigate(Space.VOIR)
-            },
+            // A bill, a fact or a person opens in "Voir", where each has one sheet; a candidate of the comparator in « Élections ».
+            onOpenVoir = onOpenFromDecider,
             dependencies = dependencies,
             reminders = deciderReminders,
             signer = accountSession.signer,
@@ -776,10 +845,7 @@ private fun SpaceContent(
         // « Élections »: the comparator, the ballots and the candidates; a party opens in "Voir", where it has its sheet.
         Space.ELECTIONS -> ElectionsScreen(
             dependencies, electionsState, windowClass, modifier,
-            onOpenParty = { address ->
-                voirState.open(address)
-                onNavigate(Space.VOIR)
-            },
+            onOpenParty = onOpenPartyFromElections,
         )
         Space.MON_ESPACE -> MySpaceScreen(accountSession, windowClass, modifier, mailbox = mailboxSetting, notifications = notificationsSettings, dashboard = true)
         Space.MESSAGES -> MessagesScreen(dependencies, accountSession, contentLibrary, messaging, windowClass, modifier, onNavigate, groups = groupsLibrary)
@@ -836,11 +902,19 @@ private fun CompactShell(
 }
 
 /**
- * The menu of phones, opened over the screen from the start edge: what is not in the bottom bar
- * (D-215). [content] receives the action that opens it, for the button of the top bar.
+ * The menu of phones and tablets, opened over the screen from the start edge: what is not in the bottom bar
+ * (D-215), and on tablets the sub-rubrics of every rubric, which the rail cannot show. [content] receives the
+ * action that opens it, for the button of the top bar. [spaceTags]: false when a rail already carries the tags
+ * of the spaces (tablets), so that each tag stays on one entry.
  */
 @Composable
-private fun MenuDrawer(selected: Space, onSelect: (Space) -> Unit, modifier: Modifier, content: @Composable (openMenu: () -> Unit) -> Unit) {
+private fun MenuDrawer(
+    selected: Space,
+    onSelect: (Space) -> Unit,
+    modifier: Modifier,
+    spaceTags: Boolean = true,
+    content: @Composable (openMenu: () -> Unit) -> Unit,
+) {
     val palette = PpfTheme.palette
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -850,7 +924,7 @@ private fun MenuDrawer(selected: Space, onSelect: (Space) -> Unit, modifier: Mod
         scrimColor = palette.scrim,
         drawerContent = {
             ModalDrawerSheet(drawerContainerColor = palette.surface0, drawerContentColor = palette.ink, windowInsets = menuInsets) {
-                MoreMenu(selected = selected, onPicked = { scope.launch { drawerState.close() } })
+                MoreMenu(selected = selected, onPicked = { scope.launch { drawerState.close() } }, spaceTags = spaceTags)
             }
         },
     ) {
@@ -909,6 +983,10 @@ private fun BottomBarItem(section: SectionSpec, active: Boolean, onClick: () -> 
     }
 }
 
+/**
+ * A tablet: the top bar with the menu, whose rubrics hold the sub-rubrics (the pages of the ballots of
+ * « Élections », among others), and a rail on the left with every space, the AIDE button at its head.
+ */
 @Composable
 private fun MediumShell(
     selected: Space,
@@ -918,23 +996,26 @@ private fun MediumShell(
     content: @Composable (Modifier) -> Unit,
 ) {
     val palette = PpfTheme.palette
-    Column(Modifier.fillMaxSize().testTag(ShellTags.SHELL_MEDIUM)) {
-        TopBar(onMenu = null, account = account, bell = bell, selected = selected, onSelect = onSelect)
-        Row(Modifier.weight(1f).fillMaxWidth()) {
-            NavigationRail(
-                containerColor = palette.surface0,
-                contentColor = palette.inkMuted,
-                modifier = Modifier.testTag(ShellTags.NAV_RAIL).verticalScroll(rememberScrollState()),
-                header = { HelpButton(Modifier.padding(top = 8.dp).width(68.dp), stacked = true) },
-                windowInsets = sideNavigationInsets,
-            ) {
-                Spacer(Modifier.height(8.dp))
-                quickAccessSections.forEach { section -> RailItem(section, selected, onSelect) }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(40.dp), color = palette.border)
-                moreSections.forEach { section -> RailItem(section, selected, onSelect) }
+    MenuDrawer(selected, onSelect, Modifier.testTag(ShellTags.SHELL_MEDIUM), spaceTags = false) { openMenu ->
+        Column(Modifier.fillMaxSize()) {
+            // The AIDE button stays at the head of the rail, not in the bar.
+            TopBar(onMenu = openMenu, account = account, bell = bell, selected = selected, onSelect = onSelect, helpInBar = false)
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                NavigationRail(
+                    containerColor = palette.surface0,
+                    contentColor = palette.inkMuted,
+                    modifier = Modifier.testTag(ShellTags.NAV_RAIL).verticalScroll(rememberScrollState()),
+                    header = { HelpButton(Modifier.padding(top = 8.dp).width(68.dp), stacked = true) },
+                    windowInsets = sideNavigationInsets,
+                ) {
+                    Spacer(Modifier.height(8.dp))
+                    quickAccessSections.forEach { section -> RailItem(section, selected, onSelect) }
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(40.dp), color = palette.border)
+                    moreSections.forEach { section -> RailItem(section, selected, onSelect) }
+                }
+                VerticalDivider(color = palette.border)
+                content(Modifier.weight(1f).fillMaxHeight().besideNavigationSafeArea())
             }
-            VerticalDivider(color = palette.border)
-            content(Modifier.weight(1f).fillMaxHeight().besideNavigationSafeArea())
         }
     }
 }
@@ -1060,9 +1141,9 @@ private fun SideBar(selected: Space, onSelect: (Space) -> Unit, modifier: Modifi
     }
 }
 
-/** The menu of phones: the full name, what is not in the bottom bar, the search to come, the disclaimer. */
+/** The menu of phones and tablets: the full name, what is not in the bottom bar, the search to come, the disclaimer. */
 @Composable
-private fun MoreMenu(selected: Space, onPicked: () -> Unit) {
+private fun MoreMenu(selected: Space, onPicked: () -> Unit, spaceTags: Boolean = true) {
     Column(Modifier.fillMaxHeight()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp)) {
             // The symbol of PPF and its full name, at the head of the menu (D-185).
@@ -1075,7 +1156,7 @@ private fun MoreMenu(selected: Space, onPicked: () -> Unit) {
             SearchSoonRow()
             Spacer(Modifier.height(8.dp))
             // A sub-rubric chosen closes the menu of phones (its page is then on screen).
-            RubricMenu(selected, onPicked = onPicked)
+            RubricMenu(selected, onPicked = onPicked, spaceTags = spaceTags)
         }
         Disclaimer()
     }
@@ -1105,6 +1186,12 @@ private fun Disclaimer() {
 /** The target of a notification that opens a private conversation: `ppf:messages/<conversation id>`. */
 private const val MESSAGES_TARGET = "ppf:messages/"
 
+/**
+ * A page opened in the space [to] by a link of the space [from]: when the stack of [to] falls under [depth]
+ * (its size right after the page opened), the page is closed and the shell comes back to [from].
+ */
+private class CrossLink(val from: Space, val to: Space, val depth: Int)
+
 /** The bell of the top bars: how many entries of the centre are unread, and how to open it. */
 private class Bell(val unread: Long, val onOpen: () -> Unit)
 
@@ -1127,10 +1214,9 @@ private fun BellButton(bell: Bell?) {
 }
 
 /**
- * The top bar of phones and tablets (D-215). With a menu (phones, portrait or landscape): the menu,
- * the name (whole, or « PPF » when it does not fit), the red AIDE button, which dominates the bar,
- * the messages, the notifications and the avatar. Without a menu (tablets, whose rail carries the
- * AIDE button): the full name, the search to come, the messages, the notifications, the avatar.
+ * The top bar of phones and tablets (D-215): the menu, then the name (whole, or « PPF » when it does not
+ * fit). On phones ([helpInBar]), the red AIDE button, which dominates the bar; on tablets, whose rail carries
+ * the AIDE button, the search to come. Then the messages, the notifications and the avatar.
  */
 @Composable
 private fun TopBar(
@@ -1139,6 +1225,7 @@ private fun TopBar(
     bell: Bell?,
     selected: Space,
     onSelect: (Space) -> Unit,
+    helpInBar: Boolean = onMenu != null,
 ) {
     val palette = PpfTheme.palette
     Column(Modifier.background(palette.surface0)) {
@@ -1153,7 +1240,7 @@ private fun TopBar(
             AdaptiveWordmark(Modifier.weight(1f).padding(start = if (onMenu != null) 0.dp else 16.dp, end = 8.dp))
             // Phones: the AIDE button sits in the top bar, where it never covers a list, a composer or
             // its send button; tablets and computers have it at the head of the rail and of the side bar.
-            if (onMenu != null) {
+            if (helpInBar) {
                 HelpButton(compact = true)
             } else {
                 PpfIconButton(Lucide.Search, stringResource(Res.string.action_search_soon), onClick = { }, enabled = false)

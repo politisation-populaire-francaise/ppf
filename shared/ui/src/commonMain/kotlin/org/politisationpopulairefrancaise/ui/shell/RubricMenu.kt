@@ -46,6 +46,7 @@ import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.menu_collapse
 import org.politisationpopulairefrancaise.ui.resources.menu_expand
+import org.politisationpopulairefrancaise.ui.resources.menu_expand_elections
 import org.politisationpopulairefrancaise.ui.resources.menu_soon
 import org.politisationpopulairefrancaise.ui.resources.menu_state_collapsed
 import org.politisationpopulairefrancaise.ui.resources.menu_state_expanded
@@ -54,6 +55,14 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /** What the shell does with an entry of the menu; provided by [AdaptiveShell], nothing in previews. */
 val LocalMenuTargetHandler = staticCompositionLocalOf<(MenuTarget) -> Unit> { {} }
+
+/**
+ * For the space on screen, the identifier of the line of its page, when the shell knows it better than the last
+ * line touched (« Élections »: the comparator, the page of a ballot, the page under a candidate's sheet, whatever
+ * way led there: the menu, the back button, a shortcut of Mon espace); null for the other spaces. Read by the menu
+ * only, so that a change of page redraws the menu alone.
+ */
+val LocalMenuCurrentLine = staticCompositionLocalOf<(Space) -> String?> { { null } }
 
 /** Test tag of the head of a rubric. */
 fun rubricTag(rubric: MenuRubric): String = "nav-rubric-${rubric.id}"
@@ -86,10 +95,14 @@ internal val spaceTagHolders: Map<Space, String> = menuOnlySpaces.mapNotNull { s
  *
  * Two lines stand out whatever the screen ([MenuEmphasis]): the home of a rubric, and « Élections
  * présidentielles » in the red of the application. The blue bar alone says « you are here ».
+ *
+ * [spaceTags]: false when a rail beside the menu already carries the tags of the spaces (tablets); every
+ * line then keeps its own tag, so that a tag never names two entries.
  */
 @Composable
-fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
+fun RubricMenu(selected: Space, onPicked: () -> Unit = {}, spaceTags: Boolean = true) {
     val onTarget = LocalMenuTargetHandler.current
+    val located = LocalMenuCurrentLine.current.invoke(selected)
     var open by rememberSaveable { mutableStateOf(rubricFor(selected)?.id) }
     var current by rememberSaveable { mutableStateOf<String?>(null) }
     val all = remember { MenuRubric.entries.flatMap { it.entries } }
@@ -98,9 +111,11 @@ fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
         val openRubric = MenuRubric.entries.firstOrNull { it.id == open }
         if (openRubric?.entries?.any { it.space == selected } != true) rubricFor(selected)?.let { open = it.id }
     }
-    // The current entry: the one last touched when it still matches the screen, else the first leading to the space.
+    // The current entry: the page on screen when the shell knows it, else the one last touched when it still
+    // matches the screen, else the first leading to the space.
+    val known = located?.let { id -> all.firstOrNull { it.id == id } }?.takeIf { it.space == selected }
     val chosen = all.firstOrNull { it.id == current }?.takeIf { it.space == selected }
-    val shown = chosen ?: all.firstOrNull { it.space == selected }
+    val shown = known ?: chosen ?: all.firstOrNull { it.space == selected }
     Column {
         MenuRubric.entries.forEach { rubric ->
             val expanded = open == rubric.id
@@ -118,7 +133,8 @@ fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
                     rubric.entries.forEach { entry ->
                         val soon = entry.target == MenuTarget.Soon
                         val isCurrent = entry == shown
-                        val tag = spaceTagHolders.entries.firstOrNull { it.value == entry.id }?.key?.let(ShellTags::navItem) ?: ShellTags.subItem(entry.id)
+                        val spaceTag = if (spaceTags) spaceTagHolders.entries.firstOrNull { it.value == entry.id }?.key?.let(ShellTags::navItem) else null
+                        val tag = spaceTag ?: ShellTags.subItem(entry.id)
                         SubRubricRow(stringResource(entry.label), isCurrent, soon, entry.emphasis, Modifier.testTag(tag)) {
                             current = entry.id
                             onTarget(entry.target)
@@ -136,7 +152,12 @@ fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
 private fun RubricHead(rubric: MenuRubric, expanded: Boolean, holdsCurrent: Boolean, onToggle: () -> Unit) {
     val palette = PpfTheme.palette
     val title = stringResource(rubric.title)
-    val action = stringResource(if (expanded) Res.string.menu_collapse else Res.string.menu_expand, title)
+    // « Élections » also opens its home, the comparator, when it unfolds: it says so to screen readers.
+    val action = when {
+        expanded -> stringResource(Res.string.menu_collapse, title)
+        rubric == MenuRubric.ELECTIONS && rubric.opensWhenUnfolded != null -> stringResource(Res.string.menu_expand_elections)
+        else -> stringResource(Res.string.menu_expand, title)
+    }
     val state = stringResource(if (expanded) Res.string.menu_state_expanded else Res.string.menu_state_collapsed)
     val tint = if (holdsCurrent) palette.brand else palette.ink
     Row(
@@ -146,14 +167,15 @@ private fun RubricHead(rubric: MenuRubric, expanded: Boolean, holdsCurrent: Bool
             .background(if (expanded) palette.brandTint else Color.Transparent)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
             .semantics { stateDescription = state }
-            .heightIn(min = 48.dp)
+            .heightIn(min = PpfTheme.dimens.touchTarget)
             .padding(horizontal = 12.dp)
             .testTag(rubricTag(rubric)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(rubric.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
-        Text(title, style = MaterialTheme.typography.titleSmall, color = tint, modifier = Modifier.weight(1f), maxLines = 1)
+        // No limit of lines: with a large font a long title goes on two lines rather than being cut.
+        Text(title, style = MaterialTheme.typography.titleSmall, color = tint, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
         Icon(
             if (expanded) Lucide.ChevronUp else Lucide.ChevronDown,
             contentDescription = null,
@@ -183,7 +205,8 @@ private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, emphasi
             .padding(start = 32.dp)
             .clip(MaterialTheme.shapes.extraSmall)
             .then(if (soon) Modifier.semantics { contentDescription = "$label, $soonLabel" } else Modifier.selectable(selected = current, role = Role.Tab, onClick = onClick))
-            .heightIn(min = 44.dp),
+            // A whole touch target for each line, the lines being stacked without a gap.
+            .heightIn(min = PpfTheme.dimens.touchTarget),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).height(22.dp).background(if (current) palette.brand else Color.Transparent))

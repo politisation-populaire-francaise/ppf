@@ -11,8 +11,10 @@
     <string name="menu_elections">Élections</string>
     <string name="menu_agir">Agir</string>
 
-    <string name="menu_expand">Afficher les sous-rubriques de %1$s</string>
-    <string name="menu_collapse">Masquer les sous-rubriques de %1$s</string>
+    <string name="menu_expand">Afficher les sous-rubriques : %1$s</string>
+    <string name="menu_collapse">Masquer les sous-rubriques : %1$s</string>
+    <!-- The title « Élections » also opens the comparator behind the menu: the screen reader says so. -->
+    <string name="menu_expand_elections">Ouvrir le comparateur et afficher les scrutins</string>
     <string name="menu_state_expanded">déplié</string>
     <string name="menu_state_collapsed">replié</string>
     <string name="menu_soon">Bientôt</string>

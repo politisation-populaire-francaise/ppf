@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,12 +54,15 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
  * of alert, the stages and statuses in full words.
  */
 internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: CandidateSheetState) {
-    item(key = "justice-intro") {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Quiet(stringResource(Res.string.candidat_justice_intro))
-            Inset(Modifier.fillMaxWidth()) { Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall) }
-            Text(stringResource(Res.string.candidat_justice_rule), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+    item(key = "justice-intro") { JusticeIntro(state) }
+    // Nothing published in any domain: one card that names the four domains in their order, not four empty sections.
+    if (profile.justice.isEmpty) {
+        item(key = "justice-none") {
+            InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("justice-rien"))) {
+                Quiet(stringResource(Res.string.candidat_justice_none_all, profile.today.toFrench()))
+            }
         }
+        return
     }
     profile.justice.sections.forEach { content ->
         val section = content.section
@@ -71,11 +76,46 @@ internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: Candidat
         if (content.accusations.isNotEmpty()) {
             item(key = "justice-${section.id}-accusations-head") { GroupHead(stringResource(Res.string.candidat_justice_accusations)) }
             items(count = content.accusations.size, key = { "justice-${section.id}-accusation-$it" }) { index ->
-                AccusationCard(content.accusations[index], Modifier.testTag(CandidateTags.entry("accusation-${section.id}-$index")))
+                val key = "accusation-${section.id}-$index"
+                AccusationCard(content.accusations[index], key, state, Modifier.testTag(CandidateTags.entry(key)))
             }
         }
         group(section, "sans-condamnation", Res.string.candidat_justice_ended, content.endedWithoutConviction, state)
     }
+}
+
+/**
+ * The head of the tab, in one card: what the tab lists, the presumption of innocence in a panel (visible on the
+ * tinted card), and the rule about amnesties one touch away.
+ */
+@Composable
+private fun JusticeIntro(state: CandidateSheetState) {
+    InfoCard(Modifier.fillMaxWidth()) {
+        Quiet(stringResource(Res.string.candidat_justice_intro))
+        Spacer(Modifier.height(8.dp))
+        Inset(Modifier.fillMaxWidth()) { Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall) }
+        val key = "justice-regle"
+        val unfolded = state.isUnfolded(key)
+        UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)), foldedLabel = stringResource(Res.string.candidat_justice_rule_show))
+        AnimatedVisibility(unfolded) {
+            Text(stringResource(Res.string.candidat_justice_rule), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
+        }
+    }
+}
+
+/**
+ * What is published in one section, in full sentences and in the same order for everyone (« 2 condamnations
+ * définitives, 1 procédure en cours »); null when the section is empty, which the caller says in words.
+ */
+@Composable
+internal fun countsInWords(counts: JusticeCount): String? {
+    val parts = listOfNotNull(
+        counts.finalConvictions.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_final_count, it, it) },
+        counts.ongoingProcedures.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_ongoing_count, it, it) },
+        counts.publicAccusations.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_accusations_count, it, it) },
+        counts.endedWithoutConviction.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_ended_count, it, it) },
+    )
+    return if (parts.isEmpty()) null else parts.joinToString(", ")
 }
 
 /** The cases of one outcome in one section, under their small heading; nothing when there is none (the numbers say 0). */
@@ -123,21 +163,25 @@ private fun CaseCard(case: CandidateCase, state: CandidateSheetState) {
             color = PpfTheme.palette.inkSubtle,
         )
         Spacer(Modifier.height(2.dp))
-        // The sentence pronounced and the one actually served stay in sight, not behind « Détail et sources ».
-        FactRow(fact, key, state, showSentence = false)
-        fact.sentence?.let { Text(stringResource(Res.string.voir_sentence, it), style = MaterialTheme.typography.bodyMedium) }
-        fact.sentenceServed?.let { Text(stringResource(Res.string.voir_sentence_served, it), style = MaterialTheme.typography.bodyMedium) }
+        // The sentence pronounced and the one actually served stay in sight under the stage, before « Détail et
+        // sources »: never pushed under the sources once the card is unfolded.
+        FactRow(fact, key, state, showSentence = false) {
+            fact.sentence?.let { Text(stringResource(Res.string.voir_sentence, it), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
+            fact.sentenceServed?.let { Text(stringResource(Res.string.voir_sentence_served, it), style = MaterialTheme.typography.bodyMedium) }
+        }
     }
 }
 
 /**
- * A public accusation: « Allégué », its date and domain, its nature, « Selon … » as the source says it, the number of
- * persons who accuse as the source gives it, the short quotation of the source, the public answer of the person,
- * what became of it, the source (medium and day on the screen; the exact title stays in the data). Nothing else, no
- * adjective (loi du 29 juillet 1881: only the attribution, the answer and the restraint protect a reproduction).
+ * A public accusation. In sight: « Allégué », its date and domain, the presumption of innocence, its nature, « Selon … »
+ * as the source says it, the number of persons who accuse as the source gives it, whether the person answered in
+ * public, what became of it, the source (medium and day on the screen; the exact title stays in the data). Unfolded
+ * together under « Détail et sources »: the words of the accusation and those of the answer, then the links, so that
+ * the answer is never less visible than the accusation. Nothing else, no adjective (loi du 29 juillet 1881: only the
+ * attribution, the answer and the restraint protect a reproduction).
  */
 @Composable
-private fun AccusationCard(accusation: PublicAccusation, modifier: Modifier) {
+private fun AccusationCard(accusation: PublicAccusation, key: String, state: CandidateSheetState, modifier: Modifier) {
     val palette = PpfTheme.palette
     val open = rememberOpenUrl()
     InfoCard(modifier.fillMaxWidth()) {
@@ -146,7 +190,9 @@ private fun AccusationCard(accusation: PublicAccusation, modifier: Modifier) {
             style = MaterialTheme.typography.labelMedium,
             color = palette.inkSubtle,
         )
-        Spacer(Modifier.height(2.dp))
+        // The presumption of innocence on the accusation itself, always in sight (contract, sections 1 and 10.6).
+        Text(stringResource(Res.string.candidat_presumption_short), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Spacer(Modifier.height(4.dp))
         Text(stringResource(accusation.nature.label), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(Res.string.candidat_accusation_according, accusation.accuser), style = MaterialTheme.typography.bodyMedium)
         val accusers = accusation.accuserCount
@@ -155,15 +201,13 @@ private fun AccusationCard(accusation: PublicAccusation, modifier: Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted,
         )
-        accusation.quote?.let { NeutralQuote(accusation.source.medium, it, Modifier.padding(top = 6.dp)) }
-        Spacer(Modifier.height(6.dp))
         val response = accusation.response
-        if (response != null) {
-            NeutralQuote(stringResource(Res.string.candidat_accusation_response_on, response.day.toFrench()), response.quote)
-            PpfTextButton(onClick = { open(response.url) }, text = stringResource(Res.string.candidat_accusation_response_open))
-        } else {
-            Text(stringResource(Res.string.candidat_accusation_no_response), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        }
+        Text(
+            if (response != null) stringResource(Res.string.candidat_accusation_response_short, response.day.toFrench()) else stringResource(Res.string.candidat_accusation_no_response),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.inkMuted,
+            modifier = Modifier.padding(top = 4.dp),
+        )
         val followUp = accusation.followUp
         Text(
             if (followUp.outcome == AccusationOutcome.NONE_KNOWN) {
@@ -173,16 +217,27 @@ private fun AccusationCard(accusation: PublicAccusation, modifier: Modifier) {
             },
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted,
-            modifier = Modifier.padding(top = 4.dp),
         )
-        followUp.url?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_accusation_follow_up_open)) }
-        Text(
-            stringResource(Res.string.candidat_accusation_source_line, accusation.source.medium, accusation.source.publishedOn.toFrench()),
-            style = MaterialTheme.typography.labelMedium,
-            color = palette.inkSubtle,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        PpfTextButton(onClick = { open(accusation.source.url) }, text = stringResource(Res.string.candidat_accusation_source_open))
+        val source = stringResource(Res.string.candidat_accusation_source_line, accusation.source.medium, accusation.source.publishedOn.toFrench())
+        Text(source, style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, modifier = Modifier.padding(top = 4.dp))
+        val unfolded = state.isUnfolded(key)
+        UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
+        AnimatedVisibility(unfolded) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                accusation.quote?.let { NeutralQuote(accusation.source.medium, it) }
+                if (response != null) {
+                    NeutralQuote(stringResource(Res.string.candidat_accusation_response_on, response.day.toFrench()), response.quote)
+                    val describe = stringResource(Res.string.candidat_accusation_response_open_named, response.day.toFrench())
+                    PpfTextButton(onClick = { open(response.url) }, text = stringResource(Res.string.candidat_accusation_response_open), modifier = Modifier.semantics { contentDescription = describe })
+                }
+                followUp.url?.let { url ->
+                    val describe = stringResource(Res.string.candidat_accusation_follow_up_open_named, stringResource(followUp.outcome.label))
+                    PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_accusation_follow_up_open), modifier = Modifier.semantics { contentDescription = describe })
+                }
+                val describeSource = stringResource(Res.string.candidat_accusation_source_open_named, accusation.source.medium, accusation.source.publishedOn.toFrench())
+                PpfTextButton(onClick = { open(accusation.source.url) }, text = stringResource(Res.string.candidat_accusation_source_open), modifier = Modifier.semantics { contentDescription = describeSource })
+            }
+        }
     }
 }
 

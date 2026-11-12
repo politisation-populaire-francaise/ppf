@@ -105,7 +105,11 @@ class CandidateScreenshotTest {
     fun theSheetOpensAndEveryTabComposes() = withSheet(360, 760, dark = false) {
         CandidateWidget.dashboard.forEach { widget -> assertTrue(exists(CandidateTags.widget(widget.id)), "widget ${widget.id}") }
 
+        // « Programme »: « Transparence et engagements » first, then one card per theme (items of the list, reached by scrolling).
         openTab(CandidateTab.PROGRAMME)
+        assertTrue(exists(CandidateTags.block("transparence")))
+        onNodeWithTag(CandidateTags.LIST).performScrollToNode(hasTestTag(CandidateTags.details("theme-democratie")))
+        settle()
         assertTrue(exists(CandidateTags.details("theme-democratie")))
 
         // « Votes publics »: the person's own votes, then those of the party.
@@ -144,11 +148,15 @@ class CandidateScreenshotTest {
         assertTrue(exists(CandidateTags.entry("fait-affaire-alex-relaxe")))
         assertTrue(!exists(CandidateTags.entry("fait-vote-alex-revalorisation")), "only the family asked for")
 
-        // « Voir tout » of « Justice et probité » leads to its tab; « Popularité » opens its page of detail and comes back.
+        // « Voir tout » of « Justice et probité » leads to its tab, and the way back returns to the dashboard instead of
+        // leaving the sheet; « Popularité » opens its page of detail and comes back.
         openTab(CandidateTab.DASHBOARD)
         onNodeWithTag(CandidateTags.seeAll(CandidateWidget.JUSTICE.id)).performScrollTo().performClick()
         settle()
         assertTrue(exists(CandidateTags.section("violences-et-vss")))
+        onNodeWithTag(CandidateTags.BACK).performClick()
+        settle()
+        assertTrue(exists(CandidateTags.widget(CandidateWidget.IDENTITY.id)), "the way back returns to the dashboard")
         openTab(CandidateTab.DASHBOARD)
         onNodeWithTag(CandidateTags.seeAll(CandidateWidget.POPULARITY.id)).performScrollTo().performClick()
         settle()

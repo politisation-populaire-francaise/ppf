@@ -95,8 +95,9 @@ fun <K> TimelineFilters(
                 label = filter.label,
                 selected = active,
                 onClick = { onSelect(if (active) null else filter.key) },
-                // The pictogram stays when the chip is chosen: the chip's tint and border already say it is.
-                leadingIcon = filter.icon,
+                // Chosen, the chip shows the check mark in the place of its pictogram: the choice is never told by a
+                // tint alone (WCAG 1.4.1), and the word of the family stays.
+                leadingIcon = if (active) null else filter.icon,
                 modifier = if (tagFor != null) Modifier.testTag(tagFor(filter.key)) else Modifier,
             )
         }
@@ -142,7 +143,8 @@ fun TimelinePoint(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = PpfTheme.palette
-    val rail = palette.border
+    // On a card (the small timeline of a widget) the page colour of the rule would vanish: the marked rule then.
+    val rail = if (LocalInsideInfoCard.current) palette.borderStrong else palette.border
     // The rail is drawn behind the row, from under the node to the bottom: no intrinsic measurement is asked of
     // the content, which may then hold anything (a text in Markdown, a table).
     Row(

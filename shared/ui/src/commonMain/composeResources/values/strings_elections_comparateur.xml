@@ -7,16 +7,33 @@
     <string name="elections_cmp_loading">Chargement des candidats…</string>
     <string name="elections_cmp_none">Aucun scrutin à comparer pour l’instant.</string>
     <string name="elections_cmp_none_detail">Les candidats apparaîtront ici dès leur publication.</string>
+    <string name="elections_cmp_failed">Impossible de lire les candidats sur cet appareil</string>
+    <string name="elections_cmp_failed_detail">Réessayez. Si cela continue, redémarrez l’application.</string>
+    <string name="elections_cmp_retry">Réessayer</string>
+    <string name="elections_cmp_missing">Pas encore de comparaison pour ce scrutin</string>
+    <string name="elections_cmp_missing_detail">Les candidats apparaîtront ici dès leur publication.</string>
+    <string name="elections_cmp_missing_next">Comparer les candidats du prochain scrutin</string>
 
     <string name="elections_cmp_step">Étape %1$d sur 3</string>
+    <string name="elections_cmp_step_named">Étape %1$d sur 3 · %2$s</string>
     <string name="elections_cmp_step_who">Qui ?</string>
     <string name="elections_cmp_step_what">Quoi ?</string>
     <string name="elections_cmp_step_result">Résultat</string>
+    <string name="elections_cmp_tab_candidates">Candidats (%1$d)</string>
+    <string name="elections_cmp_tab_criteria">Critères (%1$d)</string>
+    <string name="elections_cmp_to_criteria">Choisir les critères</string>
 
-    <string name="elections_cmp_scrutin">Scrutin</string>
-    <string name="elections_cmp_search">Chercher un candidat par son nom</string>
+    <string name="elections_cmp_search">Chercher un nom</string>
     <string name="elections_cmp_select_all">Tout sélectionner</string>
     <string name="elections_cmp_unselect_all">Tout désélectionner</string>
+    <plurals name="elections_cmp_select_results">
+        <item quantity="one">Sélectionner le résultat</item>
+        <item quantity="other">Sélectionner les %1$d résultats</item>
+    </plurals>
+    <plurals name="elections_cmp_unselect_results">
+        <item quantity="one">Désélectionner le résultat</item>
+        <item quantity="other">Désélectionner les %1$d résultats</item>
+    </plurals>
     <string name="elections_cmp_no_match">Aucun candidat ne porte ce nom.</string>
     <string name="elections_cmp_no_party">Sans parti indiqué</string>
     <string name="elections_cmp_continue">Continuer (%1$d)</string>
@@ -24,7 +41,7 @@
     <string name="elections_cmp_resume">Reprendre ma comparaison</string>
 
     <string name="elections_cmp_what_title">Que voulez-vous comparer ?</string>
-    <string name="elections_cmp_what_hint">Cochez une famille entière, ou dépliez-la pour préciser. Les précisions d’un critère se cochent une à une.</string>
+    <string name="elections_cmp_what_hint">Cochez une famille pour tous ses critères, ou dépliez-la pour choisir ; les précisions se cochent à part.</string>
     <string name="elections_cmp_expand">Préciser : %1$s</string>
     <string name="elections_cmp_collapse">Replier : %1$s</string>
     <string name="elections_cmp_criteria_search">Chercher un critère</string>
@@ -38,24 +55,35 @@
     <string name="elections_cmp_period_all">Tout</string>
     <string name="elections_cmp_compare">Comparer</string>
     <string name="elections_cmp_compare_hint">Cochez au moins un critère.</string>
-    <string name="elections_cmp_modify">Modifier</string>
-    <string name="elections_cmp_modify_candidates">Modifier les candidats</string>
-    <string name="elections_cmp_modify_criteria">Modifier les critères</string>
+    <string name="elections_cmp_modify_label">Modifier :</string>
+    <string name="elections_cmp_modify_candidates_short">Candidats</string>
+    <string name="elections_cmp_modify_criteria_short">Critères</string>
     <plurals name="elections_cmp_candidates">
         <item quantity="one">%1$d candidat</item>
         <item quantity="other">%1$d candidats</item>
+    </plurals>
+    <string name="elections_cmp_chosen_line">%1$s : %2$s</string>
+    <string name="elections_cmp_and">%1$s et %2$s</string>
+    <plurals name="elections_cmp_and_others">
+        <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="other">%1$s et %2$d autres</item>
     </plurals>
 
     <string name="elections_cmp_only_differences">Seulement les différences</string>
     <string name="elections_cmp_only_differences_hint">Réservé aux chiffres officiels : résultats et votes.</string>
     <string name="elections_cmp_all_same">Aucune différence sur ces chiffres.</string>
     <string name="elections_cmp_face_to_face">Face à face</string>
-    <string name="elections_cmp_face_left">Changer le candidat de gauche</string>
-    <string name="elections_cmp_face_previous">Candidat précédent à droite</string>
-    <string name="elections_cmp_face_next">Candidat suivant à droite</string>
+    <string name="elections_cmp_face_hint">Deux candidats côte à côte. Touchez un nom pour en changer, ou balayez la page pour changer celui de droite.</string>
+    <string name="elections_cmp_face_left">Changer le candidat de gauche, actuellement %1$s</string>
+    <string name="elections_cmp_face_right">Changer le candidat de droite, actuellement %1$s</string>
+    <string name="elections_cmp_families_all">Toutes les familles cochées</string>
+    <string name="elections_cmp_next_family">Famille suivante : %1$s</string>
+    <string name="elections_cmp_columns_shown">Candidats %1$d à %2$d sur %3$d</string>
+    <string name="elections_cmp_columns_previous">Candidats précédents</string>
+    <string name="elections_cmp_columns_next">Candidats suivants</string>
     <string name="elections_cmp_frozen_title">Veille et jour du vote</string>
     <string name="elections_cmp_frozen">Rien de nouveau n’est ajouté jusqu’à la fermeture des bureaux de vote. Les corrections et les droits de réponse restent publiés.</string>
-    <string name="elections_cmp_pane_hint">Cochez deux candidats et un critère : la comparaison s’affiche ici.</string>
+    <string name="elections_cmp_pane_hint">Cochez deux candidats, puis un critère dans l’onglet « Critères » : la comparaison s’affiche ici.</string>
     <string name="elections_cmp_table_criterion">Critère</string>
 
     <string name="elections_cmp_family_programme">Programme</string>
@@ -133,7 +161,7 @@
     <string name="elections_cmp_polls_second">Intentions de vote, 2e tour</string>
     <string name="elections_cmp_polls_other">Autres hypothèses testées</string>
 
-    <string name="elections_cmp_note_votes">Seuls les scrutins publics sont nominatifs. Les votes à main levée n’existent pas en données.</string>
+    <string name="elections_cmp_note_votes">Seuls les scrutins publics enregistrent le vote de chaque élu. À main levée, on connaît le résultat, pas le vote de chacun.</string>
     <string name="elections_cmp_note_party_votes">Ce sont les votes des élus du parti, jamais ceux de la personne.</string>
     <string name="elections_cmp_note_words">Chaque fait est montré avec son statut et ses sources, sans verdict.</string>
     <string name="elections_cmp_note_justice">Toute personne est présumée innocente tant qu’elle n’a pas été condamnée définitivement. Les nombres sont comptés de la même façon pour tous ; personne n’est classé.</string>
@@ -155,6 +183,11 @@
     <string name="elections_cmp_reading">Lecture des scrutins en cours…</string>
 
     <string name="elections_cmp_counts">Pour %1$d · Contre %2$d · Abstention %3$d · Non-votant %4$d</string>
+    <string name="elections_cmp_not_voting_defined">Non-votant : ne prend pas part au vote, par exemple en présidant la séance. Ce n’est pas une absence.</string>
+    <string name="elections_cmp_party_votes_show">Afficher les votes de %1$s</string>
+    <string name="elections_cmp_party_votes_hide">Masquer les votes de %1$s</string>
+    <string name="elections_cmp_expanded">Déplié</string>
+    <string name="elections_cmp_collapsed">Replié</string>
     <string name="elections_cmp_votes_noted">Votes relevés un par un, pas la liste complète de ses scrutins.</string>
     <plurals name="elections_cmp_more_ballots">
         <item quantity="one">et %1$d autre scrutin</item>
@@ -228,8 +261,13 @@
     <string name="elections_cmp_trend_period_all">Tout</string>
     <string name="elections_cmp_trend_none">Aucun sondage publié ne teste ces candidats sur cette période.</string>
     <string name="elections_cmp_trend_too_many">Au-delà de %1$d candidats, la courbe serait illisible : le tableau ci-dessous donne toutes les valeurs.</string>
-    <string name="elections_cmp_trend_chart">Courbe des intentions de vote : les points sont les sondages publiés, les lignes la moyenne calculée par PPF. Toutes les valeurs sont dans le tableau qui suit.</string>
+    <string name="elections_cmp_trend_chart">Courbe des intentions de vote : les points sont les sondages publiés, les lignes la moyenne calculée par PPF. Toucher un point affiche les mentions du sondage. Toutes les valeurs sont dans le tableau qui suit.</string>
     <string name="elections_cmp_trend_table">Tableau des valeurs</string>
+    <string name="elections_cmp_trend_table_show">Voir le tableau des valeurs</string>
+    <string name="elections_cmp_trend_table_hide">Masquer le tableau des valeurs</string>
+    <string name="elections_cmp_trend_axis">%1$d %</string>
+    <string name="elections_cmp_trend_point_hint">Mentions du sondage</string>
+    <string name="elections_cmp_trend_selected">%1$s, le %2$s : %3$s</string>
     <string name="elections_cmp_trend_poll_line">%1$s, %2$s : %3$s</string>
     <string name="elections_cmp_trend_average_on">Moyenne calculée par PPF ce jour-là : %1$s</string>
     <string name="elections_cmp_trend_average_none">Pas de moyenne calculée ce jour-là</string>
@@ -268,7 +306,7 @@
     <string name="elections_cmp_state_prefecture_unknown">Consultable en préfecture ; la loi interdit sa diffusion</string>
     <string name="elections_cmp_empty_only_ministers">Concerne les membres du Gouvernement</string>
     <string name="elections_cmp_management_mention">Mandat de gestion obligatoire : pendant leurs fonctions, les membres du Gouvernement font gérer leurs instruments financiers sans aucun droit de regard (loi n° 2013-907 du 11 octobre 2013, article 8).</string>
-    <string name="elections_cmp_note_money">Recopié sans retouche des déclarations et des sources officielles, avec leur date. La même fiche pour tous, néant compris.</string>
+    <string name="elections_cmp_note_money">Déclarations à la Haute Autorité pour la transparence de la vie publique (HATVP) et sources officielles, recopiées sans retouche avec leur date. La même fiche pour tous, néant compris.</string>
     <string name="elections_cmp_note_candidacy">Déclarations publiques datées et sourcées ; liste officielle et parrainages publiés par le Conseil constitutionnel.</string>
     <string name="elections_cmp_note_means">Moyens pour exercer le mandat : ce n’est pas un salaire.</string>
     <string name="elections_cmp_note_activity">Nombres bruts, d’après les données ouvertes des assemblées. Ils ne mesurent ni la qualité ni l’influence d’un travail ; personne n’est classé.</string>
@@ -343,7 +381,6 @@
     <string name="elections_cmp_poll_notice">Notice de la Commission des sondages</string>
     <string name="elections_cmp_open_party">Ouvrir la fiche du parti %1$s</string>
     <string name="elections_cmp_party_sheet">Fiche du parti</string>
-    <string name="elections_cmp_no_photo">%1$s, pas de photo libre de droits</string>
     <string name="elections_cmp_quote">« %1$s »</string>
     <string name="elections_cmp_vote">Vote : %1$s</string>
     <string name="elections_cmp_sentence">Peine prononcée : %1$s</string>

@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.CancellationException
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
@@ -14,7 +16,7 @@ import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.elections.candidat.CandidatePage
 import org.politisationpopulairefrancaise.ui.elections.comparateur.ElectionsComparatorPage
-import org.politisationpopulairefrancaise.ui.elections.comparateur.rememberElectionsComparatorState
+import org.politisationpopulairefrancaise.ui.elections.scrutin.ScrutinContentsLoader
 import org.politisationpopulairefrancaise.ui.elections.scrutin.ScrutinPage
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
@@ -29,9 +31,9 @@ object ElectionsTags {
  * screen ([ElectionsState]) and wires the pages together. The back button (or the system's) closes the
  * open page.
  *
- * The state of the comparator (ticked candidates and criteria) lives here, above the pages, so that
- * coming back from a candidate's sheet resumes the comparison (« Reprendre ma comparaison »); it stays
- * in memory on the device and is never sent anywhere.
+ * The comparison (ticked candidates and criteria, step, « Reprendre ma comparaison ») lives in [state], which the
+ * shell keeps for the whole run: coming back from a candidate's sheet, from a party opened in "Voir" or from the
+ * messages finds it as it was. It stays in memory on the device and is never sent anywhere.
  */
 @Composable
 fun ElectionsScreen(
@@ -43,19 +45,18 @@ fun ElectionsScreen(
     onOpenParty: (ContentAddress) -> Unit = {},
 ) {
     SystemBack(enabled = state.stack.isNotEmpty()) { state.back() }
-    val comparator = rememberElectionsComparatorState()
     // The caller's modifier may carry its own test tag (the shell's, and the first one wins): the screen's goes on an inner box.
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) { Box(Modifier.fillMaxSize().testTag(ElectionsTags.SCREEN)) {
         val page = Modifier.fillMaxSize()
         when (val destination = state.current) {
-            ElectionsDestination.Comparator -> ElectionsComparatorPage(
+            // The home and the comparator opened above a page: the same page, the same comparison.
+            ElectionsDestination.Comparator, is ElectionsDestination.CompareFrom -> ElectionsComparatorPage(
                 dependencies = dependencies,
-                preselected = state.preselected,
                 onOpenCandidate = { state.openCandidate(it) },
                 onOpenParty = onOpenParty,
                 onOpenCandidateTab = { candidate, tab -> state.openCandidate(candidate, tab) },
                 modifier = page,
-                state = comparator,
+                state = state.comparator,
             )
             is ElectionsDestination.Scrutin -> key(destination) {
                 val kind = ElectionKind.fromId(destination.id) ?: ElectionKind.PRESIDENTIELLE
@@ -64,12 +65,14 @@ fun ElectionsScreen(
                     dependencies = dependencies,
                     onOpenCandidate = { state.openCandidate(it) },
                     onOpenParty = onOpenParty,
-                    onCompare = { state.home() },
+                    // The comparator of the candidates shown, above this page: the back button comes back here.
+                    onCompare = { electionId -> state.open(ElectionsDestination.CompareFrom(electionId)) },
                     modifier = page,
                 )
             }
-            // Keyed by the tab too: a link to another tab of the sheet on screen opens it on that tab.
-            is ElectionsDestination.Candidate -> key(destination) {
+            // Keyed by the candidate only: choosing a tab keeps the sheet as it is (its filters, what is unfolded).
+            is ElectionsDestination.Candidate -> key(destination.address) {
+                val tabs = remember { OpenedTab() }
                 CandidatePage(
                     candidate = destination.address,
                     dependencies = dependencies,
@@ -77,9 +80,51 @@ fun ElectionsScreen(
                     onOpenParty = onOpenParty,
                     onBack = { state.back() },
                     modifier = page,
-                    initialTab = destination.tab,
+                    initialTab = tabs.asked(destination.tab),
+                    // The tab chosen is written in the stack, so that coming back to the sheet (from "Voir", from the
+                    // menu of another space) opens it on that tab again.
+                    onTabChange = { tab ->
+                        tabs.chosen = tab
+                        state.openCandidate(destination.address, tab)
+                    },
                 )
             }
         }
     } }
+}
+
+/**
+ * The ballot of « Élections » whose dates are those of the election [electionId] of the electoral calendar (a
+ * reminder set on its page), read from the device; null when none is (a by-election, a past election) or when the
+ * contents cannot be read. Nothing is asked to the server.
+ */
+internal suspend fun ballotOfElection(dependencies: AppDependencies, electionId: String): ElectionKind? {
+    val contents = try {
+        ScrutinContentsLoader.load(dependencies.contentStore, dependencies.editorialTrust)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        return null
+    }
+    return contents.scrutins.all.firstOrNull { it.calendarElection == electionId }?.kind
+}
+
+/**
+ * Tells a tab asked by a link (the sheet moves to it) from the tab the person chose on the sheet itself (already on
+ * screen: giving it back to the sheet could move it back to an older choice when two tabs are touched in a row).
+ */
+private class OpenedTab {
+    private var shown: String? = null
+
+    /** The tab the person chose last on the sheet, as written in the stack; forgotten when a link asks for another. */
+    var chosen: String? = null
+
+    /** The tab to open the sheet on, for the tab written in the stack. */
+    fun asked(tab: String?): String? {
+        if (tab != chosen) {
+            shown = tab
+            chosen = null
+        }
+        return shown
+    }
 }

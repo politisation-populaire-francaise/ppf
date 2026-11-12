@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.ui.elections.candidat
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +57,6 @@ import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.Portrait
 import org.politisationpopulairefrancaise.ui.components.PortraitCredits
-import org.politisationpopulairefrancaise.ui.components.PortraitCreditsLine
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.ResultTile
@@ -112,7 +113,7 @@ internal fun CandidateDashboard(
                         CandidateWidget.POPULARITY -> PopularityWidget(profile, state, tagged)
                         CandidateWidget.PARTY -> PartyWidget(profile, state, actions, tagged)
                         CandidateWidget.POSITIONS -> PositionsWidget(profile, state, tagged)
-                        CandidateWidget.HISTORY -> HistoryWidget(profile, state, tagged)
+                        CandidateWidget.HISTORY -> HistoryWidget(profile, state, actions, tagged)
                         CandidateWidget.PROGRAMME -> ProgrammeWidget(profile, state, tagged)
                         CandidateWidget.JUSTICE -> JusticeWidget(profile, state, tagged)
                         CandidateWidget.MONEY -> MoneyWidget(profile, state, tagged)
@@ -208,7 +209,13 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
     InfoCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // A free photograph hosted by PPF, or the same neutral silhouette for everyone: never coloured initials.
-            Portrait(portrait.image, name, size = 72.dp)
+            if (portrait.image == null && portrait.credits != null) {
+                // A free photograph exists but is not shown on this device yet: the silhouette never says there is none.
+                val notShown = stringResource(Res.string.candidat_photo_not_shown)
+                Box(Modifier.clearAndSetSemantics { contentDescription = notShown }) { Portrait(null, name, size = 72.dp) }
+            } else {
+                Portrait(portrait.image, name, size = 72.dp)
+            }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 if (person.name.isExample()) {
@@ -223,14 +230,20 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
                 )
             }
         }
-        PortraitCreditsLine(if (portrait.image != null) portrait.credits else null, onOpenSource = open, modifier = Modifier.padding(top = 4.dp))
+        PhotoLine(portrait, open)
         profile.parties.current?.let { PartyLink(it.name, it.party, actions.openParty, movement = it.kind == MembershipKind.MOVEMENT) }
         Spacer(Modifier.height(6.dp))
         val candidacy = profile.candidacy
         if (candidacy != null) Text(candidacy.election.label, style = MaterialTheme.typography.labelLarge, color = palette.ink)
-        Text(candidacyLine(candidacy), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        candidacy?.url?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_candidacy_source)) }
-        Spacer(Modifier.height(8.dp))
+        // The candidacy and its source on one line: a short « Source » whose full name is read by screen readers.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(candidacyLine(candidacy), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.weight(1f))
+            candidacy?.url?.let { url ->
+                val describe = stringResource(Res.string.candidat_candidacy_source)
+                PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_source_short), modifier = Modifier.semantics { contentDescription = describe })
+            }
+        }
+        Spacer(Modifier.height(4.dp))
         // Two discreet actions, both outlined: the sheet has no filled button, nothing here asks to act for or against.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             FollowButton(actions.followed, person.name, onToggle = actions.toggleFollow)
@@ -242,6 +255,27 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
                 icon = Lucide.ArrowUpDown,
                 modifier = Modifier.testTag(CandidateTags.COMPARE).semantics { contentDescription = describe },
             )
+        }
+    }
+}
+
+/**
+ * The one line under the portrait, in three states: no free photograph (« Pas de photo libre de droits »), a free
+ * photograph not shown on this device yet (being loaded, or not received: never said to be missing), or its author
+ * and licence with a short « Source » (its rights one touch away). The rights only come with the photograph shown.
+ */
+@Composable
+private fun PhotoLine(portrait: CandidatePortrait, open: (String) -> Unit) {
+    val palette = PpfTheme.palette
+    val credits = portrait.credits
+    // Without a photograph the portrait beside already says these words, with the name: they are not read twice.
+    when {
+        credits == null -> Text(stringResource(Res.string.candidat_photo_none), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { })
+        portrait.image == null -> Text(stringResource(Res.string.candidat_photo_not_shown), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics { })
+        else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.candidat_photo_credit, credits.author, credits.licence), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.weight(1f))
+            val describe = stringResource(Res.string.candidat_photo_source)
+            PpfTextButton(onClick = { open(credits.source) }, text = stringResource(Res.string.candidat_source_short), modifier = Modifier.semantics { contentDescription = describe })
         }
     }
 }
@@ -321,7 +355,8 @@ private fun PopularityWidget(profile: CandidateProfile, state: CandidateSheetSta
         PopularitySummary.NotPublished -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_none))
         is PopularitySummary.Polls -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier) {
             // The curve above the figures (owner's words: « au dessus des card contenant les chiffres »), its table one touch away.
-            PopularityCharts(popularity.trend, profile.today, tableShown = false)
+            // In the widget the curve keeps its periods, its table and its barometers; its notes stay on the page of detail.
+            PopularityCharts(popularity.trend, profile.today, tableShown = false, inWidget = true)
             // Each score apart, with its poll named: nothing is combined on the widget.
             popularity.latest(PopularitySummary.DASHBOARD_POLLS).forEach { line ->
                 WidgetLine(pollValue(line), supporting = stringResource(Res.string.candidat_poll_line, line.poll.institute, line.poll.publishedOn.toFrenchShort()))
@@ -349,8 +384,9 @@ private fun PartyWidget(profile: CandidateProfile, state: CandidateSheetState, a
         if (current != null) {
             val acronym = profile.party.valueOrNull?.takeIf { it.address == current.party }?.acronym
             PartyLink(listOfNotNull(current.name, acronym?.let { "($it)" }).joinToString(" "), current.party, actions.openParty, movement = current.kind == MembershipKind.MOVEMENT)
+            // « Membre depuis 2017 », « depuis juin 2017 », « depuis le 3 juin 2017 »: as precise as the source.
             WidgetLine(
-                profile.partySince?.let { stringResource(Res.string.candidat_party_since, it.toFrench()) }
+                profile.partySince?.let { stringResource(Res.string.candidat_party_member, sinceWords(it)) }
                     ?: stringResource(Res.string.candidat_party_since_unknown),
             )
         }
@@ -378,6 +414,15 @@ private fun PositionsWidget(profile: CandidateProfile, state: CandidateSheetStat
                 label = stringResource(Res.string.candidat_last_vote_label),
             )
         }
+        // The last vote is not in « Discours » (where « Voir tout » leads): its list is one touch away in « Votes publics ».
+        if (profile.lastVote is Slot.Filled || profile.holdsParliamentaryMandate) {
+            val describe = stringResource(Res.string.candidat_own_votes_description)
+            PpfTextButton(
+                onClick = { state.openOwnVotes() },
+                text = stringResource(Res.string.candidat_own_votes),
+                modifier = Modifier.testTag(CandidateTags.OWN_VOTES).semantics { contentDescription = describe },
+            )
+        }
     }
 }
 
@@ -385,12 +430,17 @@ private fun PositionsWidget(profile: CandidateProfile, state: CandidateSheetStat
 // 6. History: a small vertical timeline of the latest points
 
 @Composable
-private fun HistoryWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
+private fun HistoryWidget(profile: CandidateProfile, state: CandidateSheetState, actions: CandidateActions, modifier: Modifier) {
     val latest = profile.timeline.latest(CandidateProfile.DASHBOARD_TIMELINE)
     DashboardWidget(CandidateWidget.HISTORY, state, modifier, emptyReason = nothingOn(profile.today).takeIf { latest.isEmpty() }) {
         latest.forEachIndexed { index, entry ->
             TimelinePoint(entry.category.icon, kindLabel(entry.event), entryDate(entry, short = true), last = index == latest.lastIndex) {
-                Text(entryTitle(entry.event), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // A party joined or left is named as a link to its sheet, as everywhere a party is named.
+                when (val event = entry.event) {
+                    is TimelineEvent.PartyJoined -> PartyLink(event.membership.name, event.membership.party, actions.openParty, movement = event.membership.kind == MembershipKind.MOVEMENT)
+                    is TimelineEvent.PartyLeft -> PartyLink(event.membership.name, event.membership.party, actions.openParty, movement = event.membership.kind == MembershipKind.MOVEMENT)
+                    else -> Text(entryTitle(event), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -437,7 +487,7 @@ private fun ProgrammeWidget(profile: CandidateProfile, state: CandidateSheetStat
 }
 
 // ---------------------------------------------------------------------------------------------
-// 8. Justice and probity: the stage of each procedure in full words, no count, no alert colour
+// 8. Justice and probity: the statuses in full words, no alert colour
 
 @Composable
 private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
@@ -446,12 +496,14 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
         CandidateWidget.JUSTICE, state, modifier,
         emptyReason = stringResource(Res.string.candidat_justice_none, profile.today.toFrench()).takeIf { board.isEmpty },
     ) {
-        // The numbers of each section, the violences first, in the same words for everyone; « Voir tout » opens the tab.
+        // One line per section, the violences first, in the same order and the same words for everyone: what is
+        // published in a full sentence (« 1 procédure en cours »), an empty section said empty. The four numbers in
+        // full stay in the tab; « Voir tout » opens it.
         board.sections.forEach { content ->
-            val counts = content.counts
             WidgetLine(
-                stringResource(Res.string.candidat_justice_counts_short, counts.finalConvictions, counts.ongoingProcedures, counts.publicAccusations, counts.endedWithoutConviction),
+                countsInWords(content.counts) ?: stringResource(Res.string.candidat_justice_section_none, profile.today.toFrench()),
                 label = stringResource(content.section.title),
+                maxLines = 3,
             )
         }
         Text(stringResource(Res.string.candidat_presumption_short), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle, modifier = Modifier.padding(top = 4.dp))

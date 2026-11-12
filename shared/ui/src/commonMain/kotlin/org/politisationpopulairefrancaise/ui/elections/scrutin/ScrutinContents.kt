@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.ui.elections.scrutin
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
@@ -34,9 +35,17 @@ internal class ScrutinContents(
     val voir: VoirCatalog,
     val candidacies: CandidacyCatalog = CandidacyCatalog.EMPTY,
     val polls: PollCatalog = PollCatalog.EMPTY,
+    /**
+     * True when the contents of the rubric could not be read (the bundled file unreadable, or the reading itself
+     * failed): the page then says so and offers to try again, instead of saying that the page does not exist yet.
+     */
+    val failed: Boolean = false,
 ) {
     companion object {
         val EMPTY = ScrutinContents(ScrutinCatalog.EMPTY, ElectionResultsCatalog.EMPTY, DeciderCatalog.EMPTY, VoirCatalog.from(emptyList()))
+
+        /** Nothing could be read: a failure, said as such by the page. */
+        val FAILED = ScrutinContents(ScrutinCatalog.EMPTY, ElectionResultsCatalog.EMPTY, DeciderCatalog.EMPTY, VoirCatalog.from(emptyList()), failed = true)
     }
 }
 
@@ -61,16 +70,26 @@ internal object ScrutinContentsLoader {
         trust: EditorialTrust,
         read: suspend (String) -> ByteArray? = { path -> runCatching { Res.readBytes(path) }.getOrNull() },
     ): ScrutinContents = withContext(Dispatchers.Default) {
-        suspend fun bundled(path: String): List<SignedEvent> {
-            val bytes = read(path) ?: return emptyList()
-            val events = runCatching { json.decodeFromString(ListSerializer(SignedEvent.serializer()), bytes.decodeToString()) }.getOrNull() ?: return emptyList()
+        // The bundled file of the rubric is always shipped with the application: not reading it is a failure.
+        var ownUnreadable = false
+        suspend fun bundled(path: String, own: Boolean = false): List<SignedEvent> {
+            val bytes = read(path)
+            if (bytes == null) {
+                if (own) ownUnreadable = true
+                return emptyList()
+            }
+            val events = runCatching { json.decodeFromString(ListSerializer(SignedEvent.serializer()), bytes.decodeToString()) }.getOrNull()
+            if (events == null) {
+                if (own) ownUnreadable = true
+                return emptyList()
+            }
             return events.filter { trust.isTrusted(it.pubkey) && it.verify() }
         }
         fun stored(types: List<ArticleType>): List<SignedEvent> = store?.let { local ->
             types.flatMap { type -> local.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = LIMIT) }.filter { trust.isTrusted(it.pubkey) }
         }.orEmpty()
 
-        val own = bundled(BUNDLE) + stored(ScrutinCatalog.TYPES + ElectionResultsCatalog.TYPES + CandidacyCatalog.TYPES + PollCatalog.TYPES)
+        val own = bundled(BUNDLE, own = true) + stored(ScrutinCatalog.TYPES + ElectionResultsCatalog.TYPES + CandidacyCatalog.TYPES + PollCatalog.TYPES)
         val voirStored = stored(VoirCatalog.TYPES)
         val voirEvents = voirStored.ifEmpty { bundled(VOIR_BUNDLE) }
         val deciderStored = stored(DeciderCatalog.TYPES)
@@ -84,13 +103,25 @@ internal object ScrutinContentsLoader {
             voir = VoirCatalog.from(voirEvents.mapNotNull(Article::from)),
             candidacies = CandidacyCatalog.from(ownArticles),
             polls = PollCatalog.from(ownArticles),
+            failed = ownUnreadable,
         )
     }
 }
 
-/** The contents of the pages of the ballots, read once per screen; null while they are being read. */
+/**
+ * The contents of the pages of the ballots, read once per screen and again for each new [attempt] (« Réessayer »);
+ * null while they are being read. A failure is kept as such ([ScrutinContents.FAILED]), never taken for an absent
+ * page; a cancellation (the page left) is not a failure.
+ */
 @Composable
-internal fun rememberScrutinContents(dependencies: AppDependencies): ScrutinContents? =
-    produceState<ScrutinContents?>(initialValue = null, dependencies) {
-        value = runCatching { ScrutinContentsLoader.load(dependencies.contentStore, dependencies.editorialTrust) }.getOrNull() ?: ScrutinContents.EMPTY
+internal fun rememberScrutinContents(dependencies: AppDependencies, attempt: Int = 0): ScrutinContents? =
+    produceState<ScrutinContents?>(initialValue = null, dependencies, attempt) {
+        value = null
+        value = try {
+            ScrutinContentsLoader.load(dependencies.contentStore, dependencies.editorialTrust)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ScrutinContents.FAILED
+        }
     }.value
