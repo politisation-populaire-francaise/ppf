@@ -169,6 +169,13 @@ enum class ArticleType(val tagValue: String) {
      * short exact quotation); read by `core.elections.paroles.PressMention`.
      */
     MENTION_PRESSE("mention-presse"),
+
+    /**
+     * A public accusation against a person (section 10.6 of `docs/integration/elections.md`): its identified source,
+     * the number of accusers as the source gives it, the answer of the person, what followed; always alleged; read by
+     * `core.elections.justice.PublicAccusation`.
+     */
+    ACCUSATION_PUBLIQUE("accusation-publique"),
     ;
 
     companion object {

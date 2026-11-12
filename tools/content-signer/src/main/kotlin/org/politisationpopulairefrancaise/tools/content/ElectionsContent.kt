@@ -4,6 +4,11 @@ import org.politisationpopulairefrancaise.core.decider.DeciderTags
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationTags
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeCase
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeTags
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChange
 import org.politisationpopulairefrancaise.core.elections.paroles.PressMention
 import org.politisationpopulairefrancaise.core.elections.paroles.PressMentionCatalog
@@ -47,7 +52,7 @@ internal val ELECTIONS_TYPES: Set<String> =
     setOf(
         ArticleType.SCRUTIN.tagValue, ArticleType.RESULTATS_ELECTION.tagValue, ArticleType.CANDIDATURE.tagValue, ArticleType.SONDAGE.tagValue,
         ArticleType.DECLARATION.tagValue, ArticleType.CHANGEMENT_POSITION.tagValue, ArticleType.PARCOURS_ELECTORAL.tagValue,
-        ArticleType.MENTION_PRESSE.tagValue,
+        ArticleType.MENTION_PRESSE.tagValue, ArticleType.ACCUSATION_PUBLIQUE.tagValue,
     )
 
 /** True for a file of `content/decider/elections` that belongs to this block rather than to « Décider ». */
@@ -62,8 +67,9 @@ internal fun isElectionsDocument(document: Document): Boolean = document.metadat
  * The public statements (`type: declaration`) and the changes of position (`type: changement-position`) of the persons
  * are signed here too: `person: <slug>` names the sheet of the person, `earlier:` and `later:` name the two statements
  * of a change by their slugs. A change of position has no body: no comment is ever signed with it.
- * The electoral record of a candidate (`type: parcours-electoral`) and the press mentions (`type: mention-presse`) are
- * signed here too.
+ * The electoral record of a candidate (`type: parcours-electoral`), the press mentions (`type: mention-presse`) and the
+ * public accusations (`type: accusation-publique`) are signed here too. An accusation without its identified source is
+ * refused; `case: <slug>` links it to the case of « Voir » that followed, which must exist.
  *
  * As for « Décider », every front matter key other than the common ones becomes a `ppf-<key>` tag whose fields are
  * separated by `|`; a key the type does not know is refused. In a `score` line the candidate is written
@@ -151,6 +157,15 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
                 checkNotNull(voir.person(mention.person)) { "${document.name}: person without a sheet in Voir: ${mention.person.identifier}" }
                 check(example == mention.isExample) { "${document.name}: the title and the medium disagree on the [EXEMPLE] mark" }
             }
+            ArticleType.ACCUSATION_PUBLIQUE -> {
+                val accusation = PublicAccusation.from(article)
+                    ?: error("${document.name}: the application would not read this accusation (an identified source is required: accusation-source with medium, day, exact title and https page; check also person, justice-domain, accusation-nature, accusation-date, accusation-accuser, and the answer and the follow-up)")
+                checkNotNull(voir.person(accusation.person)) { "${document.name}: person without a sheet in Voir: ${accusation.person.identifier}" }
+                check(example == accusation.isExample) { "${document.name}: the title and the medium disagree on the [EXEMPLE] mark" }
+                accusation.case?.let { case ->
+                    check(voir.facts.any { it.address == case && JusticeCase.of(it) != null }) { "${document.name}: the linked case is not a case of Voir: ${case.identifier}" }
+                }
+            }
             ArticleType.CHANGEMENT_POSITION -> {
                 val change = PositionChange.from(article)
                     ?: error("${document.name}: the application would not read this change of position (check person, change-subject, theme, earlier and later)")
@@ -160,6 +175,10 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
             }
             else -> error("${document.name}: type ${article.type.tagValue} does not belong to the Élections rubric")
         }
+    }
+    // Every case of Voir is shown in a section of the tab « Affaires judiciaires »: one without a domain lands in « Autres infractions ».
+    voir.facts.mapNotNull { fact -> JusticeCase.of(fact)?.takeIf { it.domain == null }?.let { fact } }.forEach { fact ->
+        println("elections: ${fact.article.slug}: case without ${JusticeTags.DOMAIN}: counted under « Autres infractions » until it is classified")
     }
     // Every change of position shows its two statements: both exist, are of the person it names, the earlier first.
     val statements = StatementCatalog.from(articles)
@@ -183,7 +202,8 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
         "elections: ${ScrutinCatalog.from(articles).all.size} ballot page(s), ${ElectionResultsCatalog.from(articles).all.size} result(s), " +
             "${CandidacyCatalog.from(articles).all.size} candidacy(ies), ${PollCatalog.from(articles).size} poll(s), " +
             "${statements.statements.size} statement(s), ${statements.changes.size} change(s) of position, " +
-            "${ElectoralRecordCatalog.from(articles).all.size} electoral record(s), ${PressMentionCatalog.from(articles).all.size} press mention(s)",
+            "${ElectoralRecordCatalog.from(articles).all.size} electoral record(s), ${PressMentionCatalog.from(articles).all.size} press mention(s), " +
+            "${PublicAccusationCatalog.from(articles).all.size} public accusation(s)",
     )
 }
 
@@ -209,6 +229,10 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
     ArticleType.CHANGEMENT_POSITION to setOf(PERSON_KEY, StatementTags.SUBJECT, DeciderTags.THEME, EARLIER_KEY, LATER_KEY),
     ArticleType.PARCOURS_ELECTORAL to setOf(CANDIDATE_KEY, ElectoralRecordTags.RESULT, ElectoralRecordTags.NONE, VoirTags.SOURCE),
     ArticleType.MENTION_PRESSE to setOf(PERSON_KEY, PressMentionTags.CRITERION, PressMentionTags.ARTICLE, PressMentionTags.QUOTE, PressMentionTags.AUTHOR),
+    ArticleType.ACCUSATION_PUBLIQUE to setOf(
+        PERSON_KEY, JusticeTags.DOMAIN, AccusationTags.NATURE, AccusationTags.DATE, AccusationTags.ACCUSER, AccusationTags.ACCUSER_COUNT, AccusationTags.SOURCE,
+        AccusationTags.QUOTE, AccusationTags.RESPONSE, AccusationTags.OUTCOME, CASE_KEY,
+    ),
 )
 
 private const val SHEET_PREFIX = "fiche:"
@@ -218,6 +242,7 @@ private const val CANDIDATE_KEY = "ppf-candidate"
 private const val PERSON_KEY = "ppf-person"
 private const val EARLIER_KEY = "ppf-earlier"
 private const val LATER_KEY = "ppf-later"
+private const val CASE_KEY = "ppf-case"
 
 /** The front matter keys that name another content by its slug: each becomes a link (`a` tag) with its role. */
 private val ELECTIONS_LINK_KEYS: Map<String, String> = mapOf(
@@ -225,6 +250,7 @@ private val ELECTIONS_LINK_KEYS: Map<String, String> = mapOf(
     PERSON_KEY to VoirTags.ROLE_PERSON,
     EARLIER_KEY to StatementTags.ROLE_EARLIER,
     LATER_KEY to StatementTags.ROLE_LATER,
+    CASE_KEY to AccusationTags.ROLE_CASE,
 )
 
 private fun electionsEvent(document: Document, author: PublicKey): UnsignedEvent {

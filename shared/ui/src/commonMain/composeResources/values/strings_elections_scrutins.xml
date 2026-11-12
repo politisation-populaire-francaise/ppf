@@ -101,4 +101,15 @@
         <item quantity="other">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondages retenus, calcul du %4$s.</item>
     </plurals>
     <string name="elections_polls_average_hidden">La veille et le jour du vote, la loi interdit de publier des sondages : cette moyenne est masquée, comme eux.</string>
+
+    <!-- The domains and the sections of justice (section 10.6 of the contract), shared by the lots that show them. -->
+    <string name="elections_justice_domain_violence">Violences</string>
+    <string name="elections_justice_domain_sexual_violence">Violences sexistes et sexuelles</string>
+    <string name="elections_justice_domain_probity">Probité et argent public</string>
+    <string name="elections_justice_domain_duties">Exercice des fonctions</string>
+    <string name="elections_justice_domain_other">Autres infractions</string>
+    <string name="elections_justice_section_violence">Violences et violences sexistes et sexuelles</string>
+    <string name="elections_justice_alleged">Allégué</string>
+    <string name="elections_justice_presumption">Toute personne est présumée innocente tant qu’elle n’a pas été définitivement condamnée.</string>
+    <string name="elections_justice_according_to">Selon %1$s</string>
 </resources>
