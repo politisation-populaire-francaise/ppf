@@ -1,0 +1,156 @@
+package org.politisationpopulairefrancaise.core.elections.comparateur
+
+import org.politisationpopulairefrancaise.core.decider.CellStatus
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.Chamber
+import org.politisationpopulairefrancaise.core.voir.FactStatus
+import org.politisationpopulairefrancaise.core.voir.FinancingKind
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
+import org.politisationpopulairefrancaise.core.voir.PromiseStatus
+import org.politisationpopulairefrancaise.core.voir.Source
+import org.politisationpopulairefrancaise.core.voir.VotePosition
+
+/**
+ * Why a cell is empty, always said in words at the same place for everyone: an empty cell is never filled in,
+ * never hidden (docs/integration/elections.md, section 1).
+ */
+enum class EmptyReason {
+    /** Nothing published on this criterion at the date of the cell (« rien de publié au … »). */
+    NOTHING_PUBLISHED,
+
+    /** The person sits in no assembly today: no vote in their own name (« pas de mandat parlementaire »). */
+    NO_PARLIAMENT_MANDATE,
+
+    /** The sheet of the person names no party. */
+    NO_PARTY,
+
+    /** No party of the history of the ballots is tied to this candidacy. */
+    NO_PARTY_IN_HISTORY,
+
+    /** The history of the ballots is not on this device (it is downloaded whole, by a gesture of the person). */
+    HISTORY_NOT_ON_DEVICE,
+
+    /** The official results of this election are published, and this person did not run. */
+    DID_NOT_RUN,
+
+    /** PPF publishes nothing of this kind yet, for anyone (changes of position). */
+    NOT_COLLECTED_YET,
+
+    /** The Constitution Citoyenne et Démocratique was not sent to this candidate. */
+    NOT_SENT,
+}
+
+/**
+ * The four positions of a public ballot, always given together: « contre » alone would be an editorial reading
+ * (cahier fonctionnel, M17; D-117).
+ */
+data class VoteCounts(val inFavour: Int, val against: Int, val abstention: Int, val notVoting: Int) {
+    val total: Int get() = inFavour + against + abstention + notVoting
+
+    operator fun plus(other: VoteCounts): VoteCounts =
+        VoteCounts(inFavour + other.inFavour, against + other.against, abstention + other.abstention, notVoting + other.notVoting)
+
+    companion object {
+        val ZERO: VoteCounts = VoteCounts(0, 0, 0, 0)
+    }
+}
+
+/** What a line of a cell carries beside its words, shown by the interface with the same labels as « Voir ». */
+sealed interface LineMark {
+    /** What became of a promise: tenue, en cours, abandonnée, contraire. */
+    data class Promise(val status: PromiseStatus) : LineMark
+
+    /** How the person voted in one ballot. */
+    data class Vote(val position: VotePosition) : LineMark
+
+    /** Where a procedure stands, with the sentence pronounced and the one served when there is one. */
+    data class Procedure(val stage: ProcedureStage, val sentence: String?, val sentenceServed: String?) : LineMark
+
+    /** How the elected members of a party voted in one ballot: numbers only, never a position of the party. */
+    data class PartyBallot(val counts: VoteCounts, val party: String?, val adopted: Boolean?) : LineMark
+
+    /** The official result of one round. */
+    data class Result(val result: CandidateResult) : LineMark
+
+    /** The answer to one measure of the Constitution Citoyenne et Démocratique. */
+    data class Answer(val status: CellStatus) : LineMark
+
+    data class Financing(val kind: FinancingKind, val approval: String?) : LineMark
+
+    data class PublicAid(val year: Int, val amountCents: Long) : LineMark
+
+    data class Seats(val chamber: Chamber, val count: Int) : LineMark
+
+    /** A link to an official page (declaration of interests on the site of the HATVP). */
+    data object OfficialLink : LineMark
+}
+
+/**
+ * One line of a cell: the words of the content ([text], never rewritten here), what it carries ([mark]), its
+ * status (established, alleged, under investigation), its date, its sources and where to read the whole content
+ * (and ask for a right of reply): [content].
+ */
+data class CellLine(
+    val text: String?,
+    val mark: LineMark? = null,
+    val detail: String? = null,
+    /** The exact words of the person, when the content quotes them. */
+    val quote: String? = null,
+    val date: CivilDate? = null,
+    val status: FactStatus? = null,
+    val sources: List<Source> = emptyList(),
+    val content: ContentAddress? = null,
+    val url: String? = null,
+) {
+    /** The person is presumed innocent on this line: said in words next to it, for everyone alike. */
+    val presumedInnocent: Boolean get() = (mark as? LineMark.Procedure)?.stage?.presumedInnocent == true
+}
+
+/** Whose acts a cell shows: the votes of the elected members of a party are never those of the person. */
+enum class Attribution { PERSON, PARTY }
+
+/**
+ * One cell of the comparison: one candidate, one criterion. Either it has something ([lines], and for the votes
+ * the four numbers of [counts]), or it is empty and says why ([empty], with [asOf] for « rien de publié au … »).
+ */
+data class ComparisonCell(
+    val candidate: ContentAddress,
+    val criterion: Criterion,
+    val lines: List<CellLine> = emptyList(),
+    val empty: EmptyReason? = null,
+    val asOf: CivilDate? = null,
+    /** The person's own votes over the period, the four numbers together; null outside the official nominal data. */
+    val counts: VoteCounts? = null,
+    val attribution: Attribution = Attribution.PERSON,
+    /** Lines left out of [lines] because the list is long (official ballots only): the interface says so. */
+    val moreLines: Int = 0,
+) {
+    init {
+        require((empty != null) == (lines.isEmpty() && counts == null)) { "A cell is empty with its reason, or filled: never both" }
+        // Words and acts, justice: a list of facts, each with its status, and nothing that adds them up.
+        require(!criterion.family.neverCounted || (counts == null && moreLines == 0)) { "No total nor counter on ${criterion.family.id}" }
+    }
+
+    val isEmpty: Boolean get() = empty != null
+
+    /** Every source of the cell, once each, in the order of the lines. */
+    val sources: List<Source> get() = lines.flatMap { it.sources }.distinct()
+
+    /**
+     * What « Seulement les différences » compares: the official figures of the cell, nothing else. Null for the
+     * families where a difference would be a judgement; such a line is then always shown.
+     */
+    val comparable: String?
+        get() {
+            if (!criterion.family.officialFigures) return null
+            empty?.let { return "vide:${it.name}" }
+            return when (criterion.kind) {
+                CriterionKind.OWN_VOTES, CriterionKind.OWN_VOTES_AGAINST ->
+                    counts?.let { "${it.inFavour}/${it.against}/${it.abstention}/${it.notVoting}" }
+                CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND, CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND, CriterionKind.RESULT_OTHER_ELECTIONS ->
+                    lines.mapNotNull { (it.mark as? LineMark.Result)?.result }.joinToString("|") { "${it.electionId}:${it.round}:${it.votes}:${it.shareOfExpressed}" }
+                else -> null
+            }
+        }
+}

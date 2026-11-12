@@ -1,0 +1,430 @@
+package org.politisationpopulairefrancaise.core.elections.comparateur
+
+import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
+import org.politisationpopulairefrancaise.core.decider.CandidateVotes
+import org.politisationpopulairefrancaise.core.decider.CellStatus
+import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
+import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
+import org.politisationpopulairefrancaise.core.decider.DeciderTags
+import org.politisationpopulairefrancaise.core.decider.Election
+import org.politisationpopulairefrancaise.core.decider.Pacte
+import org.politisationpopulairefrancaise.core.decider.PacteMeasure
+import org.politisationpopulairefrancaise.core.editorial.Article
+import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.identity.IdentityKeys
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.signing.SignedEvent
+import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.FactStatus
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
+import org.politisationpopulairefrancaise.core.voir.PromiseStatus
+import org.politisationpopulairefrancaise.core.voir.VoirCatalog
+import org.politisationpopulairefrancaise.core.voir.VoirTags
+import org.politisationpopulairefrancaise.core.voir.VotePosition
+import org.politisationpopulairefrancaise.core.voir.parlement.Ballot
+import org.politisationpopulairefrancaise.core.voir.parlement.BallotsPackage
+import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
+import org.politisationpopulairefrancaise.core.voir.parlement.Counts
+import org.politisationpopulairefrancaise.core.voir.parlement.HistoryBallot
+import org.politisationpopulairefrancaise.core.voir.parlement.HistoryPackage
+import org.politisationpopulairefrancaise.core.voir.parlement.Member
+import org.politisationpopulairefrancaise.core.voir.parlement.MembersPackage
+import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
+import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentFormat
+import org.politisationpopulairefrancaise.core.voir.parlement.PartyBasis
+import org.politisationpopulairefrancaise.core.voir.parlement.PartyDistribution
+import org.politisationpopulairefrancaise.core.voir.parlement.PartyRef
+import org.politisationpopulairefrancaise.core.voir.parlement.Positions
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * The rules of the comparator of « Élections » (docs/integration/elections.md, sections 1 and 3): two candidates
+ * at least, alphabetical order, no preselection, the same criteria for everyone, an empty cell said empty with its
+ * reason, « Seulement les différences » for the official figures only, never a total on words and acts nor on
+ * justice, always the four positions of a vote, nothing computed in the place of a person or a party, and the
+ * freeze of the eve and of the day of the vote. Every person here is fictional.
+ */
+class ElectionsComparatorTest {
+    private val keys = IdentityKeys.generate()
+    private val author = keys.publicKey.hex
+    private val before = 1_793_000_000L
+
+    private fun address(slug: String) = ContentAddress.parse("30023:$author:$slug")
+
+    private fun block(slug: String, type: ArticleType, title: String, vararg tags: List<String>, publishedAt: Long = before, updatedAt: Long = before): Article {
+        val unsigned = Article.build(keys.publicKey, slug, title, null, emptyList(), type, ContentOrigin.HUMAN, publishedAt, updatedAt, "Corps.", extraTags = tags.toList())
+        val event = SignedEvent(unsigned.idHex(), unsigned.pubkey, unsigned.createdAt, unsigned.kind, unsigned.tags, unsigned.content, "0".repeat(128))
+        return Article.from(event)!!
+    }
+
+    private fun candidate(slug: String) = listOf(VoirTags.LINK, address(slug).toString(), "", DeciderTags.ROLE_CANDIDATE)
+    private fun aboutPerson(slug: String) = listOf(VoirTags.LINK, address(slug).toString(), "", VoirTags.ROLE_PERSON)
+    private fun ofParty(slug: String) = listOf(VoirTags.LINK, address(slug).toString(), "", VoirTags.ROLE_PARTY)
+
+    private val electionTag = listOf(DeciderTags.ELECTION, "election-exemple", "[EXEMPLE] Élection présidentielle d’exemple", "")
+    private val slugs = listOf("zoe", "dominique", "camille", "alex")
+
+    private val sheetArticle = block(
+        "comparateur", ArticleType.COMPARATEUR, "[EXEMPLE] Comparateur",
+        electionTag,
+        listOf(DeciderTags.THEME, "democratie"), listOf(DeciderTags.THEME, "sante"), listOf(DeciderTags.THEME, "environnement"),
+        *slugs.map(::candidate).toTypedArray(),
+        listOf(DeciderTags.ROUND, "1", "2027-04-18", "2027-04-17", "20:00"),
+        listOf(DeciderTags.PARTY, "alex", "an:PO1", "2012-06-01", ""),
+        listOf(DeciderTags.PARTY, "camille", "an:PO2", "2012-06-01", ""),
+    )
+
+    private val persons = listOf(
+        block("alex", ArticleType.PERSONNE, "[EXEMPLE] Alex Modèle", listOf(VoirTags.ROLE, "senateur"), ofParty("parti-a")),
+        block("camille", ArticleType.PERSONNE, "[EXEMPLE] Camille Exemple", listOf(VoirTags.ROLE, "depute"), listOf(ParliamentFormat.TAG_OFFICIAL_ID, "an:PA900001"), ofParty("parti-a")),
+        block("dominique", ArticleType.PERSONNE, "[EXEMPLE] Dominique Fictif", listOf(VoirTags.ROLE, "ministre")),
+        block("zoe", ArticleType.PERSONNE, "[EXEMPLE] Zoé Témoin", listOf(VoirTags.ROLE, "eurodepute")),
+    )
+
+    private val party = block(
+        "parti-a", ArticleType.PARTI, "[EXEMPLE] Parti d’exemple A",
+        listOf(VoirTags.FINANCING, "association-de-financement", "Agrément n° 0000-A (exemple)", "2009-07-02", "texte-officiel", "Journal officiel (exemple)", "https://example.org/exemple/jo"),
+        listOf(VoirTags.PUBLIC_FUNDING, "2026", "4 210 345,60", "Décret (exemple)", "https://example.org/exemple/decret"),
+        listOf(VoirTags.SEATS, "assemblee", "120", "2026-10-01", "parlement", "Assemblée nationale (exemple)", "https://example.org/exemple/an"),
+    )
+
+    private fun fact(slug: String, kind: String, date: String, vararg tags: List<String>, status: String = "etabli", publishedAt: Long = before, updatedAt: Long = before) = block(
+        slug, ArticleType.FAIT, "[EXEMPLE] $slug",
+        listOf(VoirTags.FACT, kind), listOf(VoirTags.DATE, date), listOf(VoirTags.FACT_STATUS, status), *tags,
+        publishedAt = publishedAt, updatedAt = updatedAt,
+    )
+
+    private val facts = listOf(
+        fact("promesse-alex", "promesse", "2025-03-01", listOf(VoirTags.PROMISE, "tenue"), aboutPerson("alex")),
+        fact("promesse-alex-ancienne", "promesse", "2015-05-01", listOf(VoirTags.PROMISE, "abandonnee"), aboutPerson("alex")),
+        fact("affaire-dominique", "affaire", "2026-06-03", listOf(VoirTags.PROCEDURE, "enquete"), aboutPerson("dominique"), status = "enquete"),
+        fact("affaire-alex-relaxe", "affaire", "2025-12-10", listOf(VoirTags.PROCEDURE, "relaxe"), aboutPerson("alex")),
+        fact("affaire-parti-a", "affaire", "2026-04-14", listOf(VoirTags.PROCEDURE, "enquete"), ofParty("parti-a"), status = "enquete"),
+        fact("declaration-zoe", "declaration-contredite", "2026-09-30", listOf(VoirTags.QUOTE, "[EXEMPLE] Une phrase."), aboutPerson("zoe")),
+        fact("discours-vote-alex", "discours-vote", "2026-03-02", listOf(VoirTags.VOTE, "contre"), listOf(VoirTags.QUOTE, "[EXEMPLE] Une autre phrase."), aboutPerson("alex")),
+        fact("vote-alex", "vote", "2026-03-15", listOf(VoirTags.VOTE, "contre"), aboutPerson("alex")),
+    )
+
+    private fun position(slug: String, who: String, theme: String) = block(
+        slug, ArticleType.POSITION, "[EXEMPLE] Une position résumée.", electionTag, candidate(who), listOf(DeciderTags.THEME, theme),
+        listOf(DeciderTags.QUOTE, "[EXEMPLE] Une phrase du programme.", "https://example.org/exemple/programme", "2026-10-20"),
+    )
+
+    private val measures = listOf(PacteMeasure("ric", "Référendum d’initiative citoyenne", "Engagement.", null), PacteMeasure("vote-blanc", "Vote blanc", "Engagement.", null))
+    private val fingerprint = Pacte.fingerprintOf(Election("election-exemple", "[EXEMPLE] Élection présidentielle d’exemple", null), measures)
+
+    private val pacteArticle = block(
+        "pacte", ArticleType.PACTE, "[EXEMPLE] Constitution Citoyenne et Démocratique",
+        electionTag, listOf(DeciderTags.PACTE_STATUS, "envoye"), listOf(DeciderTags.SENT, "2026-10-15"), listOf(DeciderTags.DEADLINE, "2026-11-30"),
+        *measures.map { listOf(DeciderTags.MEASURE, it.id, it.title, it.commitment) }.toTypedArray(),
+        candidate("alex"), candidate("camille"), candidate("dominique"),
+    )
+
+    private val engagement = block(
+        "reponse-alex", ArticleType.ENGAGEMENT, "[EXEMPLE] Réponse d’Alex Modèle",
+        listOf(VoirTags.LINK, address("pacte").toString(), "", DeciderTags.ROLE_PACTE), candidate("alex"),
+        listOf(DeciderTags.PACTE_TEXT, fingerprint), listOf(DeciderTags.RECEIVED, "2026-11-05"),
+        listOf(DeciderTags.ANSWER, "ric", "signe"), listOf(DeciderTags.ANSWER, "vote-blanc", "refuse", "[EXEMPLE] Un commentaire."),
+    )
+
+    private val voir = VoirCatalog.from(persons + party + facts)
+    private val decider = DeciderCatalog.from(listOf(sheetArticle, pacteArticle, engagement, position("p1", "alex", "sante"), position("p2", "camille", "sante")))
+    private val sheet: ComparatorSheet = assertNotNull(decider.currentComparator())
+
+    private fun ballot(number: Int, date: String, positions: Positions) = Ballot(
+        id = "an:17:$number", number = number, date = date, title = "[EXEMPLE] scrutin n° $number",
+        counts = Counts(inFavour = 1, against = 1, abstention = 0), positions = positions, url = "https://example.org/exemple/scrutin-$number",
+    )
+
+    private val parliament = ParliamentCatalog(
+        MembersPackage(
+            example = true,
+            members = listOf(Member("an:PA900001", "[EXEMPLE] Camille Exemple", Chamber.AN, null, "6901", null, "2024-07-18", "https://example.org/exemple/depute", interestsUrl = "https://example.org/exemple/hatvp")),
+            groups = emptyList(),
+        ),
+        listOf(
+            BallotsPackage(
+                example = true, chamber = Chamber.AN, month = "2026-10",
+                ballots = listOf(
+                    ballot(1, "2026-10-06", Positions(inFavour = listOf("an:PA900001"))),
+                    ballot(2, "2026-10-07", Positions(against = listOf("an:PA900001"))),
+                    ballot(3, "2026-10-08", Positions(notVoting = listOf("an:PA900001"))),
+                ),
+            ),
+            BallotsPackage(example = true, chamber = Chamber.AN, month = "2025-01", ballots = listOf(ballot(4, "2025-01-10", Positions(against = listOf("an:PA900001"))))),
+        ),
+    )
+
+    private val history = HistoryPackage(
+        example = true, chamber = Chamber.AN, period = 17,
+        parties = listOf(PartyRef("an:PO1", "[EXEMPLE] Parti des Collines", "PCO", PartyBasis.PARTY)),
+        ballots = listOf(
+            HistoryBallot(id = "an:17:1", date = "2026-10-06", title = "[EXEMPLE] scrutin n° 1", counts = Counts(inFavour = 1, against = 1, abstention = 0), parties = listOf(PartyDistribution("an:PO1", PartyBasis.PARTY, 10, 2, 1, 0, 13))),
+        ),
+    )
+
+    private val today = CivilDate(2026, 11, 12)
+    private val noon = ParisTime.toEpochSeconds(today, 12, 0)
+
+    private fun sources(
+        now: Long = noon,
+        results: ElectionResultsSource = ElectionResultsSource.NONE,
+        withHistory: Boolean = true,
+        voirCatalog: VoirCatalog = voir,
+    ) = ComparisonSources(
+        sheet = sheet, decider = decider, voir = voirCatalog, nowSeconds = now, results = results, parliament = parliament,
+        partyVotes = if (withHistory) slugs.associate { address(it) to CandidateVotes.of(sheet, address(it), listOf(history)) } else null,
+    )
+
+    private fun everything(s: ComparisonSources, vararg who: String = slugs.toTypedArray(), period: ComparisonPeriod = ComparisonPeriod.ALL) =
+        ComparisonSelection(who.map(::address).toSet(), s.tree.all.map { it.id }.toSet(), period)
+
+    private fun Comparison.cell(criterion: String, who: String): ComparisonCell =
+        families.flatMap { it.rows }.first { it.criterion.id == criterion }.cell(address(who))!!
+
+    @Test
+    fun theTreeGoesFromTheWidestToTheMostPreciseAndHasNoPopularity() {
+        val tree = sources().tree
+        assertEquals(
+            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE),
+            tree.families.map { it.family },
+        )
+        assertTrue(CriterionFamily.entries.none { "popular" in it.id }, "no popularity until the owner has decided")
+        val programme = assertNotNull(tree.node(CriterionFamily.PROGRAMME))
+        // By domain (social, then environment, then institutions), whatever the order of the sheet.
+        assertEquals(listOf("programme:sante", "programme:environnement", "programme:democratie"), programme.criteria.map { it.id })
+        assertEquals(listOf(ProgrammeDomain.SOCIAL, ProgrammeDomain.ENVIRONMENT, ProgrammeDomain.INSTITUTIONS), programme.domains)
+        assertEquals(listOf("constitution:ric", "constitution:vote-blanc"), tree.node(CriterionFamily.PACTE)!!.criteria.map { it.id })
+        assertEquals(listOf(CriteriaTree.OWN_VOTES, CriteriaTree.OWN_VOTES_AGAINST, CriteriaTree.PARTY_VOTES), tree.node(CriterionFamily.PARLIAMENT_VOTES)!!.criteria.map { it.id })
+        assertEquals(ProgrammeDomain.OTHER, ProgrammeDomain.of("chasse"))
+    }
+
+    @Test
+    fun nothingIsTickedInAdvanceAndTwoCandidatesAtLeastAreNeeded() {
+        val s = sources()
+        val empty = ComparisonSelection.EMPTY
+        assertTrue(empty.candidates.isEmpty() && empty.criteria.isEmpty())
+        assertEquals(ComparisonPeriod.ALL, empty.period, "the period hides nothing until the person narrows it")
+        val one = empty.toggle(address("alex")).toggleFamily(s.tree.node(CriterionFamily.PROGRAMME)!!)
+        assertFalse(one.hasEnoughCandidates)
+        assertFalse(one.canCompare)
+        assertNull(ComparisonAssembler.assemble(s, one))
+        val two = one.toggle(address("zoe"))
+        assertTrue(two.canCompare)
+        assertNotNull(ComparisonAssembler.assemble(s, two))
+        assertFalse(two.copy(criteria = emptySet()).canCompare)
+        // « Tout sélectionner », then again: nobody.
+        val all = empty.toggleAll(s.candidates.map { it.address })
+        assertEquals(4, all.candidates.size)
+        assertTrue(all.toggleAll(s.candidates.map { it.address }).candidates.isEmpty())
+    }
+
+    @Test
+    fun tickingAFamilyTicksEveryCriterionOfItAndOneCanBePrecise() {
+        val node = sources().tree.node(CriterionFamily.JUSTICE)!!
+        val all = ComparisonSelection.EMPTY.toggleFamily(node)
+        assertEquals(CheckState.ALL, all.stateOf(node))
+        val some = all.toggleCriterion(CriteriaTree.INTERESTS)
+        assertEquals(CheckState.SOME, some.stateOf(node))
+        assertEquals(CheckState.ALL, some.toggleFamily(node).stateOf(node), "ticking a family partly ticked completes it")
+        assertEquals(CheckState.NONE, all.toggleFamily(node).stateOf(node))
+        assertEquals(listOf(CriterionFamily.JUSTICE), some.familiesIn(sources().tree))
+    }
+
+    @Test
+    fun theCandidatesAreInAlphabeticalOrderWithTheSameCriteriaInTheSameOrder() {
+        val s = sources()
+        assertEquals(listOf("alex", "camille", "dominique", "zoe"), s.candidates.map { it.address.identifier })
+        // Whatever the order of the ticks.
+        val comparison = assertNotNull(ComparisonAssembler.assemble(s, everything(s, "zoe", "alex", "dominique")))
+        assertEquals(listOf("alex", "dominique", "zoe"), comparison.candidates.map { it.address.identifier })
+        val rows = comparison.families.flatMap { it.rows }
+        assertEquals(s.tree.all.map { it.id }, rows.map { it.criterion.id })
+        rows.forEach { row -> assertEquals(listOf("alex", "dominique", "zoe"), row.cells.map { it.candidate.identifier }, row.criterion.id) }
+    }
+
+    @Test
+    fun anEmptyCellSaysWhyAndIsNeverFilledIn() {
+        val s = sources(withHistory = false)
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        val programme = c.cell("programme:sante", "zoe")
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, programme.empty)
+        assertEquals(today, programme.asOf, "« rien de publié au … »")
+        assertFalse(c.cell("programme:sante", "alex").isEmpty)
+        assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.OWN_VOTES, "dominique").empty)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.OWN_VOTES, "zoe").empty)
+        assertEquals(EmptyReason.HISTORY_NOT_ON_DEVICE, c.cell(CriteriaTree.PARTY_VOTES, "alex").empty)
+        assertEquals(EmptyReason.NO_PARTY_IN_HISTORY, c.cell(CriteriaTree.PARTY_VOTES, "zoe").empty)
+        assertEquals(EmptyReason.NO_PARTY, c.cell(CriteriaTree.PARTY_FINANCING, "zoe").empty)
+        assertEquals(EmptyReason.NOT_SENT, c.cell("constitution:ric", "zoe").empty)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.RESULT_FIRST_ROUND, "alex").empty)
+        // No content of this kind for anyone: the same words for all, nothing deduced.
+        slugs.forEach { assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell(CriteriaTree.POSITION_CHANGES, it).empty) }
+        assertFailsWith<IllegalArgumentException> { ComparisonCell(address("alex"), s.tree.criterion(CriteriaTree.PROMISES)!!) }
+    }
+
+    @Test
+    fun theFourPositionsOfAVoteAlwaysComeTogether() {
+        val s = sources()
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        val votes = c.cell(CriteriaTree.OWN_VOTES, "camille")
+        assertEquals(VoteCounts(inFavour = 1, against = 2, abstention = 0, notVoting = 1), votes.counts)
+        assertEquals(4, votes.lines.size)
+        // « Scrutins où il ou elle a voté contre » lists these ballots and keeps the four numbers.
+        val against = c.cell(CriteriaTree.OWN_VOTES_AGAINST, "camille")
+        assertEquals(votes.counts, against.counts)
+        assertEquals(listOf(VotePosition.AGAINST, VotePosition.AGAINST), against.lines.map { (it.mark as LineMark.Vote).position })
+        // The period is the same for everyone and narrows what is dated.
+        val year = assertNotNull(ComparisonAssembler.assemble(s, everything(s, period = ComparisonPeriod.ONE_YEAR)))
+        assertEquals(VoteCounts(1, 1, 0, 1), year.cell(CriteriaTree.OWN_VOTES, "camille").counts)
+        // Votes noted one by one by « Voir » are listed, never added up: they are not the whole list.
+        val noted = c.cell(CriteriaTree.OWN_VOTES, "alex")
+        assertNull(noted.counts)
+        assertEquals(1, noted.lines.size)
+    }
+
+    @Test
+    fun theVotesOfThePartyStayApartAndNothingIsComputedInItsPlace() {
+        val s = sources()
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        val cell = c.cell(CriteriaTree.PARTY_VOTES, "alex")
+        assertEquals(Attribution.PARTY, cell.attribution)
+        assertNull(cell.counts, "no total across ballots, no position of the party")
+        val mark = cell.lines.single().mark as LineMark.PartyBallot
+        assertEquals(VoteCounts(10, 2, 1, 0), mark.counts)
+        assertEquals("[EXEMPLE] Parti des Collines", mark.party)
+        // Alex has no mandate link: the votes of the party never become « ses votes ».
+        assertTrue(c.cell(CriteriaTree.OWN_VOTES, "alex").lines.none { it.mark is LineMark.PartyBallot })
+        assertEquals(Attribution.PARTY, c.cell(CriteriaTree.PARTY_SEATS, "alex").attribution)
+        assertEquals(LineMark.PublicAid(2026, 421_034_560), c.cell(CriteriaTree.PARTY_PUBLIC_AID, "camille").lines.single().mark)
+    }
+
+    @Test
+    fun onlyTheDifferencesExistsForTheOfficialFiguresOnly() {
+        fun result(share: Int) = CandidateResult("presidentielle-exemple", "[EXEMPLE] Présidentielle d’exemple", 1, CivilDate(2022, 4, 10), 1_000L * share, share, emptyList())
+        val same = InMemoryElectionResults(
+            mapOf(
+                ResultSlot.PRESIDENTIAL_FIRST_ROUND to mapOf(address("alex") to listOf(result(2_785)), address("camille") to listOf(result(2_785))),
+                ResultSlot.PRESIDENTIAL_SECOND_ROUND to mapOf(address("alex") to listOf(result(5_100))),
+            ),
+        )
+        val s = sources(results = same)
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s, "alex", "camille")))
+        val results = assertNotNull(c.family(CriterionFamily.RESULTS))
+        assertEquals(3, results.rows(onlyDifferences = false).size)
+        // The first round is the same figure for both; the second differs (one did not run); the others are both empty.
+        assertEquals(listOf(CriteriaTree.RESULT_SECOND_ROUND), results.rows(onlyDifferences = true).map { it.criterion.id })
+        assertEquals(EmptyReason.DID_NOT_RUN, c.cell(CriteriaTree.RESULT_SECOND_ROUND, "camille").empty)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.RESULT_OTHER, "alex").empty)
+        // Elsewhere the switch changes nothing, and no cell offers anything to compare.
+        listOf(CriterionFamily.PROGRAMME, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE).forEach { family ->
+            val f = assertNotNull(c.family(family))
+            assertFalse(family.officialFigures)
+            assertEquals(f.rows.size, f.rows(onlyDifferences = true).size, family.id)
+            assertTrue(f.rows.flatMap { it.cells }.all { it.comparable == null }, family.id)
+        }
+        // The votes of the parties, ballot by ballot, compare no figure: the line is never hidden.
+        val votes = assertNotNull(c.family(CriterionFamily.PARLIAMENT_VOTES))
+        assertTrue(CriteriaTree.PARTY_VOTES in votes.rows(onlyDifferences = true).map { it.criterion.id })
+    }
+
+    @Test
+    fun wordsAndActsAndJusticeAreNeverCounted() {
+        val s = sources()
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        listOf(CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE).forEach { family ->
+            assertTrue(family.neverCounted)
+            c.family(family)!!.rows.flatMap { it.cells }.forEach { cell ->
+                assertNull(cell.counts)
+                assertEquals(0, cell.moreLines)
+            }
+        }
+        val promises = c.cell(CriteriaTree.PROMISES, "alex")
+        assertEquals(listOf(PromiseStatus.KEPT, PromiseStatus.ABANDONED), promises.lines.map { (it.mark as LineMark.Promise).status }, "newest first, each with its own status")
+        assertTrue(promises.lines.all { it.status == FactStatus.ESTABLISHED && it.content != null })
+        // The model itself refuses a total on these families.
+        assertFailsWith<IllegalArgumentException> {
+            ComparisonCell(address("alex"), s.tree.criterion(CriteriaTree.FINAL_CONVICTIONS)!!, lines = promises.lines, counts = VoteCounts(1, 0, 0, 0))
+        }
+        // A statement set against a vote: both side by side, no verdict (the mark is the vote, nothing else).
+        val wordsAndVotes = c.cell(CriteriaTree.WORDS_AND_VOTES, "alex").lines.single()
+        assertEquals(LineMark.Vote(VotePosition.AGAINST), wordsAndVotes.mark)
+        assertNotNull(wordsAndVotes.quote)
+    }
+
+    @Test
+    fun aProcedureAlwaysComesWithItsStageAndNeverFromSomeoneElse() {
+        val s = sources()
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        val ongoing = c.cell(CriteriaTree.ONGOING_PROCEDURES, "dominique").lines.single()
+        assertEquals(ProcedureStage.INVESTIGATION, (ongoing.mark as LineMark.Procedure).stage)
+        assertEquals(FactStatus.UNDER_INVESTIGATION, ongoing.status)
+        assertTrue(ongoing.presumedInnocent)
+        // An acquittal has its own line, at the same place for everyone; it is not an ongoing procedure.
+        assertEquals(ProcedureStage.ACQUITTAL, (c.cell(CriteriaTree.ACQUITTALS, "alex").lines.single().mark as LineMark.Procedure).stage)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.ONGOING_PROCEDURES, "alex").empty)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.FINAL_CONVICTIONS, "dominique").empty)
+        // The case of the party is never on the line of its members (no guilt by association).
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.ONGOING_PROCEDURES, "camille").empty)
+        assertEquals(LineMark.OfficialLink, c.cell(CriteriaTree.INTERESTS, "camille").lines.single().mark)
+    }
+
+    @Test
+    fun theConstitutionIsAnsweredMeasureByMeasure() {
+        val s = sources()
+        val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
+        assertEquals(LineMark.Answer(CellStatus.SIGNED), c.cell("constitution:ric", "alex").lines.single().mark)
+        val refused = c.cell("constitution:vote-blanc", "alex").lines.single()
+        assertEquals(LineMark.Answer(CellStatus.REFUSED), refused.mark)
+        assertEquals("[EXEMPLE] Un commentaire.", refused.detail)
+        assertEquals(LineMark.Answer(CellStatus.AWAITING), c.cell("constitution:ric", "camille").lines.single().mark, "before the deadline: en attente")
+    }
+
+    @Test
+    fun theFreezeHoldsBackWhatIsNewButNeverACorrection() {
+        val eve = ParisTime.toEpochSeconds(CivilDate(2027, 4, 17), 10, 0)
+        val duringFreeze = ParisTime.toEpochSeconds(CivilDate(2027, 4, 16), 9, 0)
+        val extra = listOf(
+            fact("promesse-nouvelle", "promesse", "2027-04-16", listOf(VoirTags.PROMISE, "contraire"), aboutPerson("zoe"), publishedAt = duringFreeze, updatedAt = duringFreeze),
+            // Published long before, corrected during the freeze: the correction is never held back.
+            fact("promesse-corrigee", "promesse", "2026-01-10", listOf(VoirTags.PROMISE, "en-cours"), listOf(VoirTags.CORRECTION, "2027-04-16", "Date corrigée (exemple)."), aboutPerson("zoe"), updatedAt = duringFreeze),
+        )
+        val catalog = VoirCatalog.from(persons + party + facts + extra)
+        val frozen = sources(now = eve, voirCatalog = catalog)
+        assertNotNull(frozen.frozenRound)
+        val during = assertNotNull(ComparisonAssembler.assemble(frozen, everything(frozen)))
+        assertNotNull(during.frozenRound)
+        assertEquals(listOf("[EXEMPLE] promesse-corrigee"), during.cell(CriteriaTree.PROMISES, "zoe").lines.map { it.text })
+        // Once the polling stations are closed, everything published is shown again.
+        val after = sources(now = ParisTime.toEpochSeconds(CivilDate(2027, 4, 18), 20, 0), voirCatalog = catalog)
+        assertNull(after.frozenRound)
+        val then = assertNotNull(ComparisonAssembler.assemble(after, everything(after)))
+        assertEquals(2, then.cell(CriteriaTree.PROMISES, "zoe").lines.size)
+        // Never a result of the round before its last polling station closes.
+        val early = InMemoryElectionResults(
+            mapOf(ResultSlot.OTHER_ELECTIONS to mapOf(address("zoe") to listOf(CandidateResult("election-exemple", "[EXEMPLE] Élection d’exemple", 1, CivilDate(2027, 4, 18), 10, 100, emptyList())))),
+        )
+        val onTheDay = sources(now = ParisTime.toEpochSeconds(CivilDate(2027, 4, 18), 19, 0), results = early)
+        assertTrue(ComparisonAssembler.assemble(onTheDay, everything(onTheDay))!!.cell(CriteriaTree.RESULT_OTHER, "zoe").isEmpty)
+        val closed = sources(now = ParisTime.toEpochSeconds(CivilDate(2027, 4, 18), 20, 0), results = early)
+        assertFalse(ComparisonAssembler.assemble(closed, everything(closed))!!.cell(CriteriaTree.RESULT_OTHER, "zoe").isEmpty)
+    }
+
+    @Test
+    fun theComparatorOpensOnTheNextBallot() {
+        assertEquals(sheet, ComparisonScrutins.default(listOf(sheet), today))
+        assertEquals(CivilDate(2027, 4, 17), ComparisonScrutins.firstDay(sheet))
+        assertEquals(sheet, ComparisonScrutins.default(listOf(sheet), CivilDate(2030, 1, 1)), "none to come: the most recent")
+        assertNull(ComparisonScrutins.default(emptyList(), today))
+        assertEquals(CivilDate(2025, 11, 12), ComparisonPeriod.ONE_YEAR.since(today))
+        assertEquals(CivilDate(2023, 2, 28), ComparisonPeriod.ONE_YEAR.since(CivilDate(2024, 2, 29)))
+        assertNull(ComparisonPeriod.ALL.since(today))
+    }
+}
