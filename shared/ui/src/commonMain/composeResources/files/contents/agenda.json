@@ -51,7 +51,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'a pas eu lieu et ne correspond à aucune organisation réelle.\n\nIl montre à quoi ressemble une mobilisation passée dans l'agenda : elle reste consultable dans l'onglet « Passés ».",
-        "sig": "93cf5ccd8886485763156fa5fa4955eb64f31682fcc31d553f499abd3df6f6b1d282190b315cbaac2af8909ab5922a935d2b030b41c28435b8b3ae5b70d5b776"
+        "sig": "ceb4b6544cbb7795a71c645c2f1fbc7defdc3f0e03d16eea05e6751dade62267d055ea604d519863e4fb3dc4ea61f92e1ca4c22e81d43c6a8772bfcf75dfa454"
     },
     {
         "id": "192ba686e61f7e72c7c5f1920de29d8b0efc2790c60aee1b05bd686757a3981f",
@@ -111,7 +111,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nIl montre à quoi ressemblera une mobilisation dans l'agenda : la date, l'heure, le lieu, le territoire et la description.\n\nAvant toute mobilisation, relisez la fiche pratique « Vos droits en manifestation », lisible sans réseau.",
-        "sig": "5294f4e3533af0e4d7a8a1730e8483427e07a14e56cdd26851c7dee798dda3b03f54bdb3d3c079a0d8d367f518205404b2a982cfe6bbae3076eea895b7eb0a1f"
+        "sig": "dbde82cfa49f85ab2f6533215ec5340531fbadf490548faca85920662ff550a73cd231091fb7ccd578b3fbe3779a1b94dae49ce880ac27b8c85f8b8a03184a5c"
     },
     {
         "id": "66d70bd3521af7184afb143980f7ee6944cdbfdff3ad51827bc36a22b3a60496",
@@ -171,7 +171,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nOrdre du jour fictif :\n- tour de parole sur la situation du quartier ;\n- propositions d'actions ;\n- vote à main levée et désignation de deux personnes chargées du compte rendu.",
-        "sig": "5a920ba61c9684c1ed537ca9786807ab31e9cbee9cbd8a4813337b73fd8d19e5eafe879f6f4ce77251c123afd1317a608ea3987b1a814bd6041d1a0e0fea24c0"
+        "sig": "b24a5419619c41d5c666aae7e56df3bd0ef2d77981445215ac13b628fbfcaed6fd8a0f948956da1ef697b3e0e8ba663aa425d0a93c91ae9b9504da6206d25022"
     },
     {
         "id": "397a584ce2e364e54c6332d05f87a40dd1fb98059f34c64670b5abdef9d5e79d",
@@ -233,7 +233,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nLe lien de cette fiche mène à une adresse réservée aux exemples, qui ne s'ouvre pas : il sert à montrer l'avertissement « Vous quittez PPF ».",
-        "sig": "3e1af505575dfbcc0a3a0dff1aa5fae867bfb8b7ae7d30c5b5cfb7610dde0d5ad7ac92c007053ccb0958f4dd2becd6e6c89df2f0842e1076dcd1a88798f8d96e"
+        "sig": "5f5086e3179f688966d0a2c5c93b3278b53b79dffb6b6246f93b0dc158432c29501ac9aca6c3c1d0124d594954b0a5888d4bcf1a5ed121072109e5fa36c4ffed"
     },
     {
         "id": "bcb92d927dc75cbb5848fb36e20a6260acd519abf9a0ef7f80160d1e4b14aa49",
@@ -287,7 +287,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : cette grève n'est appelée par aucune organisation réelle.\n\nUn événement de plusieurs jours apparaît à sa date de début, avec sa date de fin.",
-        "sig": "dd747779dbff5bede5b36030d320f7a25daf046eeb97d841764cc71ba1e6af316e45557ace6df6633b54acd2270d55aa2feb75447adce8459297a03abfde4fca"
+        "sig": "eaa23cbadd727cc3e46b8e617bec9883a036002e554d48ec8105625fc075942d5a5561afed94faa7b55f9e6725871c1c3ad05ac1df78999ca7a6c4bfa0e647d3"
     },
     {
         "id": "caaddc809ea42b42d2977755483479b98da874aa58b6886ab0c8098e42e255e9",
@@ -345,7 +345,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nIl montre la mention « Reporté ». Toute action annoncée sur PPF respecte la charte : aucune violence, ni contre les personnes, ni contre les biens.",
-        "sig": "44b9e3d4b032198cf37831641ef2a87e48f782702ee3d7ecf06cdf75f4688a9b3407287a1d9fee80686f01bfa70ae99e6bcb80112235697165555a733f9a2721"
+        "sig": "0edce7a6cc452a6c4abcfc6d29574a1dc0e17a37e682d83fb55f1e9eeed6fb3ec6b8a15929714bcc3caf3d0ab93b2818a67b44d229b1198c00e17367b9e478b3"
     },
     {
         "id": "cbdaadf91b6b51da34fc71ef6f84d59f55eedb841c8747767f86f696fabb729c",
@@ -403,7 +403,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nUn événement annulé reste visible avec la mention « Annulé » bien en évidence, pour que personne ne se déplace pour rien.",
-        "sig": "91e81a0ff8bb1c546fd68f96a6757ace7dadc4c4f2212557720fd73e6448007f911e92bf51e9f21d83b923c67287712f160a0ff6ef294f4e922f6d52920286ef"
+        "sig": "efa5bd85e69d623671dfbe48c8e691436f6cae36b15ea83ed36ed50d42dfa8e07c471896f4418cc371a0c505b69e74e0af7f544c5fb66d723e99f25f1f62e961"
     },
     {
         "id": "68f6faa01e9b0a36b1fca20a1a1727f85efc645e643564930615b69c44381ab5",
@@ -457,7 +457,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nSalle accessible en fauteuil roulant (exemple de précision utile à donner dans la description).\n\nL'équipe éditoriale de PPF y annonce sa participation (réponse publique fictive, signée de sa clé) : elle sert à montrer la rubrique « Organisations participantes ».",
-        "sig": "664a5039cdffc76e3f66ce5da17c86fe0795ec696a870747ef3a92c24eba7782266d3be5a5bd5e9c0c57c4ed60e930203402fde81944ecc2cebbc0ba8cd9b8da"
+        "sig": "955476d0128d52242013d1ee93d0a1a018dad6db23233284d7ea28ac64e6f359d02e6c9512a2d5f970833fbacc6f94a418bd5bf6d272d167062188e4aee6ceeb"
     },
     {
         "id": "a07974a1e0f7ddc8a76c5a5e233c903a4e4fd390a5b01520ecec675f69ef5dbf",
@@ -487,6 +487,6 @@
             ]
         ],
         "content": "[EXEMPLE] Participation fictive de démonstration.",
-        "sig": "b668533e03ad7ff12e688c72f67f163c2a3f1fd7a4a443533ca97dd9dc7a8c792801b7cf3f1636105e4efb00c4696e3e9211de0b01affed97982bf21890fb9d1"
+        "sig": "9a691113d742b742c277c7e63b3c35036ff4950bff0ed49a82eb03fd3d8b092092bfefc742238ee6fbf57ad0537692800136300e176286af6c0cd4274b1ebf8b"
     }
 ]

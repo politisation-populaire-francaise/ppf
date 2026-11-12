@@ -223,7 +223,7 @@ class ElectionsComparatorTest {
             ),
             tree.families.map { it.family },
         )
-        assertEquals(listOf(CriteriaTree.POLLS_FIRST_ROUND, CriteriaTree.POLLS_SECOND_ROUND, CriteriaTree.POLLS_OTHER), tree.node(CriterionFamily.POPULARITY)!!.criteria.map { it.id })
+        assertEquals(listOf(CriteriaTree.POLLS_FIRST_ROUND, CriteriaTree.POLLS_SECOND_ROUND, CriteriaTree.POLLS_OTHER, CriteriaTree.POLLS_POPULARITY), tree.node(CriterionFamily.POPULARITY)!!.criteria.map { it.id })
         val programme = assertNotNull(tree.node(CriterionFamily.PROGRAMME))
         // Every theme of the catalog, by domain, whatever the order of the sheet; the themes of the sheet are among them.
         assertEquals(ProgrammeCatalog.DEFAULT.themes.size, programme.criteria.size)
@@ -313,7 +313,8 @@ class ElectionsComparatorTest {
         assertEquals(EmptyReason.NOT_SENT, c.cell("constitution:ric", "zoe").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.RESULT_FIRST_ROUND, "alex").empty)
         // No content of this kind for anyone: the same words for all, nothing deduced.
-        slugs.forEach { assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell(CriteriaTree.POSITION_CHANGES, it).empty) }
+        // The changes of position now come from the ballots block: an empty catalog says « Rien de publié au … », for everyone.
+        slugs.forEach { assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.POSITION_CHANGES, it).empty) }
         assertFailsWith<IllegalArgumentException> { ComparisonCell(address("alex"), s.tree.criterion(CriteriaTree.PROMISES)!!) }
     }
 
@@ -518,14 +519,14 @@ class ElectionsComparatorTest {
         val catalog = StatementCatalog.of(statements.values.toList(), listOf(change)) { st -> statements.entries.first { it.value == st }.key }
         val s = ComparisonSources(sheet = sheet, decider = decider, voir = voir, nowSeconds = noon, statements = catalog)
         val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
-        val said = c.cell(CriteriaTree.PUBLIC_STATEMENTS, "alex")
-        assertEquals(2, said.lines.size)
-        assertTrue(said.lines.all { it.quote != null && it.date != null })
-        val change = c.cell(CriteriaTree.POSITION_CHANGES, "alex").lines.single()
-        assertEquals("[EXEMPLE] Âge de départ", change.text)
-        val pair = (change.mark as LineMark.PositionChange).pair
+        val saidCell = c.cell(CriteriaTree.PUBLIC_STATEMENTS, "alex")
+        assertEquals(2, saidCell.lines.size)
+        assertTrue(saidCell.lines.all { it.quote != null && it.date != null })
+        val changeLine = c.cell(CriteriaTree.POSITION_CHANGES, "alex").lines.single()
+        assertEquals("[EXEMPLE] Âge de départ", changeLine.text)
+        val pair = (changeLine.mark as LineMark.PositionChange).pair
         assertTrue(pair.earlier.saidOn < pair.later.saidOn)
-        assertNull(change.status, "two statements side by side, no verdict")
+        assertNull(changeLine.status, "two statements side by side, no verdict")
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.POSITION_CHANGES, "zoe").empty)
     }
 

@@ -75,7 +75,7 @@ data class CandidateMoney(
     val latestIncomeYear: Int? get() = interests?.incomes?.maxOfOrNull { it.year }
 
     val isEmpty: Boolean
-        get() = scale == null && interests == null && assets == AssetsStatus.None && registers.values.all { it == null } && campaigns.isEmpty() && partyMoney == null
+        get() = scale == null && interests == null && assets !is AssetsStatus.Published && registers.values.all { it == null } && campaigns.isEmpty() && partyMoney == null
 
     companion object {
         val EMPTY = CandidateMoney(null, null, AssetsStatus.None, RegisterKind.entries.associateWith { null }, emptyList(), null)

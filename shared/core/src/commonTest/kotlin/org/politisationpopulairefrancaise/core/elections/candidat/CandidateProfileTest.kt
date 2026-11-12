@@ -224,7 +224,7 @@ class CandidateProfileTest {
             "the same chips for every candidate",
         )
         assertTrue(TimelineSubtype.entries.all { subtype -> subtype in subtype.category.subtypes })
-        assertEquals(9, TimelineCategory.JUSTICE.subtypes.size, "every stage of a procedure, acquittals included")
+        assertEquals(10, TimelineCategory.JUSTICE.subtypes.size, "every stage of a procedure, acquittals included, and the disciplinary sanctions of Parliament (contract, section 10.7)")
     }
 
     @Test

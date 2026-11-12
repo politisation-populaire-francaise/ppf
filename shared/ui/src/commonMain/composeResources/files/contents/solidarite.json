@@ -59,7 +59,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\nCe collectif fictif n'est pas dans l'annuaire des organisations de PPF : l'application le dit sur la fiche. L'équipe a vérifié la caisse et sa page de dons, mais pas le collectif comme organisation.\n\n## À quoi sert la caisse\n\n- Des paniers de courses chaque semaine.\n- Le paiement de la cantine des enfants pendant la grève.\n",
-        "sig": "6e5c8d292c2c7a0bc373140017b3199b9e025aa48240ef4b618e5e3cc04f25f713da46ec705e2926da6347e9dbfa14fbec667db0749fbdb6c9eaf289d2a6660d"
+        "sig": "484ee3c38743d31b8baf382a5321f8537a713453864239424c62900c3bafaf8d6a834abf75f5b6ed14c9ea20b1bfe2e8c8b49949f4d533dfd901a8e0e6d1daef"
     },
     {
         "id": "d5c2c7a96f511afe6aee5136fd695f2a2df01e3f3447ac6510420ef6624cd1fd",
@@ -125,7 +125,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer une caisse close.**\n\nLa grève de cet exemple s'est terminée : la caisse ne reçoit plus de dons. Sa fiche reste visible pour garder la trace de la solidarité.\n",
-        "sig": "48bf3bfff55d546ca0220fcc4408081d1787cc048b07c8c16b51829d8411a4d08dcd67229fb79385a612ca3e640cca0b47eb773ac764fcd1c79707e4ba22aa39"
+        "sig": "3087bee8b20022cfc8dd6e3c598e8e4b5cba8f19f4d20ccc71fd6418212ac1c9f634b12b83002a33e84c561bc945bdb62269a9f156d6003e2357043cad9162af"
     },
     {
         "id": "b91a782d476f3daeb91c0ecf901fa2d3cf8360668c7cff1920bce5fca8d993bd",
@@ -191,7 +191,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\nLes livreurs indépendants ne touchent rien les jours où ils ne roulent pas. La caisse verse une somme fixe par jour de grève déclaré au syndicat.\n\n## Transparence\n\nLe syndicat publie chaque mois le total reçu, le total versé et le nombre de livreurs aidés, sans aucun nom.\n",
-        "sig": "9326a8aa640f05bce51a186ae4ff4aa16331bc09a5f823d8bd2ad1434fb5fe3aa9f176c8eef19104ec74a999192dc2320692a6eef715cece498f6aa887258901"
+        "sig": "1ed1026fa8f850343f93a91b8c6f235d4f670076ef9f47d7063245970ffb874e99d96d500b5ab6e6854dd8057788b2b70118d8573d838ae2ae43473a6a994f2a"
     },
     {
         "id": "b359896ef69fdf33237d0f6d29131bd0e0f130d833ac5b5f24912ade5712fc51",
@@ -265,7 +265,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\nCompenser une partie des journées de salaire retenues aux grévistes, en commençant par les salaires les plus bas et les temps partiels.\n\n## Comment l'argent est utilisé\n\n- Les dons sont reçus sur la page de la caisse, gérée par l'union locale, jamais par PPF.\n- L'union locale publie chaque semaine le montant reçu et le montant reversé.\n- Rien n'est reversé à un candidat ni à un parti.\n",
-        "sig": "10240aa3f744eb5d356c37ab53031e04f6c4dc0197eefc170dd35e633960b37c119643e32906293fcf077a81da46d042054c66fda04c2673ec06aaab7f0c5347"
+        "sig": "a9550a4a27711d45555f58f655bd33fb8e6521d54ecfa39ea93f84f6096363d4dd6ccdebcce89838acfd37b9fe674280c825db264ed5f64ba32c99b2a98a3c6f"
     },
     {
         "id": "5ea2ed0813f8770cb7e59ff4bfb3b75c2f4c7de26a2dfe7697d5c46efa79404f",
@@ -327,7 +327,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\n- Payer une partie des honoraires d'avocat quand l'aide juridictionnelle ne suffit pas.\n- Aider à régler une amende ou des frais de justice.\n- Rembourser des frais de transport pour aller à une audience.\n\n## Ce que la caisse ne fait pas\n\nElle ne publie jamais le nom des personnes aidées. Les demandes passent par la legal team, qui garde leur confidentialité.\n",
-        "sig": "040951b9654224efd42125c0042be8824a60b87ea711e960696b6d02ccb0e5390c1df1ff50dcf520b93b8761d8c8c552605927dfc183d71a632c4c972e9011d8"
+        "sig": "d63477e6b4749a85d02c9495a50134965e82087f49bcd2d65bdfa145cab66bf11433cef63578470cb41f65d6acba1d3360d97435faf9e2584cf043f9d292e5f6"
     },
     {
         "id": "2515eab98659f98c9824634aaf6531494480423fcca66fb3fd591d7a5d171e78",
@@ -385,7 +385,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## Ce que l'équipe attend\n\n- Expliquer que tout se lit sans compte.\n- Aider à installer l'application, sans jamais toucher au téléphone de quelqu'un sans son accord.\n- Ne jamais noter le nom ni le numéro des personnes rencontrées.\n",
-        "sig": "94f4ffe0e3168b6c0646355b427de6353fae9167a7820574b293af416fcd369677ba3c3f36ddb93bc4fa85ed13cbba4a4386718817e0fcd1afda76eb6d00c7de"
+        "sig": "e6d493b6de453508209a89d8cfbc3bd6beb10332b23ec642fbbbb1405e49a9d4b844cf0cf1dcde1e61e391ebcdad16139b4acde261a903cd55cc220740ebd452"
     },
     {
         "id": "1dadb900c731dc6891218cca3e5f9b6741954b40c02baf0c22e504793d9ec036",
@@ -439,7 +439,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## Ce que l'équipe attend\n\n- Pour le développement : des corrections proposées sur le dépôt public du projet, relues avant d'entrer.\n- Pour le graphisme : des visuels lisibles, contrastés, sans aucune image de l'identité visuelle de l'État.\n",
-        "sig": "f56929cc34e4e0b3d58391ba6c3818c9c020c64b0c74c8972c37187df81fcd557de2d29540cd24a2167223e89a501a293733d36f435edcd674e8ada0ea5e867d"
+        "sig": "41440900d6687025a8697300d8c11adf5941ba296902e122aa7e8a27f68e2cbbe32bacff2863e0132e061810ae43fcd1b47b9a98d9102e542291083d1e4bf8e6"
     },
     {
         "id": "42a25929d8919c14cc3281569e63cf652d135841425a77663d41830fce512663",
@@ -493,7 +493,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer une mission pourvue.**\n\nAssez de personnes se sont proposées : la mission reste visible, mais l'équipe n'a plus besoin de bénévoles pour l'instant.\n",
-        "sig": "3c38823e8f47e79e7e74c76682c71e6a57e803ea04f5a3bcc47b018a241d5b52ab31caf3add01a3980a6754d97decd4ef66025c2d9784d8c1f5933f96bc5cd8d"
+        "sig": "0221845ebf2cf5be411cef4d5aa03d06db853ebf51d6be3e7377bb34bd712d4600b808e4510b6b22084d21855bf9e6ad4be272cf4a27f0d43b67316700df73a3"
     },
     {
         "id": "fd842e9386129c560b0856e05a79f42a2367d8cd679d99850695f4d46e854c36",
@@ -551,7 +551,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## Ce que l'équipe attend\n\n- Vérifier chaque règle citée dans le texte en vigueur.\n- Proposer une correction sourcée quand une règle a changé.\n\nCette relecture bénévole ne remplace pas l'avis de l'avocat prévu avant le lancement public.\n",
-        "sig": "950e274c2546a1cdf781169762ab8554f17818b6b2bc3caebed672fe178462b4a7c997e701e748bab2f138bc362b9459caefaa420ea0348d9529666c07e8eaad"
+        "sig": "3206eb8381ad071220b677ee6a6341cd4b8b4822da23b14934d4c22b38415a2d4ed50302832a9b725cb157884fcac027ecdce242f3e06d99f263b22a9e48a5cc"
     },
     {
         "id": "4cc27b4f9f7bfd1ad0a559c532f623dd0986ba63b59454f7c32af9d6fd86b8bc",
@@ -609,7 +609,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## Ce que l'équipe attend\n\n- Traduire le texte de la fiche, sans rien ajouter.\n- Signaler les mots juridiques qui n'ont pas d'équivalent exact.\n- Relire la traduction d'une autre personne.\n\nChaque traduction est relue par une deuxième personne avant d'être publiée.\n",
-        "sig": "f936f0aa2db40ed2c37c553231591656dfb2c40b992e3d297d7925225010c8ac324899513324d1d6d5ab370b41a98c492f7d7d6e7fb233187b067d243d65fb2c"
+        "sig": "1e9a1398cd66c7e1038ea3f26f9754777ffe50a0b9fb5cf6b5ba23f7719d13c0231b8158435eefb97b39cce773e33fb98c29aa68dcff87edfda8a3a6a2cf3d99"
     },
     {
         "id": "996e011edfe5bb9301afb466fddb8f57a5194f6de3215f35c43abbe2f1197ff6",
@@ -663,6 +663,6 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## Ce que l'équipe attend\n\n- Relever les chiffres d'une journée de mobilisation dans les sources publiques.\n- Noter pour chacun sa source, sa date et l'heure du relevé.\n- Signaler les écarts sans jamais trancher seul : l'équipe éditoriale décide.\n",
-        "sig": "c92732ed0a8b1e00779fbbfaa82ccb401acb3ce76c060d1be98f99a7e2ab9e0dd02c62dc19e2c920436f05a491fcf86f8b3cc15483d2ed9ee8326a96adf571c8"
+        "sig": "89d713038522ac6bdb973127fbee19df521affd4f4548ddd1e48213c82ce02a64a040b287b31a168dcd74648f774c9355a94eb48d84c007da67846e2f17e1213"
     }
 ]

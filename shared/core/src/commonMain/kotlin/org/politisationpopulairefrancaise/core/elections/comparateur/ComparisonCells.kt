@@ -221,8 +221,8 @@ data class ComparisonCell(
     val comparable: String?
         get() {
             if (!criterion.family.officialFigures) return null
-            empty?.let { return "vide:${it.name}" }
-            return when (criterion.kind) {
+            // Only the criteria made of official figures are compared; every other line is always shown, empty or not.
+            val key = when (criterion.kind) {
                 CriterionKind.OWN_VOTES, CriterionKind.OWN_VOTES_AGAINST, CriterionKind.OWN_VOTES_FOR, CriterionKind.OWN_VOTES_ABSTENTION,
                 CriterionKind.OWN_VOTES_NOT_VOTING, CriterionKind.OWN_VOTES_IN_CHAMBER, CriterionKind.OWN_VOTES_OF_KIND,
                 ->
@@ -236,7 +236,8 @@ data class ComparisonCell(
                     lines.mapNotNull { (it.mark as? LineMark.Presence)?.figures }.joinToString("|") { "${it.personal}/${it.delegated}/${it.notVoting}/${it.withoutVote}" }
                 CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND, CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND, CriterionKind.RESULT_OTHER_ELECTIONS ->
                     lines.mapNotNull { (it.mark as? LineMark.Result)?.result }.joinToString("|") { "${it.electionId}:${it.round}:${it.votes}:${it.shareOfExpressed}" }
-                else -> null
+                else -> return null
             }
+            return empty?.let { "vide:${it.name}" } ?: key
         }
 }
