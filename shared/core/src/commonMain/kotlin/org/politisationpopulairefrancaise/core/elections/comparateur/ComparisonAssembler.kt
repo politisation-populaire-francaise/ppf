@@ -526,14 +526,16 @@ object ComparisonAssembler {
                 // The facts that name the party itself, never those of its members (no guilt by association).
                 CriterionKind.PARTY_PROMISES -> partyFacts(party.address, FactKind.PROMISE).map(::factLine)
                 CriterionKind.PARTY_CASES -> partyFacts(party.address, FactKind.CASE).map(::factLine)
-                CriterionKind.PARTY_FINANCING -> listOf(
-                    CellLine(
-                        text = party.name,
-                        mark = LineMark.Financing(party.financing.kind, party.financing.approval),
-                        date = party.financing.date,
-                        sources = listOfNotNull(party.financing.source),
-                        content = party.address,
-                    ),
+                CriterionKind.PARTY_FINANCING -> listOfNotNull(
+                    party.financing?.let { financing ->
+                        CellLine(
+                            text = party.name,
+                            mark = LineMark.Financing(financing.kind, financing.approval),
+                            date = financing.date,
+                            sources = listOfNotNull(financing.source),
+                            content = party.address,
+                        )
+                    },
                 )
                 CriterionKind.PARTY_PUBLIC_AID -> party.publicFunding.take(1).map { aid ->
                     CellLine(text = party.name, mark = LineMark.PublicAid(aid.year, aid.amountCents), sources = listOfNotNull(aid.decree), content = party.address)
@@ -599,7 +601,8 @@ object ComparisonAssembler {
             },
             detail = fact.article.summary,
             quote = fact.quote,
-            date = fact.date,
+            // Never a day the source does not give: a case dated by a month or a year shows it in its title and summary.
+            date = fact.date.takeIf { fact.partialDate == null },
             status = fact.status,
             sources = fact.sources,
             content = fact.address,

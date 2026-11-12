@@ -235,7 +235,9 @@ object VoirSchemas {
         bundle = BUNDLE,
         fields = listOf(
             FieldSpec("fact", "voir.field.fact", value = ValueSpec.Single(choice(factKinds, "fact"))),
-            FieldSpec("date", "voir.field.date", value = ValueSpec.Single(FieldType.Date())),
+            // Left empty for a case whose day is not known: it is then dated by its latest step (`procedure-step`), as
+            // precisely as the source gives it; a fact with neither is not read (checked by the reader below).
+            FieldSpec("date", "voir.field.date", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Date())),
             FieldSpec("place", "voir.field.place", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(120))),
             FieldSpec("fact-status", "voir.field.fact_status", "voir.help.fact_status", value = ValueSpec.Single(choice(FactStatus.entries.map { it.tagValue }, "fact_status"))),
             FieldSpec("procedure", "voir.field.procedure", "voir.help.procedure", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(ProcedureStage.entries.map { it.tagValue }, "procedure"))),
@@ -251,6 +253,16 @@ object VoirSchemas {
                     listOf(
                         Position("date", "voir.procedure_step.date", FieldType.Date(yearOnly = true)),
                         Position("step", "voir.procedure_step.step", FieldType.Text(500)),
+                        Position("url", "voir.source.url", FieldType.Url, required = false),
+                    ),
+                ),
+            ),
+            // The words of the source for a step it does not date precisely: « wording | source address ».
+            FieldSpec(
+                "procedure-wording", "voir.field.procedure_wording", occurs = Occurs.MANY(),
+                value = ValueSpec.Positional(
+                    listOf(
+                        Position("wording", "voir.procedure_wording.wording", FieldType.Text(300)),
                         Position("url", "voir.source.url", FieldType.Url, required = false),
                     ),
                 ),
@@ -485,12 +497,14 @@ object VoirSchemas {
         labelKey = "editorial.type.parti",
         sourceDirectory = "voir/partis",
         bundle = BUNDLE,
+        // A party of a candidate without public aid nor elected members has its sheet too, its summary may be missing.
+        summary = Presence.OPTIONAL,
         fields = listOf(
             FieldSpec("acronym", "voir.field.acronym", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(20))),
             FieldSpec("founded", "voir.field.founded", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Date())),
             // Exactly one financing structure (loi n° 88-227, articles 11 to 11-2), the same official criterion for all.
             FieldSpec(
-                "financing", "voir.field.financing", "voir.help.financing",
+                "financing", "voir.field.financing", "voir.help.financing", occurs = Occurs.OPTIONAL,
                 value = ValueSpec.Positional(
                     listOf(
                         Position("kind", "voir.financing.kind", choice(FinancingKind.entries.map { it.tagValue }, "financing")),
@@ -531,6 +545,11 @@ object VoirSchemas {
                 ),
             ),
             FieldSpec("leader", "voir.field.leader", occurs = Occurs.MANY(), value = ValueSpec.Link(VoirTags.ROLE_LEADER, TargetType.PERSON)),
+            // Its parliamentary groups (an organ of the Assemblée nationale, a group of the Sénat) and its code at the CNCCFP.
+            FieldSpec(
+                "official-id", "voir.field.official_id", occurs = Occurs.MANY(),
+                value = ValueSpec.OfficialId("^(an:PO[0-9]{1,12}|senat:groupe:[A-Za-z0-9-]{1,32}|cnccfp:[0-9]{1,6})$"), tag = ParliamentFormat.TAG_OFFICIAL_ID,
+            ),
             FieldSpec("website", "voir.field.website", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Url)),
             source(min = 1),
             correction,

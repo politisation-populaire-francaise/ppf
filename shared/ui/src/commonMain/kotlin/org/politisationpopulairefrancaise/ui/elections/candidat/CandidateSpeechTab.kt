@@ -87,7 +87,7 @@ internal fun LazyListScope.speechTab(profile: CandidateProfile, state: Candidate
     speechGroup(state, "promesses", null, speech.promises, keyOf = { _, fact -> "speech-promise-${fact.address.identifier}" }) { _, fact ->
         val key = "promesse-${fact.address.identifier}"
         InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
-            DateLabel(fact.date.toFrench())
+            DateLabel(fact.dateText)
             FactRow(fact, key, state)
         }
     }
@@ -167,7 +167,7 @@ private fun DateLabel(text: String) {
 @Composable
 private fun TwoSidedFact(fact: Fact, key: String, state: CandidateSheetState, sides: @Composable () -> Unit) {
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
-        DateLabel(fact.date.toFrench())
+        DateLabel(fact.dateText)
         VoirTitle(fact.title)
         Spacer(Modifier.height(8.dp))
         sides()

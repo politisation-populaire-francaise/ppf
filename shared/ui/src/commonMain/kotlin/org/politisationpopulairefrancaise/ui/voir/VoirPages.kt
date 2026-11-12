@@ -82,7 +82,7 @@ internal fun FactPage(fact: Fact, catalog: VoirCatalog, state: VoirState, action
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().testTag(VoirTags.detail(fact.article.slug))) {
         Text(
-            listOfNotNull(stringResource(fact.kind.label), fact.date.toFrench(), fact.place).joinToString(" · "),
+            listOfNotNull(stringResource(fact.kind.label), fact.dateText, fact.place).joinToString(" · "),
             style = MaterialTheme.typography.labelLarge,
             color = palette.inkSubtle,
         )

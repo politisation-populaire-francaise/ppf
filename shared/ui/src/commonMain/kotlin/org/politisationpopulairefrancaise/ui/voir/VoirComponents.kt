@@ -435,7 +435,7 @@ internal fun FactCard(fact: Fact, onOpen: () -> Unit, modifier: Modifier = Modif
     PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(fact.article.slug))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${stringResource(fact.kind.label)} · ${fact.date.toFrenchShort()}" + (fact.place?.let { " · $it" } ?: ""),
+                "${stringResource(fact.kind.label)} · ${fact.dateTextShort}" + (fact.place?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.labelMedium,
                 color = palette.inkSubtle,
                 maxLines = 1,

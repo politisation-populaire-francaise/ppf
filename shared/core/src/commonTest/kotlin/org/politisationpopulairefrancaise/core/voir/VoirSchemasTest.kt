@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.voir
 
+import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.schema.CheckContext
 import org.politisationpopulairefrancaise.core.editorial.schema.Codes
@@ -206,7 +207,7 @@ class VoirSchemasTest {
         val agent = party.with("financing", "mandataire-financier | Jean Exemple | 1998-12-15")
         assertEquals(listOf(VoirSchemas.Rules.NO_AGENT_NAME), codes(VoirSchemas.PARTI, agent))
         assertEquals(emptyList(), codes(VoirSchemas.PARTI, party.with("financing", "mandataire-financier |  | 1998-12-15")))
-        assertEquals(listOf(Codes.FIELD_MISSING), codes(VoirSchemas.PARTI, party.filter { it.first != "financing" }))
+        assertEquals(emptyList(), codes(VoirSchemas.PARTI, party.filter { it.first != "financing" }), "a financing not given by the sources is said so on the sheet")
         assertEquals(listOf(Codes.FIELD_REPEATED), codes(VoirSchemas.PARTI, party + ("financing" to "mandataire-financier")))
         val sameYear = party.map { if (it.second.startsWith("2025 |")) it.first to it.second.replace("2025 |", "2026 |") else it }
         assertEquals(listOf(VoirSchemas.Rules.PUBLIC_FUNDING_YEAR_ONCE), codes(VoirSchemas.PARTI, sameYear))
@@ -249,6 +250,16 @@ class VoirSchemasTest {
             "response" to "[EXEMPLE] Je conteste | https://example.org/exemple/reponse",
         )
         assertEquals(emptyList(), codes(VoirSchemas.FAIT, sanction))
+        // A case whose day is not known is dated by its latest step, never more precisely than the source.
+        val undated = fact.filter { it.first != "date" } + listOf(
+            "procedure-step" to "2025-08 | plainte déposée (exemple) | https://example.org/exemple/plainte",
+            "procedure-step" to "2026-06 | plainte rejetée (exemple) | https://example.org/exemple/rejet",
+        )
+        assertEquals(emptyList(), codes(VoirSchemas.FAIT, undated))
+        val built = EditorialEngine.build(VoirSchemas.FAIT, ContentDraft(VoirSchemas.FAIT.type, undated, body), author)
+        val read = assertNotNull(Fact.from(assertNotNull(Article.from(SignedEvent(built.idHex(), built.pubkey, built.createdAt, built.kind, built.tags, built.content, "0".repeat(128))))))
+        assertEquals("juin 2026", read.dateText)
+        assertEquals(listOf(VoirSchemas.Rules.UNREADABLE), codes(VoirSchemas.FAIT, fact.filter { it.first != "date" }), "neither a day nor a dated step")
     }
 
     @Test

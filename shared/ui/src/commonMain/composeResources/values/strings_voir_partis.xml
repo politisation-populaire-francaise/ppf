@@ -35,6 +35,7 @@
     <string name="voir_party_financing">Financement</string>
     <string name="voir_party_financing_association">Association de financement agréée</string>
     <string name="voir_party_financing_agent">Mandataire financier (personne physique, nom non publié)</string>
+    <string name="voir_party_financing_unknown">Non renseignée dans les sources lues</string>
     <string name="voir_party_financing_since">Depuis le %1$s</string>
     <string name="voir_party_financing_note">La loi impose à chaque parti de recueillir ses fonds par une association de financement agréée ou par un mandataire financier déclaré (loi n° 88-227 du 11 mars 1988, articles 11 à 11-2).</string>
     <string name="voir_party_european_party">Parti politique européen : %1$s</string>

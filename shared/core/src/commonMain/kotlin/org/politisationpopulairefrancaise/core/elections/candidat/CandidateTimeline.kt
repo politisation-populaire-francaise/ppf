@@ -359,6 +359,7 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                             subtype = TimelineSubtype.of(fact),
                             assembly = assemblyOf(fact, plain),
                             themes = RevendicationThemes.of(fact.article.topics).map { it.id },
+                            precision = fact.partialDate?.precision ?: DatePrecision.DAY,
                         ),
                     )
                 }

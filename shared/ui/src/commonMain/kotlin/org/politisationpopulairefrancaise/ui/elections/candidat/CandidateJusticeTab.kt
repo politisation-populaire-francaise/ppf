@@ -184,7 +184,7 @@ private fun CaseCard(case: CandidateCase, state: CandidateSheetState) {
     val key = "justice-${fact.address.identifier}"
     val domain = case.domain
     InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
-        Text(fact.date.toFrench(), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkSubtle)
+        Text(fact.dateText, style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkSubtle)
         Text(
             if (domain != null) stringResource(Res.string.candidat_domain_line, stringResource(domain.label)) else stringResource(Res.string.candidat_domain_missing),
             style = MaterialTheme.typography.labelMedium,

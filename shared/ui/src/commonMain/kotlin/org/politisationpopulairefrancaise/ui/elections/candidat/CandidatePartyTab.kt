@@ -84,7 +84,13 @@ private fun PartyFacts(party: PoliticalParty, voir: VoirCatalog) {
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         party.founded?.let { WidgetLine(it.toFrench(), label = stringResource(Res.string.candidat_party_label_founded)) }
         WidgetLine(
-            stringResource(if (party.financing.kind == FinancingKind.ASSOCIATION) Res.string.voir_party_financing_association else Res.string.voir_party_financing_agent),
+            stringResource(
+                when (party.financing?.kind) {
+                    FinancingKind.ASSOCIATION -> Res.string.voir_party_financing_association
+                    FinancingKind.AGENT -> Res.string.voir_party_financing_agent
+                    null -> Res.string.voir_party_financing_unknown
+                },
+            ),
             label = stringResource(Res.string.voir_party_financing),
         )
         val aid = party.publicFunding.firstOrNull()

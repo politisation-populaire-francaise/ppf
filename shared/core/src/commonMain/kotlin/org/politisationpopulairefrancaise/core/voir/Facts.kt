@@ -4,6 +4,7 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.VoirTags.archives
 import org.politisationpopulairefrancaise.core.voir.VoirTags.at
@@ -47,17 +48,31 @@ data class Fact(
     /** Observatory of freedoms. */
     val liberty: LibertyCategory?,
     val recourse: RecourseStatus?,
+    /**
+     * The date as its source gives it when that is a month or a year (a case dated only by its latest step,
+     * `ppf-procedure-step`); [date] is then its first day and only orders. Null when [date] is an exact day.
+     */
+    val partialDate: PartialDate? = null,
 ) {
     val address: ContentAddress get() = article.address
     val title: String get() = article.title
     val axis: VoirAxis get() = kind.axis
+
+    /** « 3 juin 2026 », or « juin 2026 », « 2026 » when the source gives no day: never more precise than the source. */
+    val dateText: String get() = partialDate?.toFrench() ?: date.toFrench()
+
+    /** The same, short (« 3 juin 2026 » written « 03/06/2026 » or as the dates of the lists). */
+    val dateTextShort: String get() = partialDate?.toFrench() ?: date.toFrenchShort()
 
     companion object {
         fun from(article: Article): Fact? {
             if (article.type != ArticleType.FAIT) return null
             val event = article.event
             val kind = FactKind.fromTag(event.value(VoirTags.FACT)) ?: return null
-            val date = CivilDate.parseIso(event.value(VoirTags.DATE)) ?: return null
+            val written = event.value(VoirTags.DATE)?.takeIf { it.isNotBlank() }
+            // A case whose day is not known is dated by its latest step, as precisely as the source gives it.
+            val given = if (written != null) PartialDate.of(CivilDate.parseIso(written) ?: return null) else latestStep(event) ?: return null
+            val date = given.earliest
             // A fact without its status cannot be shown: the reader must always know what is established.
             val status = FactStatus.fromTag(event.value(VoirTags.FACT_STATUS)) ?: return null
             val procedure = ProcedureStage.fromTag(event.value(VoirTags.PROCEDURE))
@@ -83,8 +98,15 @@ data class Fact(
                 quote = event.value(VoirTags.QUOTE),
                 liberty = LibertyCategory.fromTag(event.value(VoirTags.LIBERTY)) ?: LibertyCategory.OTHER.takeIf { kind == FactKind.LIBERTY },
                 recourse = RecourseStatus.fromTag(event.value(VoirTags.RECOURSE)),
+                partialDate = given.takeIf { it.exactDay == null },
             )
         }
+
+        /** The tag of the dated steps of a case: `date as the source gives it | step | source address`. */
+        const val PROCEDURE_STEP: String = "ppf-procedure-step"
+
+        private fun latestStep(event: SignedEvent): PartialDate? =
+            event.fields(PROCEDURE_STEP).mapNotNull { PartialDate.parse(it.at(0)) }.maxOrNull()
     }
 }
 
