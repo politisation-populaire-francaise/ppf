@@ -22,7 +22,9 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePollsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
+import org.politisationpopulairefrancaise.core.elections.candidat.PublishedPoll
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
 import org.politisationpopulairefrancaise.core.elections.candidat.ScrutinResultsSource
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
@@ -30,6 +32,7 @@ import org.politisationpopulairefrancaise.core.identity.InMemoryIdentityStore
 import org.politisationpopulairefrancaise.core.local.JvmDatabase
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.content.rememberContentLibrary
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -40,7 +43,7 @@ import kotlin.test.assertTrue
 
 /**
  * The sheet of a candidate on a fictitious person of the bundled examples ([EXEMPLE] Alex Modèle). One real
- * check: the sheet opens and each of its four tabs composes. The rest is a camera (see ScreenshotTest): PNG files
+ * check: the sheet opens, each of its five tabs composes and the widgets open their pages of detail. The rest is a camera (see ScreenshotTest): PNG files
  * are written to PPF_SCREENSHOTS_DIR when the variable is set, nothing otherwise.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -66,6 +69,24 @@ class CandidateScreenshotTest {
      */
     private val exampleResults = ScrutinResultsSource(ExampleElectionResults.catalog(), epochSeconds = 1_794_000_000)
 
+    /** Fictitious published polls, marked as such, so that the « Popularité » widget shows its real shape. */
+    private val examplePolls = object : CandidatePollsSource {
+        override fun pollsOf(candidate: ContentAddress): List<PublishedPoll> = listOf(
+            PublishedPoll(
+                institute = "[EXEMPLE] Institut d’exemple", sponsor = "[EXEMPLE] Journal d’exemple",
+                fieldworkFrom = CivilDate(2026, 11, 2), fieldworkTo = CivilDate(2026, 11, 4), sampleSize = 1_504,
+                measure = "[EXEMPLE] Intentions de vote au premier tour", percent = 12.5, marginOfError = 1.7,
+                noticeUrl = "https://example.org/exemple/notice-sondage", publicationUrl = "https://example.org/exemple/sondage",
+            ),
+            PublishedPoll(
+                institute = "[EXEMPLE] Autre institut d’exemple", sponsor = null,
+                fieldworkFrom = CivilDate(2026, 10, 12), fieldworkTo = CivilDate(2026, 10, 14), sampleSize = 1_010,
+                measure = "[EXEMPLE] Bonnes opinions", percent = 31.0, marginOfError = 2.9,
+                noticeUrl = "https://example.org/exemple/notice-sondage-2", publicationUrl = null,
+            ),
+        )
+    }
+
     private fun blocks(store: LocalEventStore, type: ArticleType) = store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = 100)
 
     /** Opens the sheet of [EXEMPLE] Alex Modèle once the bundled examples are in the local copy, then runs [then]. */
@@ -78,7 +99,7 @@ class CandidateScreenshotTest {
                 PpfTheme(darkTheme = dark) {
                     // The content library imports the bundled examples, as the shell does at launch.
                     rememberContentLibrary(dependencies)
-                    candidate?.let { CandidatePage(it, dependencies, onCompareWith = {}, onOpenParty = {}, onBack = {}, results = exampleResults) }
+                    candidate?.let { CandidatePage(it, dependencies, onCompareWith = {}, onOpenParty = {}, onBack = {}, results = exampleResults, polls = examplePolls) }
                 }
             }
         }
@@ -95,25 +116,50 @@ class CandidateScreenshotTest {
         settle()
     }
 
+    private fun ComposeUiTest.exists(tag: String): Boolean = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
     @Test
     fun theSheetOpensAndEveryTabComposes() = withSheet(360, 760, dark = false) {
-        CandidateWidget.dashboard.forEach { widget ->
-            assertTrue(onAllNodesWithTag(CandidateTags.widget(widget.id)).fetchSemanticsNodes().isNotEmpty(), "widget ${widget.id}")
-        }
+        CandidateWidget.dashboard.forEach { widget -> assertTrue(exists(CandidateTags.widget(widget.id)), "widget ${widget.id}") }
+
         openTab(CandidateTab.PROGRAMME)
-        assertTrue(onAllNodesWithTag(CandidateTags.details("theme-democratie")).fetchSemanticsNodes().isNotEmpty())
-        openTab(CandidateTab.VOTES_AND_WORDS)
-        onNodeWithTag(CandidateTags.family("paroles-et-votes")).performClick()
+        assertTrue(exists(CandidateTags.details("theme-democratie")))
+
+        // « Votes publics »: the person's own votes, then those of the party.
+        openTab(CandidateTab.PUBLIC_VOTES)
+        assertTrue(exists(CandidateTags.VOTES_SEARCH), "a senator has a list of votes, with its search")
+        onNodeWithTag(CandidateTags.votesView("parti")).performClick()
         settle()
-        assertTrue(onAllNodesWithTag(CandidateTags.entry("paroles-et-votes-discours-vote-alex-retraites")).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(exists(CandidateTags.votesView("parti")))
+
+        // « Parti »: the party of today and the parties of the career, each a link.
+        openTab(CandidateTab.PARTY)
+        assertTrue(exists(CandidateTags.PARTY_TODAY) && exists(CandidateTags.PARTY_HISTORY))
+        assertTrue(exists(CandidateTags.partyLink("parti-exemple-c")), "the party is a link to its sheet")
+
+        // « Historique »: one family at a time.
         openTab(CandidateTab.HISTORY)
-        assertTrue(onAllNodesWithTag(CandidateTags.year(2026)).fetchSemanticsNodes().isNotEmpty())
-        // « Voir tout » of a widget leads to its tab, already filtered.
+        assertTrue(exists(CandidateTags.year(2026)))
+        onNodeWithTag(CandidateTags.filter("justice")).performScrollTo().performClick()
+        settle()
+        assertTrue(exists(CandidateTags.entry("fait-affaire-alex-relaxe")))
+        assertTrue(!exists(CandidateTags.entry("fait-vote-alex-revalorisation")), "only the family asked for")
+
+        // « Voir tout » of « Justice et probité » opens its page of detail; the way back returns to the dashboard.
         openTab(CandidateTab.DASHBOARD)
         onNodeWithTag(CandidateTags.seeAll(CandidateWidget.JUSTICE.id)).performScrollTo().performClick()
         settle()
-        assertTrue(onAllNodesWithTag(CandidateTags.entry("fait-affaire-alex-relaxe")).fetchSemanticsNodes().isNotEmpty())
-        assertTrue(onAllNodesWithTag(CandidateTags.entry("fait-vote-alex-revalorisation")).fetchSemanticsNodes().isEmpty(), "only the family asked for")
+        assertTrue(exists(CandidateTags.detail("justice-et-probite")) && exists(CandidateTags.entry("justice-affaire-alex-relaxe")))
+        onNodeWithTag(CandidateTags.DETAIL_BACK).performClick()
+        settle()
+        assertTrue(exists(CandidateTags.widget(CandidateWidget.IDENTITY.id)))
+
+        // « Prises de position »: words and a vote side by side.
+        onNodeWithTag(CandidateTags.seeAll(CandidateWidget.POSITIONS.id)).performScrollTo().performClick()
+        settle()
+        onNodeWithTag(CandidateTags.family("paroles-et-votes")).performClick()
+        settle()
+        assertTrue(exists(CandidateTags.entry("paroles-et-votes-discours-vote-alex-retraites")))
     }
 
     private fun dashboard(width: Int, height: Int, dark: Boolean, name: String, below: Boolean = false) {
@@ -121,12 +167,15 @@ class CandidateScreenshotTest {
         withSheet(width, height, dark) {
             save("candidat-tableau-de-bord-$name")
             if (!below) return@withSheet
-            onNodeWithTag(CandidateTags.widget(CandidateWidget.HISTORY.id)).performScrollTo()
+            onNodeWithTag(CandidateTags.widget(CandidateWidget.POSITIONS.id)).performScrollTo()
             settle()
             save("candidat-tableau-de-bord-$name-suite-1")
-            onNodeWithTag(CandidateTags.widget(CandidateWidget.TRANSPARENCY.id)).performScrollTo()
+            onNodeWithTag(CandidateTags.widget(CandidateWidget.PROGRAMME.id)).performScrollTo()
             settle()
             save("candidat-tableau-de-bord-$name-suite-2")
+            onNodeWithTag(CandidateTags.widget(CandidateWidget.TRANSPARENCY.id)).performScrollTo()
+            settle()
+            save("candidat-tableau-de-bord-$name-suite-3")
         }
     }
 
@@ -142,17 +191,35 @@ class CandidateScreenshotTest {
     @Test
     fun dashboardDesktopLight() = dashboard(1000, 740, dark = false, name = "ordinateur-clair")
 
-    @Test
-    fun historyPhoneLight() {
+    private fun tab(width: Int, height: Int, tab: CandidateTab, name: String, then: ComposeUiTest.() -> Unit = {}) {
         if (directory == null) return
-        withSheet(360, 760, dark = false) {
-            openTab(CandidateTab.HISTORY)
-            save("candidat-historique-telephone-clair")
-            onNodeWithTag(CandidateTags.LIST).performScrollToNode(hasTestTag(CandidateTags.details("fait-discours-vote-alex-retraites")))
-            settle()
-            onNodeWithTag(CandidateTags.details("fait-discours-vote-alex-retraites")).performClick()
-            settle()
-            save("candidat-historique-telephone-clair-deplie")
+        withSheet(width, height, dark = false) {
+            openTab(tab)
+            save(name)
+            then()
         }
     }
+
+    @Test
+    fun historyPhoneLight() = tab(360, 760, CandidateTab.HISTORY, "candidat-historique-telephone-clair") {
+        onNodeWithTag(CandidateTags.LIST).performScrollToNode(hasTestTag(CandidateTags.details("fait-discours-vote-alex-retraites")))
+        settle()
+        onNodeWithTag(CandidateTags.details("fait-discours-vote-alex-retraites")).performClick()
+        settle()
+        save("candidat-historique-telephone-clair-deplie")
+        onNodeWithTag(CandidateTags.LIST).performScrollToNode(hasTestTag(CandidateTags.FILTERS))
+        settle()
+        onNodeWithTag(CandidateTags.FILTERS).performClick()
+        settle()
+        save("candidat-historique-telephone-clair-filtres")
+    }
+
+    @Test
+    fun votesPhoneLight() = tab(360, 760, CandidateTab.PUBLIC_VOTES, "candidat-votes-publics-telephone-clair")
+
+    @Test
+    fun partyPhoneLight() = tab(360, 760, CandidateTab.PARTY, "candidat-parti-telephone-clair")
+
+    @Test
+    fun partyDesktopLight() = tab(1000, 740, CandidateTab.PARTY, "candidat-parti-ordinateur-clair")
 }

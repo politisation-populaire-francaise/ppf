@@ -44,11 +44,11 @@ class VerticalTimelineTest {
 
     @Test
     fun widgetsArePackedInTheirOrder() {
-        // The identity on two columns, then seven widgets of one column, on a grid of three.
-        val spans = listOf(2, 1, 1, 1, 1, 1, 1, 1)
-        assertEquals(listOf(listOf(0, 1), listOf(2, 3, 4), listOf(5, 6, 7)), packWidgetRows(spans.indices.toList(), 3) { spans[it] })
+        // The identity on two columns, then eight widgets of one column, on a grid of three.
+        val spans = listOf(2, 1, 1, 1, 1, 1, 1, 1, 1)
+        assertEquals(listOf(listOf(0, 1), listOf(2, 3, 4), listOf(5, 6, 7), listOf(8)), packWidgetRows(spans.indices.toList(), 3) { spans[it] })
         // On two columns the identity takes the whole first row.
-        assertEquals(listOf(listOf(0), listOf(1, 2), listOf(3, 4), listOf(5, 6), listOf(7)), packWidgetRows(spans.indices.toList(), 2) { spans[it] })
+        assertEquals(listOf(listOf(0), listOf(1, 2), listOf(3, 4), listOf(5, 6), listOf(7, 8)), packWidgetRows(spans.indices.toList(), 2) { spans[it] })
         // On one column every widget has its own row, whatever its span.
         assertEquals(spans.indices.map { listOf(it) }, packWidgetRows(spans.indices.toList(), 1) { spans[it] })
         assertEquals(listOf(1, 2, 3), listOf(org.politisationpopulairefrancaise.core.WindowWidthClass.COMPACT, org.politisationpopulairefrancaise.core.WindowWidthClass.MEDIUM, org.politisationpopulairefrancaise.core.WindowWidthClass.EXPANDED).map(::widgetColumns))

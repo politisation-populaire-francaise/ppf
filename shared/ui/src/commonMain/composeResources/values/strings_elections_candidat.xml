@@ -66,7 +66,6 @@
     <!-- Party -->
     <string name="candidat_widget_party">Parti</string>
     <string name="candidat_party_none">Aucun parti n’est indiqué sur sa fiche.</string>
-    <string name="candidat_party_founded">Parti fondé le %1$s</string>
     <string name="candidat_party_since">Membre depuis le %1$s</string>
     <string name="candidat_party_since_unknown">Date d’adhésion non renseignée</string>
     <string name="candidat_party_open">Voir la fiche du parti</string>
