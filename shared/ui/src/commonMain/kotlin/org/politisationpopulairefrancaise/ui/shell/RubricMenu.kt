@@ -41,6 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.menu_collapse
@@ -48,6 +49,7 @@ import org.politisationpopulairefrancaise.ui.resources.menu_expand
 import org.politisationpopulairefrancaise.ui.resources.menu_soon
 import org.politisationpopulairefrancaise.ui.resources.menu_state_collapsed
 import org.politisationpopulairefrancaise.ui.resources.menu_state_expanded
+import org.politisationpopulairefrancaise.ui.theme.PpfPalette
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /** What the shell does with an entry of the menu; provided by [AdaptiveShell], nothing in previews. */
@@ -57,14 +59,18 @@ val LocalMenuTargetHandler = staticCompositionLocalOf<(MenuTarget) -> Unit> { {}
 fun rubricTag(rubric: MenuRubric): String = "nav-rubric-${rubric.id}"
 
 /** The spaces kept out of the bottom bar: their entry in the menu keeps the tag of the space (tests, deep links). */
-private val menuOnlySpaces = setOf(Space.VOIR, Space.COMPRENDRE, Space.DECIDER, Space.REVENDICATIONS)
+private val menuOnlySpaces = setOf(Space.VOIR, Space.COMPRENDRE, Space.DECIDER, Space.ELECTIONS, Space.REVENDICATIONS)
 
-/** The entry that carries the tag of a menu-only space: the first one of its own rubric leading to its home. */
-private val spaceTagHolders: Map<Space, String> = menuOnlySpaces.mapNotNull { space ->
+/**
+ * The entry that carries the tag of a menu-only space: the first one of its own rubric leading to its home
+ * (for "Décider": « Interpeller mes élus », since the elections have their own rubric; for « Élections »: the comparator).
+ */
+internal val spaceTagHolders: Map<Space, String> = menuOnlySpaces.mapNotNull { space ->
     val leadsHome: (MenuEntry) -> Boolean = { entry ->
         when (val target = entry.target) {
             is MenuTarget.OpenSpace -> target.space == space
             is MenuTarget.Decider -> target.highlight == null && space == Space.DECIDER
+            is MenuTarget.Elections -> target.destination == ElectionsDestination.Comparator && space == Space.ELECTIONS
             is MenuTarget.Revendications -> target.viewId == "tout" && space == Space.REVENDICATIONS
             else -> false
         }
@@ -74,9 +80,12 @@ private val spaceTagHolders: Map<Space, String> = menuOnlySpaces.mapNotNull { sp
 }.toMap()
 
 /**
- * The seven rubrics of the menu (D-240), each with its sub-rubrics as an accordion: touching a
- * rubric unfolds it (a chevron says it can), one rubric open at a time, the rubric of the current
- * screen open at first. Used by the menu of phones and by the side bar of wide windows.
+ * The rubrics of the menu (D-240), each with its sub-rubrics as an accordion: touching a rubric
+ * unfolds it (a chevron says it can), one rubric open at a time, the rubric of the current screen
+ * open at first. Used by the menu of phones and by the side bar of wide windows.
+ *
+ * Two lines stand out whatever the screen ([MenuEmphasis]): the home of a rubric, and « Élections
+ * présidentielles » in the red of the application. The blue bar alone says « you are here ».
  */
 @Composable
 fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
@@ -96,14 +105,21 @@ fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
         MenuRubric.entries.forEach { rubric ->
             val expanded = open == rubric.id
             val holdsCurrent = rubric.entries.any { it.space == selected }
-            RubricHead(rubric, expanded, holdsCurrent) { open = if (expanded) null else rubric.id }
+            RubricHead(rubric, expanded, holdsCurrent) {
+                open = if (expanded) null else rubric.id
+                // « Élections »: its title opens its home, the comparator, while its lines unfold (the menu stays open).
+                if (!expanded) rubric.opensWhenUnfolded?.let { home ->
+                    current = home.id
+                    onTarget(home.target)
+                }
+            }
             AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
                 Column(Modifier.padding(bottom = 6.dp)) {
                     rubric.entries.forEach { entry ->
                         val soon = entry.target == MenuTarget.Soon
                         val isCurrent = entry == shown
                         val tag = spaceTagHolders.entries.firstOrNull { it.value == entry.id }?.key?.let(ShellTags::navItem) ?: ShellTags.subItem(entry.id)
-                        SubRubricRow(stringResource(entry.label), isCurrent, soon, Modifier.testTag(tag)) {
+                        SubRubricRow(stringResource(entry.label), isCurrent, soon, entry.emphasis, Modifier.testTag(tag)) {
                             current = entry.id
                             onTarget(entry.target)
                             onPicked()
@@ -147,9 +163,19 @@ private fun RubricHead(rubric: MenuRubric, expanded: Boolean, holdsCurrent: Bool
     }
 }
 
+/** The colour of the label of a sub-rubric: red for [MenuEmphasis.ACCENT] in every state, else the ink of its state. */
+internal fun subRubricColor(palette: PpfPalette, current: Boolean, soon: Boolean, emphasis: MenuEmphasis): Color = when {
+    emphasis == MenuEmphasis.ACCENT -> palette.accent
+    current || emphasis == MenuEmphasis.HOME -> palette.ink
+    soon -> palette.inkSubtle
+    else -> palette.inkMuted
+}
+
 @Composable
-private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, emphasis: MenuEmphasis, modifier: Modifier, onClick: () -> Unit) {
     val palette = PpfTheme.palette
+    // Bold for the current line and for the lines that always stand out; only the bar says « you are here ».
+    val bold = current || emphasis != MenuEmphasis.NONE
     val soonLabel = stringResource(Res.string.menu_soon)
     Row(
         modifier = modifier
@@ -164,12 +190,8 @@ private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, modifie
         Spacer(Modifier.width(9.dp))
         Text(
             text = label,
-            style = if (current) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
-            color = when {
-                current -> palette.ink
-                soon -> palette.inkSubtle
-                else -> palette.inkMuted
-            },
+            style = if (bold) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
+            color = subRubricColor(palette, current, soon, emphasis),
             modifier = Modifier.weight(1f),
         )
         if (soon) {

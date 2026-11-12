@@ -184,6 +184,9 @@ import org.politisationpopulairefrancaise.ui.decider.DeciderState
 import org.politisationpopulairefrancaise.ui.decider.DeciderRemindersState
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderReminders
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderState
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScreen
+import org.politisationpopulairefrancaise.ui.elections.ElectionsState
+import org.politisationpopulairefrancaise.ui.elections.rememberElectionsState
 import org.politisationpopulairefrancaise.ui.theme.LocalPpfDimens
 import org.politisationpopulairefrancaise.ui.theme.PpfDimens
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -234,7 +237,7 @@ object ShellTags {
  * - compact width (phone): a top bar (menu, name, the red AIDE button, messages, notifications,
  *   avatar of the account that opens "Mon espace"), a fixed bottom bar with the daily entries in
  *   the owner's order (D-215: En direct, Actu, Carte, Agir, Appels), the rest in a menu opened over
- *   the screen (Voir, Comprendre, Décider, Revendications);
+ *   the screen (Voir, Comprendre, Décider, Élections, Revendications);
  * - medium width and low window (phone in landscape): the same top bar with its menu, and a narrow
  *   rail with the five daily entries only, so that each one is visible without scrolling;
  * - medium width (tablet): the top bar without the menu button and a rail on the left with every
@@ -354,6 +357,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     }
     // "Décider": the open page and the follows survive a visit to another space.
     val deciderState = rememberDeciderState(dependencies)
+    // « Élections »: the open page (comparator, ballot, candidate) survives a visit to another space; nothing of it is stored.
+    val electionsState = rememberElectionsState()
     // The form to propose a demand: its draft survives a visit to another space (to create an account, for example).
     val proposalComposer = remember(dependencies) { ProposalComposer(dependencies.contentStore, dependencies.remote) }
     val accountKey = (accountSession.state as? AccountUiState.Ready)?.publicKey?.hex
@@ -415,6 +420,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                         if (selected == target.space) when (target.space) {
                             Space.VOIR -> voirState.stack.clear()
                             Space.DECIDER -> deciderState.home()
+                            Space.ELECTIONS -> electionsState.home()
                             Space.AGIR -> agirRoute = AgirRoute.HOME
                             else -> Unit
                         }
@@ -454,6 +460,11 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                         deciderState.home()
                         deciderState.open(DeciderDestination.Documents)
                         navigate(Space.DECIDER)
+                    }
+                    // « Élections »: the comparator (its home), or the page of a ballot above it.
+                    is MenuTarget.Elections -> {
+                        electionsState.show(target.destination)
+                        navigate(Space.ELECTIONS)
                     }
                     is MenuTarget.Revendications -> {
                         proposalComposer.open = false
@@ -533,6 +544,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     parliamentState = parliamentState,
                     voirRequests = voirRequests,
                     deciderState = deciderState,
+                    electionsState = electionsState,
                     deciderReminders = deciderReminders,
                     groupsLibrary = groupsLibrary,
                     organisationsLibrary = organisationsLibrary,
@@ -600,6 +612,7 @@ private fun SpaceContent(
     parliamentState: ParliamentState,
     voirRequests: VoirRequestSession,
     deciderState: DeciderState,
+    electionsState: ElectionsState,
     deciderReminders: DeciderRemindersState?,
     groupsLibrary: GroupsLibrary,
     organisationsLibrary: OrganisationsLibrary,
@@ -759,6 +772,14 @@ private fun SpaceContent(
             dependencies = dependencies,
             reminders = deciderReminders,
             signer = accountSession.signer,
+        )
+        // « Élections »: the comparator, the ballots and the candidates; a party opens in "Voir", where it has its sheet.
+        Space.ELECTIONS -> ElectionsScreen(
+            dependencies, electionsState, windowClass, modifier,
+            onOpenParty = { address ->
+                voirState.open(address)
+                onNavigate(Space.VOIR)
+            },
         )
         Space.MON_ESPACE -> MySpaceScreen(accountSession, windowClass, modifier, mailbox = mailboxSetting, notifications = notificationsSettings, dashboard = true)
         Space.MESSAGES -> MessagesScreen(dependencies, accountSession, contentLibrary, messaging, windowClass, modifier, onNavigate, groups = groupsLibrary)

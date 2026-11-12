@@ -74,7 +74,7 @@ class WindowClassTest {
         val reachable = Space.quickAccess + Space.more + Space.MESSAGES + Space.MON_ESPACE
         assertEquals(Space.entries.toSet(), reachable.toSet())
         assertEquals(reachable.size, reachable.toSet().size, "each space appears once")
-        assertEquals(listOf(Space.VOIR, Space.COMPRENDRE, Space.DECIDER, Space.REVENDICATIONS), Space.more)
+        assertEquals(listOf(Space.VOIR, Space.COMPRENDRE, Space.DECIDER, Space.ELECTIONS, Space.REVENDICATIONS), Space.more)
         assertEquals(Space.entries.size - 1, Space.primary.size, "every space but Mon espace has its page on the site")
         assertEquals(Space.quickAccess, Space.primary.take(5), "the site follows the order of the bottom bar")
     }

@@ -10,6 +10,7 @@ import org.politisationpopulairefrancaise.ui.resources.desc_appels
 import org.politisationpopulairefrancaise.ui.resources.desc_carte
 import org.politisationpopulairefrancaise.ui.resources.desc_comprendre
 import org.politisationpopulairefrancaise.ui.resources.desc_decider
+import org.politisationpopulairefrancaise.ui.resources.desc_elections
 import org.politisationpopulairefrancaise.ui.resources.desc_en_direct
 import org.politisationpopulairefrancaise.ui.resources.desc_fil
 import org.politisationpopulairefrancaise.ui.resources.desc_messages
@@ -21,6 +22,7 @@ import org.politisationpopulairefrancaise.ui.resources.space_appels
 import org.politisationpopulairefrancaise.ui.resources.space_carte
 import org.politisationpopulairefrancaise.ui.resources.space_comprendre
 import org.politisationpopulairefrancaise.ui.resources.space_decider
+import org.politisationpopulairefrancaise.ui.resources.space_elections
 import org.politisationpopulairefrancaise.ui.resources.space_en_direct
 import org.politisationpopulairefrancaise.ui.resources.space_fil
 import org.politisationpopulairefrancaise.ui.resources.space_messages
@@ -51,6 +53,7 @@ private val sections: Map<Space, SectionSpec> = listOf(
     SectionSpec(Space.DECIDER, Res.string.space_decider, Res.string.desc_decider, Lucide.Vote),
     SectionSpec(Space.MON_ESPACE, Res.string.space_mon_espace, Res.string.desc_mon_espace, Lucide.CircleUserRound),
     SectionSpec(Space.APPELS, Res.string.space_appels, Res.string.desc_appels, Lucide.HandFist),
+    SectionSpec(Space.ELECTIONS, Res.string.space_elections, Res.string.desc_elections, Lucide.Vote),
 ).associateBy { it.space }
 
 /** The daily entries: bottom bar on phones, top of the rail and of the side bar elsewhere. */
