@@ -110,7 +110,7 @@ class ScrutinPageTest {
         val compared = mutableListOf<ElectionKind>()
         show(ElectionKind.PRESIDENTIELLE, onOpen = { opened += it }, onParty = { parties += it }, onCompare = { compared += it })
         onNodeWithTag(ScrutinPageTags.ESSENTIAL).assert(has("Le Président de la République"))
-        onNodeWithTag(ScrutinPageTags.STATUS, useUnmergedNode = true).assert(has("Date annoncée"))
+        onNodeWithTag(ScrutinPageTags.STATUS, useUnmergedTree = true).assert(has("Date annoncée"))
         onNodeWithTag(ScrutinPageTags.DATES).assert(has("18 avril 2027")).assert(has("12 mars 2027")).assert(has("26 mars 2027"))
         // The four fictional candidates, each with the same card; no result is shown while the candidates are listed.
         val slugs = listOf("alex-modele", "camille-exemple", "dominique-fictif", "sacha-temoin")
@@ -149,7 +149,7 @@ class ScrutinPageTest {
         onNodeWithTag(ScrutinPageTags.UNKNOWN).assert(has("Les candidats ne sont pas encore connus"))
         assertTrue(onAllNodesWithTag(ScrutinPageTags.COMPARE).fetchSemanticsNodes().isEmpty())
         assertTrue(onAllNodesWithTag(ScrutinPageTags.SEARCH).fetchSemanticsNodes().isEmpty())
-        onNodeWithTag(ScrutinPageTags.STATUS, useUnmergedNode = true).assert(has("Date non fixée"))
+        onNodeWithTag(ScrutinPageTags.STATUS, useUnmergedTree = true).assert(has("Date non fixée"))
         // The fictional results, marked as such, with the share computed from the votes: 142 500 of 500 000.
         onNodeWithTag(ScrutinPageTags.RESULTS).assert(has("Résultats fictifs"))
         onNodeWithTag(ScrutinPageTags.round(1)).assert(has("28,50 %")).assert(has("Suffrages exprimés"))
