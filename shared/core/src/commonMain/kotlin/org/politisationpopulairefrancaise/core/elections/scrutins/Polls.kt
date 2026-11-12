@@ -56,6 +56,27 @@ object PollTags {
      * published (required without a sheet) | percentage as published, one decimal at most (« 24,5 »)`.
      */
     const val SCORE = "ppf-poll-score"
+
+    /**
+     * What the poll measures: `intentions-de-vote` (the default when the tag is absent) or `popularite` (a barometer of
+     * popularity or of confidence). In a barometer each hypothesis is one question, written with its exact words, and
+     * names no round; its figures need not add up to 100 %.
+     */
+    const val MEASURE = "ppf-poll-measure"
+}
+
+/** What a published poll measures. The two are never mixed: only voting intentions are ever averaged. */
+enum class PollMeasure(val tagValue: String) {
+    /** For whom the persons questioned intend to vote. */
+    VOTING_INTENTION("intentions-de-vote"),
+
+    /** A barometer of popularity or of confidence: the questions differ from an institute to another. */
+    POPULARITY("popularite"),
+    ;
+
+    companion object {
+        fun fromTag(value: String?): PollMeasure? = entries.firstOrNull { it.tagValue == value?.trim() }
+    }
 }
 
 /**
@@ -158,6 +179,8 @@ data class PublishedPoll(
     val publicationUrl: String?,
     val hypotheses: List<PollHypothesis>,
     val sources: List<Source>,
+    /** Voting intentions, or a barometer of popularity whose hypotheses are its questions. */
+    val measure: PollMeasure = PollMeasure.VOTING_INTENTION,
 ) {
     val address: ContentAddress? get() = article?.address
 
@@ -216,12 +239,16 @@ data class PublishedPoll(
                 val share = PollShare.parse(f.at(3)) ?: return null
                 hypothesis to PollScore(sheet, name, share)
             }
+            val measure = event.value(PollTags.MEASURE)?.let { PollMeasure.fromTag(it) ?: return null } ?: PollMeasure.VOTING_INTENTION
             val hypotheses = event.fields(PollTags.HYPOTHESIS).map { f ->
                 val id = f.at(0) ?: return null
                 val round = f.at(1)?.let { text -> text.toIntOrNull()?.takeIf { it in 1..ElectionResults.MAX_ROUNDS } ?: return null }
                 val label = f.at(2) ?: return null
                 val scores = scoreFields.filter { it.first == id }.map { it.second }
-                if (scores.isEmpty() || scores.sumOf { it.share.tenths } > MAX_TOTAL_TENTHS) return null
+                if (scores.isEmpty()) return null
+                // Voting intentions add up to about 100 %; the questions of a barometer are about each person apart and name no round.
+                if (measure == PollMeasure.VOTING_INTENTION && scores.sumOf { it.share.tenths } > MAX_TOTAL_TENTHS) return null
+                if (measure == PollMeasure.POPULARITY && round != null) return null
                 if (scores.mapNotNull { it.candidate }.let { it.distinct().size != it.size }) return null
                 if (scores.filter { it.candidate == null }.map { FrenchText.fold(it.name.orEmpty()) }.let { it.distinct().size != it.size }) return null
                 PollHypothesis(id, round, label, scores)
@@ -247,6 +274,7 @@ data class PublishedPoll(
                 publicationUrl = publicationUrl,
                 hypotheses = hypotheses,
                 sources = event.sources(),
+                measure = measure,
             )
         }
     }

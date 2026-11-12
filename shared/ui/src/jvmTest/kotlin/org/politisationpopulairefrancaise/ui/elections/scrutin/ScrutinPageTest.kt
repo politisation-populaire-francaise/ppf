@@ -128,7 +128,7 @@ class ScrutinPageTest {
         assertTrue(onAllNodesWithTag(ScrutinPageTags.DECLARATIONS).fetchSemanticsNodes().isEmpty())
         onNodeWithTag(ScrutinPageTags.DECLARATIONS_TOGGLE).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(ScrutinPageTags.DECLARATIONS).assert(has("Alex Modèle, le 1er octobre 2026"))
+        onNodeWithTag(ScrutinPageTags.DECLARATIONS).assert(has("Alex Modèle, Candidature déclarée le 1er octobre 2026"))
         // A search narrows the grid and never leaves the page.
         onNodeWithTag(ScrutinPageTags.SEARCH).performScrollTo().performTextInput("sacha")
         waitForIdle()

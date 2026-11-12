@@ -475,12 +475,26 @@ private fun CandidateCard(candidate: ScrutinCandidate, onOpen: () -> Unit, onOpe
     }
 }
 
-/** « Candidature déclarée le 1er octobre 2026 », « Candidature officielle depuis le 26 mars 2027 ». */
+/**
+ * « Candidature déclarée le 1er octobre 2026 » (or « en juin 2026 », « en 2026 », exactly as precise as the source),
+ * « Candidature connue depuis le … » when the day of the declaration was not found, « Candidature officielle depuis
+ * le … », « Candidature retirée le … ».
+ */
 @Composable
 private fun candidacyLine(candidacy: Candidacy): String = when (candidacy.status) {
-    CandidacyStatus.DECLARED -> stringResource(Res.string.elections_scrutin_candidacy_declared, candidacy.declared.date.toFrench())
-    CandidacyStatus.OFFICIAL -> stringResource(Res.string.elections_scrutin_candidacy_official, candidacy.currentStep.date.toFrench())
-    CandidacyStatus.WITHDRAWN -> stringResource(Res.string.elections_scrutin_candidacy_withdrawn, candidacy.currentStep.date.toFrench())
+    CandidacyStatus.DECLARED -> declarationLine(candidacy)
+    CandidacyStatus.OFFICIAL -> stringResource(Res.string.elections_scrutin_candidacy_official, candidacy.currentDay.toFrench())
+    CandidacyStatus.WITHDRAWN -> stringResource(Res.string.elections_scrutin_candidacy_withdrawn, candidacy.currentDay.toFrench())
+}
+
+@Composable
+private fun declarationLine(candidacy: Candidacy): String {
+    val date = candidacy.declared.date
+    return when {
+        date == null -> stringResource(Res.string.elections_scrutin_candidacy_known_since, candidacy.declared.publicSince.toFrench())
+        date.exactDay != null -> stringResource(Res.string.elections_scrutin_candidacy_declared, date.toFrench())
+        else -> stringResource(Res.string.elections_scrutin_candidacy_declared_in, date.toFrench())
+    }
 }
 
 /**
@@ -517,10 +531,11 @@ private fun DeclarationSources(candidates: List<ScrutinCandidate>) {
     if (expanded) {
         Column(Modifier.fillMaxWidth().testTag(ScrutinPageTags.DECLARATIONS)) {
             declared.forEach { candidate ->
-                val step = candidate.candidacy?.declared ?: return@forEach
+                val candidacy = candidate.candidacy ?: return@forEach
+                val declaration = candidacy.declared
                 PpfTextButton(
-                    onClick = { open(step.url) },
-                    text = stringResource(Res.string.elections_scrutin_declaration_source, candidate.name.withoutExample(), step.date.toFrench(), step.source.orEmpty().withoutExample()),
+                    onClick = { open(declaration.url) },
+                    text = stringResource(Res.string.elections_scrutin_declaration_source, candidate.name.withoutExample(), declarationLine(candidacy), declaration.source.withoutExample()),
                 )
             }
         }
@@ -535,7 +550,7 @@ private fun WithdrawnCandidacies(withdrawn: List<ScrutinCandidate>) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag(ScrutinPageTags.WITHDRAWN)) {
         Text(stringResource(Res.string.elections_scrutin_withdrawn_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         withdrawn.forEach { candidate ->
-            val date = candidate.candidacy?.currentStep?.date
+            val date = candidate.candidacy?.currentDay
             Text(
                 if (date != null) stringResource(Res.string.elections_scrutin_withdrawn_line, candidate.name.withoutExample(), date.toFrench()) else candidate.name.withoutExample(),
                 style = MaterialTheme.typography.bodyMedium,

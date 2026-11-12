@@ -85,6 +85,21 @@ data class VoteShare(val hundredths: Int) : Comparable<VoteShare> {
             if (expressed <= 0 || votes < 0 || votes > expressed) return null
             return VoteShare(((votes * 20_000 + expressed) / (2 * expressed)).toInt())
         }
+
+        /**
+         * Reads a percentage as an official source publishes it, two decimals at most (« 21,95 », « 21.9 », « 22 »);
+         * null for anything else, a negative value or more than 100. Only for results whose counts are not in the
+         * content (the electoral record of one candidate): everywhere else the share is computed.
+         */
+        fun parse(text: String?): VoteShare? {
+            val value = text?.trim()?.removeSuffix("%")?.trim()?.replace(',', '.') ?: return null
+            val parts = value.split('.')
+            if (parts.size > 2 || parts[0].isEmpty() || parts[0].length > 3 || !parts[0].all { it in '0'..'9' }) return null
+            val decimals = parts.getOrNull(1)
+            if (decimals != null && (decimals.isEmpty() || decimals.length > 2 || !decimals.all { it in '0'..'9' })) return null
+            val hundredths = parts[0].toInt() * 100 + (decimals?.padEnd(2, '0')?.toInt() ?: 0)
+            return VoteShare(hundredths).takeIf { hundredths <= 10_000 }
+        }
     }
 }
 

@@ -157,6 +157,55 @@ enum class ArticleType(val tagValue: String) {
      * comment; read by `core.elections.paroles.PositionChange`.
      */
     CHANGEMENT_POSITION("changement-position"),
+
+    /**
+     * The electoral record of one candidate: their own results in the other ballots, one line each, with the official
+     * source; read by `core.elections.scrutins.ElectoralRecord`.
+     */
+    PARCOURS_ELECTORAL("parcours-electoral"),
+
+    /**
+     * A press mention: what an identified medium wrote about a person on one criterion (medium, day, exact title, page,
+     * short exact quotation); read by `core.elections.paroles.PressMention`.
+     */
+    MENTION_PRESSE("mention-presse"),
+
+    /**
+     * A public accusation against a person (section 10.6 of `docs/integration/elections.md`): its identified source,
+     * the number of accusers as the source gives it, the answer of the person, what followed; always alleged; read by
+     * `core.elections.justice.PublicAccusation`.
+     */
+    ACCUSATION_PUBLIQUE("accusation-publique"),
+
+    /** The official scale of the allowances and of the means of one kind of mandate; read by `core.elections.argent.AllowanceScale`. */
+    BAREME("bareme"),
+
+    /** An extract of a declaration of interests published by the HATVP (never a name, an address or an account); read by `core.elections.argent.InterestsDeclaration`. */
+    DECLARATION_INTERETS("declaration-interets"),
+
+    /** The link and the totals by category of a published declaration of assets (ministers and presidential candidates only); read by `core.elections.argent.AssetDeclaration`. */
+    PATRIMOINE("patrimoine"),
+
+    /** The declared abstentions (« déports ») of one person, from the registers; read by `core.elections.argent.PersonRegister`. */
+    DEPORT("deport"),
+
+    /** The gifts, advantages and invitations declared by one person; read by `core.elections.argent.PersonRegister`. */
+    DON_AVANTAGE("don-avantage"),
+
+    /** The meetings declared by a member of the European Parliament; read by `core.elections.argent.PersonRegister`. */
+    REUNION_DECLAREE("reunion-declaree"),
+
+    /** The public opinions of the HATVP on a move to the private sector; read by `core.elections.argent.PersonRegister`. */
+    AVIS_RECONVERSION("avis-reconversion"),
+
+    /** The campaign account of a past election and its decision; read by `core.elections.argent.CampaignAccounts`. */
+    COMPTES_CAMPAGNE("comptes-campagne"),
+
+    /** The loans of legal persons and the flows with the party of a candidate; read by `core.elections.argent.PartyMoney`. */
+    PRET_FLUX_PARTI("pret-flux-parti"),
+
+    /** The raw counts of the activity of one person at Parliament over a period; read by `core.elections.argent.ParliamentaryActivity`. */
+    ACTIVITE_PARLEMENTAIRE("activite-parlementaire"),
     ;
 
     companion object {

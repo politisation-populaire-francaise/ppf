@@ -86,4 +86,72 @@ object ExamplePolls {
     }
 
     fun catalog(author: String = EditorialTrust.EXAMPLE_EDITOR): PollCatalog = PollCatalog.of(polls(author))
+
+    private fun fictional(
+        institute: String,
+        fieldwork: Pair<CivilDate, CivilDate>,
+        published: CivilDate,
+        hypotheses: List<PollHypothesis>,
+        measure: PollMeasure = PollMeasure.VOTING_INTENTION,
+    ) = PublishedPoll(
+        article = null,
+        kind = ElectionKind.PRESIDENTIELLE,
+        election = Election(ELECTION_ID, ELECTION_LABEL, CivilDate(2027, 3, 7)),
+        institute = institute,
+        sponsor = "[EXEMPLE] Journal d’exemple",
+        fieldworkFrom = fieldwork.first,
+        fieldworkTo = fieldwork.second,
+        sampleSize = 1_000,
+        sampleDescription = "[EXEMPLE] personnes inscrites sur les listes électorales",
+        method = "[EXEMPLE] Questionnaire en ligne, méthode des quotas",
+        marginsMention = "[EXEMPLE] Marge d’erreur de 1,4 à 3,1 points selon le score",
+        noticeUrl = "https://example.org/exemple/notice-" + institute.substringAfterLast(' ').lowercase() + "-" + published.toIso(),
+        publishedOn = published,
+        publishedBy = "[EXEMPLE] Journal d’exemple",
+        publicationUrl = null,
+        hypotheses = hypotheses,
+        sources = emptyList(),
+        measure = measure,
+    )
+
+    private fun firstRound(author: String, alex: Int, camille: Int, dominique: Int, sacha: Int, morgan: Int) = PollHypothesis(
+        "h1", 1, "[EXEMPLE] Premier tour, cinq candidats testés",
+        listOf(
+            score("alex-modele", alex, author), score("camille-exemple", camille, author), score("dominique-fictif", dominique, author),
+            score("sacha-temoin", sacha, author), PollScore(null, ExampleElectionResults.NAME_WITHOUT_SHEET, PollShare(morgan)),
+        ),
+    )
+
+    /** The question of the fictional barometer of the institute D, in its exact words. */
+    const val TRUST_QUESTION: String = "[EXEMPLE] Faites-vous confiance à cette personnalité ?"
+
+    /** The question of the fictional barometer of the institute A: another question, so another series. */
+    const val OPINION_QUESTION: String = "[EXEMPLE] Avez-vous une bonne opinion de cette personnalité ?"
+
+    /**
+     * [EXEMPLE] The polls of the curve (section 10.6): the two polls of [polls], a poll of a third institute C, a later
+     * poll of the institute A, and three barometers of popularity (two of the institute D on one question, one of the
+     * institute A on another). For the tests and the previews of the curve only.
+     */
+    fun seriesPolls(author: String = EditorialTrust.EXAMPLE_EDITOR): List<PublishedPoll> = polls(author) + listOf(
+        fictional("[EXEMPLE] Institut d’exemple C", CivilDate(2026, 11, 6) to CivilDate(2026, 11, 8), CivilDate(2026, 11, 9), listOf(firstRound(author, 240, 275, 230, 150, 105))),
+        fictional("[EXEMPLE] Institut d’exemple A", CivilDate(2026, 11, 9) to CivilDate(2026, 11, 10), CivilDate(2026, 11, 11), listOf(firstRound(author, 255, 265, 225, 150, 105))),
+        fictional(
+            "[EXEMPLE] Institut d’exemple D", CivilDate(2026, 11, 3) to CivilDate(2026, 11, 5), CivilDate(2026, 11, 6),
+            listOf(PollHypothesis("q1", null, TRUST_QUESTION, listOf(score("alex-modele", 410, author), score("camille-exemple", 380, author)))),
+            PollMeasure.POPULARITY,
+        ),
+        fictional(
+            "[EXEMPLE] Institut d’exemple D", CivilDate(2026, 11, 9) to CivilDate(2026, 11, 10), CivilDate(2026, 11, 11),
+            listOf(PollHypothesis("q1", null, TRUST_QUESTION, listOf(score("alex-modele", 400, author), score("camille-exemple", 390, author)))),
+            PollMeasure.POPULARITY,
+        ),
+        fictional(
+            "[EXEMPLE] Institut d’exemple A", CivilDate(2026, 11, 7) to CivilDate(2026, 11, 8), CivilDate(2026, 11, 9),
+            listOf(PollHypothesis("q1", null, OPINION_QUESTION, listOf(score("alex-modele", 350, author), score("camille-exemple", 420, author)))),
+            PollMeasure.POPULARITY,
+        ),
+    )
+
+    fun seriesCatalog(author: String = EditorialTrust.EXAMPLE_EDITOR): PollCatalog = PollCatalog.of(seriesPolls(author))
 }

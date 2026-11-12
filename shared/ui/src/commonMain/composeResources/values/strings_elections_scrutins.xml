@@ -57,12 +57,14 @@
     <string name="elections_scrutin_search">Chercher un candidat</string>
     <string name="elections_scrutin_search_none">Aucun candidat ne correspond à « %1$s ».</string>
     <string name="elections_scrutin_candidacy_declared">Candidature déclarée le %1$s</string>
+    <string name="elections_scrutin_candidacy_declared_in">Candidature déclarée en %1$s</string>
+    <string name="elections_scrutin_candidacy_known_since">Candidature connue depuis le %1$s (date de la déclaration non trouvée)</string>
     <string name="elections_scrutin_candidacy_official">Candidature officielle depuis le %1$s</string>
     <string name="elections_scrutin_candidacy_withdrawn">Candidature retirée le %1$s</string>
     <string name="elections_scrutin_portraits_note">Photos à venir : en attendant une photo libre de droits pour chacun, la même silhouette pour tous.</string>
     <string name="elections_scrutin_declarations_show">Voir les sources des déclarations</string>
     <string name="elections_scrutin_declarations_hide">Masquer les sources des déclarations</string>
-    <string name="elections_scrutin_declaration_source">%1$s, le %2$s : %3$s</string>
+    <string name="elections_scrutin_declaration_source">%1$s, %2$s : %3$s</string>
     <string name="elections_scrutin_withdrawn_title">Candidatures retirées</string>
     <string name="elections_scrutin_withdrawn_line">%1$s, candidature retirée le %2$s</string>
     <string name="elections_scrutin_candidate_no_party">Parti non indiqué</string>
@@ -88,10 +90,47 @@
     <!-- The average of the published polls (section 10.4 of the contract). Shared by the lots that show it. The first
          sentence is imposed: the average is never called a poll. -->
     <string name="elections_polls_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
-    <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il en faut au moins %1$d, de %1$d instituts différents, sur la même question.</string>
+    <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il faut qu’au moins %1$d instituts différents aient testé le candidat.</string>
+    <string name="elections_polls_average_lists_differ">Les listes de candidats testées diffèrent d’un sondage à l’autre.</string>
+    <plurals name="elections_polls_average_line_institutes">
+        <item quantity="one">Moyenne de %1$d institut</item>
+        <item quantity="other">Moyenne de %1$d instituts</item>
+    </plurals>
     <plurals name="elections_polls_average_method">
-        <item quantity="one">Méthode : le dernier sondage de chaque institut publié du %2$s au %3$s, sur la même question et les mêmes candidats ; moyenne simple, arrondie au dixième. %1$d sondage retenu, calcul du %4$s.</item>
-        <item quantity="other">Méthode : le dernier sondage de chaque institut publié du %2$s au %3$s, sur la même question et les mêmes candidats ; moyenne simple, arrondie au dixième. %1$d sondages retenus, calcul du %4$s.</item>
+        <item quantity="one">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondage retenu, calcul du %4$s.</item>
+        <item quantity="other">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondages retenus, calcul du %4$s.</item>
     </plurals>
     <string name="elections_polls_average_hidden">La veille et le jour du vote, la loi interdit de publier des sondages : cette moyenne est masquée, comme eux.</string>
+
+    <!-- The domains and the sections of justice (section 10.6 of the contract), shared by the lots that show them. -->
+    <string name="elections_justice_domain_violence">Violences</string>
+    <string name="elections_justice_domain_sexual_violence">Violences sexistes et sexuelles</string>
+    <string name="elections_justice_domain_probity">Probité et argent public</string>
+    <string name="elections_justice_domain_duties">Exercice des fonctions</string>
+    <string name="elections_justice_domain_other">Autres infractions</string>
+    <string name="elections_justice_section_violence">Violences et violences sexistes et sexuelles</string>
+    <string name="elections_justice_alleged">Allégué</string>
+    <string name="elections_justice_presumption">Toute personne est présumée innocente tant qu’elle n’a pas été définitivement condamnée.</string>
+    <string name="elections_justice_according_to">Selon %1$s</string>
+    <!-- The family « Argent et intérêts » (section 10.7 of the contract), shared by the lots that show it. Never a word that
+         suggests a fault: the same sheet for everyone, « néant » included. -->
+    <string name="elections_money_state_scale">Barème officiel</string>
+    <string name="elections_money_state_declared">Montant déclaré</string>
+    <string name="elections_money_state_none">Néant déclaré</string>
+    <string name="elections_money_state_unchecked">Déclaration non contrôlée par la HATVP</string>
+    <string name="elections_money_state_planned">Publication prévue au plus tard le 3 avril 2027</string>
+    <string name="elections_money_state_forbidden">Non public : la loi interdit sa diffusion</string>
+    <string name="elections_money_assets_prefecture">Consultable à la préfecture de %1$s ; la loi interdit sa diffusion</string>
+    <string name="elections_money_not_a_salary">Ce n’est pas un salaire : ces moyens servent à exercer le mandat.</string>
+    <string name="elections_money_funds_not_declared">Les placements en fonds (OPCVM) ne figurent pas dans les déclarations d’intérêts.</string>
+    <string name="elections_money_nothing_on">Rien de déclaré au %1$s</string>
+    <string name="elections_money_source_updated">Source : %1$s, mise à jour du %2$s</string>
+    <string name="elections_activity_definition_bills">Propositions de loi déposées par la personne, comptées comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_amendments_tabled">Amendements déposés par la personne, comptés comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_amendments_adopted">Parmi les amendements déposés, ceux qui ont été adoptés.</string>
+    <string name="elections_activity_definition_written_questions">Questions écrites adressées au Gouvernement.</string>
+    <string name="elections_activity_definition_oral_questions">Questions orales posées en séance.</string>
+    <string name="elections_activity_definition_interventions">Prises de parole en séance publique, comptées comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_reports">Rapports dont la personne est rapporteure ou rapporteur, comptés comme la source officielle les compte.</string>
+    <string name="elections_activity_raw">Nombres bruts, avec leur source et leur date : ils ne mesurent ni le travail en commission ni la qualité des textes.</string>
 </resources>

@@ -4,7 +4,24 @@ import org.politisationpopulairefrancaise.core.decider.DeciderTags
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.elections.argent.AllowanceScale
+import org.politisationpopulairefrancaise.core.elections.argent.AssetDeclaration
+import org.politisationpopulairefrancaise.core.elections.argent.CampaignAccounts
+import org.politisationpopulairefrancaise.core.elections.argent.InterestsDeclaration
+import org.politisationpopulairefrancaise.core.elections.argent.MoneyCatalog
+import org.politisationpopulairefrancaise.core.elections.argent.MoneyTags
+import org.politisationpopulairefrancaise.core.elections.argent.ParliamentaryActivity
+import org.politisationpopulairefrancaise.core.elections.argent.PartyMoney
+import org.politisationpopulairefrancaise.core.elections.argent.PersonRegister
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationTags
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeCase
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeTags
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChange
+import org.politisationpopulairefrancaise.core.elections.paroles.PressMention
+import org.politisationpopulairefrancaise.core.elections.paroles.PressMentionCatalog
+import org.politisationpopulairefrancaise.core.elections.paroles.PressMentionTags
 import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementTags
@@ -14,6 +31,9 @@ import org.politisationpopulairefrancaise.core.elections.scrutins.CandidacyTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResults
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectoralRecord
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectoralRecordCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectoralRecordTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollTags
 import org.politisationpopulairefrancaise.core.elections.scrutins.PublishedPoll
@@ -40,8 +60,9 @@ internal const val ELECTIONS_BUNDLE: String = "elections.json"
 internal val ELECTIONS_TYPES: Set<String> =
     setOf(
         ArticleType.SCRUTIN.tagValue, ArticleType.RESULTATS_ELECTION.tagValue, ArticleType.CANDIDATURE.tagValue, ArticleType.SONDAGE.tagValue,
-        ArticleType.DECLARATION.tagValue, ArticleType.CHANGEMENT_POSITION.tagValue,
-    )
+        ArticleType.DECLARATION.tagValue, ArticleType.CHANGEMENT_POSITION.tagValue, ArticleType.PARCOURS_ELECTORAL.tagValue,
+        ArticleType.MENTION_PRESSE.tagValue, ArticleType.ACCUSATION_PUBLIQUE.tagValue,
+    ) + MoneyCatalog.TYPES.map { it.tagValue }
 
 /** True for a file of `content/decider/elections` that belongs to this block rather than to « Décider ». */
 internal fun isElectionsDocument(document: Document): Boolean = document.metadata["type"] in ELECTIONS_TYPES
@@ -55,6 +76,14 @@ internal fun isElectionsDocument(document: Document): Boolean = document.metadat
  * The public statements (`type: declaration`) and the changes of position (`type: changement-position`) of the persons
  * are signed here too: `person: <slug>` names the sheet of the person, `earlier:` and `later:` name the two statements
  * of a change by their slugs. A change of position has no body: no comment is ever signed with it.
+ * The electoral record of a candidate (`type: parcours-electoral`), the press mentions (`type: mention-presse`) and the
+ * public accusations (`type: accusation-publique`) are signed here too. An accusation without its identified source is
+ * refused; `case: <slug>` links it to the case of « Voir » that followed, which must exist.
+ * The family « Argent et intérêts » (section 10.7) is signed here too: a scale (`bareme`), declarations of interests
+ * and of assets, registers (déports, gifts, declared meetings, opinions on a move to the private sector), campaign
+ * accounts, loans and flows with the party, activity at Parliament. A declaration of assets of a member of Parliament
+ * or of a local elected official is refused (loi n° 2013-907, article 26 III), so is any field for a name, an address
+ * or an account.
  *
  * As for « Décider », every front matter key other than the common ones becomes a `ppf-<key>` tag whose fields are
  * separated by `|`; a key the type does not know is refused. In a `score` line the candidate is written
@@ -131,6 +160,41 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
                 check(example == statement.isExample) { "${document.name}: the title and the quotation disagree on the [EXEMPLE] mark" }
                 if (!example) check(statement.sources.all { it.url != null && it.date != null }) { "${document.name}: every source of a real statement has its address and the day it was read" }
             }
+            ArticleType.PARCOURS_ELECTORAL -> {
+                val record = ElectoralRecord.from(article)
+                    ?: error("${document.name}: the application would not read this electoral record (check candidate, each result line: ballot, day as AAAA, AAAA-MM or AAAA-MM-JJ, round, votes, share, outcome, https source)")
+                checkNotNull(voir.person(record.candidate)) { "${document.name}: candidate without a sheet in Voir: ${record.candidate.identifier}" }
+            }
+            ArticleType.MENTION_PRESSE -> {
+                val mention = PressMention.from(article)
+                    ?: error("${document.name}: the application would not read this press mention (check person, press-criterion, press-article: medium, day, exact title, https page, and press-quote of ${PressMention.MAX_QUOTE_LENGTH} characters at most)")
+                checkNotNull(voir.person(mention.person)) { "${document.name}: person without a sheet in Voir: ${mention.person.identifier}" }
+                check(example == mention.isExample) { "${document.name}: the title and the medium disagree on the [EXEMPLE] mark" }
+            }
+            ArticleType.ACCUSATION_PUBLIQUE -> {
+                val accusation = PublicAccusation.from(article)
+                    ?: error("${document.name}: the application would not read this accusation (an identified source is required: accusation-source with medium, day, exact title and https page; check also person, justice-domain, accusation-nature, accusation-date, accusation-accuser, and the answer and the follow-up)")
+                checkNotNull(voir.person(accusation.person)) { "${document.name}: person without a sheet in Voir: ${accusation.person.identifier}" }
+                check(example == accusation.isExample) { "${document.name}: the title and the medium disagree on the [EXEMPLE] mark" }
+                accusation.case?.let { case ->
+                    check(voir.facts.any { it.address == case && JusticeCase.of(it) != null }) { "${document.name}: the linked case is not a case of Voir: ${case.identifier}" }
+                }
+            }
+            in MoneyCatalog.TYPES -> {
+                val person = when (article.type) {
+                    ArticleType.BAREME -> {
+                        AllowanceScale.from(article) ?: error("${document.name}: the application would not read this scale (check allowance-mandate and each allowance-item: kind, label, gross or net, period mois or an, https page, date)")
+                        null
+                    }
+                    ArticleType.DECLARATION_INTERETS -> (InterestsDeclaration.from(article) ?: error("${document.name}: the application would not read this declaration of interests (check person, declarant-quality, hatvp-declaration, the lines, and that no field names a person, an address or an account)")).person
+                    ArticleType.PATRIMOINE -> (AssetDeclaration.from(article) ?: error("${document.name}: the application would not read this declaration of assets: only ministers, former ministers and presidential candidates, on a page of the HATVP, with totals by category (loi n° 2013-907, article 26 III)")).person
+                    ArticleType.COMPTES_CAMPAGNE -> (CampaignAccounts.from(article) ?: error("${document.name}: the application would not read these campaign accounts (check person, election, campaign-decision and the amounts)")).person
+                    ArticleType.PRET_FLUX_PARTI -> (PartyMoney.from(article) ?: error("${document.name}: the application would not read these loans and flows (check person, each loan and party-flow line)")).person
+                    ArticleType.ACTIVITE_PARLEMENTAIRE -> (ParliamentaryActivity.from(article) ?: error("${document.name}: the application would not read this activity (check person, activity-assembly, activity-period and each activity-count, once per kind)")).person
+                    else -> (PersonRegister.from(article) ?: error("${document.name}: the application would not read this register (check person, register-read with its https page, and each line)")).person
+                }
+                person?.let { checkNotNull(voir.person(it)) { "${document.name}: person without a sheet in Voir: ${it.identifier}" } }
+            }
             ArticleType.CHANGEMENT_POSITION -> {
                 val change = PositionChange.from(article)
                     ?: error("${document.name}: the application would not read this change of position (check person, change-subject, theme, earlier and later)")
@@ -140,6 +204,10 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
             }
             else -> error("${document.name}: type ${article.type.tagValue} does not belong to the Élections rubric")
         }
+    }
+    // Every case of Voir is shown in a section of the tab « Affaires judiciaires »: one without a domain lands in « Autres infractions ».
+    voir.facts.mapNotNull { fact -> JusticeCase.of(fact)?.takeIf { it.domain == null }?.let { fact } }.forEach { fact ->
+        println("elections: ${fact.article.slug}: case without ${JusticeTags.DOMAIN}: counted under « Autres infractions » until it is classified")
     }
     // Every change of position shows its two statements: both exist, are of the person it names, the earlier first.
     val statements = StatementCatalog.from(articles)
@@ -162,7 +230,10 @@ internal fun signElections(content: Path, output: Path, keys: IdentityKeys, voir
     println(
         "elections: ${ScrutinCatalog.from(articles).all.size} ballot page(s), ${ElectionResultsCatalog.from(articles).all.size} result(s), " +
             "${CandidacyCatalog.from(articles).all.size} candidacy(ies), ${PollCatalog.from(articles).size} poll(s), " +
-            "${statements.statements.size} statement(s), ${statements.changes.size} change(s) of position",
+            "${statements.statements.size} statement(s), ${statements.changes.size} change(s) of position, " +
+            "${ElectoralRecordCatalog.from(articles).all.size} electoral record(s), ${PressMentionCatalog.from(articles).all.size} press mention(s), " +
+            "${PublicAccusationCatalog.from(articles).all.size} public accusation(s), " +
+            "${MoneyCatalog.from(articles).let { it.scales.size + it.interests.size + it.assets.size + it.registers.size + it.campaigns.size + it.partyMoney.size + it.activities.size }} content(s) of « Argent et intérêts »",
     )
 }
 
@@ -177,14 +248,35 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
     ),
     ArticleType.RESULTATS_ELECTION to setOf(ScrutinTags.KIND, DeciderTags.ELECTION, ScrutinTags.RESULT_ROUND, ScrutinTags.SCORE, VoirTags.SOURCE),
     ArticleType.CANDIDATURE to setOf(
-        ScrutinTags.KIND, DeciderTags.ELECTION, CANDIDATE_KEY, CandidacyTags.STATUS, CandidacyTags.DECLARED, CandidacyTags.OFFICIAL, CandidacyTags.WITHDRAWN, VoirTags.SOURCE,
+        ScrutinTags.KIND, DeciderTags.ELECTION, CANDIDATE_KEY, CandidacyTags.STATUS, CandidacyTags.DECLARED, CandidacyTags.KNOWN_SINCE, CandidacyTags.OFFICIAL,
+        CandidacyTags.WITHDRAWN, CandidacyTags.LABEL, CandidacyTags.QUOTE, CandidacyTags.CONFIRMED, CandidacyTags.CAMPAIGN_SITE, VoirTags.SOURCE,
     ),
     ArticleType.SONDAGE to setOf(
         ScrutinTags.KIND, DeciderTags.ELECTION, PollTags.INSTITUTE, PollTags.SPONSOR, PollTags.FIELDWORK, PollTags.SAMPLE, PollTags.METHOD, PollTags.MARGINS,
-        PollTags.NOTICE, PollTags.PUBLISHED, PollTags.HYPOTHESIS, PollTags.SCORE, VoirTags.SOURCE,
+        PollTags.NOTICE, PollTags.PUBLISHED, PollTags.HYPOTHESIS, PollTags.SCORE, PollTags.MEASURE, VoirTags.SOURCE,
     ),
     ArticleType.DECLARATION to setOf(PERSON_KEY, StatementTags.QUOTE, StatementTags.SAID, StatementTags.CONTEXT, DeciderTags.THEME, VoirTags.SOURCE),
     ArticleType.CHANGEMENT_POSITION to setOf(PERSON_KEY, StatementTags.SUBJECT, DeciderTags.THEME, EARLIER_KEY, LATER_KEY),
+    ArticleType.PARCOURS_ELECTORAL to setOf(CANDIDATE_KEY, ElectoralRecordTags.RESULT, ElectoralRecordTags.NONE, VoirTags.SOURCE),
+    ArticleType.MENTION_PRESSE to setOf(PERSON_KEY, PressMentionTags.CRITERION, PressMentionTags.ARTICLE, PressMentionTags.QUOTE, PressMentionTags.AUTHOR),
+    ArticleType.BAREME to setOf(MoneyTags.MANDATE, MoneyTags.ALLOWANCE),
+    ArticleType.DECLARATION_INTERETS to setOf(
+        PERSON_KEY, MoneyTags.QUALITY, MoneyTags.HATVP_DECLARATION, MoneyTags.INCOME, MoneyTags.DIRECTORSHIP, MoneyTags.HOLDING, MoneyTags.SPOUSE_ACTIVITY, MoneyTags.DECLARED_NONE,
+    ),
+    ArticleType.PATRIMOINE to setOf(PERSON_KEY, MoneyTags.QUALITY, MoneyTags.HATVP_DECLARATION, MoneyTags.ASSET_TOTAL),
+    ArticleType.DEPORT to setOf(PERSON_KEY, MoneyTags.REGISTER_READ, MoneyTags.DEPORT),
+    ArticleType.DON_AVANTAGE to setOf(PERSON_KEY, MoneyTags.REGISTER_READ, MoneyTags.GIFT),
+    ArticleType.REUNION_DECLAREE to setOf(PERSON_KEY, MoneyTags.REGISTER_READ, MoneyTags.MEETING),
+    ArticleType.AVIS_RECONVERSION to setOf(PERSON_KEY, MoneyTags.REGISTER_READ, MoneyTags.RECONVERSION),
+    ArticleType.COMPTES_CAMPAGNE to setOf(
+        PERSON_KEY, DeciderTags.ELECTION, MoneyTags.CAMPAIGN_DECISION, MoneyTags.CAMPAIGN_EXPENSES, MoneyTags.CAMPAIGN_REFUND, MoneyTags.CAMPAIGN_CEILING,
+    ),
+    ArticleType.PRET_FLUX_PARTI to setOf(PERSON_KEY, MoneyTags.LOAN, MoneyTags.PARTY_FLOW),
+    ArticleType.ACTIVITE_PARLEMENTAIRE to setOf(PERSON_KEY, MoneyTags.ACTIVITY_ASSEMBLY, MoneyTags.ACTIVITY_PERIOD, MoneyTags.ACTIVITY_COUNT, VoirTags.SOURCE),
+    ArticleType.ACCUSATION_PUBLIQUE to setOf(
+        PERSON_KEY, JusticeTags.DOMAIN, AccusationTags.NATURE, AccusationTags.DATE, AccusationTags.ACCUSER, AccusationTags.ACCUSER_COUNT, AccusationTags.SOURCE,
+        AccusationTags.QUOTE, AccusationTags.RESPONSE, AccusationTags.OUTCOME, CASE_KEY,
+    ),
 )
 
 private const val SHEET_PREFIX = "fiche:"
@@ -194,6 +286,7 @@ private const val CANDIDATE_KEY = "ppf-candidate"
 private const val PERSON_KEY = "ppf-person"
 private const val EARLIER_KEY = "ppf-earlier"
 private const val LATER_KEY = "ppf-later"
+private const val CASE_KEY = "ppf-case"
 
 /** The front matter keys that name another content by its slug: each becomes a link (`a` tag) with its role. */
 private val ELECTIONS_LINK_KEYS: Map<String, String> = mapOf(
@@ -201,6 +294,7 @@ private val ELECTIONS_LINK_KEYS: Map<String, String> = mapOf(
     PERSON_KEY to VoirTags.ROLE_PERSON,
     EARLIER_KEY to StatementTags.ROLE_EARLIER,
     LATER_KEY to StatementTags.ROLE_LATER,
+    CASE_KEY to AccusationTags.ROLE_CASE,
 )
 
 private fun electionsEvent(document: Document, author: PublicKey): UnsignedEvent {

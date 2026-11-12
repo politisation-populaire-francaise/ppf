@@ -193,7 +193,7 @@ class ScrutinTest {
         assertEquals(address("alex"), candidates.all.first().sheet)
         assertTrue(candidates.all.first().isExample)
         // Each one carries the day and the source of the declaration.
-        assertEquals(CivilDate(2026, 10, 20), candidates.all.last().candidacy?.declared?.date)
+        assertEquals(PartialDate(2026, 10, 20), candidates.all.last().candidacy?.declared?.date)
         assertEquals("https://example.org/exemple/declaration-zoe", candidates.all.last().candidacy?.declared?.url)
         assertEquals(candidates.all, candidates.matching("  "))
         // The [EXEMPLE] mark is not searched: « e » finds « Été » and « Émile », not every fictional name.
@@ -238,7 +238,7 @@ class ScrutinTest {
         val february = on(CivilDate(2027, 2, 15))
         assertEquals(listOf("alex", "camille", "zoe"), february.all.map { it.sheet.identifier })
         assertEquals(listOf("emile"), february.withdrawn.map { it.sheet.identifier })
-        assertEquals(CivilDate(2027, 1, 10), february.withdrawn.single().candidacy?.currentStep?.date)
+        assertEquals(CivilDate(2027, 1, 10), february.withdrawn.single().candidacy?.currentDay)
         // Once the official list is published, the rubric follows it.
         val april = on(CivilDate(2027, 4, 1))
         assertTrue(april.officialList)
@@ -277,12 +277,12 @@ class ScrutinTest {
         val read = assertNotNull(Candidacy.from(candidacy("presidentielle-2027", "alex")))
         assertEquals(CandidacyStatus.DECLARED, read.status)
         assertEquals(address("alex"), read.candidate)
-        assertEquals(CandidacyStep(CivilDate(2026, 10, 1), "[EXEMPLE] Déclaration publique", "https://example.org/exemple/declaration-alex"), read.declared)
-        assertEquals(read.declared, read.currentStep)
+        assertEquals(CandidacyDeclaration(PartialDate(2026, 10, 1), null, "[EXEMPLE] Déclaration publique", "https://example.org/exemple/declaration-alex"), read.declared)
+        assertEquals(CivilDate(2026, 10, 1), read.currentDay)
         assertTrue(!read.isExample)
         val official = listOf(CandidacyTags.OFFICIAL, "2027-03-26", "https://example.org/exemple/liste-officielle")
         val withdrawal = listOf(CandidacyTags.WITHDRAWN, "2027-01-10", "[EXEMPLE] Annonce publique", "https://example.org/exemple/retrait")
-        assertEquals(CivilDate(2027, 3, 26), Candidacy.from(candidacy("presidentielle-2027", "alex", status = "officielle", more = listOf(official)))?.currentStep?.date)
+        assertEquals(CivilDate(2027, 3, 26), Candidacy.from(candidacy("presidentielle-2027", "alex", status = "officielle", more = listOf(official)))?.currentDay)
         // Official without the official list, withdrawn without its withdrawal, a withdrawal on a candidacy still declared.
         assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", status = "officielle")))
         assertNull(Candidacy.from(candidacy("presidentielle-2027", "alex", status = "retiree")))
@@ -317,5 +317,57 @@ class ScrutinTest {
         assertEquals(CandidacyStatus.WITHDRAWN, catalog.of("presidentielle-2027", address("alex"))?.status)
         assertEquals(1, catalog.of(address("alex")).size)
         assertEquals(listOf(ArticleType.CANDIDATURE), CandidacyCatalog.TYPES)
+    }
+
+    @Test
+    fun aDeclarationKeepsTheDateAsTheSourceGivesItOrTheDayItIsKnownSince() {
+        fun declaredOn(date: String, vararg more: List<String>) = Candidacy.from(
+            block(
+                "candidature", ArticleType.CANDIDATURE, "[EXEMPLE] Candidature",
+                listOf(ScrutinTags.KIND, "presidentielle"), listOf(DeciderTags.ELECTION, "presidentielle-2027", "[EXEMPLE] Élection", ""), candidate("alex"),
+                listOf(CandidacyTags.STATUS, "declaree"),
+                listOf(CandidacyTags.DECLARED, date, "[EXEMPLE] Déclaration publique", "https://example.org/exemple/declaration"),
+                *more,
+            ),
+        )
+        // A year, a month or a day, never completed; the first day it may be is used to list the candidacy.
+        val year = assertNotNull(declaredOn("2026"))
+        assertEquals(PartialDate(2026), year.declared.date)
+        assertNull(year.declared.date?.exactDay)
+        assertEquals(CivilDate(2026, 1, 1), year.declared.publicSince)
+        val month = assertNotNull(declaredOn("2026-06"))
+        assertEquals("juin 2026", month.declared.date?.toFrench())
+        assertEquals(CivilDate(2026, 6, 1), month.declared.publicSince)
+        assertEquals("1er juin 2026", assertNotNull(declaredOn("2026-06-01")).declared.date?.toFrench())
+        // No date found: the day of the oldest dated source, said as such; neither, or an unreadable date: not read.
+        val knownSince = assertNotNull(declaredOn("", listOf(CandidacyTags.KNOWN_SINCE, "2026-09-14")))
+        assertNull(knownSince.declared.date)
+        assertEquals(CivilDate(2026, 9, 14), knownSince.declared.knownSince)
+        assertEquals(CivilDate(2026, 9, 14), knownSince.currentDay)
+        assertNull(declaredOn(""))
+        assertNull(declaredOn("juin 2026"))
+        assertNull(declaredOn("2026-13"))
+        assertNull(declaredOn("", listOf(CandidacyTags.KNOWN_SINCE, "2026-09")))
+        // The optional lines: the label, a short exact quotation, the last confirmation, the campaign site kept but never shown.
+        val full = assertNotNull(
+            declaredOn(
+                "2026-06-01",
+                listOf(CandidacyTags.LABEL, "[EXEMPLE] Mouvement d’exemple"),
+                listOf(CandidacyTags.QUOTE, "[EXEMPLE] Je serai candidate."),
+                listOf(CandidacyTags.CONFIRMED, "2026-11-10", "https://example.org/exemple/confirmation"),
+                listOf(CandidacyTags.CAMPAIGN_SITE, "https://example.org/exemple/campagne"),
+            ),
+        )
+        assertEquals("[EXEMPLE] Mouvement d’exemple", full.label)
+        assertEquals("[EXEMPLE] Je serai candidate.", full.quote)
+        assertEquals(CandidacyStep(CivilDate(2026, 11, 10), null, "https://example.org/exemple/confirmation"), full.lastConfirmed)
+        assertEquals("https://example.org/exemple/campagne", full.campaignSite)
+        assertNull(declaredOn("2026-06-01", listOf(CandidacyTags.QUOTE, "a".repeat(Candidacy.MAX_QUOTE_LENGTH + 1))))
+        assertNull(declaredOn("2026-06-01", listOf(CandidacyTags.CONFIRMED, "2026-11-10", "http://example.org/confirmation")))
+        assertNull(declaredOn("2026-06-01", listOf(CandidacyTags.CAMPAIGN_SITE, "example.org/campagne")))
+        // The candidacy is listed from the first day it may be: a declaration of June 2026 is not listed on 31 May.
+        val catalog = CandidacyCatalog.of(listOf(month))
+        assertTrue(catalog.listed("presidentielle-2027", CivilDate(2026, 5, 31)).isEmpty())
+        assertEquals(1, catalog.listed("presidentielle-2027", CivilDate(2026, 6, 1)).size)
     }
 }
