@@ -112,4 +112,25 @@
     <string name="elections_justice_alleged">Allégué</string>
     <string name="elections_justice_presumption">Toute personne est présumée innocente tant qu’elle n’a pas été définitivement condamnée.</string>
     <string name="elections_justice_according_to">Selon %1$s</string>
+    <!-- The family « Argent et intérêts » (section 10.7 of the contract), shared by the lots that show it. Never a word that
+         suggests a fault: the same sheet for everyone, « néant » included. -->
+    <string name="elections_money_state_scale">Barème officiel</string>
+    <string name="elections_money_state_declared">Montant déclaré</string>
+    <string name="elections_money_state_none">Néant déclaré</string>
+    <string name="elections_money_state_unchecked">Déclaration non contrôlée par la HATVP</string>
+    <string name="elections_money_state_planned">Publication prévue au plus tard le 3 avril 2027</string>
+    <string name="elections_money_state_forbidden">Non public : la loi interdit sa diffusion</string>
+    <string name="elections_money_assets_prefecture">Consultable à la préfecture de %1$s ; la loi interdit sa diffusion</string>
+    <string name="elections_money_not_a_salary">Ce n’est pas un salaire : ces moyens servent à exercer le mandat.</string>
+    <string name="elections_money_funds_not_declared">Les placements en fonds (OPCVM) ne figurent pas dans les déclarations d’intérêts.</string>
+    <string name="elections_money_nothing_on">Rien de déclaré au %1$s</string>
+    <string name="elections_money_source_updated">Source : %1$s, mise à jour du %2$s</string>
+    <string name="elections_activity_definition_bills">Propositions de loi déposées par la personne, comptées comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_amendments_tabled">Amendements déposés par la personne, comptés comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_amendments_adopted">Parmi les amendements déposés, ceux qui ont été adoptés.</string>
+    <string name="elections_activity_definition_written_questions">Questions écrites adressées au Gouvernement.</string>
+    <string name="elections_activity_definition_oral_questions">Questions orales posées en séance.</string>
+    <string name="elections_activity_definition_interventions">Prises de parole en séance publique, comptées comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_reports">Rapports dont la personne est rapporteure ou rapporteur, comptés comme la source officielle les compte.</string>
+    <string name="elections_activity_raw">Nombres bruts, avec leur source et leur date : ils ne mesurent ni le travail en commission ni la qualité des textes.</string>
 </resources>

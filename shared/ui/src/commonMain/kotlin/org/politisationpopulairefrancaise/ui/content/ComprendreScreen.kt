@@ -824,7 +824,8 @@ private fun typeLabel(type: ArticleType): String = stringResource(
         ArticleType.INDICATEUR, ArticleType.FAIT, ArticleType.PERSONNE, ArticleType.TEXTE, ArticleType.MOUVEMENT, ArticleType.REPONSE, ArticleType.PARTI, ArticleType.TRANSPARENCE, ArticleType.VICTOIRE, ArticleType.COMMUNIQUE -> Res.string.space_voir
         ArticleType.ORGANISATION -> Res.string.organisations_content_type
         ArticleType.APPEL -> Res.string.appels_title
-        ArticleType.PETITION, ArticleType.PACTE, ArticleType.ENGAGEMENT, ArticleType.COMPARATEUR, ArticleType.POSITION, ArticleType.ELECTION, ArticleType.CONSULTATION, ArticleType.MODELE_COURRIER, ArticleType.PETITION_LOCALE, ArticleType.SCRUTIN, ArticleType.RESULTATS_ELECTION, ArticleType.CANDIDATURE, ArticleType.SONDAGE, ArticleType.DECLARATION, ArticleType.CHANGEMENT_POSITION, ArticleType.PARCOURS_ELECTORAL, ArticleType.MENTION_PRESSE, ArticleType.ACCUSATION_PUBLIQUE -> Res.string.space_decider
+        ArticleType.PETITION, ArticleType.PACTE, ArticleType.ENGAGEMENT, ArticleType.COMPARATEUR, ArticleType.POSITION, ArticleType.ELECTION, ArticleType.CONSULTATION, ArticleType.MODELE_COURRIER, ArticleType.PETITION_LOCALE, ArticleType.SCRUTIN, ArticleType.RESULTATS_ELECTION, ArticleType.CANDIDATURE, ArticleType.SONDAGE, ArticleType.DECLARATION, ArticleType.CHANGEMENT_POSITION, ArticleType.PARCOURS_ELECTORAL, ArticleType.MENTION_PRESSE, ArticleType.ACCUSATION_PUBLIQUE,
+        ArticleType.BAREME, ArticleType.DECLARATION_INTERETS, ArticleType.PATRIMOINE, ArticleType.DEPORT, ArticleType.DON_AVANTAGE, ArticleType.REUNION_DECLAREE, ArticleType.AVIS_RECONVERSION, ArticleType.COMPTES_CAMPAGNE, ArticleType.PRET_FLUX_PARTI, ArticleType.ACTIVITE_PARLEMENTAIRE -> Res.string.space_decider
         ArticleType.TEMOIGNAGE -> Res.string.temoignages_content_type
         ArticleType.FICHE_PEDAGOGIQUE -> Res.string.comprendre_kind_teaching
         ArticleType.SUITE -> Res.string.suites_content_type
