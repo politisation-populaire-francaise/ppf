@@ -7,7 +7,7 @@ Statuts possibles : Idée, Question, À étudier, À valider, Intégré le [date
 ---
 
 ### [2026-11-12] Rubrique « Élections » : comparateur à critères multiples, pages des scrutins, fiche de candidat en tableau de bord
-- Statut : À valider (demande de la propriétaire du 12 novembre 2026 ; prototype en cours avec des personnes fictives [EXEMPLE] ; trois points ouverts ci-dessous)
+- Statut : Intégré le 2026-11-12 pour l'essentiel (D-250 à D-255) ; reste ouvert : la moyenne des sondages ; cahiers définitifs à mettre à jour avec son accord
 - Concerne : cahier-fonctionnel.md (M13.7 : DE-16, DE-28, DE-30, DE-33 ; M17 : VO-10 à VO-15, VO-30, VO-37, VO-39 ; TE-04) ; cahier-des-charges.md (9.2, 9.8) ; `docs/integration/comparateur-2027.md` (D-117) ; conception et découpage : `docs/integration/elections.md` ; menu : brainstorming-ergonomie.md, E-07
 - Contexte : ses mots sont recopiés en tête de `docs/integration/elections.md`. En résumé : une catégorie principale « Élections » dont l'accueil est un comparateur (au moins deux candidats, critères cochés du plus large au plus précis, « pouvoir comparer absolument tout ») ; une ligne par scrutin, la présidentielle en rouge et gras ; une fiche de candidat dont le premier onglet est un tableau de bord à widgets, avec une frise verticale ; le tout « épuré, design, moderne, lisible et assez ludique ».
 - Ce qui existe déjà et sera réutilisé, pas recopié : comparateur DE-16 (grille candidats par thèmes, votes des partis, gel, photos), calendrier électoral DE-28, fiches de personnes et de partis de Voir avec leurs faits (votes, promesses, paroles et votes, affaires, déclarations contredites par les faits), tableau de la Constitution Citoyenne et Démocratique.
@@ -19,7 +19,7 @@ Statuts possibles : Idée, Question, À étudier, À valider, Intégré le [date
   3. **Jeux.** « À l'aveugle » (des mesures sans le nom du candidat, on retourne la carte) et « Qui a voté quoi ? » (quiz de connaissance, aucun score sur un candidat, rien d'enregistré) : maintenant ou après le premier jet (recommandé : après). Le quiz de positionnement reste la boussole DE-33, prévue plus tard.
 - Limites à connaître : les votes à main levée ne sont pas enregistrés, seuls les scrutins publics le sont ; un candidat sans mandat parlementaire n'a aucun vote personnel ; aucune base publique ne recense les enquêtes et condamnations, tout y est rédigé à la main selon la méthode M17 ; programmes, promesses, changements de position et frises sont entièrement éditoriaux (estimation : 250 à 400 heures de relecture pour douze candidats).
 - Coût : gratuit pour le développement. L'avocat avant l'ouverture publique est déjà prévu (cahier des charges, 9.8) ; ses questions sont listées dans `docs/integration/elections.md`, section 8.
-- Décision : en attente (propriétaire).
+- Décision (propriétaire, 12 novembre 2026) : point 1, « oui on respectera la loi », option A, et elle demande en plus une moyenne globale (à l'étude) ; point 2, « oui tous les candidats déclarés publiquement jusqu'à la liste officielle » ; point 3, « non pas de jeux, c'est un site quand même sérieux ». Elle ajoute : vraies informations dès maintenant, base de données à constituer par une session dédiée ; précisions sur les écrans dans `docs/integration/elections.md`, section 10.
 
 ### [2026-11-11] Nouveau nom : Constitution Citoyenne et Démocratique
 - Statut : Intégré le 2026-11-11 (D-154)
