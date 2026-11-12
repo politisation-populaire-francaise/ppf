@@ -1,0 +1,203 @@
+package org.politisationpopulairefrancaise.ui.elections.comparateur
+
+import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.comparateur.CellLine
+import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCell
+import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonPeriod
+import org.politisationpopulairefrancaise.core.elections.comparateur.Criterion
+import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
+import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionKind
+import org.politisationpopulairefrancaise.core.elections.comparateur.EmptyReason
+import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
+import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
+import org.politisationpopulairefrancaise.core.elections.comparateur.VoteCounts
+import org.politisationpopulairefrancaise.core.voir.FinancingKind
+import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
+import org.politisationpopulairefrancaise.ui.decider.label
+import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.*
+import org.politisationpopulairefrancaise.ui.revendications.themeLabel
+import org.politisationpopulairefrancaise.ui.voir.euros
+import org.politisationpopulairefrancaise.ui.voir.label
+import org.politisationpopulairefrancaise.ui.voir.withoutExample
+
+/** Test tags of the comparator of « Élections ». */
+object ElectionsComparatorTags {
+    const val PAGE = "elections-comparator"
+    const val STEP_WHO = "elections-comparator-who"
+    const val STEP_WHAT = "elections-comparator-what"
+    const val STEP_RESULT = "elections-comparator-result"
+    const val SEARCH = "elections-comparator-search"
+    const val SELECT_ALL = "elections-comparator-select-all"
+    const val CONTINUE = "elections-comparator-continue"
+    const val COMPARE = "elections-comparator-compare"
+    const val RESUME = "elections-comparator-resume"
+    const val MODIFY = "elections-comparator-modify"
+    const val MODIFY_CRITERIA = "elections-comparator-modify-criteria"
+    const val ONLY_DIFFERENCES = "elections-comparator-only-differences"
+    const val FACE_TO_FACE = "elections-comparator-face-to-face"
+    const val FACE_LEFT = "elections-comparator-face-left"
+    const val FACE_PREVIOUS = "elections-comparator-face-previous"
+    const val FACE_NEXT = "elections-comparator-face-next"
+    const val FROZEN = "elections-comparator-frozen"
+    const val TABLE = "elections-comparator-table"
+    const val DETAIL = "elections-comparator-detail"
+    const val DETAIL_CLOSE = "elections-comparator-detail-close"
+    const val DETAIL_SHEET = "elections-comparator-detail-sheet"
+    const val PANE_HINT = "elections-comparator-pane-hint"
+    fun scrutin(id: String) = "elections-comparator-scrutin-$id"
+    fun candidate(id: String) = "elections-comparator-candidate-$id"
+    fun family(id: String) = "elections-comparator-family-$id"
+    fun expand(id: String) = "elections-comparator-expand-$id"
+    fun domain(id: String) = "elections-comparator-domain-$id"
+    fun criterion(id: String) = "elections-comparator-criterion-$id"
+    fun period(id: String) = "elections-comparator-period-$id"
+    fun shown(id: String) = "elections-comparator-shown-$id"
+    fun card(criterion: String) = "elections-comparator-card-$criterion"
+    fun cell(candidate: String, criterion: String) = "elections-comparator-cell-$candidate-$criterion"
+}
+
+internal val CriterionFamily.label: StringResource
+    get() = when (this) {
+        CriterionFamily.PROGRAMME -> Res.string.elections_cmp_family_programme
+        CriterionFamily.RESULTS -> Res.string.elections_cmp_family_results
+        CriterionFamily.PARLIAMENT_VOTES -> Res.string.elections_cmp_family_votes
+        CriterionFamily.WORDS_AND_ACTS -> Res.string.elections_cmp_family_words
+        CriterionFamily.JUSTICE -> Res.string.elections_cmp_family_justice
+        CriterionFamily.PARTY -> Res.string.elections_cmp_family_party
+        CriterionFamily.PACTE -> Res.string.elections_cmp_family_pacte
+    }
+
+/** The one line that says how to read a family, the same for every candidate; null when it needs none. */
+internal val CriterionFamily.note: StringResource?
+    get() = when (this) {
+        CriterionFamily.PARLIAMENT_VOTES -> Res.string.elections_cmp_note_votes
+        CriterionFamily.WORDS_AND_ACTS -> Res.string.elections_cmp_note_words
+        CriterionFamily.JUSTICE -> Res.string.elections_cmp_note_justice
+        CriterionFamily.PARTY -> Res.string.elections_cmp_note_party
+        else -> null
+    }
+
+internal val ProgrammeDomain.label: StringResource
+    get() = when (this) {
+        ProgrammeDomain.SOCIAL -> Res.string.elections_cmp_domain_social
+        ProgrammeDomain.ECONOMY -> Res.string.elections_cmp_domain_economy
+        ProgrammeDomain.ENVIRONMENT -> Res.string.elections_cmp_domain_environment
+        ProgrammeDomain.INSTITUTIONS -> Res.string.elections_cmp_domain_institutions
+        ProgrammeDomain.OTHER -> Res.string.elections_cmp_domain_other
+    }
+
+internal val ComparisonPeriod.label: StringResource
+    get() = when (this) {
+        ComparisonPeriod.ONE_YEAR -> Res.string.elections_cmp_period_1
+        ComparisonPeriod.FIVE_YEARS -> Res.string.elections_cmp_period_5
+        ComparisonPeriod.TEN_YEARS -> Res.string.elections_cmp_period_10
+        ComparisonPeriod.ALL -> Res.string.elections_cmp_period_all
+    }
+
+/** The words of a criterion: those of the interface, the theme of the demands wall, or the title of the measure. */
+@Composable
+internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind) {
+    CriterionKind.PROGRAMME_THEME -> themeLabel(criterion.key.orEmpty())
+    CriterionKind.PACTE_MEASURE -> criterion.label ?: criterion.key.orEmpty()
+    CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND -> stringResource(Res.string.elections_cmp_result_first)
+    CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND -> stringResource(Res.string.elections_cmp_result_second)
+    CriterionKind.RESULT_OTHER_ELECTIONS -> stringResource(Res.string.elections_cmp_result_other)
+    CriterionKind.OWN_VOTES -> stringResource(Res.string.elections_cmp_own_votes)
+    CriterionKind.OWN_VOTES_AGAINST -> stringResource(Res.string.elections_cmp_own_votes_against)
+    CriterionKind.PARTY_VOTES -> stringResource(Res.string.elections_cmp_party_votes)
+    CriterionKind.PROMISES -> stringResource(Res.string.elections_cmp_promises)
+    CriterionKind.CONTRADICTED_STATEMENTS -> stringResource(Res.string.elections_cmp_contradicted)
+    CriterionKind.POSITION_CHANGES -> stringResource(Res.string.elections_cmp_position_changes)
+    CriterionKind.WORDS_AND_VOTES -> stringResource(Res.string.elections_cmp_words_and_votes)
+    CriterionKind.ONGOING_PROCEDURES -> stringResource(Res.string.elections_cmp_ongoing)
+    CriterionKind.FINAL_CONVICTIONS -> stringResource(Res.string.elections_cmp_convictions)
+    CriterionKind.ACQUITTALS_AND_DISMISSALS -> stringResource(Res.string.elections_cmp_acquittals)
+    CriterionKind.INTERESTS_DECLARATION -> stringResource(Res.string.elections_cmp_interests)
+    CriterionKind.PARTY_FINANCING -> stringResource(Res.string.elections_cmp_party_financing)
+    CriterionKind.PARTY_PUBLIC_AID -> stringResource(Res.string.elections_cmp_party_aid)
+    CriterionKind.PARTY_SEATS -> stringResource(Res.string.elections_cmp_party_seats)
+}
+
+/** Why a cell is empty, in words: the same sentence for everyone. */
+@Composable
+internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
+    EmptyReason.NOTHING_PUBLISHED, null -> stringResource(Res.string.elections_cmp_empty_nothing, cell.asOf?.toFrenchShort().orEmpty())
+    EmptyReason.NO_PARLIAMENT_MANDATE -> stringResource(Res.string.elections_cmp_empty_no_mandate)
+    EmptyReason.NO_PARTY -> stringResource(Res.string.elections_cmp_empty_no_party)
+    EmptyReason.NO_PARTY_IN_HISTORY -> stringResource(Res.string.elections_cmp_empty_no_party_history)
+    EmptyReason.HISTORY_NOT_ON_DEVICE -> stringResource(Res.string.elections_cmp_empty_no_history)
+    EmptyReason.DID_NOT_RUN -> stringResource(Res.string.elections_cmp_empty_did_not_run)
+    EmptyReason.NOT_COLLECTED_YET -> stringResource(Res.string.elections_cmp_empty_not_collected)
+    EmptyReason.NOT_SENT -> stringResource(Res.string.elections_cmp_empty_not_sent)
+}
+
+/** The four numbers of a vote, always in the same sentence. */
+@Composable
+internal fun countsText(counts: VoteCounts): String =
+    stringResource(Res.string.elections_cmp_counts, counts.inFavour, counts.against, counts.abstention, counts.notVoting)
+
+/** "27,85" for 2 785 hundredths of a percent. */
+internal fun shareText(hundredths: Int): String {
+    val cents = hundredths % 100
+    return if (cents == 0) "${hundredths / 100}" else "${hundredths / 100},${cents.toString().padStart(2, '0')}"
+}
+
+/** What a line carries beside its words, in words: the status of a promise, a vote, the stage of a procedure… */
+@Composable
+internal fun markText(mark: LineMark?): String? = when (mark) {
+    null -> null
+    is LineMark.Promise -> stringResource(mark.status.label)
+    is LineMark.Vote -> stringResource(Res.string.elections_cmp_vote, stringResource(mark.position.label))
+    is LineMark.Procedure -> stringResource(mark.stage.label)
+    is LineMark.PartyBallot -> countsText(mark.counts)
+    is LineMark.Result -> listOfNotNull(
+        mark.result.shareOfExpressed?.let { stringResource(Res.string.elections_cmp_share, shareText(it)) },
+        mark.result.votes?.let { stringResource(Res.string.elections_cmp_votes_cast, FrenchNumbers.format(it.toDouble())) },
+    ).joinToString(" · ")
+    is LineMark.Answer -> stringResource(mark.status.label)
+    is LineMark.Financing -> stringResource(if (mark.kind == FinancingKind.ASSOCIATION) Res.string.voir_party_financing_association else Res.string.voir_party_financing_agent)
+    is LineMark.PublicAid -> stringResource(Res.string.elections_cmp_aid, euros(mark.amountCents), mark.year)
+    is LineMark.Seats -> stringResource(Res.string.elections_cmp_seats, stringResource(mark.chamber.label), mark.count)
+    LineMark.OfficialLink -> stringResource(Res.string.elections_cmp_official_link)
+}
+
+/** The words of a line as the short value shows them: the election and its round, or the title of the content. */
+@Composable
+internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
+    is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
+    // The cell of the party already names what it is about; the name of the party goes to the detail.
+    is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats, is LineMark.Answer -> null
+    else -> line.text?.withoutExample()
+}
+
+/** One line of a short value: what it carries (in words) and its words. */
+internal data class ShortLine(val mark: String?, val text: String?)
+
+/** The short value of a cell: at most [SHORT_LINES] lines, never a total where totals are forbidden. */
+internal class CellShort(val counts: String?, val lines: List<ShortLine>, val more: String?, val empty: String?) {
+    /** Everything in one sentence, for screen readers. */
+    val spoken: String get() = empty ?: (listOfNotNull(counts) + lines.flatMap { listOfNotNull(it.mark, it.text) } + listOfNotNull(more)).joinToString(". ")
+}
+
+internal const val SHORT_LINES: Int = 2
+
+@Composable
+internal fun cellShort(cell: ComparisonCell): CellShort {
+    if (cell.isEmpty) return CellShort(null, emptyList(), null, emptyText(cell))
+    val counts = cell.counts?.let { countsText(it) }
+    // With the four numbers, the ballots themselves are one touch away.
+    val shown = if (counts != null) emptyList() else cell.lines.take(SHORT_LINES)
+    val lines = shown.map { ShortLine(markText(it.mark), lineText(it)) }
+    val hidden = cell.lines.size - shown.size + cell.moreLines
+    val more = when {
+        hidden <= 0 || counts != null -> null
+        // Official ballots may be counted; words, acts and procedures never are.
+        cell.criterion.family.officialFigures -> pluralStringResource(Res.plurals.elections_cmp_more_ballots, hidden, hidden)
+        else -> stringResource(Res.string.elections_cmp_see_more)
+    }
+    return CellShort(counts, lines, more, null)
+}

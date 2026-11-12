@@ -1,0 +1,481 @@
+package org.politisationpopulairefrancaise.ui.elections.comparateur
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.comparateur.Attribution
+import org.politisationpopulairefrancaise.core.elections.comparateur.CellLine
+import org.politisationpopulairefrancaise.core.elections.comparateur.Comparison
+import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCandidate
+import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCell
+import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionKind
+import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionRow
+import org.politisationpopulairefrancaise.core.elections.comparateur.EmptyReason
+import org.politisationpopulairefrancaise.core.elections.comparateur.FamilyComparison
+import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
+import org.politisationpopulairefrancaise.ui.components.BadgeStyle
+import org.politisationpopulairefrancaise.ui.components.InfoBox
+import org.politisationpopulairefrancaise.ui.components.PpfBadge
+import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfIconButton
+import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.icons.Lucide
+import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_all_same
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cell
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_close
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_hint
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_reply
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_reply_title
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_sheet
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_source
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_face_left
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_face_next
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_face_previous
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_face_to_face
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_frozen
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_frozen_title
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_more_ballots
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_no_party
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_note_party_votes
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_only_differences
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_only_differences_hint
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_of
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_quote
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_reading
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_sentence
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_sentence_served
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_table_criterion
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_votes_noted
+import org.politisationpopulairefrancaise.ui.resources.voir_presumption
+import org.politisationpopulairefrancaise.ui.theme.PpfTheme
+import org.politisationpopulairefrancaise.ui.voir.ReplyCard
+import org.politisationpopulairefrancaise.ui.voir.SourceLine
+import org.politisationpopulairefrancaise.ui.voir.label
+import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
+import org.politisationpopulairefrancaise.ui.voir.withoutExample
+
+/**
+ * « Résultat » : the families ticked as chips, ONE family shown at a time, one card per criterion, one line per
+ * candidate with a short value; touching a line opens the detail, the sources, the status and the right of reply.
+ * With two candidates the cards put them face to face; beyond, « Face à face » is offered (swipe and buttons).
+ * On a computer ([table]), a table whose header and first column stay in place.
+ */
+@Composable
+internal fun ComparisonResult(
+    comparison: Comparison,
+    state: ElectionsComparatorState,
+    actions: ResultActions,
+    table: Boolean,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)?,
+) {
+    val families = comparison.families
+    val shown = families.firstOrNull { it.family == state.family } ?: families.first()
+    val rows = shown.rows(state.onlyDifferences)
+    val count = comparison.candidates.size
+    val left = state.faceLeft.coerceIn(0, count - 1)
+    val right = state.faceRight.coerceIn(0, count - 1).let { if (it == left) (left + 1) % count else it }
+    val face = !table && (count == 2 || state.faceToFace)
+    val columns = if (face) listOf(comparison.candidates[left], comparison.candidates[right]) else comparison.candidates
+    var detail by remember { mutableStateOf<Pair<ComparisonCandidate, ComparisonCell>?>(null) }
+    val open: (ComparisonCandidate, ComparisonCell) -> Unit = { candidate, cell -> detail = candidate to cell }
+
+    /** The next candidate for the right column, skipping the one on the left. */
+    fun turn(step: Int) {
+        var next = right
+        repeat(count) {
+            next = (next + step + count) % count
+            if (next != left) {
+                state.faceRight = next
+                return
+            }
+        }
+    }
+
+    val controls: @Composable () -> Unit = {
+        ResultControls(comparison, shown, state, left, right, offerFace = !table && count > 2, onTurn = ::turn)
+    }
+    if (table) {
+        Column(modifier.padding(contentPadding)) {
+            header?.invoke()
+            controls()
+            Spacer(Modifier.height(12.dp))
+            if (rows.isEmpty()) AllTheSame() else ComparisonTable(comparison.candidates, rows, actions, open, Modifier.weight(1f).fillMaxWidth())
+        }
+    } else {
+        // The swipe changes the candidate on the right; the buttons of the bar do the same.
+        val swipe = if (face && count > 2) {
+            Modifier.pointerInput(count, left, right) {
+                var total = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = { if (total < -SWIPE.toPx()) turn(1) else if (total > SWIPE.toPx()) turn(-1) },
+                ) { _, amount -> total += amount }
+            }
+        } else {
+            Modifier
+        }
+        LazyColumn(modifier.then(swipe), contentPadding = contentPadding) {
+            item("controls") {
+                header?.invoke()
+                controls()
+                Spacer(Modifier.height(12.dp))
+            }
+            items(rows, key = { it.criterion.id }) { row ->
+                CriterionCard(row, columns, face, actions, open)
+                Spacer(Modifier.height(12.dp))
+            }
+            if (rows.isEmpty()) item("same") { AllTheSame() }
+        }
+    }
+    detail?.let { (candidate, cell) -> CellDetailDialog(candidate, cell, actions) { detail = null } }
+}
+
+@Composable
+private fun AllTheSame() {
+    Text(stringResource(Res.string.elections_cmp_all_same), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
+}
+
+/** The chips of the families (one shown at a time), how to read the family, and the two switches when they apply. */
+@Composable
+private fun ResultControls(
+    comparison: Comparison,
+    shown: FamilyComparison,
+    state: ElectionsComparatorState,
+    left: Int,
+    right: Int,
+    offerFace: Boolean,
+    onTurn: (Int) -> Unit,
+) {
+    val palette = PpfTheme.palette
+    Column(Modifier.fillMaxWidth()) {
+        if (comparison.frozenRound != null) {
+            Spacer(Modifier.height(12.dp))
+            InfoBox(Lucide.Lock, Modifier.testTag(ElectionsComparatorTags.FROZEN)) {
+                Text(stringResource(Res.string.elections_cmp_frozen_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.elections_cmp_frozen), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            comparison.families.forEach { family ->
+                PpfSelectableChip(
+                    label = stringResource(family.family.label),
+                    selected = family.family == shown.family,
+                    onClick = { state.family = family.family },
+                    modifier = Modifier.testTag(ElectionsComparatorTags.shown(family.family.id)),
+                )
+            }
+        }
+        shown.family.note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp)) }
+        // Offered for the official figures only: elsewhere a « difference » would be a judgement.
+        if (shown.family.officialFigures) {
+            SwitchLine(
+                label = stringResource(Res.string.elections_cmp_only_differences),
+                hint = stringResource(Res.string.elections_cmp_only_differences_hint),
+                checked = state.onlyDifferences,
+                tag = ElectionsComparatorTags.ONLY_DIFFERENCES,
+            ) { state.onlyDifferences = it }
+        }
+        if (offerFace) {
+            SwitchLine(stringResource(Res.string.elections_cmp_face_to_face), null, state.faceToFace, ElectionsComparatorTags.FACE_TO_FACE) { state.faceToFace = it }
+            if (state.faceToFace) {
+                val count = comparison.candidates.size
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    PpfIconButton(
+                        Lucide.Repeat2,
+                        stringResource(Res.string.elections_cmp_face_left),
+                        onClick = { state.faceLeft = generateSequence((left + 1) % count) { (it + 1) % count }.first { it != right } },
+                        modifier = Modifier.testTag(ElectionsComparatorTags.FACE_LEFT),
+                    )
+                    Text(comparison.candidates[left].name.withoutExample(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.elections_cmp_face_previous), onClick = { onTurn(-1) }, modifier = Modifier.testTag(ElectionsComparatorTags.FACE_PREVIOUS))
+                    Text(comparison.candidates[right].name.withoutExample(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    PpfIconButton(Lucide.ChevronRight, stringResource(Res.string.elections_cmp_face_next), onClick = { onTurn(1) }, modifier = Modifier.testTag(ElectionsComparatorTags.FACE_NEXT))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchLine(label: String, hint: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    val palette = PpfTheme.palette
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.onBrand,
+                checkedTrackColor = palette.brand,
+                uncheckedThumbColor = palette.borderStrong,
+                uncheckedTrackColor = palette.surface1,
+                uncheckedBorderColor = palette.borderStrong,
+            ),
+        )
+    }
+}
+
+/** One criterion: every candidate under it in the same order, or two of them face to face. */
+@Composable
+private fun CriterionCard(row: CriterionRow, columns: List<ComparisonCandidate>, face: Boolean, actions: ResultActions, onOpen: (ComparisonCandidate, ComparisonCell) -> Unit) {
+    val palette = PpfTheme.palette
+    PpfCard(Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.card(row.criterion.id))) {
+        Text(criterionLabel(row.criterion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        if (row.criterion.kind == CriterionKind.PARTY_VOTES) {
+            Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
+        Spacer(Modifier.height(4.dp))
+        if (face) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                columns.forEach { candidate ->
+                    row.cell(candidate.address)?.let { CellView(candidate, it, actions, onOpen, Modifier.weight(1f)) }
+                }
+            }
+        } else {
+            columns.forEachIndexed { index, candidate ->
+                if (index > 0) HorizontalDivider(color = palette.border)
+                row.cell(candidate.address)?.let { CellView(candidate, it, actions, onOpen, Modifier.fillMaxWidth()) }
+            }
+        }
+    }
+}
+
+/**
+ * One cell: the name of the candidate, then the short value. Screen readers hear « candidat, critère, valeur ».
+ * A filled cell opens its detail; an empty one says why and opens nothing.
+ */
+@Composable
+private fun CellView(
+    candidate: ComparisonCandidate,
+    cell: ComparisonCell,
+    actions: ResultActions,
+    onOpen: (ComparisonCandidate, ComparisonCell) -> Unit,
+    modifier: Modifier = Modifier,
+    showName: Boolean = true,
+) {
+    val palette = PpfTheme.palette
+    val short = cellShort(cell)
+    val reading = cell.empty == EmptyReason.HISTORY_NOT_ON_DEVICE && actions.readingHistory
+    val emptyWords = if (reading) stringResource(Res.string.elections_cmp_reading) else short.empty
+    val name = candidate.name.withoutExample()
+    val spoken = stringResource(Res.string.elections_cmp_cell, name, criterionLabel(cell.criterion), emptyWords ?: short.spoken)
+    val hint = stringResource(Res.string.elections_cmp_detail_hint)
+    val touch = if (cell.isEmpty) Modifier else Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClickLabel = hint) { onOpen(candidate, cell) }
+    Column(
+        modifier.heightIn(min = 48.dp).then(touch)
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .padding(vertical = 8.dp)
+            .testTag(ElectionsComparatorTags.cell(candidate.address.identifier, cell.criterion.id)),
+    ) {
+        if (showName) Text(name, style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
+        emptyWords?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted) }
+        short.counts?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        short.lines.forEach { line ->
+            line.mark?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
+            line.text?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+        }
+        short.more?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.brand) }
+    }
+}
+
+/**
+ * The table of the computer: the names stay at the top, the criteria on the left; beyond five candidates the
+ * columns scroll sideways together. No fixed height anywhere: a line is as tall as its tallest cell, at any text size.
+ */
+@Composable
+private fun ComparisonTable(
+    candidates: List<ComparisonCandidate>,
+    rows: List<CriterionRow>,
+    actions: ResultActions,
+    onOpen: (ComparisonCandidate, ComparisonCell) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = PpfTheme.palette
+    val sideways = rememberScrollState()
+    BoxWithConstraints(modifier.testTag(ElectionsComparatorTags.TABLE)) {
+        val column: Dp = ((maxWidth - CRITERION_WIDTH) / minOf(candidates.size, MAX_COLUMNS)).coerceAtLeast(MIN_COLUMN_WIDTH)
+        Column {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(stringResource(Res.string.elections_cmp_table_criterion), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted, modifier = Modifier.width(CRITERION_WIDTH).padding(8.dp))
+                Row(Modifier.weight(1f).horizontalScroll(sideways)) {
+                    candidates.forEach { candidate ->
+                        Column(Modifier.width(column).padding(8.dp)) {
+                            Text(candidate.name.withoutExample(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                            Text(
+                                candidate.party?.name?.withoutExample() ?: stringResource(Res.string.elections_cmp_no_party),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.inkMuted,
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(color = palette.borderStrong)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                rows.forEach { row ->
+                    Row(Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.card(row.criterion.id))) {
+                        Column(Modifier.width(CRITERION_WIDTH).padding(8.dp)) {
+                            Text(criterionLabel(row.criterion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                            if (row.criterion.kind == CriterionKind.PARTY_VOTES) {
+                                Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                            }
+                        }
+                        Row(Modifier.weight(1f).horizontalScroll(sideways)) {
+                            candidates.forEach { candidate ->
+                                Box(Modifier.width(column).padding(horizontal = 8.dp)) {
+                                    row.cell(candidate.address)?.let { CellView(candidate, it, actions, onOpen, Modifier.fillMaxWidth(), showName = false) }
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = palette.border)
+                }
+            }
+        }
+    }
+}
+
+/** The detail of a cell: every line with its status, its date, its sources, the replies published, and the way to the sheet. */
+@Composable
+private fun CellDetailDialog(candidate: ComparisonCandidate, cell: ComparisonCell, actions: ResultActions, onDismiss: () -> Unit) {
+    val palette = PpfTheme.palette
+    val name = candidate.name.withoutExample()
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = palette.surface2,
+            contentColor = palette.ink,
+            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag(ElectionsComparatorTags.DETAIL),
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text(name, style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
+                Text(criterionLabel(cell.criterion), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                if (cell.criterion.kind == CriterionKind.PARTY_VOTES && cell.attribution == Attribution.PARTY) {
+                    Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                }
+                cell.counts?.let { Text(countsText(it), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp)) }
+                val noted = cell.counts == null && cell.criterion.kind in setOf(CriterionKind.OWN_VOTES, CriterionKind.OWN_VOTES_AGAINST)
+                if (noted) Text(stringResource(Res.string.elections_cmp_votes_noted), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.weight(1f, fill = false)) {
+                    items(cell.lines) { line ->
+                        DetailLine(line, actions)
+                        HorizontalDivider(color = palette.border)
+                    }
+                    if (cell.moreLines > 0) {
+                        item { Text(pluralStringResource(Res.plurals.elections_cmp_more_ballots, cell.moreLines, cell.moreLines), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(vertical = 8.dp)) }
+                    }
+                    item {
+                        Column(Modifier.padding(top = 12.dp)) {
+                            Text(stringResource(Res.string.elections_cmp_detail_reply_title), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(Res.string.elections_cmp_detail_reply), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                            PpfTextButton(
+                                onClick = {
+                                    onDismiss()
+                                    actions.onOpenCandidate(candidate.address)
+                                },
+                                text = stringResource(Res.string.elections_cmp_detail_sheet, name),
+                                modifier = Modifier.testTag(ElectionsComparatorTags.DETAIL_SHEET),
+                            )
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    PpfTextButton(onClick = onDismiss, text = stringResource(Res.string.elections_cmp_detail_close), modifier = Modifier.testTag(ElectionsComparatorTags.DETAIL_CLOSE))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailLine(line: CellLine, actions: ResultActions) {
+    val palette = PpfTheme.palette
+    val open = rememberOpenUrl()
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        line.date?.let { Text(it.toFrenchShort(), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted) }
+        (lineText(line) ?: line.text?.withoutExample())?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        markText(line.mark)?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
+        // The status in words, the same neutral label for everyone: a colour would be a verdict.
+        line.status?.let { PpfBadge(stringResource(it.label), BadgeStyle.NEUTRAL, Modifier.padding(top = 4.dp)) }
+        when (val mark = line.mark) {
+            is LineMark.Procedure -> {
+                mark.sentence?.let { Text(stringResource(Res.string.elections_cmp_sentence, it), style = MaterialTheme.typography.bodyMedium) }
+                mark.sentenceServed?.let { Text(stringResource(Res.string.elections_cmp_sentence_served, it), style = MaterialTheme.typography.bodyMedium) }
+                if (line.presumedInnocent) Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            }
+            is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+            else -> Unit
+        }
+        line.quote?.let { Text(stringResource(Res.string.elections_cmp_quote, it.withoutExample()), style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 4.dp)) }
+        line.detail?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp)) }
+        line.sources.forEach { SourceLine(it) }
+        if (line.sources.none { it.url == line.url }) {
+            line.url?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.elections_cmp_detail_source)) }
+        }
+        // A right of reply is always shown where it was published, freeze or not.
+        line.content?.let { address -> actions.sources.voir.repliesTo(address).forEach { ReplyCard(it, Modifier.padding(top = 8.dp)) } }
+    }
+}
+
+private val SWIPE = 56.dp
+private val CRITERION_WIDTH = 200.dp
+private val MIN_COLUMN_WIDTH = 200.dp
+private const val MAX_COLUMNS = 5
