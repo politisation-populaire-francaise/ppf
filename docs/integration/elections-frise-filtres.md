@@ -10,7 +10,7 @@ Règles communes :
 
 ## 1. Ce qui entre dans la frise (règle d'entrée, la même pour tous)
 
-Chaque mandat à son début et à sa fin ; chaque fait sourcé de Voir qui nomme la personne, quel que soit son type ; chaque résultat officiel d'élection, à la date de son tour ; sa candidature datée ; chaque entrée dans un parti et chaque départ, quand la date est connue ; sa réponse à la Constitution Citoyenne et Démocratique, à la date de réception. Rien n'est choisi à la main. Un mandat sans aucune date est listé à part (« Mandats sans date connue »), jamais placé à une date supposée.
+Chaque mandat à son début et à sa fin ; chaque fait sourcé de Voir qui nomme la personne, quel que soit son type ; chaque résultat officiel d'élection, à la date de son tour ; sa candidature datée ; chaque entrée dans un parti et chaque départ, quand la date est connue ; chaque changement de position, à la date de la seconde position ; sa réponse à la Constitution Citoyenne et Démocratique, à la date de réception. Rien n'est choisi à la main. Un mandat sans aucune date est listé à part (« Mandats sans date connue »), jamais placé à une date supposée.
 
 ## 2. Familles et types de faits
 
@@ -21,7 +21,7 @@ Premier niveau : neuf familles, en pastilles avec leur pictogramme et leur mot. 
 | Mandats | Début de mandat ; Fin de mandat | Mandats de la fiche de personne de Voir | Appliqué |
 | Élections | Candidature ; Résultat du 1er tour ; Résultat du 2e tour | Fiche du comparateur (candidature) ; résultats officiels du lot 2 | Appliqué. La candidature suivra le modèle des candidatures déclarées (source et date de la déclaration) dès qu'il existera |
 | Votes | Vote : pour ; contre ; abstention ; non-votant ; absent | Faits « vote » de Voir (position du vote) | Appliqué. Les votes nominatifs complets sont dans l'onglet « Votes publics », pas dans la frise (ils se comptent par centaines) |
-| Déclarations | Promesse : tenue ; en cours ; abandonnée ; contredite par les actes. Discours et vote. Déclaration contredite par les faits. Déclaration officielle. Changement de position | Faits de Voir (type et statut de la promesse) | Appliqué, sauf « Changement de position » : ce type de fait n'existe pas encore dans Voir (voir section 7) |
+| Déclarations | Promesse : tenue ; en cours ; abandonnée ; contredite par les actes. Discours et vote. Déclaration contredite par les faits. Déclaration officielle. Changement de position | Faits de Voir (type et statut de la promesse) ; changements de position par le format du lot 2 | Appliqué. « Changement de position » entre à la date de la seconde position, dès que son format existe (interface provisoire d'ici là, section 7) |
 | Justice | Enquête ; Mise en examen ; Procès ; Condamnation en première instance ; Appel ; Condamnation définitive ; Relaxe ; Non-lieu ; Classement sans suite | Faits « affaire » de Voir, avec l'étape de la procédure (obligatoire) | Appliqué. Aucun compteur, aucune couleur d'alerte ; la présomption d'innocence est rappelée |
 | Parti | Adhésion ; Départ | Appartenances successives de la fiche (section 6) | Appliqué dès que les appartenances portent des dates |
 | Intérêts et argent public | Intérêts ; Influence (rencontres avec des représentants d'intérêts) ; Argent public | Faits de Voir | Appliqué |
@@ -79,15 +79,19 @@ Deux listes, toujours tous les scrutins publics, sans sélection éditoriale :
 | Thème (règle de mots du comparateur) | Oui | Oui |
 | Assemblée (Assemblée nationale, Sénat, Parlement européen) | Oui | Oui |
 | Position : pour, contre, abstention, non-votant (les quatre, toujours ensemble) | Oui | Non : un parti n'a pas de position calculée, ses votes restent quatre nombres (D-117) |
-| Parti : « Parti actuel », puis chaque parti précédent borné à sa période | Sans objet | Oui |
+| Parti : un accordéon par parti, le parti actuel ouvert en premier, puis les anciens du plus récent au plus ancien, chacun borné à sa période (décision du 12 novembre, vers 11 h) | Sans objet | Oui |
+
+Chiffres calculés affichés (décision du 12 novembre, vers 11 h : « on ne classe rien du tout, on liste et affiche des faits »), chacun avec sa méthode et ses nombres bruts, jamais un tri ni un rang :
+- participation de la personne aux scrutins publics : le taux, les deux nombres bruts, la période et la définition de Voir (D-065), au-dessus de la liste de ses votes ;
+- position la plus nombreuse des élus d'un parti sur chaque scrutin, en un mot à côté des quatre nombres ; à égalité entre deux positions, « ses élus se sont partagés ».
 
 Sources : votes nominatifs des données ouvertes des assemblées (mandat en cours) quand la fiche porte l'identifiant officiel de l'élu, sinon les faits « vote » de Voir ; pour le parti, l'historique des scrutins par parti (Assemblée nationale depuis 2012, Sénat depuis 2006, Parlement européen depuis 2019). Un candidat sans mandat parlementaire lit « Pas de mandat parlementaire : aucun scrutin public ne porte son nom », et les votes de son parti restent à part, jamais attribués à la personne.
 
 ## 7. Ce qui manque en données, pour la session « base de données » et les autres lots
 
-1. **Changement de position** : aucun type de fait de Voir ne le porte. Il faut un type « changement de position » (deux positions datées et sourcées sur un même sujet) dans le vocabulaire de Voir, hors de ce lot. La famille et le filtre existent déjà, vides.
+1. **Déclarations et changements de position** : leurs formats viennent du lot 2. D'ici là la fiche les lit par une interface provisoire (`CandidateStatementsSource` : une déclaration datée, sourcée, avec son thème ; un changement de position fait de deux déclarations sur un même sujet). L'onglet « Discours », la famille de la frise et le filtre existent déjà, vides.
 2. **Appartenances successives à un parti** : lues sur la fiche de personne par l'étiquette `ppf-party-membership` (en-tête proposé : `party-membership: parti | nom | du | au | type de source | nom de la source | adresse`). L'outil de signature doit apprendre cet en-tête. Sans lui, seul le parti actuel de la fiche apparaît, sans dates.
 3. **Assemblée d'un mandat ou d'un vote** : aujourd'hui déduite du titre (section 4) ; un champ structuré serait plus sûr.
 4. **Thème des faits** : il dépend des mots-clés saisis sur chaque fait ; un fait sans mot-clé échappe au filtre.
 5. **Votes nominatifs passés** : les données ouvertes ne donnent les votes personnels que pour le mandat en cours ; l'historique ne garde pas de noms (D-066).
-6. **Sondages** : modèle attendu du lot 2 (`core/elections/scrutins/Polls.kt`).
+6. **Sondages** : lus par `PollCatalog.visibleScoresOf` du lot 2 (masqués la veille et le jour du vote). La moyenne validée par la propriétaire attend son modèle (`core/elections/scrutins/`) ; la fiche a son emplacement, sous la liste, avec le libellé exact.
