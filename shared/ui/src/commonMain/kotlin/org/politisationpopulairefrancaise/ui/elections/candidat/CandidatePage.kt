@@ -23,6 +23,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -45,6 +46,7 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePollsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateResultsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
@@ -57,11 +59,15 @@ import org.politisationpopulairefrancaise.core.voir.VoirCatalog
 import org.politisationpopulairefrancaise.core.voir.VoirItem
 import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
+import org.politisationpopulairefrancaise.ui.components.PortraitCredits
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.components.rememberTimelineYearsState
 import org.politisationpopulairefrancaise.ui.components.widgetColumns
+import org.politisationpopulairefrancaise.ui.decider.PastVotesState
+import org.politisationpopulairefrancaise.ui.decider.rememberComparatorPhotosState
+import org.politisationpopulairefrancaise.ui.decider.rememberPastVotesState
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -74,13 +80,14 @@ import org.politisationpopulairefrancaise.ui.voir.rememberVoirRequestSession
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
 /**
- * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, section 5): four
- * tabs, the first one a dashboard of widgets, the last one a vertical timeline. It shows the sheet of the person
- * of « Voir » another way: [candidate] is the address of that sheet, and nothing is copied from it.
+ * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, sections 5 and 10):
+ * five tabs (dashboard of widgets, programme, public votes, party, vertical timeline). It shows the sheet of the
+ * person of « Voir » another way: [candidate] is the address of that sheet, and nothing is copied from it.
  *
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
- * to the team, [results] to replace the official electoral results read from the device (tests, previews).
+ * to the team; [results] and [polls] replace the official results and the published polls read from the device
+ * (tests, previews).
  */
 @Composable
 fun CandidatePage(
@@ -93,36 +100,48 @@ fun CandidatePage(
     onNavigate: (Space) -> Unit = {},
     requests: VoirRequestSession? = null,
     results: CandidateResultsSource? = null,
+    polls: CandidatePollsSource? = null,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
     val session = requests ?: rememberVoirRequestSession(dependencies, messaging = null)
     val follow = rememberCandidateFollow(dependencies, candidate)
+    val photos = rememberComparatorPhotosState(dependencies)
+    val pastVotes = rememberPastVotesState(dependencies)
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(CandidateTags.PAGE)) {
-        when {
-            catalogs == null -> Notice(stringResource(Res.string.candidat_loading), onBack)
-            else -> {
-                val now = remember { currentEpochSeconds() }
-                val today = remember(now) { CivilDate.fromEpochSeconds(now) }
-                // The official results of the ballots, only the rounds whose polling stations are closed.
-                val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
-                val profile = remember(catalogs, candidate, source, today) { CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, source, today) }
-                if (profile == null) {
-                    Notice(stringResource(Res.string.candidat_missing), onBack, Modifier.testTag(CandidateTags.MISSING))
-                } else {
-                    CandidateSheet(
-                        profile = profile,
-                        voir = catalogs.voir,
-                        followed = follow.followed,
-                        onToggleFollow = follow.toggle,
-                        onCompareWith = onCompareWith,
-                        onOpenParty = onOpenParty,
-                        onBack = onBack,
-                        onNavigate = onNavigate,
-                        requests = session,
-                    )
-                }
-            }
+        if (catalogs == null) {
+            Notice(stringResource(Res.string.candidat_loading), onBack)
+            return@Box
         }
+        val now = remember { currentEpochSeconds() }
+        val today = remember(now) { CivilDate.fromEpochSeconds(now) }
+        // The official results of the ballots, only the rounds whose polling stations are closed.
+        val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
+        // The polls are read through the provisional source until the model of the ballots lot is there.
+        val profile = remember(catalogs, candidate, source, polls, today) {
+            CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, source, today, polls ?: CandidatePollsSource.None, epochSeconds = now)
+        }
+        if (profile == null) {
+            Notice(stringResource(Res.string.candidat_missing), onBack, Modifier.testTag(CandidateTags.MISSING))
+            return@Box
+        }
+        // The photographs of the comparator are asked for every candidate at once, never for this one alone.
+        val sheet = profile.sheet
+        LaunchedEffect(photos, sheet?.article?.event?.id) { if (sheet != null) photos.load(sheet) }
+        val image = sheet?.let { photos.photos(it)?.get(candidate.identifier) }
+        val credits = profile.photo?.let { PortraitCredits(it.author, it.licence, it.source) }
+        CandidateSheet(
+            profile = profile,
+            voir = catalogs.voir,
+            portrait = CandidatePortrait(image, credits),
+            pastVotes = pastVotes,
+            followed = follow.followed,
+            onToggleFollow = follow.toggle,
+            onCompareWith = onCompareWith,
+            onOpenParty = onOpenParty,
+            onBack = onBack,
+            onNavigate = onNavigate,
+            requests = session,
+        )
     }
 }
 
@@ -133,10 +152,10 @@ fun CandidatePage(
 internal class CandidateCatalogs(val voir: VoirCatalog, val decider: DeciderCatalog, val results: ElectionResultsCatalog)
 
 /**
- * Reads « Voir », « Décider » and the results of the past elections from the local copy, trusted editorial authors only, as the content library of
- * the shell does. Nothing is asked of the server: which candidate is read never leaves the device (contract,
- * section 1). Null while reading. When the sheet is not there yet (the bundled contents are imported at the
- * first launch), the reading is tried again for a few seconds.
+ * Reads « Voir », « Décider » and the results of the past elections from the local copy, trusted editorial authors
+ * only, as the content library of the shell does. Nothing is asked of the server: which candidate is read never
+ * leaves the device (contract, section 1). Null while reading. When the sheet is not there yet (the bundled
+ * contents are imported at the first launch), the reading is tried again for a few seconds.
  */
 @Composable
 internal fun rememberCandidateCatalogs(dependencies: AppDependencies, candidate: ContentAddress): CandidateCatalogs? {
@@ -196,14 +215,17 @@ internal fun rememberCandidateFollow(dependencies: AppDependencies, candidate: C
 private enum class CandidateRequest { REPLY, REPORT }
 
 /**
- * The sheet itself, from an assembled [profile]: the name and the tabs stay in sight, the content of the tab
- * scrolls under them. The forms of the right of reply and of the report of an error are the existing screens of
- * « Voir », opened above the sheet; the way back closes them first.
+ * The sheet itself, from an assembled [profile]: the name and the tabs stay in sight, the content of the tab (or
+ * of the page of detail opened from a widget) scrolls under them. The forms of the right of reply and of the
+ * report of an error are the existing screens of « Voir », opened above the sheet; the way back closes a form,
+ * then a page of detail, before leaving the sheet.
  */
 @Composable
 internal fun CandidateSheet(
     profile: CandidateProfile,
     voir: VoirCatalog,
+    portrait: CandidatePortrait,
+    pastVotes: PastVotesState,
     followed: Boolean,
     onToggleFollow: () -> Unit,
     onCompareWith: (ContentAddress) -> Unit,
@@ -225,9 +247,22 @@ internal fun CandidateSheet(
         reply = { request = CandidateRequest.REPLY },
         report = { request = CandidateRequest.REPORT },
     )
-    val back: () -> Unit = { if (request != null) request = null else onBack() }
-    // The system's back (Android button or gesture, Escape) closes an open form before leaving the sheet.
-    SystemBack(enabled = request != null) { request = null }
+    val back: () -> Unit = {
+        when {
+            request != null -> request = null
+            state.detail != null -> state.closeDetail()
+            else -> onBack()
+        }
+    }
+    // The system's back (Android button or gesture, Escape) closes an open form or page of detail before leaving the sheet.
+    SystemBack(enabled = request != null || state.detail != null, onBack = back)
+
+    // The history of the assemblies is opened when the votes are looked at: the index first, then the candidate's party.
+    if (state.tab == CandidateTab.PUBLIC_VOTES) {
+        val sheet = profile.sheet
+        LaunchedEffect(pastVotes) { pastVotes.start() }
+        LaunchedEffect(pastVotes.status, sheet?.article?.event?.id, profile.address) { if (sheet != null) pastVotes.read(sheet, profile.address) }
+    }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val width = WindowWidthClass.fromWidthDp(maxWidth.value)
@@ -260,29 +295,33 @@ internal fun CandidateSheet(
                 PpfTabs(
                     labels = tabs.map { stringResource(it.label) },
                     selected = state.tab.ordinal,
-                    onSelect = { state.tab = tabs[it] },
+                    onSelect = { state.show(tabs[it]) },
                     tagFor = CandidateTags::tab,
                 )
             }
             HorizontalDivider(color = PpfTheme.palette.border)
-            // One family of the timeline at a time: each filter remembers its own open years.
-            val years = rememberTimelineYearsState(profile.address, state.filter)
-            Crossfade(state.tab, Modifier.fillMaxSize()) { tab ->
-                // The dashboard takes the room of its columns; the tabs made of text keep a comfortable width.
-                val listMax = (if (tab == CandidateTab.DASHBOARD) DASHBOARD_MAX else READABLE) + padding * 2
+            // Each choice of filters of the timeline remembers its own open years.
+            val years = rememberTimelineYearsState(profile.address, state.selection)
+            val wide = width != WindowWidthClass.COMPACT
+            Crossfade(state.tab to state.detail, Modifier.fillMaxSize()) { (tab, detail) ->
+                // The dashboard and the two cards of « Parti » take the room of their columns; the tabs made of
+                // text keep a comfortable width.
+                val roomy = detail == null && (tab == CandidateTab.DASHBOARD || (tab == CandidateTab.PARTY && wide))
+                val listMax = (if (roomy) DASHBOARD_MAX else READABLE) + padding * 2
                 LazyColumn(
                     modifier = Modifier.fillMaxHeight().widthIn(max = listMax).fillMaxWidth().testTag(CandidateTags.LIST),
                     contentPadding = PaddingValues(padding),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    val wide = width != WindowWidthClass.COMPACT
-                    when (tab) {
-                        CandidateTab.DASHBOARD -> item(key = "dashboard") {
-                            CandidateDashboard(profile, state, actions, widgetColumns(width))
+                    when {
+                        detail != null -> detailPage(detail, profile, state, wide)
+                        tab == CandidateTab.DASHBOARD -> item(key = "dashboard") {
+                            CandidateDashboard(profile, state, actions, portrait, widgetColumns(width))
                         }
-                        CandidateTab.PROGRAMME -> programmeTab(profile, state)
-                        CandidateTab.VOTES_AND_WORDS -> wordsTab(profile, state, wide)
-                        CandidateTab.HISTORY -> historyTab(profile, state, years)
+                        tab == CandidateTab.PROGRAMME -> programmeTab(profile, state)
+                        tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes)
+                        tab == CandidateTab.PARTY -> partyTab(profile, voir, wide, onOpenParty)
+                        else -> historyTab(profile, state, years, onOpenParty)
                     }
                     item(key = "foot") { SheetFoot(profile, actions) }
                 }

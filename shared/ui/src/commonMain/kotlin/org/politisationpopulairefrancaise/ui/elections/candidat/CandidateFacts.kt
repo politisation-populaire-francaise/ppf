@@ -36,7 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Source
-import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.Inset
 import org.politisationpopulairefrancaise.ui.content.MarkdownText
 import org.politisationpopulairefrancaise.ui.icons.Lucide
@@ -132,7 +131,8 @@ internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: B
             }
         }
         if (fact.kind == FactKind.CASE && procedure != null && procedure.presumedInnocent) {
-            InfoBox(Lucide.Info) { Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall) }
+            // An inset, not a tinted box: the card around it is already tinted.
+            Inset(Modifier.fillMaxWidth()) { Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall) }
         }
         if (fact.article.body.isNotBlank()) MarkdownText(fact.article.body, glossary = false)
         SourceLines(fact.sources)

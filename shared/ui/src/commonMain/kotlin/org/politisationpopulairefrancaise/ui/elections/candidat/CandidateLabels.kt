@@ -9,14 +9,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.decider.CandidateParty
 import org.politisationpopulairefrancaise.core.decider.CellStatus
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateDetail
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
+import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
+import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
+import org.politisationpopulairefrancaise.core.elections.candidat.TimelineAssembly
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineCategory
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
+import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSelection
+import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSubtype
+import org.politisationpopulairefrancaise.core.elections.candidat.VoteFilter
 import org.politisationpopulairefrancaise.core.elections.candidat.WordsFamily
 import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Mandate
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
+import org.politisationpopulairefrancaise.core.voir.PromiseStatus
+import org.politisationpopulairefrancaise.core.voir.VotePosition
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.voir.label
@@ -31,25 +43,58 @@ object CandidateTags {
     const val REPORT = "candidate-report"
     const val RULE = "candidate-timeline-rule"
     const val LIST = "candidate-list"
+    const val DETAIL_BACK = "candidate-detail-back"
+    const val FILTERS = "candidate-filters"
+    const val FILTERS_RESET = "candidate-filters-reset"
+    const val VOTES_SEARCH = "candidate-votes-search"
+    const val VOTES_MORE = "candidate-votes-more"
+    const val VOTES_DOWNLOAD = "candidate-votes-download"
+    const val PARTY_HISTORY = "candidate-party-history"
+    const val PARTY_TODAY = "candidate-party-today"
     fun tab(index: Int) = "candidate-tab-$index"
     fun widget(id: String) = "candidate-widget-$id"
     fun seeAll(id: String) = "candidate-see-all-$id"
     fun filter(id: String?) = "candidate-filter-${id ?: "tout"}"
+    fun choice(group: String, id: String?) = "candidate-choice-$group-${id ?: "tous"}"
     fun family(id: String) = "candidate-family-$id"
     fun year(year: Int) = "candidate-year-$year"
     fun entry(key: String) = "candidate-entry-$key"
     fun details(key: String) = "candidate-details-$key"
+    fun votesView(id: String) = "candidate-votes-$id"
+    fun partyLink(id: String) = "candidate-party-link-$id"
+    fun detail(id: String) = "candidate-detail-$id"
 }
 
+/** The two lists of the tab « Votes publics ». */
+internal enum class VotesView(val id: String) { OWN("elu"), PARTY("parti") }
+
 /**
- * What the reader did on the sheet: the tab shown, the filter of the timeline, the family of « Votes et paroles »
- * and what is unfolded. Kept while the sheet is open; nothing of it leaves the device.
+ * What the reader did on the sheet: the tab or the page of detail shown, the filters of the timeline and of the
+ * votes, and what is unfolded. Kept while the sheet is open; nothing of it leaves the device.
  */
 @Stable
 internal class CandidateSheetState {
     var tab: CandidateTab by mutableStateOf(CandidateTab.DASHBOARD)
-    var filter: TimelineCategory? by mutableStateOf(null)
-    var family: WordsFamily by mutableStateOf(WordsFamily.VOTES)
+        private set
+
+    /** The page of detail open above the dashboard, if any. */
+    var detail: CandidateDetail? by mutableStateOf(null)
+        private set
+
+    var selection: TimelineSelection by mutableStateOf(TimelineSelection())
+    var timelineFiltersOpen: Boolean by mutableStateOf(false)
+    var family: WordsFamily by mutableStateOf(WordsFamily.PROMISES)
+
+    var votesView: VotesView by mutableStateOf(VotesView.OWN)
+    var voteFilter: VoteFilter by mutableStateOf(VoteFilter())
+    var voteFiltersOpen: Boolean by mutableStateOf(false)
+
+    /** The previous party whose votes are listed; null lists the votes of the parties of today. */
+    var partyChoice: CandidateParty? by mutableStateOf(null)
+
+    /** How many votes are shown: twenty more at each « Afficher plus ». */
+    var votesShown: Int by mutableStateOf(VOTES_PAGE)
+
     private val unfolded = mutableStateMapOf<String, Boolean>()
 
     fun isUnfolded(key: String): Boolean = unfolded[key] == true
@@ -58,29 +103,56 @@ internal class CandidateSheetState {
         unfolded[key] = !isUnfolded(key)
     }
 
-    /** « Voir tout » of a widget: its tab, already on the right family. */
+    /** A tab chosen by the reader: any page of detail closes. */
+    fun show(tab: CandidateTab) {
+        detail = null
+        this.tab = tab
+    }
+
+    fun closeDetail() {
+        detail = null
+    }
+
+    /** « Voir tout » of a widget: its page of detail, or its tab already on the right family. */
     fun open(widget: CandidateWidget) {
+        val page = widget.detail
+        if (page != null) {
+            tab = CandidateTab.DASHBOARD
+            detail = page
+            return
+        }
         val target = widget.tab ?: return
         when (widget) {
-            CandidateWidget.RESULTS -> filter = TimelineCategory.ELECTION
-            CandidateWidget.JUSTICE -> filter = TimelineCategory.JUSTICE
-            CandidateWidget.HISTORY -> filter = null
+            CandidateWidget.RESULTS -> selection = TimelineSelection(category = TimelineCategory.ELECTION)
+            CandidateWidget.HISTORY -> selection = TimelineSelection()
             else -> Unit
         }
-        tab = target
+        show(target)
+    }
+
+    /** A filter of the votes changed: the list starts again from its first page. */
+    fun filterVotes(filter: VoteFilter) {
+        voteFilter = filter
+        votesShown = VOTES_PAGE
+    }
+
+    companion object {
+        const val VOTES_PAGE: Int = 20
     }
 }
 
 internal val CandidateTab.label: StringResource get() = when (this) {
     CandidateTab.DASHBOARD -> Res.string.candidat_tab_dashboard
     CandidateTab.PROGRAMME -> Res.string.candidat_tab_programme
-    CandidateTab.VOTES_AND_WORDS -> Res.string.candidat_tab_votes
+    CandidateTab.PUBLIC_VOTES -> Res.string.candidat_tab_public_votes
+    CandidateTab.PARTY -> Res.string.candidat_tab_party
     CandidateTab.HISTORY -> Res.string.candidat_tab_history
 }
 
 internal val CandidateWidget.title: StringResource get() = when (this) {
     CandidateWidget.IDENTITY -> Res.string.candidat_widget_identity
     CandidateWidget.RESULTS -> Res.string.candidat_widget_results
+    CandidateWidget.POPULARITY -> Res.string.candidat_widget_popularity
     CandidateWidget.PARTY -> Res.string.candidat_widget_party
     CandidateWidget.POSITIONS -> Res.string.candidat_widget_positions
     CandidateWidget.HISTORY -> Res.string.candidat_widget_history
@@ -93,12 +165,20 @@ internal val CandidateWidget.title: StringResource get() = when (this) {
 internal val CandidateWidget.icon: ImageVector get() = when (this) {
     CandidateWidget.IDENTITY -> Lucide.User
     CandidateWidget.RESULTS -> Lucide.Vote
-    CandidateWidget.PARTY -> Lucide.UsersRound
+    CandidateWidget.POPULARITY -> Lucide.Users
+    CandidateWidget.PARTY -> Lucide.Landmark
     CandidateWidget.POSITIONS -> Lucide.MessageSquare
     CandidateWidget.HISTORY -> Lucide.Clock
     CandidateWidget.PROGRAMME -> Lucide.ListChecks
     CandidateWidget.JUSTICE -> Lucide.ScrollText
     CandidateWidget.TRANSPARENCY -> Lucide.Eye
+}
+
+/** The title of a page of detail: the one of the widget that opens it. */
+internal val CandidateDetail.title: StringResource get() = when (this) {
+    CandidateDetail.WORDS -> Res.string.candidat_widget_positions
+    CandidateDetail.JUSTICE -> Res.string.candidat_widget_justice
+    CandidateDetail.POPULARITY -> Res.string.candidat_widget_popularity
 }
 
 internal val TimelineCategory.label: StringResource get() = when (this) {
@@ -108,6 +188,8 @@ internal val TimelineCategory.label: StringResource get() = when (this) {
     TimelineCategory.STATEMENT -> Res.string.candidat_cat_statement
     TimelineCategory.JUSTICE -> Res.string.candidat_cat_justice
     TimelineCategory.PARTY -> Res.string.candidat_cat_party
+    TimelineCategory.INTERESTS -> Res.string.candidat_cat_interests
+    TimelineCategory.COMMITMENT -> Res.string.candidat_cat_commitment
     TimelineCategory.OTHER -> Res.string.candidat_cat_other
 }
 
@@ -119,22 +201,85 @@ internal val TimelineCategory.icon: ImageVector get() = when (this) {
     TimelineCategory.STATEMENT -> Lucide.MessageSquare
     TimelineCategory.JUSTICE -> Lucide.ScrollText
     TimelineCategory.PARTY -> Lucide.UsersRound
+    TimelineCategory.INTERESTS -> Lucide.Eye
+    TimelineCategory.COMMITMENT -> Lucide.Pencil
     TimelineCategory.OTHER -> Lucide.Flag
 }
 
+/** A kind of fact of the timeline, in the words of the vocabulary of « Voir » wherever it has them. */
+@Composable
+internal fun subtypeLabel(subtype: TimelineSubtype): String = when (subtype) {
+    TimelineSubtype.MANDATE_BEGAN -> stringResource(Res.string.candidat_kind_mandate_began)
+    TimelineSubtype.MANDATE_ENDED -> stringResource(Res.string.candidat_kind_mandate_ended)
+    TimelineSubtype.CANDIDACY -> stringResource(Res.string.candidat_kind_candidacy)
+    TimelineSubtype.FIRST_ROUND -> stringResource(Res.string.candidat_sub_first_round)
+    TimelineSubtype.SECOND_ROUND -> stringResource(Res.string.candidat_sub_second_round)
+    TimelineSubtype.VOTE_FOR -> stringResource(Res.string.candidat_sub_vote, stringResource(VotePosition.FOR.label))
+    TimelineSubtype.VOTE_AGAINST -> stringResource(Res.string.candidat_sub_vote, stringResource(VotePosition.AGAINST.label))
+    TimelineSubtype.VOTE_ABSTENTION -> stringResource(Res.string.candidat_sub_vote, stringResource(VotePosition.ABSTENTION.label))
+    TimelineSubtype.VOTE_NOT_VOTING -> stringResource(Res.string.candidat_sub_vote, stringResource(VotePosition.NOT_VOTING.label))
+    TimelineSubtype.VOTE_ABSENT -> stringResource(Res.string.candidat_sub_vote, stringResource(VotePosition.ABSENT.label))
+    TimelineSubtype.PROMISE_KEPT -> stringResource(Res.string.candidat_sub_promise, stringResource(PromiseStatus.KEPT.label))
+    TimelineSubtype.PROMISE_IN_PROGRESS -> stringResource(Res.string.candidat_sub_promise, stringResource(PromiseStatus.IN_PROGRESS.label))
+    TimelineSubtype.PROMISE_ABANDONED -> stringResource(Res.string.candidat_sub_promise, stringResource(PromiseStatus.ABANDONED.label))
+    TimelineSubtype.PROMISE_CONTRARY -> stringResource(Res.string.candidat_sub_promise, stringResource(PromiseStatus.CONTRARY.label))
+    TimelineSubtype.WORDS_AND_VOTE -> stringResource(FactKind.STATEMENT_VS_VOTE.label)
+    TimelineSubtype.CONTRADICTED_STATEMENT -> stringResource(Res.string.candidat_family_contradicted)
+    TimelineSubtype.OFFICIAL_STATEMENT -> stringResource(FactKind.OFFICIAL_STATEMENT.label)
+    TimelineSubtype.POSITION_CHANGE -> stringResource(Res.string.candidat_sub_position_change)
+    TimelineSubtype.INVESTIGATION -> stringResource(ProcedureStage.INVESTIGATION.label)
+    TimelineSubtype.INDICTMENT -> stringResource(ProcedureStage.INDICTMENT.label)
+    TimelineSubtype.TRIAL -> stringResource(ProcedureStage.TRIAL.label)
+    TimelineSubtype.FIRST_INSTANCE_CONVICTION -> stringResource(ProcedureStage.FIRST_INSTANCE_CONVICTION.label)
+    TimelineSubtype.APPEAL -> stringResource(ProcedureStage.APPEAL.label)
+    TimelineSubtype.FINAL_CONVICTION -> stringResource(ProcedureStage.FINAL_CONVICTION.label)
+    TimelineSubtype.ACQUITTAL -> stringResource(ProcedureStage.ACQUITTAL.label)
+    TimelineSubtype.DISMISSAL -> stringResource(ProcedureStage.DISMISSAL.label)
+    TimelineSubtype.NO_FURTHER_ACTION -> stringResource(ProcedureStage.NO_FURTHER_ACTION.label)
+    TimelineSubtype.PARTY_JOINED -> stringResource(Res.string.candidat_sub_party_joined)
+    TimelineSubtype.PARTY_LEFT -> stringResource(Res.string.candidat_sub_party_left)
+    TimelineSubtype.INTERESTS_DECLARED -> stringResource(FactKind.INTERESTS.label)
+    TimelineSubtype.LOBBYING -> stringResource(FactKind.LOBBYING.label)
+    TimelineSubtype.PUBLIC_MONEY -> stringResource(FactKind.PUBLIC_MONEY.label)
+    TimelineSubtype.CONSTITUTION_ANSWER -> stringResource(Res.string.candidat_sub_constitution)
+    TimelineSubtype.OFFICIAL_DECISION -> stringResource(FactKind.OFFICIAL_DECISION.label)
+    TimelineSubtype.GOVERNMENT_RESPONSE -> stringResource(FactKind.GOVERNMENT_RESPONSE.label)
+    TimelineSubtype.MOBILISATION -> stringResource(FactKind.MOBILISATION.label)
+    TimelineSubtype.LIBERTY -> stringResource(FactKind.LIBERTY.label)
+}
+
+internal val TimelineAssembly.label: StringResource get() = when (this) {
+    TimelineAssembly.NATIONAL_ASSEMBLY -> Res.string.candidat_assembly_an
+    TimelineAssembly.SENATE -> Res.string.candidat_assembly_senate
+    TimelineAssembly.EUROPEAN_PARLIAMENT -> Res.string.candidat_assembly_ep
+    TimelineAssembly.GOVERNMENT -> Res.string.candidat_assembly_government
+    TimelineAssembly.PRESIDENCY -> Res.string.candidat_assembly_presidency
+    TimelineAssembly.REGION -> Res.string.candidat_assembly_region
+    TimelineAssembly.DEPARTMENT -> Res.string.candidat_assembly_department
+    TimelineAssembly.INTERCOMMUNALITY -> Res.string.candidat_assembly_intercommunality
+    TimelineAssembly.COMMUNE -> Res.string.candidat_assembly_commune
+}
+
+internal val Lookback.label: StringResource get() = when (this) {
+    Lookback.ONE_YEAR -> Res.string.candidat_period_1
+    Lookback.FIVE_YEARS -> Res.string.candidat_period_5
+    Lookback.TEN_YEARS -> Res.string.candidat_period_10
+    Lookback.ALL -> Res.string.candidat_period_all
+}
+
 internal val WordsFamily.label: StringResource get() = when (this) {
-    WordsFamily.VOTES -> Res.string.candidat_family_votes
     WordsFamily.PROMISES -> Res.string.candidat_family_promises
     WordsFamily.WORDS_AND_VOTES -> Res.string.candidat_family_words_votes
     WordsFamily.CONTRADICTED -> Res.string.candidat_family_contradicted
+    WordsFamily.POSITION_CHANGES -> Res.string.candidat_family_changes
 }
 
 /** What the reader must know before reading a family: the same sentence for every candidate. */
 internal val WordsFamily.note: StringResource get() = when (this) {
-    WordsFamily.VOTES -> Res.string.candidat_votes_note
     WordsFamily.PROMISES -> Res.string.candidat_promises_note
     WordsFamily.WORDS_AND_VOTES -> Res.string.candidat_words_votes_note
     WordsFamily.CONTRADICTED -> Res.string.candidat_contradicted_note
+    WordsFamily.POSITION_CHANGES -> Res.string.candidat_changes_note
 }
 
 /** The answer to one measure of the Constitution Citoyenne et Démocratique, in the words of its public table. */
@@ -152,12 +297,29 @@ internal fun kindLabel(event: TimelineEvent): String = when (event) {
     is TimelineEvent.MandateEnded -> stringResource(Res.string.candidat_kind_mandate_ended)
     is TimelineEvent.AboutFact -> stringResource(event.fact.kind.label)
     is TimelineEvent.RoundResult -> stringResource(Res.string.candidat_kind_election)
+    is TimelineEvent.CandidacyDeclared -> stringResource(Res.string.candidat_kind_candidacy)
+    is TimelineEvent.PartyJoined -> stringResource(Res.string.candidat_kind_party_joined)
+    is TimelineEvent.PartyLeft -> stringResource(Res.string.candidat_kind_party_left)
+    is TimelineEvent.ConstitutionAnswered -> stringResource(Res.string.candidat_kind_commitment)
 }
 
 /** « Sénateur, Département d'exemple », or the title alone. */
 @Composable
 internal fun mandateLine(mandate: Mandate): String =
     mandate.territory?.let { stringResource(Res.string.candidat_mandate_in, mandate.title, it) } ?: mandate.title
+
+/** The period of a membership in words; « dates non renseignées » when the sheet does not give them. */
+@Composable
+internal fun membershipPeriod(membership: PartyMembership): String {
+    val from = membership.from
+    val to = membership.to
+    return when {
+        from != null && to != null -> stringResource(Res.string.candidat_membership_from_to, from.toFrench(), to.toFrench())
+        from != null -> stringResource(Res.string.candidat_membership_since, from.toFrench())
+        to != null -> stringResource(Res.string.candidat_membership_until, to.toFrench())
+        else -> stringResource(Res.string.candidat_membership_undated)
+    }
+}
 
 @Composable
 internal fun nothingOn(today: CivilDate): String = stringResource(Res.string.candidat_nothing_on, today.toFrench())

@@ -37,7 +37,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /*
  * A dashboard made of widgets: a grid of cards of the same kind, one column on phones, two on tablets, three on
- * computers. Every widget is a white card with a title, a few lines, and a way to see the whole; an empty widget
+ * computers. Every widget is a tinted card ([InfoCard]) with a title, a few lines, and a way to see the whole; an empty widget
  * stays in its place and says why it is empty. The order is the caller's and never changes with the data.
  */
 
@@ -130,7 +130,7 @@ fun WidgetCard(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val palette = PpfTheme.palette
-    PpfCard(modifier) {
+    InfoCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))

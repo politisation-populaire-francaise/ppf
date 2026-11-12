@@ -1,16 +1,19 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,46 +21,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidacyStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateRoundResult
 import org.politisationpopulairefrancaise.core.elections.candidat.ConstitutionAnswer
-import org.politisationpopulairefrancaise.core.elections.candidat.EmptyReason
+import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
+import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
 import org.politisationpopulairefrancaise.core.elections.candidat.ProgrammeTheme
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultFormat
 import org.politisationpopulairefrancaise.core.elections.candidat.Slot
+import org.politisationpopulairefrancaise.core.elections.candidat.TimelineAssembly
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineCategory
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEntry
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
-import org.politisationpopulairefrancaise.core.elections.candidat.WordsFamily
+import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSelection
+import org.politisationpopulairefrancaise.core.revendications.RevendicationThemes
 import org.politisationpopulairefrancaise.core.voir.Mandate
 import org.politisationpopulairefrancaise.core.voir.Source
 import org.politisationpopulairefrancaise.core.voir.SourceKind
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.components.PpfToolbarButton
 import org.politisationpopulairefrancaise.ui.components.ResultBar
 import org.politisationpopulairefrancaise.ui.components.ResultBars
-import org.politisationpopulairefrancaise.ui.components.TimelineFilter
-import org.politisationpopulairefrancaise.ui.components.TimelineFilters
 import org.politisationpopulairefrancaise.ui.components.TimelinePoint
 import org.politisationpopulairefrancaise.ui.components.TimelineYearsState
 import org.politisationpopulairefrancaise.ui.components.groupTimelineByYear
 import org.politisationpopulairefrancaise.ui.components.timelineYears
 import org.politisationpopulairefrancaise.ui.content.MarkdownText
+import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.revendications.themeLabel
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.SourceLine
-import org.politisationpopulairefrancaise.ui.voir.label
 
 /*
- * The three other tabs of the sheet of a candidate, as items of its lazy list. Each one holds three blocks at
- * most, shows one family at a time, and unfolds the detail and the sources under each element.
+ * The tabs « Programme » and « Historique » of the sheet of a candidate, as items of its lazy list, and the pieces
+ * the other tabs share (the choices of a filter, the titles of the blocks). Each tab holds three blocks at most
+ * and unfolds the detail and the sources under each element.
  */
 
 // ---------------------------------------------------------------------------------------------
@@ -65,14 +73,14 @@ import org.politisationpopulairefrancaise.ui.voir.label
 
 internal fun LazyListScope.programmeTab(profile: CandidateProfile, state: CandidateSheetState) {
     item(key = "programme-themes") {
-        PpfCard(Modifier.fillMaxWidth()) {
+        InfoCard(Modifier.fillMaxWidth()) {
             BlockTitle(stringResource(Res.string.candidat_widget_programme))
             when (val programme = profile.programme) {
                 is Slot.Empty -> Quiet(stringResource(Res.string.candidat_programme_none))
                 is Slot.Filled -> {
                     Quiet(stringResource(Res.string.candidat_programme_intro))
                     programme.value.themes.forEachIndexed { index, theme ->
-                        if (index > 0) HorizontalDivider(color = PpfTheme.palette.border, modifier = Modifier.padding(vertical = 8.dp)) else Spacer(Modifier.height(8.dp))
+                        if (index > 0) HorizontalDivider(color = PpfTheme.palette.borderStrong, modifier = Modifier.padding(vertical = 8.dp)) else Spacer(Modifier.height(8.dp))
                         ThemeRow(theme, profile, state)
                     }
                 }
@@ -80,7 +88,7 @@ internal fun LazyListScope.programmeTab(profile: CandidateProfile, state: Candid
         }
     }
     item(key = "programme-constitution") {
-        PpfCard(Modifier.fillMaxWidth()) {
+        InfoCard(Modifier.fillMaxWidth()) {
             BlockTitle(stringResource(Res.string.candidat_constitution))
             Text(constitutionLine(profile), style = MaterialTheme.typography.bodyMedium)
             profile.constitution.valueOrNull?.let { ConstitutionMeasures(it, state) }
@@ -125,7 +133,7 @@ private fun ConstitutionMeasures(answer: ConstitutionAnswer, state: CandidateShe
         Column(Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.candidat_constitution_measures), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted, modifier = Modifier.semantics { heading() })
             answer.row.cells.forEach { cell ->
-                HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(color = palette.borderStrong, modifier = Modifier.padding(vertical = 8.dp))
                 // Read as one line: the measure, then the answer.
                 Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
                     Text(cell.measure.title, style = MaterialTheme.typography.bodyMedium)
@@ -147,74 +155,15 @@ private fun InterestsLine(profile: CandidateProfile) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// « Votes et paroles »: one family at a time
+// « Historique »: the whole vertical timeline, with its filters
 
-internal fun LazyListScope.wordsTab(profile: CandidateProfile, state: CandidateSheetState, wide: Boolean) {
-    item(key = "words-families") {
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            WordsFamily.entries.forEach { family ->
-                PpfSelectableChip(
-                    stringResource(family.label),
-                    selected = state.family == family,
-                    onClick = { state.family = family },
-                    modifier = Modifier.testTag(CandidateTags.family(family.id)),
-                )
-            }
-        }
-    }
-    val family = state.family
-    val facts = profile.factsOf(family)
-    item(key = "words-note-${family.id}") { Quiet(stringResource(family.note)) }
-    if (facts.isEmpty()) {
-        item(key = "words-empty-${family.id}") {
-            PpfCard(Modifier.fillMaxWidth()) {
-                Quiet(if (profile.emptyReason(family) == EmptyReason.NO_PARLIAMENTARY_MANDATE) stringResource(Res.string.candidat_no_parliament) else nothingOn(profile.today))
-            }
-        }
-    }
-    items(count = facts.size, key = { "words-${family.id}-${facts[it].address.identifier}" }) { index ->
-        val fact = facts[index]
-        val key = "${family.id}-${fact.address.identifier}"
-        PpfCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
-            Text(fact.date.toFrench(), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkSubtle)
-            Spacer(Modifier.height(2.dp))
-            if (family == WordsFamily.WORDS_AND_VOTES) {
-                // Side by side, in sight at once: the comparison is the reader's.
-                org.politisationpopulairefrancaise.ui.voir.VoirTitle(fact.title)
-                Spacer(Modifier.height(8.dp))
-                SaidAndVoted(fact, wide)
-                val unfolded = state.isUnfolded(key)
-                UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
-                AnimatedVisibility(unfolded) { FactDetails(fact, showQuote = false) }
-            } else {
-                FactRow(fact, key, state)
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// « Historique »: the whole vertical timeline
-
-internal fun LazyListScope.historyTab(profile: CandidateProfile, state: CandidateSheetState, years: TimelineYearsState) {
-    item(key = "history-filters") {
-        Column(Modifier.fillMaxWidth()) {
-            TimelineFilters(
-                filters = TimelineCategory.filters.map { TimelineFilter(it, stringResource(it.label), it.icon) },
-                selected = state.filter,
-                allLabel = stringResource(Res.string.candidat_filter_all),
-                onSelect = { state.filter = it },
-                tagFor = { CandidateTags.filter(it?.id) },
-            )
-            TimelineRule(state)
-        }
-    }
-    val entries = profile.timeline.filtered(state.filter)
+internal fun LazyListScope.historyTab(profile: CandidateProfile, state: CandidateSheetState, years: TimelineYearsState, onOpenParty: (org.politisationpopulairefrancaise.core.signing.ContentAddress) -> Unit) {
+    item(key = "history-filters") { TimelineFilterBar(state) }
+    val entries = profile.timeline.filtered(state.selection, profile.today)
     if (entries.isEmpty()) {
         item(key = "history-empty") {
-            PpfCard(Modifier.fillMaxWidth()) {
-                Quiet(if (state.filter == null) nothingOn(profile.today) else stringResource(Res.string.candidat_filter_none, profile.today.toFrench()))
+            InfoCard(Modifier.fillMaxWidth()) {
+                Quiet(if (state.selection.isEmpty) nothingOn(profile.today) else stringResource(Res.string.candidat_selection_none, profile.today.toFrench()))
             }
         }
     }
@@ -228,35 +177,96 @@ internal fun LazyListScope.historyTab(profile: CandidateProfile, state: Candidat
         headerTag = CandidateTags::year,
     ) { entry, last ->
         TimelinePoint(entry.category.icon, kindLabel(entry.event), entry.date.toFrench(), Modifier.testTag(CandidateTags.entry(entry.key)), last = last) {
-            PpfCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
-                EntryContent(entry, profile, state)
+            InfoCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+                EntryContent(entry, profile, state, onOpenParty)
             }
         }
     }
     // A mandate without any date cannot be placed on the timeline: it is listed, never given a guessed year.
     val undated = profile.timeline.undated
-    if (state.filter.let { it == null || it == TimelineCategory.MANDATE } && undated.isNotEmpty()) {
+    val category = state.selection.category
+    if ((category == null || category == TimelineCategory.MANDATE) && state.selection.refinements == 0 && undated.isNotEmpty()) {
         item(key = "history-undated") { UndatedMandates(undated) }
     }
 }
 
-/** The published rule of entry of the timeline, one touch away, the same for every candidate. */
+/**
+ * The filters of the timeline: the families as chips on one line (the same for every candidate), then « Filtres »,
+ * which unfolds the kind of fact, the period, the assembly and the theme. The whole list is written in
+ * `docs/integration/elections-frise-filtres.md`.
+ */
 @Composable
-private fun TimelineRule(state: CandidateSheetState) {
-    val key = "timeline-rule"
-    val unfolded = state.isUnfolded(key)
-    PpfTextButton(onClick = { state.toggle(key) }, text = stringResource(Res.string.candidat_rule_show), color = PpfTheme.palette.inkMuted, modifier = Modifier.testTag(CandidateTags.RULE))
-    AnimatedVisibility(unfolded) { Quiet(stringResource(Res.string.candidat_rule_text)) }
+private fun TimelineFilterBar(state: CandidateSheetState) {
+    val selection = state.selection
+    Column(Modifier.fillMaxWidth()) {
+        // One line that scrolls sideways: every chip is also reachable with the keyboard and the screen reader.
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PpfSelectableChip(stringResource(Res.string.candidat_filter_all), selection.category == null, onClick = { state.selection = selection.with(null) }, modifier = Modifier.testTag(CandidateTags.filter(null)))
+            TimelineCategory.filters.forEach { category ->
+                val active = selection.category == category
+                PpfSelectableChip(
+                    label = stringResource(category.label),
+                    selected = active,
+                    onClick = { state.selection = selection.with(if (active) null else category) },
+                    // The pictogram of the family, the same one as on its points.
+                    leadingIcon = category.icon,
+                    modifier = Modifier.testTag(CandidateTags.filter(category.id)),
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FiltersButton(selection.refinements, onClick = { state.timelineFiltersOpen = !state.timelineFiltersOpen })
+            Spacer(Modifier.weight(1f))
+            PpfTextButton(onClick = { state.toggle(RULE_KEY) }, text = stringResource(Res.string.candidat_rule_show), color = PpfTheme.palette.inkMuted, modifier = Modifier.testTag(CandidateTags.RULE))
+        }
+        AnimatedVisibility(state.isUnfolded(RULE_KEY)) { Quiet(stringResource(Res.string.candidat_rule_text), Modifier.padding(bottom = 8.dp)) }
+        AnimatedVisibility(state.timelineFiltersOpen) {
+            InfoCard(Modifier.fillMaxWidth()) {
+                val category = selection.category
+                if (category == null) {
+                    FilterTitle(stringResource(Res.string.candidat_filter_kind))
+                    Quiet(stringResource(Res.string.candidat_filter_family_first))
+                } else {
+                    ChoiceRow(stringResource(Res.string.candidat_filter_kind), "type", category.subtypes, selection.subtype, { subtypeLabel(it) }, { it.id }, onSelect = { state.selection = selection.copy(subtype = it) })
+                }
+                PeriodChoice(selection.period, onSelect = { state.selection = selection.copy(period = it) })
+                ChoiceRow(stringResource(Res.string.candidat_filter_assembly), "assemblee", TimelineAssembly.entries, selection.assembly, { stringResource(it.label) }, { it.id }, onSelect = { state.selection = selection.copy(assembly = it) })
+                ChoiceRow(stringResource(Res.string.candidat_filter_theme), "theme", RevendicationThemes.ALL.map { it.id }, selection.theme, { themeLabel(it) }, { it }, onSelect = { state.selection = selection.copy(theme = it) })
+                if (!selection.isEmpty) {
+                    PpfTextButton(onClick = { state.selection = TimelineSelection() }, text = stringResource(Res.string.candidat_filters_reset), modifier = Modifier.testTag(CandidateTags.FILTERS_RESET))
+                }
+            }
+        }
+    }
 }
 
+private const val RULE_KEY = "timeline-rule"
+
 @Composable
-private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state: CandidateSheetState) {
+private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state: CandidateSheetState, onOpenParty: (org.politisationpopulairefrancaise.core.signing.ContentAddress) -> Unit) {
     when (val event = entry.event) {
         is TimelineEvent.MandateBegan -> MandateText(event.mandate)
         is TimelineEvent.MandateEnded -> MandateText(event.mandate)
         is TimelineEvent.AboutFact -> FactRow(event.fact, entry.key, state)
         is TimelineEvent.RoundResult -> RoundResultContent(entry.key, event.result, profile, state)
+        is TimelineEvent.CandidacyDeclared -> {
+            Text(event.candidacy.election.label, style = MaterialTheme.typography.titleSmall)
+            Quiet(stringResource(if (event.candidacy.status == CandidacyStatus.OFFICIAL) Res.string.candidat_candidacy_official else Res.string.candidat_candidacy_declared, entry.date.toFrench()))
+        }
+        is TimelineEvent.PartyJoined -> MembershipContent(event.membership, onOpenParty)
+        is TimelineEvent.PartyLeft -> MembershipContent(event.membership, onOpenParty)
+        is TimelineEvent.ConstitutionAnswered -> {
+            Text(stringResource(Res.string.candidat_constitution), style = MaterialTheme.typography.titleSmall)
+            Text(constitutionLine(profile), style = MaterialTheme.typography.bodyMedium)
+        }
     }
+}
+
+/** A party joined or left: its name as a link to its sheet, the period, the source. */
+@Composable
+private fun MembershipContent(membership: PartyMembership, onOpenParty: (org.politisationpopulairefrancaise.core.signing.ContentAddress) -> Unit) {
+    PartyLink(membership.name, membership.party, onOpenParty, supporting = membershipPeriod(membership))
+    membership.source?.let { SourceLine(it) }
 }
 
 @Composable
@@ -301,13 +311,73 @@ private fun RoundResultContent(key: String, result: CandidateRoundResult, profil
 
 @Composable
 private fun UndatedMandates(mandates: List<Mandate>) {
-    PpfCard(Modifier.fillMaxWidth()) {
+    InfoCard(Modifier.fillMaxWidth()) {
         BlockTitle(stringResource(Res.string.candidat_undated))
         mandates.forEach { Text(mandateLine(it), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
 // ---------------------------------------------------------------------------------------------
+// Pieces shared by the tabs
+
+/** « Filtres », with the number of filters set; screen readers hear the number in words. */
+@Composable
+internal fun FiltersButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    PpfToolbarButton(
+        icon = Lucide.SlidersHorizontal,
+        text = stringResource(Res.string.candidat_filters),
+        onClick = onClick,
+        modifier = modifier.testTag(CandidateTags.FILTERS),
+        count = count,
+        contentDescription = stringResource(Res.string.candidat_filters_active, count).takeIf { count > 0 },
+    )
+}
+
+@Composable
+internal fun FilterTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(top = 4.dp).semantics { heading() })
+}
+
+/**
+ * One filter: its [title], « Tous », then one chip per value; choosing the chosen one goes back to « Tous ».
+ * The values are the same for every candidate. [group] and [idOf] name the chips for the tests.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun <T> ChoiceRow(
+    title: String,
+    group: String,
+    values: List<T>,
+    selected: T?,
+    label: @Composable (T) -> String,
+    idOf: (T) -> String,
+    onSelect: (T?) -> Unit,
+    anyLabel: String = stringResource(Res.string.candidat_filter_any),
+) {
+    FilterTitle(title)
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        PpfSelectableChip(anyLabel, selected == null, onClick = { onSelect(null) }, modifier = Modifier.testTag(CandidateTags.choice(group, null)))
+        values.forEach { value ->
+            val active = selected == value
+            PpfSelectableChip(label(value), active, onClick = { onSelect(if (active) null else value) }, modifier = Modifier.testTag(CandidateTags.choice(group, idOf(value))))
+        }
+    }
+}
+
+/** The period: « Tout », then 1 an, 5 ans, 10 ans. The same choices on the votes and on the timeline. */
+@Composable
+internal fun PeriodChoice(period: Lookback, onSelect: (Lookback) -> Unit) {
+    ChoiceRow(
+        title = stringResource(Res.string.candidat_filter_period),
+        group = "periode",
+        values = listOf(Lookback.ONE_YEAR, Lookback.FIVE_YEARS, Lookback.TEN_YEARS),
+        selected = period.takeIf { it != Lookback.ALL },
+        label = { stringResource(it.label) },
+        idOf = { it.id },
+        onSelect = { onSelect(it ?: Lookback.ALL) },
+        anyLabel = stringResource(Res.string.candidat_period_all),
+    )
+}
 
 /** The title of a block inside a card: a heading for screen readers. */
 @Composable

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rubric « Élections », lot 4: the sheet of a candidate (dashboard of widgets, programme, votes and words,
-     vertical timeline). French, typographic apostrophe (’), no em dash. Neutral words only: no score, no
-     ranking, never « mensonge » (cahier fonctionnel, M17). -->
+<!-- Rubric « Élections », lot 4: the sheet of a candidate (dashboard of widgets, programme, public votes, party,
+     vertical timeline) and its shared components. French, typographic apostrophe (’), no em dash. Neutral words
+     only: no score, no ranking, never « mensonge » (cahier fonctionnel, M17). -->
 <resources>
     <string name="candidat_back">Retour</string>
     <string name="candidat_loading">Chargement de la fiche…</string>
@@ -10,7 +10,8 @@
 
     <string name="candidat_tab_dashboard">Tableau de bord</string>
     <string name="candidat_tab_programme">Programme</string>
-    <string name="candidat_tab_votes">Votes et paroles</string>
+    <string name="candidat_tab_public_votes">Votes publics</string>
+    <string name="candidat_tab_party">Parti</string>
     <string name="candidat_tab_history">Historique</string>
 
     <string name="candidat_see_all">Voir tout</string>
@@ -18,11 +19,11 @@
     <string name="candidat_details_show">Détail et sources</string>
     <string name="candidat_details_hide">Replier</string>
     <string name="candidat_nothing_on">Rien de publié au %1$s.</string>
+    <string name="candidat_detail_back">Retour au tableau de bord</string>
 
     <!-- Identity -->
     <string name="candidat_widget_identity">Identité</string>
     <string name="candidat_function_none">Fonction actuelle non renseignée</string>
-    <string name="candidat_party_line">Parti : %1$s</string>
     <string name="candidat_candidacy_official">Sur la liste officielle des candidats, publiée le %1$s</string>
     <string name="candidat_candidacy_declared">Candidature déclarée, demande reçue le %1$s</string>
     <string name="candidat_candidacy_declared_undated">Candidature déclarée</string>
@@ -47,6 +48,21 @@
     <string name="candidat_results_table_show">Voir le tableau des chiffres</string>
     <string name="candidat_results_table_hide">Masquer le tableau</string>
 
+    <!-- Popularity: the published polls, one by one, with their legal mentions; never an average -->
+    <string name="candidat_widget_popularity">Popularité</string>
+    <string name="candidat_polls_none">Aucun sondage publié n’est encore intégré à l’application.</string>
+    <string name="candidat_polls_frozen">La veille et le jour du vote, aucun sondage n’est affiché (loi du 19 juillet 1977, article 11).</string>
+    <string name="candidat_polls_note">Chaque sondage est présenté seul, avec ses mentions légales. Aucune moyenne n’est calculée.</string>
+    <string name="candidat_poll_value">%1$s : %2$s</string>
+    <string name="candidat_poll_line">%1$s, enquête terminée le %2$s</string>
+    <string name="candidat_poll_institute">Institut : %1$s</string>
+    <string name="candidat_poll_sponsor">Commanditaire : %1$s</string>
+    <string name="candidat_poll_dates">Enquête du %1$s au %2$s</string>
+    <string name="candidat_poll_sample">Personnes interrogées : %1$s</string>
+    <string name="candidat_poll_margin">Marge d’erreur : plus ou moins %1$s points</string>
+    <string name="candidat_poll_notice">Notice de la Commission des sondages</string>
+    <string name="candidat_poll_publication">Publication d’origine</string>
+
     <!-- Party -->
     <string name="candidat_widget_party">Parti</string>
     <string name="candidat_party_none">Aucun parti n’est indiqué sur sa fiche.</string>
@@ -54,6 +70,21 @@
     <string name="candidat_party_since">Membre depuis le %1$s</string>
     <string name="candidat_party_since_unknown">Date d’adhésion non renseignée</string>
     <string name="candidat_party_open">Voir la fiche du parti</string>
+    <string name="candidat_party_open_named">Ouvrir la fiche du parti %1$s</string>
+    <string name="candidat_party_today">Son parti aujourd’hui</string>
+    <string name="candidat_party_history">Ses partis au fil de sa carrière</string>
+    <string name="candidat_party_history_note">Du plus récent au plus ancien. Chaque parti qui a une fiche est un lien.</string>
+    <string name="candidat_party_history_none">Aucune appartenance à un parti n’est publiée au %1$s.</string>
+    <string name="candidat_membership_since">depuis le %1$s</string>
+    <string name="candidat_membership_from_to">du %1$s au %2$s</string>
+    <string name="candidat_membership_until">jusqu’au %1$s</string>
+    <string name="candidat_membership_undated">dates non renseignées</string>
+    <string name="candidat_membership_current">Parti actuel</string>
+    <string name="candidat_party_no_sheet">Ce parti n’a pas encore de fiche.</string>
+    <string name="candidat_party_aid">Aide publique de l’État en %1$d : %2$s</string>
+    <string name="candidat_party_aid_none">Aide publique de l’État : aucune recensée.</string>
+    <string name="candidat_party_seats_none">Sièges : aucun recensé.</string>
+    <string name="candidat_party_leaders">Direction : %1$s</string>
 
     <!-- Positions -->
     <string name="candidat_widget_positions">Prises de position</string>
@@ -77,6 +108,7 @@
     <!-- Justice -->
     <string name="candidat_widget_justice">Justice et probité</string>
     <string name="candidat_justice_none">Aucune procédure judiciaire publiée au %1$s.</string>
+    <string name="candidat_justice_intro">Chaque procédure avec son étape exacte et sa date, relaxes, non-lieux et classements compris.</string>
     <string name="candidat_presumption_short">Toute personne est présumée innocente tant qu’elle n’a pas été condamnée définitivement.</string>
     <string name="candidat_procedure_stage">Étape de la procédure : %1$s</string>
     <string name="candidat_fact_status">Statut du fait : %1$s</string>
@@ -95,15 +127,51 @@
     <string name="candidat_interests_open">Voir sa déclaration auprès de la HATVP</string>
     <string name="candidat_interests_none">Lien vers la HATVP non renseigné.</string>
 
-    <!-- Votes and words -->
-    <string name="candidat_family_votes">Votes</string>
+    <!-- Public votes -->
+    <string name="candidat_votes_as_elected">Votes en tant qu’élu</string>
+    <string name="candidat_votes_of_party">Votes du parti</string>
+    <string name="candidat_votes_note">Seuls les scrutins publics sont nominatifs : les votes à main levée ne sont enregistrés nulle part.</string>
+    <string name="candidat_votes_own_official">Ses votes nominatifs, tels que les assemblées les ont enregistrés (données ouvertes, mandat en cours).</string>
+    <string name="candidat_votes_own_facts">Ses votes relevés dans les comptes rendus officiels, chacun avec sa source.</string>
+    <string name="candidat_votes_party_note">Les votes des élus de son parti, en nombres. Ils ne sont jamais attribués à la personne ni résumés en une position.</string>
+    <string name="candidat_votes_no_party">Son parti n’est pas encore relié aux votes des assemblées.</string>
+    <string name="candidat_votes_theme_rule">Thèmes : classement automatique par les mots du titre officiel, il peut contenir des erreurs.</string>
+    <string name="candidat_votes_none">Aucun scrutin ne correspond à ces filtres.</string>
+    <string name="candidat_votes_more">Afficher 20 scrutins de plus</string>
+    <plurals name="candidat_ballots_count">
+        <item quantity="one">%1$s scrutin public</item>
+        <item quantity="other">%1$s scrutins publics</item>
+    </plurals>
+    <string name="candidat_vote_absent">Absent(e) lors du scrutin</string>
+    <string name="candidat_party_period">%1$s, de %2$d à %3$d</string>
+    <string name="candidat_party_period_open">%1$s, depuis %2$d</string>
+    <string name="candidat_search_votes">Chercher un mot dans les titres officiels</string>
+
+    <!-- Filters, shared by the votes and the timeline -->
+    <string name="candidat_filters">Filtres</string>
+    <string name="candidat_filters_active">Filtres, %1$d actifs</string>
+    <string name="candidat_filters_reset">Effacer les filtres</string>
+    <string name="candidat_filter_any">Tous</string>
+    <string name="candidat_filter_period">Période</string>
+    <string name="candidat_period_1">1 an</string>
+    <string name="candidat_period_5">5 ans</string>
+    <string name="candidat_period_10">10 ans</string>
+    <string name="candidat_period_all">Tout</string>
+    <string name="candidat_filter_theme">Thème</string>
+    <string name="candidat_filter_assembly">Assemblée</string>
+    <string name="candidat_filter_position">Position</string>
+    <string name="candidat_filter_kind">Type de fait</string>
+    <string name="candidat_filter_family_first">Choisissez d’abord une famille ci-dessus pour préciser le type de fait.</string>
+
+    <!-- « Prises de position »: page of detail -->
     <string name="candidat_family_promises">Promesses</string>
     <string name="candidat_family_words_votes">Paroles et votes</string>
     <string name="candidat_family_contradicted">Déclarations contredites par les faits</string>
-    <string name="candidat_votes_note">Seuls les scrutins publics sont nominatifs : les votes à main levée ne sont enregistrés nulle part.</string>
+    <string name="candidat_family_changes">Changements de position</string>
     <string name="candidat_promises_note">Chaque promesse est suivie de ce qu’elle est devenue : tenue, en cours, abandonnée ou contredite par les actes.</string>
     <string name="candidat_words_votes_note">La parole et le vote sont présentés côte à côte, sans verdict.</string>
     <string name="candidat_contradicted_note">Une déclaration, puis ce qu’établissent les sources. Le mot « mensonge » n’est jamais employé sans décision de justice.</string>
+    <string name="candidat_changes_note">Une position, puis une autre, chacune avec sa date et sa source, sans verdict.</string>
     <string name="candidat_said">Ce qui a été dit</string>
     <string name="candidat_voted">Ce qui a été voté</string>
 
@@ -115,21 +183,50 @@
     <string name="candidat_cat_statement">Déclarations</string>
     <string name="candidat_cat_justice">Justice</string>
     <string name="candidat_cat_party">Parti</string>
+    <string name="candidat_cat_interests">Intérêts et argent public</string>
+    <string name="candidat_cat_commitment">Engagements</string>
     <string name="candidat_cat_other">Autres faits</string>
     <string name="candidat_kind_mandate_began">Début de mandat</string>
     <string name="candidat_kind_mandate_ended">Fin de mandat</string>
     <string name="candidat_kind_election">Élection</string>
+    <string name="candidat_kind_candidacy">Candidature</string>
+    <string name="candidat_kind_party_joined">Adhésion à un parti</string>
+    <string name="candidat_kind_party_left">Départ d’un parti</string>
+    <string name="candidat_kind_commitment">Engagement</string>
+    <string name="candidat_sub_first_round">Résultat du 1er tour</string>
+    <string name="candidat_sub_second_round">Résultat du 2e tour</string>
+    <string name="candidat_sub_vote">Vote : %1$s</string>
+    <string name="candidat_sub_promise">Promesse : %1$s</string>
+    <string name="candidat_sub_position_change">Changement de position</string>
+    <string name="candidat_sub_party_joined">Adhésion</string>
+    <string name="candidat_sub_party_left">Départ</string>
+    <string name="candidat_sub_constitution">Réponse à la Constitution Citoyenne et Démocratique</string>
+    <string name="candidat_assembly_an">Assemblée nationale</string>
+    <string name="candidat_assembly_senate">Sénat</string>
+    <string name="candidat_assembly_ep">Parlement européen</string>
+    <string name="candidat_assembly_government">Gouvernement</string>
+    <string name="candidat_assembly_presidency">Présidence de la République</string>
+    <string name="candidat_assembly_region">Conseil régional</string>
+    <string name="candidat_assembly_department">Conseil départemental</string>
+    <string name="candidat_assembly_intercommunality">Intercommunalité</string>
+    <string name="candidat_assembly_commune">Commune</string>
     <plurals name="candidat_year_facts">
         <item quantity="one">%1$s : %2$d fait</item>
         <item quantity="other">%1$s : %2$d faits</item>
     </plurals>
     <string name="candidat_year_open">ouvert</string>
     <string name="candidat_year_folded">replié</string>
-    <string name="candidat_filter_none">Aucun fait de ce type publié au %1$s.</string>
+    <string name="candidat_selection_none">Aucun fait ne correspond à ces filtres au %1$s.</string>
     <string name="candidat_rule_show">Ce qui entre dans l’historique</string>
-    <string name="candidat_rule_text">La même règle pour tous : chaque mandat à son début et à sa fin, chaque fait sourcé qui nomme la personne, chaque résultat officiel d’élection. Rien n’est choisi à la main, du plus récent au plus ancien.</string>
+    <string name="candidat_rule_text">La même règle pour tous : chaque mandat à son début et à sa fin, chaque fait sourcé qui nomme la personne, chaque résultat officiel d’élection, chaque entrée dans un parti et chaque départ, sa candidature, sa réponse à la Constitution Citoyenne et Démocratique. Rien n’est choisi à la main, du plus récent au plus ancien.</string>
     <string name="candidat_undated">Mandats sans date connue</string>
     <string name="candidat_mandate_in">%1$s, %2$s</string>
     <string name="candidat_round_result_first">1er tour : %1$s</string>
     <string name="candidat_round_result_second">2e tour : %1$s</string>
+
+    <!-- Portrait (shared component): a free photo hosted by PPF, or the same neutral silhouette for everyone -->
+    <string name="portrait_photo_of">Photo de %1$s</string>
+    <string name="portrait_none">Pas de photo libre de droits</string>
+    <string name="portrait_credit">Photo : %1$s, licence %2$s</string>
+    <string name="portrait_source">Source de la photo</string>
 </resources>

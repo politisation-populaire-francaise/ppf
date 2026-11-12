@@ -1,7 +1,9 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -10,14 +12,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -30,15 +38,19 @@ import org.politisationpopulairefrancaise.core.elections.candidat.CandidateRound
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
 import org.politisationpopulairefrancaise.core.elections.candidat.ElectionRounds
 import org.politisationpopulairefrancaise.core.elections.candidat.EmptyReason
+import org.politisationpopulairefrancaise.core.elections.candidat.PopularitySummary
+import org.politisationpopulairefrancaise.core.elections.candidat.PublishedPoll
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultFormat
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultsSummary
 import org.politisationpopulairefrancaise.core.elections.candidat.Slot
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
-import org.politisationpopulairefrancaise.ui.components.Avatar
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.InfoCard
+import org.politisationpopulairefrancaise.ui.components.Portrait
+import org.politisationpopulairefrancaise.ui.components.PortraitCredits
+import org.politisationpopulairefrancaise.ui.components.PortraitCreditsLine
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.ResultTile
@@ -52,13 +64,12 @@ import org.politisationpopulairefrancaise.ui.revendications.themeLabel
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.FollowButton
 import org.politisationpopulairefrancaise.ui.voir.OriginLine
-import org.politisationpopulairefrancaise.ui.voir.initials
 import org.politisationpopulairefrancaise.ui.voir.isExample
 import org.politisationpopulairefrancaise.ui.voir.label
 import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
-/** What the dashboard can ask of the page around it. */
+/** What the sheet can ask of the page around it. */
 internal class CandidateActions(
     val compare: () -> Unit,
     val openParty: (ContentAddress) -> Unit,
@@ -68,22 +79,33 @@ internal class CandidateActions(
     val report: () -> Unit,
 )
 
+/** The photograph of the person, when PPF holds a free one: the decoded image and its rights. */
+internal class CandidatePortrait(val image: ImageBitmap?, val credits: PortraitCredits?)
+
 /**
  * The dashboard of a candidate: the widgets of [CandidateWidget.dashboard], in that order and at the same size
  * for everyone. One column on phones (every card at full width), two on tablets, three on computers with the
  * identity on two. An empty widget stays in its place and says why.
  */
 @Composable
-internal fun CandidateDashboard(profile: CandidateProfile, state: CandidateSheetState, actions: CandidateActions, columns: Int, modifier: Modifier = Modifier) {
+internal fun CandidateDashboard(
+    profile: CandidateProfile,
+    state: CandidateSheetState,
+    actions: CandidateActions,
+    portrait: CandidatePortrait,
+    columns: Int,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier.fillMaxWidth()) {
         WidgetGrid(columns) {
             CandidateWidget.dashboard.forEach { kind ->
                 widget(span = if (kind == CandidateWidget.IDENTITY) 2 else 1) { cell ->
                     val tagged = cell.testTag(CandidateTags.widget(kind.id))
                     when (kind) {
-                        CandidateWidget.IDENTITY -> IdentityWidget(profile, actions, tagged)
+                        CandidateWidget.IDENTITY -> IdentityWidget(profile, actions, portrait, tagged)
                         CandidateWidget.RESULTS -> ResultsWidget(profile, state, tagged)
-                        CandidateWidget.PARTY -> PartyWidget(profile, actions, tagged)
+                        CandidateWidget.POPULARITY -> PopularityWidget(profile, state, tagged)
+                        CandidateWidget.PARTY -> PartyWidget(profile, state, actions, tagged)
                         CandidateWidget.POSITIONS -> PositionsWidget(profile, state, tagged)
                         CandidateWidget.HISTORY -> HistoryWidget(profile, state, tagged)
                         CandidateWidget.PROGRAMME -> ProgrammeWidget(profile, state, tagged)
@@ -98,14 +120,14 @@ internal fun CandidateDashboard(profile: CandidateProfile, state: CandidateSheet
     }
 }
 
-/** A widget of the dashboard with its title, its pictogram and its « Voir tout », which opens its tab. */
+/** A widget of the dashboard with its title, its pictogram and its « Voir tout », which opens its tab or its page of detail. */
 @Composable
 private fun DashboardWidget(
     widget: CandidateWidget,
     state: CandidateSheetState,
     modifier: Modifier,
     emptyReason: String? = null,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val title = stringResource(widget.title)
     WidgetCard(
@@ -121,19 +143,57 @@ private fun DashboardWidget(
     )
 }
 
+/**
+ * The name of a party as a link to its sheet (owner's decision of 12 November 2026: every party named is a
+ * clickable link). A party without a sheet in « Voir » is written in plain text and says so.
+ */
+@Composable
+internal fun PartyLink(name: String, party: ContentAddress?, onOpenParty: (ContentAddress) -> Unit, modifier: Modifier = Modifier, supporting: String? = null) {
+    val palette = PpfTheme.palette
+    val shown = name.withoutExample()
+    if (party == null) {
+        Column(modifier.padding(vertical = 3.dp)) {
+            Text(name, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+            Text(listOfNotNull(supporting, stringResource(Res.string.candidat_party_no_sheet)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
+        return
+    }
+    val describe = stringResource(Res.string.candidat_party_open_named, shown)
+    Row(
+        modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = { onOpenParty(party) })
+            .heightIn(min = PpfTheme.dimens.touchTarget)
+            .testTag(CandidateTags.partyLink(party.identifier))
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(describe, supporting).joinToString(", ") },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Lucide.Landmark, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f, fill = false)) {
+            if (name.isExample()) ExampleBadge()
+            Text(shown, style = MaterialTheme.typography.labelLarge, color = palette.brand, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
+        Spacer(Modifier.width(4.dp))
+        Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // 1. Identity
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions, modifier: Modifier) {
+private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions, portrait: CandidatePortrait, modifier: Modifier) {
     val palette = PpfTheme.palette
     val person = profile.person
     val name = person.name.withoutExample()
-    PpfCard(modifier) {
+    val open = rememberOpenUrl()
+    InfoCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Initials for everyone: photographs come for all the candidates at once or for none (comparator, Q3).
-            Avatar(person.address.identifier, initials(person.name), size = 64.dp)
+            // A free photograph hosted by PPF, or the same neutral silhouette for everyone: never coloured initials.
+            Portrait(portrait.image, name, size = 72.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 if (person.name.isExample()) {
@@ -146,19 +206,19 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.inkMuted,
                 )
-                profile.party.valueOrNull?.let {
-                    Text(stringResource(Res.string.candidat_party_line, it.name), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        PortraitCreditsLine(if (portrait.image != null) portrait.credits else null, onOpenSource = open, modifier = Modifier.padding(top = 4.dp))
+        profile.parties.current?.let { PartyLink(it.name, it.party, actions.openParty) }
+        Spacer(Modifier.height(6.dp))
         val candidacy = profile.candidacy
         if (candidacy != null) Text(candidacy.election.label, style = MaterialTheme.typography.labelLarge, color = palette.ink)
+        val declared = candidacy?.date
         Text(
             when {
                 candidacy == null -> stringResource(Res.string.candidat_candidacy_none)
-                candidacy.status == CandidacyStatus.OFFICIAL && candidacy.date != null -> stringResource(Res.string.candidat_candidacy_official, candidacy.date!!.toFrench())
-                candidacy.date != null -> stringResource(Res.string.candidat_candidacy_declared, candidacy.date!!.toFrench())
+                candidacy.status == CandidacyStatus.OFFICIAL && declared != null -> stringResource(Res.string.candidat_candidacy_official, declared.toFrench())
+                declared != null -> stringResource(Res.string.candidat_candidacy_declared, declared.toFrench())
                 else -> stringResource(Res.string.candidat_candidacy_declared_undated)
             },
             style = MaterialTheme.typography.bodySmall,
@@ -228,37 +288,46 @@ internal fun votesText(result: CandidateRoundResult): String? =
     result.votes?.let { stringResource(Res.string.candidat_votes_count, FrenchNumbers.format(it.toDouble())) }
 
 // ---------------------------------------------------------------------------------------------
-// 3. Party
+// 3. Popularity: the latest published polls, one by one; never an average, nothing on the eve and the day of a vote
 
 @Composable
-private fun PartyWidget(profile: CandidateProfile, actions: CandidateActions, modifier: Modifier) {
-    val title = stringResource(CandidateWidget.PARTY.title)
-    when (val party = profile.party) {
-        is Slot.Empty -> WidgetCard(title, modifier, icon = CandidateWidget.PARTY.icon, emptyReason = stringResource(Res.string.candidat_party_none))
-        is Slot.Filled -> {
-            val value = party.value
-            val open = stringResource(Res.string.candidat_party_open)
-            WidgetCard(
-                title = title,
-                modifier = modifier,
-                icon = CandidateWidget.PARTY.icon,
-                seeAll = open,
-                onSeeAll = { actions.openParty(value.address) },
-                seeAllTag = CandidateTags.seeAll(CandidateWidget.PARTY.id),
-            ) {
-                WidgetLine(listOfNotNull(value.name, value.acronym?.let { "($it)" }).joinToString(" "))
-                value.founded?.let { WidgetLine(stringResource(Res.string.candidat_party_founded, it.toFrench())) }
-                WidgetLine(
-                    profile.partySince?.let { stringResource(Res.string.candidat_party_since, it.toFrench()) }
-                        ?: stringResource(Res.string.candidat_party_since_unknown),
-                )
+private fun PopularityWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
+    when (val popularity = profile.popularity) {
+        PopularitySummary.Frozen -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_frozen))
+        PopularitySummary.NotPublished -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_none))
+        is PopularitySummary.Polls -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier) {
+            popularity.latest(PopularitySummary.DASHBOARD_POLLS).forEach { poll ->
+                WidgetLine(pollValue(poll), supporting = stringResource(Res.string.candidat_poll_line, poll.institute, poll.fieldworkTo.toFrenchShort()))
             }
         }
     }
 }
 
+/** « Intentions de vote au premier tour : 12,5 % »: the measure in the words of the publication, then its figure. */
+@Composable
+internal fun pollValue(poll: PublishedPoll): String =
+    stringResource(Res.string.candidat_poll_value, poll.measure, FrenchNumbers.format(poll.percent) + " %")
+
 // ---------------------------------------------------------------------------------------------
-// 4. Positions: the last words quoted, the last vote
+// 4. Party
+
+@Composable
+private fun PartyWidget(profile: CandidateProfile, state: CandidateSheetState, actions: CandidateActions, modifier: Modifier) {
+    val current = profile.parties.current
+    DashboardWidget(CandidateWidget.PARTY, state, modifier, emptyReason = stringResource(Res.string.candidat_party_none).takeIf { current == null }) {
+        if (current != null) {
+            val acronym = profile.party.valueOrNull?.takeIf { it.address == current.party }?.acronym
+            PartyLink(listOfNotNull(current.name, acronym?.let { "($it)" }).joinToString(" "), current.party, actions.openParty)
+            WidgetLine(
+                profile.partySince?.let { stringResource(Res.string.candidat_party_since, it.toFrench()) }
+                    ?: stringResource(Res.string.candidat_party_since_unknown),
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// 5. Positions: the last words quoted, the last vote
 
 @Composable
 private fun PositionsWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
@@ -282,7 +351,7 @@ private fun PositionsWidget(profile: CandidateProfile, state: CandidateSheetStat
 }
 
 // ---------------------------------------------------------------------------------------------
-// 5. History: a small vertical timeline of the latest points
+// 6. History: a small vertical timeline of the latest points
 
 @Composable
 private fun HistoryWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
@@ -306,10 +375,14 @@ internal fun entryTitle(event: TimelineEvent): String = when (event) {
         if (event.result.round == 2) Res.string.candidat_round_result_second else Res.string.candidat_round_result_first,
         ResultFormat.percent(event.result.percentOfCast),
     )
+    is TimelineEvent.CandidacyDeclared -> event.candidacy.election.label
+    is TimelineEvent.PartyJoined -> event.membership.name
+    is TimelineEvent.PartyLeft -> event.membership.name
+    is TimelineEvent.ConstitutionAnswered -> stringResource(Res.string.candidat_constitution)
 }
 
 // ---------------------------------------------------------------------------------------------
-// 6. Programme: the first themes of the comparator, the same for everyone
+// 7. Programme: the first themes of the comparator, the same for everyone
 
 @Composable
 private fun ProgrammeWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
@@ -327,7 +400,7 @@ private fun ProgrammeWidget(profile: CandidateProfile, state: CandidateSheetStat
 }
 
 // ---------------------------------------------------------------------------------------------
-// 7. Justice and probity: the stage of each procedure in full words, no count, no alert colour
+// 8. Justice and probity: the stage of each procedure in full words, no count, no alert colour
 
 @Composable
 private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
@@ -344,7 +417,7 @@ private fun JusticeWidget(profile: CandidateProfile, state: CandidateSheetState,
 }
 
 // ---------------------------------------------------------------------------------------------
-// 8. Transparency and commitments
+// 9. Transparency and commitments
 
 @Composable
 private fun TransparencyWidget(profile: CandidateProfile, state: CandidateSheetState, modifier: Modifier) {
