@@ -11,13 +11,14 @@ import org.politisationpopulairefrancaise.core.decider.PacteBoard
 import org.politisationpopulairefrancaise.core.decider.PacteFollowUp
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
 import org.politisationpopulairefrancaise.core.editorial.Article
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeDomain
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.Correction
 import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.core.voir.FactKind
-import org.politisationpopulairefrancaise.core.voir.FactStatus
 import org.politisationpopulairefrancaise.core.voir.PoliticalParty
 import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PublicRole
@@ -255,6 +256,7 @@ object ComparisonAssembler {
             CriterionKind.POLLS_FIRST_ROUND -> polls(candidate, criterion, PollSlot.FIRST_ROUND)
             CriterionKind.POLLS_SECOND_ROUND -> polls(candidate, criterion, PollSlot.SECOND_ROUND)
             CriterionKind.POLLS_OTHER_HYPOTHESES -> polls(candidate, criterion, PollSlot.OTHER)
+            CriterionKind.POLLS_POPULARITY -> polls(candidate, criterion, PollSlot.BAROMETER)
         }
 
         /**
@@ -402,10 +404,10 @@ object ComparisonAssembler {
         /** Every case and every public accusation of the person in the domains of the criterion, most recent first. */
         private fun domains(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
             if (!s.justice.domainsPublished) return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
-            val wanted = criterion.key.orEmpty().split('+').mapNotNull { id -> CaseDomain.entries.firstOrNull { it.id == id } }.toSet()
-            val cases = facts(candidate, FactKind.CASE).filter { s.justice.domainOf(it) in wanted }.map(::factLine)
-            val alleged = publicAccusations(candidate).orEmpty().filter { it.domain in wanted }.map(::accusationLine)
-            return counted(candidate, criterion, (cases + alleged).sortedByDescending { it.date })
+            val wanted = criterion.key.orEmpty().split('+').mapNotNull(JusticeDomain::fromTag).toSet()
+            val cases = facts(candidate, FactKind.CASE).filter { s.justice.domainOf(it) in wanted }.map { it.date to factLine(it) }
+            val alleged = publicAccusations(candidate).orEmpty().filter { it.domain in wanted }.map { it.date.latest to accusationLine(it) }
+            return counted(candidate, criterion, (cases + alleged).sortedByDescending { it.first }.map { it.second })
         }
 
         private fun accusations(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
@@ -414,15 +416,17 @@ object ComparisonAssembler {
         }
 
         private fun publicAccusations(candidate: ContentAddress): List<PublicAccusation>? =
-            s.justice.accusationsOf(candidate)?.filter { it.person == candidate && inPeriod(it.date) }
+            s.justice.accusationsOf(candidate)?.filter { it.person == candidate && inPeriod(it.date.latest) && !(it.article?.let { a -> ElectionFreeze.holdsBack(a, emptyList(), round) } ?: false) }
 
+        /** An accusation: the medium and the day of its source on screen, its exact title kept in the data; never a day completed. */
         private fun accusationLine(accusation: PublicAccusation): CellLine = CellLine(
-            text = accusation.summary,
+            text = null,
             mark = LineMark.Accusation(accusation),
-            date = accusation.date,
-            status = FactStatus.ALLEGED,
-            sources = accusation.sources,
-            content = accusation.content,
+            quote = accusation.quote,
+            date = accusation.date.exactDay,
+            status = accusation.status,
+            sources = listOf(Source(SourceKind.INVESTIGATION, accusation.source.medium, accusation.source.url, accusation.source.publishedOn)),
+            content = accusation.address,
         )
 
         /** A cell of justice with its numbers, counted from its lines the same way for everyone. */
@@ -448,11 +452,19 @@ object ComparisonAssembler {
             attribution: Attribution = Attribution.PERSON,
             rule: (PublishedEntry) -> PublishedEntry = { it },
         ): ComparisonCell {
-            val entries = s.pending.entriesOf(candidate, criterion.id) ?: return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET, attribution)
-            val lines = entries.map(rule)
-                .filter { entry -> entry.date == null || entry.state == EntryState.PUBLICATION_PLANNED || inPeriod(entry.date) }
-                .sortedWith(compareByDescending<PublishedEntry> { it.date })
+            val result = s.pending.entriesOf(candidate, criterion.id) ?: return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET, attribution)
+            val lines = result.entries.map(rule)
+                .filter { entry ->
+                    val day = entry.date ?: entry.year?.let { CivilDate(it, 12, 31) }
+                    day == null || entry.state == EntryState.PUBLICATION_PLANNED || inPeriod(day)
+                }
+                .sortedWith(compareByDescending<PublishedEntry> { it.date ?: it.year?.let { y -> CivilDate(y, 12, 31) } })
                 .map { entry -> CellLine(text = entry.text, mark = LineMark.Entry(entry), detail = entry.detail, date = entry.date, sources = entry.sources, url = entry.url) }
+            // A register read for the person with no line: « Rien de déclaré au » the day it was read.
+            val readOn = result.readOn
+            if (lines.isEmpty() && readOn != null) {
+                return ComparisonCell(candidate, criterion, empty = EmptyReason.NOTHING_DECLARED, asOf = readOn, attribution = attribution)
+            }
             return filled(candidate, criterion, lines, attribution)
         }
 

@@ -3,6 +3,7 @@ package org.politisationpopulairefrancaise.core.elections.comparateur
 import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
 import org.politisationpopulairefrancaise.core.decider.Pacte
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeDomain
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PromiseStatus
@@ -148,6 +149,9 @@ enum class CriterionKind {
     POLLS_FIRST_ROUND,
     POLLS_SECOND_ROUND,
     POLLS_OTHER_HYPOTHESES,
+
+    /** The barometers of popularity or of confidence, one by one, never averaged. */
+    POLLS_POPULARITY,
 }
 
 /**
@@ -229,7 +233,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val FUNCTIONS: String = "justice:exercice-des-fonctions"
         const val OTHER_OFFENCES: String = "justice:autres-infractions"
         const val PUBLIC_ACCUSATIONS: String = "justice:accusations-publiques"
-        fun domainId(domain: CaseDomain): String = "justice:domaine:${domain.id}"
+        fun domainId(domain: JusticeDomain): String = "justice:domaine:${domain.tagValue}"
         const val ONGOING_PROCEDURES: String = "justice:procedures-en-cours"
         const val FINAL_CONVICTIONS: String = "justice:condamnations-definitives"
         const val ACQUITTALS: String = "justice:relaxes-et-classements"
@@ -277,6 +281,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val POLLS_FIRST_ROUND: String = "popularite:intentions-1er-tour"
         const val POLLS_SECOND_ROUND: String = "popularite:intentions-2e-tour"
         const val POLLS_OTHER: String = "popularite:autres-hypotheses"
+        const val POLLS_POPULARITY: String = "popularite:cote"
 
         /** The assemblies, by the short code of the open data. */
         val CHAMBERS: List<String> = listOf("an", "senat", "pe")
@@ -364,10 +369,10 @@ class CriteriaTree(val families: List<FamilyNode>) {
                     justice,
                     listOf(
                         // Put forward first (owner's decision, section 10.6), then the other domains, then by stage.
-                        fixed(VIOLENCE, justice, CriterionKind.CASES_IN_DOMAINS, key = "${CaseDomain.VIOLENCE.id}+${CaseDomain.SEXUAL_VIOLENCE.id}"),
-                        fixed(PROBITY, justice, CriterionKind.CASES_IN_DOMAINS, key = CaseDomain.PROBITY.id),
-                        fixed(FUNCTIONS, justice, CriterionKind.CASES_IN_DOMAINS, key = CaseDomain.FUNCTIONS.id),
-                        fixed(OTHER_OFFENCES, justice, CriterionKind.CASES_IN_DOMAINS, key = CaseDomain.OTHER.id),
+                        fixed(VIOLENCE, justice, CriterionKind.CASES_IN_DOMAINS, key = "${JusticeDomain.VIOLENCE.tagValue}+${JusticeDomain.SEXUAL_VIOLENCE.tagValue}"),
+                        fixed(PROBITY, justice, CriterionKind.CASES_IN_DOMAINS, key = JusticeDomain.PROBITY.tagValue),
+                        fixed(FUNCTIONS, justice, CriterionKind.CASES_IN_DOMAINS, key = JusticeDomain.DUTIES.tagValue),
+                        fixed(OTHER_OFFENCES, justice, CriterionKind.CASES_IN_DOMAINS, key = JusticeDomain.OTHER.tagValue),
                         fixed(ONGOING_PROCEDURES, justice, CriterionKind.ONGOING_PROCEDURES),
                         fixed(FINAL_CONVICTIONS, justice, CriterionKind.FINAL_CONVICTIONS),
                         fixed(ACQUITTALS, justice, CriterionKind.ACQUITTALS_AND_DISMISSALS),
@@ -375,7 +380,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(SANCTIONS, justice, CriterionKind.DISCIPLINARY_SANCTIONS),
                     ),
                     mapOf(
-                        VIOLENCE to listOf(CaseDomain.VIOLENCE, CaseDomain.SEXUAL_VIOLENCE).map { fixed(domainId(it), justice, CriterionKind.CASES_IN_DOMAINS, key = it.id, parent = VIOLENCE) },
+                        VIOLENCE to listOf(JusticeDomain.VIOLENCE, JusticeDomain.SEXUAL_VIOLENCE).map { fixed(domainId(it), justice, CriterionKind.CASES_IN_DOMAINS, key = it.tagValue, parent = VIOLENCE) },
                         ONGOING_PROCEDURES to ONGOING_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ONGOING_PROCEDURES) },
                         ACQUITTALS to CLOSED_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ACQUITTALS) },
                     ),
@@ -447,6 +452,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(POLLS_FIRST_ROUND, CriterionFamily.POPULARITY, CriterionKind.POLLS_FIRST_ROUND),
                         fixed(POLLS_SECOND_ROUND, CriterionFamily.POPULARITY, CriterionKind.POLLS_SECOND_ROUND),
                         fixed(POLLS_OTHER, CriterionFamily.POPULARITY, CriterionKind.POLLS_OTHER_HYPOTHESES),
+                        fixed(POLLS_POPULARITY, CriterionFamily.POPULARITY, CriterionKind.POLLS_POPULARITY),
                     ),
                 ),
             )

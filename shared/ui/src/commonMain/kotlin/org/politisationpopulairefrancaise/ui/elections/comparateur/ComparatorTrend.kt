@@ -44,6 +44,9 @@ import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_empty_masked
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_average_on
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_average_none
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_barometer_title
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_barometers
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_lists_differ
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_chart
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_none
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_trend_period_1
@@ -124,6 +127,9 @@ internal fun TrendBlock(candidates: List<ComparisonCandidate>, trend: PollTrendS
             Text(stringResource(Res.string.elections_cmp_trend_too_many, MAX_LINES_ON_CHART), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
         Text(stringResource(Res.string.elections_polls_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 8.dp))
+        if (trend.candidateListsDiffer(since)) {
+            Text(stringResource(Res.string.elections_cmp_trend_lists_differ), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
         TrendTable(series)
     }
 }
@@ -148,6 +154,16 @@ private fun TrendTable(series: List<Pair<ComparisonCandidate, CandidateTrend>>) 
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.inkMuted,
                 )
+            }
+            // The barometers: one series per institute and per question, never merged, never averaged.
+            if (trend.barometers.isNotEmpty()) {
+                Text(stringResource(Res.string.elections_cmp_trend_barometers), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted, modifier = Modifier.padding(top = 8.dp))
+                trend.barometers.forEach { barometer ->
+                    Text(stringResource(Res.string.elections_cmp_trend_barometer_title, barometer.institute.withoutExample(), barometer.question.withoutExample()), style = MaterialTheme.typography.bodySmall)
+                    barometer.points.asReversed().forEach { point ->
+                        Text(stringResource(Res.string.elections_cmp_trend_poll_line, point.date.toFrenchShort(), point.poll.institute.withoutExample(), point.share.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                    }
+                }
             }
         }
     }

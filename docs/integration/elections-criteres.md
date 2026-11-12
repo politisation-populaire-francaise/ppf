@@ -268,14 +268,14 @@ Limite légale qui demeure : une condamnation amnistiée ou effacée par la réh
 
 | Rubrique | Critère (mot à l'écran) | Précision (mots exacts) | État |
 |---|---|---|---|
-| Domaines | Violences et violences sexistes et sexuelles (en tête de la famille) | « Violences » ; « Violences sexistes et sexuelles » ; toutes les affaires et accusations de ces domaines, avec les quatre nombres | prototype, domaines du lot 2 attendus |
-| Domaines | Probité et argent public | idem | prototype, domaines du lot 2 attendus |
-| Domaines | Exercice des fonctions | idem | prototype, domaines du lot 2 attendus |
-| Domaines | Autres infractions | idem | prototype, domaines du lot 2 attendus |
+| Domaines | Violences et violences sexistes et sexuelles (en tête de la famille) | « Violences » ; « Violences sexistes et sexuelles » ; toutes les affaires et accusations de ces domaines, avec les quatre nombres | prototype, sur les modèles du lot 2 |
+| Domaines | Probité et argent public | idem | prototype, sur les modèles du lot 2 |
+| Domaines | Exercice des fonctions | idem | prototype, sur les modèles du lot 2 |
+| Domaines | Autres infractions | idem | prototype, sur les modèles du lot 2 |
 | Procédures en cours | Procédures en cours | toutes ; par étape : « Enquête en cours » ; « Mise en examen » ; « Procès en cours » ; « Condamnation en première instance, appel possible » ; « Procès en appel » | prototype |
 | Décisions définitives | Condamnations définitives | avec la peine prononcée et la peine exécutée | prototype |
 | Fins sans condamnation | Relaxes et classements | toutes ; par issue : « Relaxe ou acquittement » ; « Non-lieu » ; « Classement sans suite » | prototype |
-| Accusations | Accusations publiques | attribution, nombre de personnes qui accusent, réponse, suite connue, statut « allégué » | prototype, type « accusation publique » du lot 2 attendu |
+| Accusations | Accusations publiques | attribution, nombre de personnes qui accusent, réponse, suite connue, statut « allégué » | prototype, sur le modèle du lot 2 |
 | Parlement | Sanctions disciplinaires au Parlement | rappel à l'ordre avec inscription au procès-verbal, censure, censure avec exclusion temporaire, d'après les comptes rendus officiels | prototype, format du lot 2 attendu |
 
 ## 7. Parti
@@ -352,13 +352,15 @@ Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le 
 | Intentions de vote | Intentions de vote, 1er tour | un sondage par ligne, du plus récent au plus ancien | « Aucun sondage publié ne le ou la mentionne au … » | prototype |
 | Intentions de vote | Intentions de vote, 2e tour | par hypothèse de second tour testée | idem | prototype |
 | Intentions de vote | Autres hypothèses testées | les hypothèses dont la publication ne précise pas le tour : listées aussi, jamais écartées | idem | prototype |
-| Image | Cote de popularité | baromètres de popularité ou de confiance, un par ligne, avec la question exacte | idem | `format à créer` (le modèle des sondages ne porte aujourd'hui que les intentions de vote) |
+| Image | Cote de popularité | baromètres de popularité ou de confiance, un par ligne, avec la question exacte ; dans la courbe, une série par institut et par question, jamais fusionnées ni moyennées | idem | prototype, sur le modèle du lot 2 |
 | Filtres | Par institut | | idem | `à coder` |
 | Filtres | Par commanditaire | | idem | `à coder` |
 
 ## 12. Argent et intérêts
 
 Demande de la propriétaire du 12 novembre 2026 (section 10.7 du contrat) : « les salaires surtout, très importants, et leurs actions […] ça permet de mettre en lumière sans le dire des conflits d'intérêts ». La famille reprend « Transparence », « Argent public » et « Comptes de campagne », qui étaient dans « Justice et probité ».
+
+État au 12 novembre 2026, après la livraison des modèles du lot 2 (`core/elections/argent/`) : tous les critères de la famille sont lus sur ces modèles, sauf « Réserve parlementaire et dotation d'action parlementaire » (pas encore de format) ; un registre lu pour une personne sans ligne dit « Rien de déclaré au … » avec le jour de sa lecture. « Activité au Parlement » est lue sur le même paquet. Restent sans format : « Organismes extra-parlementaires », « Groupes d'amitié et d'études », « Sanctions disciplinaires au Parlement » et la famille « Candidature et parrainages ».
 
 Règles de la famille :
 - tout est recopié sans retouche, avec sa source, sa date et son lien, la même fiche pour tous, « néant » compris (une ligne « Néant déclaré » n'est pas une case vide) ;

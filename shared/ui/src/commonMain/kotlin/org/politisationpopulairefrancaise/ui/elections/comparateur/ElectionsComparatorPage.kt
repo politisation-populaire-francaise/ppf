@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.decider.CandidateVotes
 import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogElectionResults
+import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogJustice
+import org.politisationpopulairefrancaise.core.elections.comparateur.MoneyFormats
 import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogPollTrend
 import org.politisationpopulairefrancaise.core.elections.comparateur.CatalogPublishedPolls
 import org.politisationpopulairefrancaise.core.elections.comparateur.Comparison
@@ -156,7 +158,13 @@ internal fun ElectionsComparatorContent(
         val polls = remember(contents, sheet, nowSeconds) { CatalogPublishedPolls(contents.polls, sheet.election.id, nowSeconds, rounds) }
         val trend = remember(contents, sheet, nowSeconds) { CatalogPollTrend(contents.polls, sheet.election.id, nowSeconds, rounds) }
         val sources = remember(contents, sheet, votes, nowSeconds) {
-            ComparisonSources(sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes, polls, statements = contents.statements, trend = trend)
+            ComparisonSources(
+                sheet, contents.decider, contents.voir, nowSeconds, results, contents.parliament, votes, polls,
+                statements = contents.statements,
+                justice = CatalogJustice(contents.accusations),
+                trend = trend,
+                pending = MoneyFormats(contents.money, contents.voir),
+            )
         }
         val comparison = remember(sources, selection) { ComparisonAssembler.assemble(sources, selection) }
         val actions = ResultActions(sources, onOpenCandidate, onOpenParty, onOpenCandidateTab, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))

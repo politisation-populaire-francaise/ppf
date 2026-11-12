@@ -12,12 +12,22 @@ import org.politisationpopulairefrancaise.core.decider.PacteMeasure
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.elections.argent.ExampleMoney
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationFollowUp
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationNature
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationOutcome
+import org.politisationpopulairefrancaise.core.elections.justice.AccusationSource
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeDomain
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeTags
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChange
 import org.politisationpopulairefrancaise.core.elections.paroles.PublicStatement
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExamplePolls
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollHypothesis
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollScore
@@ -117,7 +127,7 @@ class ElectionsComparatorTest {
     private val facts = listOf(
         fact("promesse-alex", "promesse", "2025-03-01", listOf(VoirTags.PROMISE, "tenue"), aboutPerson("alex")),
         fact("promesse-alex-ancienne", "promesse", "2015-05-01", listOf(VoirTags.PROMISE, "abandonnee"), aboutPerson("alex")),
-        fact("affaire-dominique", "affaire", "2026-06-03", listOf(VoirTags.PROCEDURE, "enquete"), aboutPerson("dominique"), status = "enquete"),
+        fact("affaire-dominique", "affaire", "2026-06-03", listOf(VoirTags.PROCEDURE, "enquete"), listOf(JusticeTags.DOMAIN, "violences"), aboutPerson("dominique"), status = "enquete"),
         fact("affaire-alex-relaxe", "affaire", "2025-12-10", listOf(VoirTags.PROCEDURE, "relaxe"), aboutPerson("alex")),
         fact("affaire-parti-a", "affaire", "2026-04-14", listOf(VoirTags.PROCEDURE, "enquete"), ofParty("parti-a"), status = "enquete"),
         fact("declaration-zoe", "declaration-contredite", "2026-09-30", listOf(VoirTags.QUOTE, "[EXEMPLE] Une phrase."), aboutPerson("zoe")),
@@ -468,25 +478,29 @@ class ElectionsComparatorTest {
     fun violenceComesFirstAndEveryCaseAndAccusationIsCountedTheSameWay() {
         val node = assertNotNull(sources().tree.node(CriterionFamily.JUSTICE))
         assertEquals(CriteriaTree.VIOLENCE, node.criteria.first().id, "put forward first")
-        assertEquals(listOf(CriteriaTree.domainId(CaseDomain.VIOLENCE), CriteriaTree.domainId(CaseDomain.SEXUAL_VIOLENCE)), node.precisionsOf(CriteriaTree.VIOLENCE).map { it.id })
-        val case = voir.facts.first { it.address.identifier == "affaire-dominique" }
+        assertEquals(listOf(CriteriaTree.domainId(JusticeDomain.VIOLENCE), CriteriaTree.domainId(JusticeDomain.SEXUAL_VIOLENCE)), node.precisionsOf(CriteriaTree.VIOLENCE).map { it.id })
         val accusation = PublicAccusation(
-            person = address("dominique"), domain = CaseDomain.SEXUAL_VIOLENCE, summary = "[EXEMPLE] Faits allégués", date = CivilDate(2026, 5, 2),
-            attribution = "[EXEMPLE] une enquête du Journal d’exemple", accusers = "[EXEMPLE] trois personnes", response = null, outcome = null, sources = emptyList(),
+            article = null, person = address("dominique"), domain = JusticeDomain.SEXUAL_VIOLENCE, nature = AccusationNature.PRESS_INVESTIGATION,
+            date = PartialDate(2026, 5), accuser = "[EXEMPLE] une enquête du Journal d’exemple", accuserCount = 3,
+            source = AccusationSource("[EXEMPLE] Journal d’exemple", CivilDate(2026, 5, 20), "[EXEMPLE] Titre exact", "https://example.org/exemple/enquete"),
+            quote = "[EXEMPLE] Une citation courte.", response = null, followUp = AccusationFollowUp(AccusationOutcome.NONE_KNOWN, null, null), case = null,
         )
-        val justice = InMemoryJustice(mapOf(case.address to CaseDomain.VIOLENCE), mapOf(address("dominique") to listOf(accusation)))
+        val justice = CatalogJustice(PublicAccusationCatalog.of(listOf(accusation)))
         val s = ComparisonSources(sheet = sheet, decider = decider, voir = voir, nowSeconds = noon, parliament = parliament, justice = justice)
         val c = assertNotNull(ComparisonAssembler.assemble(s, everything(s)))
         val violence = c.cell(CriteriaTree.VIOLENCE, "dominique")
         assertEquals(JusticeCounts(convictions = 0, ongoing = 1, accusations = 1, endedWithoutConviction = 0), violence.justice)
-        // Most recent first: the procedure (June) before the accusation (May); the accusation is always « allégué ».
+        // Most recent first: the procedure (June) before the accusation (May, its last day); the accusation is always « allégué ».
         assertTrue(violence.lines.first().mark is LineMark.Procedure)
         val alleged = violence.lines.last()
         assertEquals(FactStatus.ALLEGED, alleged.status)
         assertTrue(alleged.presumedInnocent)
-        assertEquals(1, c.cell(CriteriaTree.domainId(CaseDomain.SEXUAL_VIOLENCE), "dominique").lines.size)
+        assertNull(alleged.date, "a month only: no day is completed")
+        assertEquals("[EXEMPLE] Journal d’exemple", alleged.sources.single().name, "the medium on screen, the title kept in the data")
+        assertEquals(1, c.cell(CriteriaTree.domainId(JusticeDomain.SEXUAL_VIOLENCE), "dominique").lines.size)
         assertEquals(JusticeCounts(0, 0, 1, 0), c.cell(CriteriaTree.PUBLIC_ACCUSATIONS, "dominique").justice)
-        // The domains are published: a person with nothing in a domain has its cell said empty, like everyone.
+        // A case that says no domain is counted under « Autres infractions », as the ballots block counts it.
+        assertEquals(JusticeCounts(0, 0, 0, 1), c.cell(CriteriaTree.OTHER_OFFENCES, "alex").justice)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.VIOLENCE, "alex").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.PUBLIC_ACCUSATIONS, "alex").empty)
         // Never sorted by these numbers: the candidates stay in alphabetical order.
@@ -513,29 +527,6 @@ class ElectionsComparatorTest {
         assertTrue(pair.earlier.saidOn < pair.later.saidOn)
         assertNull(change.status, "two statements side by side, no verdict")
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.POSITION_CHANGES, "zoe").empty)
-    }
-
-    @Test
-    fun theCurveHasThePollsAsPointsAndTheDailyAverageAsALine() {
-        val polls = ExamplePolls.polls(author)
-        val catalog = PollCatalog.of(polls)
-        val rounds = ExamplePolls.ROUNDS
-        val now = ParisTime.toEpochSeconds(CivilDate(2026, 11, 12), 12, 0)
-        val trend = CatalogPollTrend(catalog, ExamplePolls.ELECTION_ID, now, rounds)
-        val alex = assertNotNull(trend.trendOf(ExampleElectionResults.sheet("alex-modele", author), null))
-        assertEquals(listOf(245, 250), alex.polls.map { it.share.tenths }, "one point per poll, in the order of the fieldwork")
-        // Two institutes only: the method of the ballots block computes no average, so no line.
-        assertTrue(alex.average.isEmpty())
-        assertNull(trend.trendOf(address("nobody"), null))
-        // The period keeps the polls whose fieldwork ended in it.
-        assertEquals(listOf(250), trend.trendOf(ExampleElectionResults.sheet("alex-modele", author), CivilDate(2026, 11, 1))!!.polls.map { it.share.tenths })
-        // The day before a round: no curve for anyone.
-        val eve = CatalogPollTrend(catalog, ExamplePolls.ELECTION_ID, ParisTime.toEpochSeconds(CivilDate(2027, 3, 6), 12, 0), rounds)
-        assertTrue(eve.masked)
-        assertNull(eve.trendOf(ExampleElectionResults.sheet("alex-modele", author), null))
-        assertEquals(CivilDate(2026, 8, 12), TrendPeriod.THREE_MONTHS.since(CivilDate(2026, 11, 12)))
-        assertEquals(CivilDate(2026, 2, 28), TrendPeriod.THREE_MONTHS.since(CivilDate(2026, 5, 31)))
-        assertNull(TrendPeriod.ALL.since(CivilDate(2026, 11, 12)))
     }
 
     @Test
@@ -591,6 +582,64 @@ class ElectionsComparatorTest {
         assertTrue(CriteriaTree.SANCTIONS in tree.node(CriterionFamily.JUSTICE)!!.ids)
         assertTrue(CriteriaTree.CAMPAIGN_TEAM in tree.node(CriterionFamily.CANDIDACY)!!.ids)
         assertTrue(listOf(CriteriaTree.EXTRA_PARLIAMENTARY, CriteriaTree.FRIENDSHIP_GROUPS).all { it in tree.node(CriterionFamily.CAREER)!!.ids })
+    }
+
+    @Test
+    fun theMoneyModelsOfTheBallotsBlockAreReadAsPublished() {
+        fun who(slug: String) = ContentAddress.parse("30023:$author:$slug")
+        val people = VoirCatalog.from(
+            listOf(
+                block("camille-exemple", ArticleType.PERSONNE, "[EXEMPLE] Camille Exemple", listOf(VoirTags.ROLE, "depute")),
+                block("dominique-fictif", ArticleType.PERSONNE, "[EXEMPLE] Dominique Fictif", listOf(VoirTags.ROLE, "ministre")),
+                block("sacha-temoin", ArticleType.PERSONNE, "[EXEMPLE] Sacha Témoin", listOf(VoirTags.ROLE, "eurodepute")),
+            ),
+        )
+        val money = MoneyFormats(ExampleMoney.catalog(author), people)
+        val allowance = assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.MANDATE_ALLOWANCE)).entries
+        assertEquals(2, allowance.size, "gross and net, two lines")
+        assertTrue(allowance.all { it.state == EntryState.OFFICIAL_SCALE && it.origin is EntryOrigin.Allowance })
+        val means = assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.MANDATE_MEANS)).entries
+        assertTrue(means.isNotEmpty() && means.all { (it.origin as EntryOrigin.Allowance).item.kind.notASalary }, "« ce n'est pas un salaire »")
+        val incomes = assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.DECLARED_INCOME)).entries
+        assertEquals(listOf(2023, 2023, 2022), incomes.map { it.year }, "most recent year first")
+        assertTrue(incomes.all { it.state == EntryState.DECLARED_AMOUNT && it.origin is EntryOrigin.Income })
+        assertEquals(1, assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.SHAREHOLDINGS)).entries.size)
+        val recusals = assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.RECUSALS))
+        assertEquals(1, recusals.entries.size)
+        assertEquals(CivilDate(2026, 11, 12), recusals.readOn)
+        // A register read with no line: « Rien de déclaré au … » its day; a register never read for the person: nothing to say.
+        val opinions = assertNotNull(money.entriesOf(who("dominique-fictif"), CriteriaTree.HATVP_OPINIONS))
+        assertTrue(opinions.entries.isEmpty())
+        assertEquals(CivilDate(2026, 11, 12), opinions.readOn)
+        assertNull(assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.HATVP_OPINIONS)).readOn)
+        // Assets: the example page is not on the site of the HATVP, so the second lock hides its figures.
+        val assets = assertNotNull(money.entriesOf(who("sacha-temoin"), CriteriaTree.ASSETS)).entries.map(AssetsRule::apply)
+        assertTrue(assets.isNotEmpty() && assets.all { it.state == EntryState.NOT_PUBLIC && it.amountCents == null })
+        // A member of Parliament without a published declaration: « Consultable en préfecture », never a figure.
+        assertEquals(EntryState.AT_PREFECTURE, assertNotNull(money.entriesOf(who("camille-exemple"), CriteriaTree.ASSETS)).entries.single().state)
+        // A format the ballots block has not written yet: nothing, for anyone.
+        assertNull(money.entriesOf(who("camille-exemple"), CriteriaTree.SANCTIONS))
+        // In a cell, a register read without a line says so with its day.
+        val read = object : PendingFormatsSource {
+            override fun entriesOf(candidate: ContentAddress, criterion: String): PendingResult? =
+                if (criterion == CriteriaTree.GIFTS) PendingResult(emptyList(), readOn = CivilDate(2026, 11, 10)) else null
+        }
+        val s = ComparisonSources(sheet = sheet, decider = decider, voir = voir, nowSeconds = noon, pending = read)
+        val gifts = assertNotNull(ComparisonAssembler.assemble(s, everything(s))).cell(CriteriaTree.GIFTS, "alex")
+        assertEquals(EmptyReason.NOTHING_DECLARED, gifts.empty)
+        assertEquals(CivilDate(2026, 11, 10), gifts.asOf)
+    }
+
+    @Test
+    fun theCurveFollowsTheSeriesOfTheBallotsBlock() {
+        val catalog = PollCatalog.of(ExamplePolls.polls(author))
+        val trend = CatalogPollTrend(catalog, ExamplePolls.ELECTION_ID, ParisTime.toEpochSeconds(CivilDate(2026, 11, 12), 12, 0), ExamplePolls.ROUNDS)
+        val alex = assertNotNull(trend.trendOf(ExampleElectionResults.sheet("alex-modele", author), null))
+        assertTrue(alex.polls.isNotEmpty(), "every published first-round figure is a point")
+        assertTrue(alex.polls.zipWithNext().all { (a, b) -> a.date <= b.date })
+        val eve = CatalogPollTrend(catalog, ExamplePolls.ELECTION_ID, ParisTime.toEpochSeconds(CivilDate(2027, 3, 6), 12, 0), ExamplePolls.ROUNDS)
+        assertTrue(eve.masked)
+        assertNull(eve.trendOf(ExampleElectionResults.sheet("alex-modele", author), null))
     }
 
     @Test

@@ -23,6 +23,8 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonS
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
 import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
 import org.politisationpopulairefrancaise.core.elections.comparateur.TrendPeriod
+import org.politisationpopulairefrancaise.core.elections.argent.MoneyCatalog
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusationCatalog
 import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
@@ -149,6 +151,10 @@ class ComparatorContents(
     val polls: PollCatalog = PollCatalog.EMPTY,
     /** The plain statements and the changes of position (block of the ballots). */
     val statements: StatementCatalog = StatementCatalog.EMPTY,
+    /** The public accusations (block of the ballots, `core/elections/justice/`). */
+    val accusations: PublicAccusationCatalog = PublicAccusationCatalog.EMPTY,
+    /** Money and interests, activity in Parliament (block of the ballots, `core/elections/argent/`). */
+    val money: MoneyCatalog = MoneyCatalog.EMPTY,
 )
 
 /**
@@ -191,6 +197,8 @@ class ElectionsComparatorLoader(
                     results = ElectionResultsCatalog.from(read(ElectionResultsCatalog.TYPES)),
                     polls = PollCatalog.from(read(PollCatalog.TYPES)),
                     statements = StatementCatalog.from(read(StatementCatalog.TYPES)),
+                    accusations = PublicAccusationCatalog.from(read(PublicAccusationCatalog.TYPES)),
+                    money = MoneyCatalog.from(read(MoneyCatalog.TYPES)),
                 )
             }
             // The contents first: the candidates can be chosen while the parliamentary data open.
@@ -203,7 +211,7 @@ class ElectionsComparatorLoader(
                     historyNames = names
                     historyOnDevice = true
                 }
-                contents = ComparatorContents(loaded.decider, loaded.voir, snapshot.catalog, loaded.results, loaded.polls, loaded.statements)
+                contents = ComparatorContents(loaded.decider, loaded.voir, snapshot.catalog, loaded.results, loaded.polls, loaded.statements, loaded.accusations, loaded.money)
             }
         }
     }

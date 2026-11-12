@@ -63,7 +63,7 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
 import org.politisationpopulairefrancaise.core.elections.comparateur.MemberParticipation
 import org.politisationpopulairefrancaise.core.elections.comparateur.PollAverage
 import org.politisationpopulairefrancaise.core.elections.comparateur.PressMention
-import org.politisationpopulairefrancaise.core.elections.comparateur.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
@@ -77,11 +77,11 @@ import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_accusers
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_no_outcome
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_count
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_date
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_no_response
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_outcome
-import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_response
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_response_on
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_outcome_on
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_all_same
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_change_said_on
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_mg
@@ -625,6 +625,7 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             is LineMark.ParticipationRate -> ParticipationDetail(mark.participation)
             is LineMark.Accusation -> AccusationDetail(mark.accusation)
+            is LineMark.Entry -> EntryDetailView(mark.entry)
             is LineMark.PositionChange -> ChangeDetail(mark.pair)
             is LineMark.Presence -> Text(stringResource(Res.string.elections_cmp_presence_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             // The legal mentions of the poll, each time it is shown.
@@ -739,13 +740,17 @@ private fun PressBlock(mentions: List<PressMention>?, cell: ComparisonCell, open
 private fun AccusationDetail(accusation: PublicAccusation) {
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        accusation.accusers?.let { Text(stringResource(Res.string.elections_cmp_accusation_accusers, it.withoutExample()), style = MaterialTheme.typography.bodyMedium) }
+        Text(stringResource(accusation.nature.words), style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(Res.string.elections_cmp_accusation_date, accusation.date.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        accusation.accuserCount?.let { Text(stringResource(Res.string.elections_cmp_accusation_count, it), style = MaterialTheme.typography.bodyMedium) }
         Text(
-            accusation.response?.let { stringResource(Res.string.elections_cmp_accusation_response, it.withoutExample()) } ?: stringResource(Res.string.elections_cmp_accusation_no_response),
+            accusation.response?.let { stringResource(Res.string.elections_cmp_accusation_response_on, it.day.toFrenchShort(), it.quote.withoutExample()) }
+                ?: stringResource(Res.string.elections_cmp_accusation_no_response),
             style = MaterialTheme.typography.bodyMedium,
         )
+        val outcome = stringResource(accusation.followUp.outcome.words)
         Text(
-            accusation.outcome?.let { stringResource(Res.string.elections_cmp_accusation_outcome, it.withoutExample()) } ?: stringResource(Res.string.elections_cmp_accusation_no_outcome),
+            accusation.followUp.day?.let { stringResource(Res.string.elections_cmp_outcome_on, outcome, it.toFrenchShort()) } ?: outcome,
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted,
         )

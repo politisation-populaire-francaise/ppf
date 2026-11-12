@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.core.elections.comparateur
 
 import org.politisationpopulairefrancaise.core.decider.CellStatus
+import org.politisationpopulairefrancaise.core.elections.justice.PublicAccusation
 import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
@@ -53,6 +54,9 @@ enum class EmptyReason {
 
     /** Concerns the members of the Government only. */
     ONLY_MINISTERS,
+
+    /** A register read for this person on the day of [ComparisonCell.asOf], with no line: « Rien de déclaré au … ». */
+    NOTHING_DECLARED,
 
     /** No published poll mentions this person at the date of the cell. */
     NO_POLL,

@@ -8,6 +8,7 @@ import org.politisationpopulairefrancaise.core.elections.scrutins.AverageOfPolls
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollMeasure
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 
 /*
@@ -30,6 +31,9 @@ enum class PollSlot {
 
     /** The hypotheses whose publication names no round: listed too, never dropped. */
     OTHER,
+
+    /** The barometers of popularity or of confidence (the measure `popularite`), whatever their round. */
+    BAROMETER,
     ;
 
     companion object {
@@ -88,7 +92,10 @@ class CatalogPublishedPolls(
     override val masked: Boolean get() = PollFreeze.isFrozen(nowSeconds, rounds)
 
     override fun scoresOf(candidate: ContentAddress, slot: PollSlot): List<PollCandidateScore> =
-        catalog.visibleScoresOf(candidate, nowSeconds, rounds).filter { it.poll.election.id == electionId && PollSlot.of(it.hypothesis.round) == slot }
+        catalog.visibleScoresOf(candidate, nowSeconds, rounds).filter { score ->
+            score.poll.election.id == electionId &&
+                if (score.poll.measure == PollMeasure.POPULARITY) slot == PollSlot.BAROMETER else PollSlot.of(score.hypothesis.round) == slot
+        }
 
     private val computation: AverageOfPollsResult by lazy { AverageOfPollsMethod.compute(catalog, electionId, nowSeconds, rounds) }
 

@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.politisationpopulairefrancaise.core.elections.comparateur.CaseDomain
 import org.politisationpopulairefrancaise.core.elections.comparateur.CellLine
 import org.politisationpopulairefrancaise.core.elections.comparateur.EntryState
 import org.politisationpopulairefrancaise.core.elections.comparateur.JusticeCounts
 import org.politisationpopulairefrancaise.core.elections.comparateur.PublishedEntry
+import org.politisationpopulairefrancaise.core.elections.justice.JusticeDomain
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCell
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonPeriod
 import org.politisationpopulairefrancaise.core.elections.comparateur.Criterion
@@ -159,11 +159,11 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.CASES_AT_STAGE -> ProcedureStage.fromTag(criterion.key)?.let { stringResource(it.label) } ?: criterion.key.orEmpty()
     CriterionKind.CASES_IN_DOMAINS -> stringResource(
         when (criterion.key) {
-            CaseDomain.PROBITY.id -> Res.string.elections_cmp_probity
-            CaseDomain.FUNCTIONS.id -> Res.string.elections_cmp_functions
-            CaseDomain.OTHER.id -> Res.string.elections_cmp_other_offences
-            CaseDomain.VIOLENCE.id -> Res.string.elections_cmp_domain_violence
-            CaseDomain.SEXUAL_VIOLENCE.id -> Res.string.elections_cmp_domain_vss
+            JusticeDomain.PROBITY.tagValue -> Res.string.elections_cmp_probity
+            JusticeDomain.DUTIES.tagValue -> Res.string.elections_cmp_functions
+            JusticeDomain.OTHER.tagValue -> Res.string.elections_cmp_other_offences
+            JusticeDomain.VIOLENCE.tagValue -> Res.string.elections_cmp_domain_violence
+            JusticeDomain.SEXUAL_VIOLENCE.tagValue -> Res.string.elections_cmp_domain_vss
             else -> Res.string.elections_cmp_violence
         },
     )
@@ -228,6 +228,7 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.POLLS_FIRST_ROUND -> stringResource(Res.string.elections_cmp_polls_first)
     CriterionKind.POLLS_SECOND_ROUND -> stringResource(Res.string.elections_cmp_polls_second)
     CriterionKind.POLLS_OTHER_HYPOTHESES -> stringResource(Res.string.elections_cmp_polls_other)
+    CriterionKind.POLLS_POPULARITY -> stringResource(Res.string.elections_cmp_polls_barometer)
 }
 
 /** Why a cell is empty, in words: the same sentence for everyone. */
@@ -245,6 +246,7 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
     EmptyReason.NOT_IN_OFFICIAL_DATA -> stringResource(Res.string.elections_cmp_empty_not_in_data)
     EmptyReason.AWAITING_DECISION -> stringResource(Res.string.elections_cmp_empty_awaiting)
     EmptyReason.ONLY_MINISTERS -> stringResource(Res.string.elections_cmp_empty_only_ministers)
+    EmptyReason.NOTHING_DECLARED -> stringResource(Res.string.elections_cmp_empty_nothing_declared, cell.asOf?.toFrenchShort().orEmpty())
     EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll, cell.asOf?.toFrenchShort().orEmpty())
     EmptyReason.MASKED_BEFORE_VOTE -> stringResource(Res.string.elections_cmp_empty_masked)
 }
@@ -323,9 +325,9 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     LineMark.EuropeanParty -> stringResource(Res.string.elections_cmp_european_party)
     LineMark.EuropeanGroup -> stringResource(Res.string.elections_cmp_european_group)
     // The value as the source gives it, then its state in words.
-    is LineMark.Entry -> listOfNotNull(mark.entry.value?.withoutExample(), entryStateText(mark.entry)).joinToString(" · ").ifEmpty { null }
+    is LineMark.Entry -> listOfNotNull(entryValue(mark.entry), entryStateText(mark.entry)).joinToString(" · ").ifEmpty { null }
     LineMark.ManagementMandate -> stringResource(Res.string.elections_cmp_management_mention)
-    is LineMark.Accusation -> stringResource(Res.string.elections_cmp_accusation_by, mark.accusation.attribution.withoutExample())
+    is LineMark.Accusation -> stringResource(Res.string.elections_cmp_accusation_by, mark.accusation.accuser.withoutExample())
     is LineMark.PositionChange -> stringResource(Res.string.elections_cmp_change_dates, mark.pair.earlier.saidOn.toFrenchShort(), mark.pair.later.saidOn.toFrenchShort())
     // The figure as the institute published it: never rounded, never recomputed.
     is LineMark.Poll -> mark.score.score.share.toFrench()
@@ -344,6 +346,7 @@ internal fun datesText(from: CivilDate?, to: CivilDate?): String? = when {
 @Composable
 internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
     is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
+    is LineMark.Entry -> entryText(mark.entry)
     // The raw numbers always sit beside the rate.
     is LineMark.ParticipationRate -> stringResource(
         Res.string.elections_cmp_participation_short,
