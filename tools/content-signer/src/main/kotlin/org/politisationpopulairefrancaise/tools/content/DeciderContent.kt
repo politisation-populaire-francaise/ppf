@@ -56,6 +56,9 @@ private fun signDeciderDirectory(directory: Path, outputFile: Path, keys: Identi
         paths.filter { it.name.endsWith(".md") && !it.name.equals("README.md", ignoreCase = true) }.toList()
     }.sortedBy { directory.relativize(it).toString().replace('\\', '/') }
         .map { file -> parseDocument(directory.relativize(file).toString().replace('\\', '/'), file.readText()) }
+        // The pages of the ballots and the results of the « Élections » rubric live beside the calendar but are signed
+        // apart, into elections.json (ElectionsContent.kt).
+        .filterNot(::isElectionsDocument)
     val author = keys.publicKey
     val bySlug = documents.associateBy { it.require("slug") }
     check(bySlug.size == documents.size) { "$label: the same slug is used twice" }
