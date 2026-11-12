@@ -307,13 +307,20 @@ class CandidateProfile(
 
         /** The candidacy as the ballots lot publishes it: its current step, with who reported it and the page. */
         private fun candidacyOf(published: PublishedCandidacy): Candidacy {
-            val step = published.currentStep
             val status = when (published.status) {
                 PublishedCandidacyStatus.DECLARED -> CandidacyStatus.DECLARED
                 PublishedCandidacyStatus.OFFICIAL -> CandidacyStatus.OFFICIAL
                 PublishedCandidacyStatus.WITHDRAWN -> CandidacyStatus.WITHDRAWN
             }
-            return Candidacy(published.election, status, step.date, step.source, step.url)
+            // The step that gives the current status; a declaration without its day is dated by the day it is known since.
+            val step = when (published.status) {
+                PublishedCandidacyStatus.WITHDRAWN -> published.withdrawn
+                PublishedCandidacyStatus.OFFICIAL -> published.official
+                PublishedCandidacyStatus.DECLARED -> null
+            }
+            val source = step?.source ?: published.declared.source
+            val url = step?.url ?: published.declared.url
+            return Candidacy(published.election, status, published.currentDay, source, url)
         }
 
         private fun candidacyOf(candidate: ContentAddress, sheet: ComparatorSheet): Candidacy {

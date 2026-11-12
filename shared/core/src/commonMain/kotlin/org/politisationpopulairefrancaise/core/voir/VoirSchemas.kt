@@ -211,6 +211,9 @@ object VoirSchemas {
             FieldSpec("procedure", "voir.field.procedure", "voir.help.procedure", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(ProcedureStage.entries.map { it.tagValue }, "procedure"))),
             FieldSpec("sentence", "voir.field.sentence", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(300))),
             FieldSpec("sentence-served", "voir.field.sentence_served", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(300))),
+            // The domain of a case, for the « Élections » rubric (D-261): the same five words for everyone, read by
+            // `core/elections/justice/JusticeDomains.kt`; violence and sexist and sexual violence are shown first.
+            FieldSpec("justice-domain", "voir.field.justice_domain", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(listOf("violences", "violences-sexistes-sexuelles", "probite", "fonctions", "autres"), "justice_domain"))),
             FieldSpec("promise", "voir.field.promise", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(PromiseStatus.entries.map { it.tagValue }, "promise"))),
             FieldSpec("vote", "voir.field.vote", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(VotePosition.entries.map { it.tagValue }, "vote"))),
             FieldSpec("quote", "voir.field.quote", "voir.help.quote", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(1000))),
@@ -232,6 +235,7 @@ object VoirSchemas {
             CrossRule.RequiredWhen("procedure", whenField = "fact", values = setOf(FactKind.CASE.tagValue), messageKey = Rules.CASE_NEEDS_PROCEDURE),
             CrossRule.ForbiddenWhen("sentence", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
             CrossRule.ForbiddenWhen("sentence-served", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
+            CrossRule.ForbiddenWhen("justice-domain", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
         ),
         checks = listOf(
             nextSpaces,

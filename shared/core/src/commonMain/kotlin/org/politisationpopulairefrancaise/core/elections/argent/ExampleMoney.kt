@@ -9,7 +9,7 @@ import org.politisationpopulairefrancaise.core.time.CivilDate
 
 /**
  * [EXEMPLE] The family « Argent et intérêts » of the fictional candidates of the example comparator, for the tests and
- * the previews only. It mirrors the signed contents `content/decider/elections/*-exemple-*.md` of this family; the
+ * the previews only. It mirrors the signed contents in `content/decider/elections/` (the files whose name holds `-exemple-`) of this family; the
  * scale of a deputy is the real one (`bareme-depute.md`, fiche 7 of the Assemblée nationale, January 2026), since it
  * names nobody. No real person, no real declaration, no real figure about a person.
  */
