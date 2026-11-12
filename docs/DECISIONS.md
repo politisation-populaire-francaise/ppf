@@ -1767,3 +1767,34 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Contexte : la propriétaire juge les écrans du tutoriel trop longs, pas assez fédérateurs, et veut leur contenu dans « une belle card moderne, design a fond blanc ».
 - Décision de la propriétaire, 11 novembre 2026 : « Essayons tes textes courts pour visualiser et me faire une idée concrète mais sauvegarde mon texte pour qu'on puisse le retablir au cas ou ».
 - Choix : sept écrans (pourquoi, les sept rubriques en pictogrammes, Agir près de chez vous, s'unir, votre voix compte, protection et AIDE, par où commencer), environ vingt-cinq mots chacun, dans une carte blanche arrondie sur le bleu de l'identité. Ses textes de la version 2 (D-186) sont gardés mot pour mot dans `docs/ergonomie/tutoriel-v2-textes-proprietaire.xml`.
+
+## D-250 (2026-11-12) Huitième rubrique « Élections », en tête du menu
+
+- Contexte : demande de la propriétaire du 12 novembre 2026 : « Il faut rajouter une catégorie principale nommée "Elections" », dont l'accueil est un comparateur de candidats à critères multiples, avec une ligne par scrutin et une fiche de candidat en tableau de bord. Conception et découpage : `docs/integration/elections.md`.
+- Décision de la propriétaire, 12 novembre 2026 : « Sa place dans le menu : ça doit être la toute première rubrique » ; « ordre des scrutins : je valide » ; « Elections présidentielles en rouge et en gras ».
+- Choix : rubrique « Élections » avant « S'informer » ; lignes Comparateur (accueil de la rubrique), Élections présidentielles (texte rouge `accent`, gras), législatives, européennes, régionales, départementales, municipales, Outre-mer et Français de l'étranger, Référendums ; nouvel espace `Space.ELECTIONS`. « Prochaines élections » et « Comparer les candidats » quittent « Se politiser ».
+- À reporter dans la vision et les cahiers (quatre piliers, puis sept rubriques, désormais huit) : à faire valider par la propriétaire avant de modifier les documents définitifs.
+
+## D-251 (2026-11-12) Candidats : tous les candidats déclarés publiquement, jusqu'à la liste officielle
+
+- Décision de la propriétaire, 12 novembre 2026 : « oui tous les candidats déclarés publiquement jusqu'à la liste officielle ».
+- Choix : la rubrique montre toute personne dont la candidature est déclarée publiquement, avec la source et la date de la déclaration, selon ce seul critère publié ; à la publication de la liste officielle, elle s'y aligne. Remplace, pour la rubrique « Élections », la règle du 7 novembre (D-117, Q1 : « les candidats déclarés qui le demandent »).
+
+## D-252 (2026-11-12) Cote de popularité : les sondages publiés, dans le respect de la loi
+
+- Décision de la propriétaire, 12 novembre 2026 : « oui on respectera la loi ». Remplace le « Pas de sondage » de la conception du comparateur du 7 novembre.
+- Choix : chaque sondage publié est listé avec ses mentions (loi n° 77-808 du 19 juillet 1977), et la liste est masquée la veille et le jour du vote. Sa demande d'une moyenne globale sous la liste est à l'étude (vérification juridique), sans décision à ce jour.
+
+## D-253 (2026-11-12) Pas de jeux dans la rubrique « Élections »
+
+- Décision de la propriétaire, 12 novembre 2026 : « non pas de jeux, c'est un site quand même sérieux, je veux surtout de l'ux, ergonomie, interactivité, présentation claire et facile d'accès des infos ».
+
+## D-254 (2026-11-12) Vraies informations sur les candidats : une base constituée dès maintenant
+
+- Décision de la propriétaire, 12 novembre 2026 : « je ne veux pas d'exemples fictifs, commence dès maintenant à mettre des vraies infos stp, à constituer la base de données » ; « il faut que tu missionnes une session pour constituer cette base de données, pas besoin de compiler pour le moment on fera ça à la fin du brainstorming pour tout tester ».
+- Choix de mise en œuvre (session directrice) : la base se constitue hors du dépôt public, dans un dossier privé de l'ordinateur de la propriétaire, aux formats de `content/`, selon la méthode M17 ; l'application des essais et la préproduction la chargent ; rien sur une personne réelle n'entre dans le dépôt public avant la relecture de l'avocat. Les tests du code gardent des jeux fictifs [EXEMPLE].
+
+## D-255 (2026-11-12) Fiche de candidat : onglets, photos, liens vers les partis, cartes plus contrastées
+
+- Décisions de la propriétaire, 12 novembre 2026 (mots exacts dans `docs/integration/elections.md`, section 10.2) : onglets Tableau de bord, Programme, « Votes publics » (sous-onglets « votes en tant qu'élu » et « votes du parti »), « Parti » (parti actuel et liste des partis rejoints, du plus récent au plus ancien), Historique ; une photo publique et libre de droits par candidat ; chaque parti nommé est un lien vers sa fiche ; cartes d'information un peu plus foncées ; filtres « le plus exhaustif possible ».
+
