@@ -170,9 +170,10 @@ private fun Income(profile: CandidateProfile) {
     val emptySpoken = stringResource(Res.string.candidat_money_cell_empty_spoken)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tableWidth = ACTIVITY + AMOUNT * years.size
+        val wider = tableWidth > maxWidth
         Column(Modifier.fillMaxWidth()) {
             // Five years and their activities may be wider than a phone: the table scrolls sideways, and says so.
-            if (tableWidth > maxWidth) {
+            if (wider) {
                 Text(stringResource(Res.string.candidat_money_table_scroll), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp))
             }
             Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp).testTag(CandidateTags.block("revenus"))) {
