@@ -1,10 +1,6 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,25 +16,23 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateDetail
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
+import org.politisationpopulairefrancaise.core.elections.candidat.PollsAverage
 import org.politisationpopulairefrancaise.core.elections.candidat.PopularitySummary
-import org.politisationpopulairefrancaise.core.elections.candidat.PublishedPoll
-import org.politisationpopulairefrancaise.core.elections.candidat.WordsFamily
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.Inset
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
-import org.politisationpopulairefrancaise.ui.voir.VoirTitle
 import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 /*
- * The pages of detail opened from a widget of the dashboard (owner's decision of 12 November 2026): the words and
- * the promises, justice, popularity. Each one is a list under the tabs, with a way back to the dashboard; what the
- * first two show is also in the timeline, behind its filters.
+ * The page of detail opened from the « Popularité » widget: a list under the tabs, with a way back to the
+ * dashboard. (The words and justice, first opened this way, are now the tabs « Discours » and « Affaires
+ * judiciaires ».)
  */
-internal fun LazyListScope.detailPage(detail: CandidateDetail, profile: CandidateProfile, state: CandidateSheetState, wide: Boolean) {
+internal fun LazyListScope.detailPage(detail: CandidateDetail, profile: CandidateProfile, state: CandidateSheetState) {
     item(key = "detail-head") {
         Column(Modifier.fillMaxWidth().testTag(CandidateTags.detail(detail.id))) {
             PpfTextButton(onClick = { state.closeDetail() }, text = stringResource(Res.string.candidat_detail_back), modifier = Modifier.testTag(CandidateTags.DETAIL_BACK))
@@ -46,109 +40,71 @@ internal fun LazyListScope.detailPage(detail: CandidateDetail, profile: Candidat
         }
     }
     when (detail) {
-        CandidateDetail.WORDS -> wordsDetail(profile, state, wide)
-        CandidateDetail.JUSTICE -> justiceDetail(profile, state)
         CandidateDetail.POPULARITY -> popularityDetail(profile)
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// « Prises de position »: one family at a time
-
-private fun LazyListScope.wordsDetail(profile: CandidateProfile, state: CandidateSheetState, wide: Boolean) {
-    item(key = "words-families") {
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            WordsFamily.entries.forEach { family ->
-                PpfSelectableChip(
-                    stringResource(family.label),
-                    selected = state.family == family,
-                    onClick = { state.family = family },
-                    modifier = Modifier.testTag(CandidateTags.family(family.id)),
-                )
-            }
-        }
-    }
-    val family = state.family
-    val facts = profile.factsOf(family)
-    item(key = "words-note-${family.id}") { Quiet(stringResource(family.note)) }
-    if (facts.isEmpty()) {
-        item(key = "words-empty-${family.id}") { InfoCard(Modifier.fillMaxWidth()) { Quiet(nothingOn(profile.today)) } }
-    }
-    items(count = facts.size, key = { "words-${family.id}-${facts[it].address.identifier}" }) { index ->
-        val fact = facts[index]
-        val key = "${family.id}-${fact.address.identifier}"
-        InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
-            Text(fact.date.toFrench(), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkSubtle)
-            Spacer(Modifier.height(2.dp))
-            if (family == WordsFamily.WORDS_AND_VOTES) {
-                // Side by side, in sight at once: the comparison is the reader's.
-                VoirTitle(fact.title)
-                Spacer(Modifier.height(8.dp))
-                SaidAndVoted(fact, wide)
-                val unfolded = state.isUnfolded(key)
-                UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
-                AnimatedVisibility(unfolded) { FactDetails(fact, showQuote = false) }
-            } else {
-                FactRow(fact, key, state)
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// « Justice et probité »: every procedure with its exact stage, acquittals included; no count, no alert colour
-
-private fun LazyListScope.justiceDetail(profile: CandidateProfile, state: CandidateSheetState) {
-    item(key = "justice-intro") {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Quiet(stringResource(Res.string.candidat_justice_intro))
-            Inset(Modifier.fillMaxWidth()) { Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall) }
-        }
-    }
-    val cases = profile.cases
-    if (cases.isEmpty()) {
-        item(key = "justice-empty") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_justice_none, profile.today.toFrench())) } }
-    }
-    items(count = cases.size, key = { "justice-${cases[it].address.identifier}" }) { index ->
-        val case = cases[index]
-        val key = "justice-${case.address.identifier}"
-        InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.entry(key))) {
-            Text(case.date.toFrench(), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkSubtle)
-            Spacer(Modifier.height(2.dp))
-            FactRow(case, key, state)
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// « Popularité »: the published polls, one by one, with their legal mentions
-
+/**
+ * « Popularité »: every published poll where the candidate was tested, each one apart with all its mentions, the
+ * most recently published first. Then, apart and under the list, the average computed by PPF when there is one,
+ * under its exact label, never called a poll. Nothing at all on the eve and the day of a ballot.
+ */
 private fun LazyListScope.popularityDetail(profile: CandidateProfile) {
-    item(key = "polls-note") { Quiet(stringResource(Res.string.candidat_polls_note)) }
     when (val popularity = profile.popularity) {
         PopularitySummary.Frozen -> item(key = "polls-frozen") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_polls_frozen)) } }
         PopularitySummary.NotPublished -> item(key = "polls-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_polls_none)) } }
-        is PopularitySummary.Polls -> items(count = popularity.all.size, key = { "poll-$it" }) { index -> PollCard(popularity.all[index]) }
+        is PopularitySummary.Polls -> {
+            item(key = "polls-note") { Quiet(stringResource(Res.string.candidat_polls_note)) }
+            items(count = popularity.all.size, key = { "poll-$it" }) { index -> PollCard(popularity.all[index]) }
+            popularity.average?.let { average -> item(key = "polls-average") { AverageCard(average) } }
+        }
     }
 }
 
-/** One published poll: its figure, then every mention the law asks for (loi n° 77-808, article 2), and its notice. */
+/**
+ * One score of one published poll: the figure as published, then every mention the law asks for at each reuse (loi
+ * n° 77-808, article 2): the institute, who ordered it, the days and the number of persons questioned, the method,
+ * the mention about the margins of error, its notice at the Commission des sondages, where and when it was published.
+ */
 @Composable
-private fun PollCard(poll: PublishedPoll) {
+private fun PollCard(line: PollCandidateScore) {
     val palette = PpfTheme.palette
     val open = rememberOpenUrl()
+    val poll = line.poll
     InfoCard(Modifier.fillMaxWidth()) {
-        Text(pollValue(poll), style = MaterialTheme.typography.titleSmall)
-        val mentions = buildList {
-            add(stringResource(Res.string.candidat_poll_institute, poll.institute))
-            poll.sponsor?.let { add(stringResource(Res.string.candidat_poll_sponsor, it)) }
-            add(stringResource(Res.string.candidat_poll_dates, poll.fieldworkFrom.toFrench(), poll.fieldworkTo.toFrench()))
-            poll.sampleSize?.let { add(stringResource(Res.string.candidat_poll_sample, FrenchNumbers.format(it.toDouble()))) }
-            poll.marginOfError?.let { add(stringResource(Res.string.candidat_poll_margin, FrenchNumbers.format(it))) }
-        }
+        Text(pollValue(line), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(4.dp))
+        val size = FrenchNumbers.format(poll.sampleSize.toDouble())
+        val description = poll.sampleDescription
+        val mentions = listOf(
+            stringResource(Res.string.candidat_poll_institute, poll.institute),
+            stringResource(Res.string.candidat_poll_sponsor, poll.sponsor),
+            stringResource(Res.string.candidat_poll_dates, poll.fieldworkFrom.toFrench(), poll.fieldworkTo.toFrench()),
+            if (description != null) stringResource(Res.string.candidat_poll_sample_described, size, description) else stringResource(Res.string.candidat_poll_sample, size),
+            stringResource(Res.string.candidat_poll_method, poll.method),
+            // The mention about the margins of error, word for word as published.
+            poll.marginsMention,
+            stringResource(Res.string.candidat_poll_published, poll.publishedOn.toFrench(), poll.publishedBy),
+        )
         mentions.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-        poll.noticeUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_poll_notice)) }
+        PpfTextButton(onClick = { open(poll.noticeUrl) }, text = stringResource(Res.string.candidat_poll_notice))
         poll.publicationUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_poll_publication)) }
+    }
+}
+
+/**
+ * The average of the published polls, apart from them: its exact label first (it is neither a poll nor a forecast),
+ * then the figure, the raw number of polls it comes from and the day it was computed, and its published method.
+ */
+@Composable
+private fun AverageCard(average: PollsAverage) {
+    val palette = PpfTheme.palette
+    val open = rememberOpenUrl()
+    Inset(Modifier.fillMaxWidth().testTag(CandidateTags.block("moyenne"))) {
+        Text(stringResource(Res.string.candidat_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(Res.string.candidat_poll_value, average.measure, average.value), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(Res.string.candidat_average_detail, average.computedOn.toFrench(), average.polls), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        average.methodUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.candidat_average_method)) }
     }
 }

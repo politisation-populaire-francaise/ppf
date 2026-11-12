@@ -11,6 +11,8 @@
     <string name="candidat_tab_dashboard">Tableau de bord</string>
     <string name="candidat_tab_programme">Programme</string>
     <string name="candidat_tab_public_votes">Votes publics</string>
+    <string name="candidat_tab_speech">Discours</string>
+    <string name="candidat_tab_justice">Affaires judiciaires</string>
     <string name="candidat_tab_party">Parti</string>
     <string name="candidat_tab_history">Historique</string>
 
@@ -52,16 +54,21 @@
     <string name="candidat_widget_popularity">Popularité</string>
     <string name="candidat_polls_none">Aucun sondage publié n’est encore intégré à l’application.</string>
     <string name="candidat_polls_frozen">La veille et le jour du vote, aucun sondage n’est affiché (loi du 19 juillet 1977, article 11).</string>
-    <string name="candidat_polls_note">Chaque sondage est présenté seul, avec ses mentions légales. Aucune moyenne n’est calculée.</string>
+    <string name="candidat_polls_note">Chaque sondage est présenté seul, avec toutes ses mentions légales.</string>
     <string name="candidat_poll_value">%1$s : %2$s</string>
-    <string name="candidat_poll_line">%1$s, enquête terminée le %2$s</string>
+    <string name="candidat_poll_line">%1$s, publié le %2$s</string>
     <string name="candidat_poll_institute">Institut : %1$s</string>
     <string name="candidat_poll_sponsor">Commanditaire : %1$s</string>
     <string name="candidat_poll_dates">Enquête du %1$s au %2$s</string>
     <string name="candidat_poll_sample">Personnes interrogées : %1$s</string>
-    <string name="candidat_poll_margin">Marge d’erreur : plus ou moins %1$s points</string>
+    <string name="candidat_poll_sample_described">Personnes interrogées : %1$s (%2$s)</string>
+    <string name="candidat_poll_method">Méthode : %1$s</string>
+    <string name="candidat_poll_published">Publié le %1$s par %2$s</string>
     <string name="candidat_poll_notice">Notice de la Commission des sondages</string>
     <string name="candidat_poll_publication">Publication d’origine</string>
+    <string name="candidat_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
+    <string name="candidat_average_detail">Calculée le %1$s à partir de %2$d sondages publiés.</string>
+    <string name="candidat_average_method">Voir la méthode de calcul</string>
 
     <!-- Party -->
     <string name="candidat_widget_party">Parti</string>
@@ -137,6 +144,11 @@
     <string name="candidat_votes_theme_rule">Thèmes : classement automatique par les mots du titre officiel, il peut contenir des erreurs.</string>
     <string name="candidat_votes_none">Aucun scrutin ne correspond à ces filtres.</string>
     <string name="candidat_votes_more">Afficher 20 scrutins de plus</string>
+    <string name="candidat_party_majority">Position la plus nombreuse parmi ses élus : %1$s</string>
+    <string name="candidat_party_split">Ses élus se sont partagés</string>
+    <string name="candidat_party_no_vote">Aucun de ses élus n’a pris part au scrutin</string>
+    <string name="candidat_majority_method">Position la plus nombreuse : celle qui réunit le plus d’élus du parti parmi pour, contre, abstention et non-votants. À égalité, les élus sont dits partagés. Les quatre nombres restent affichés à côté.</string>
+    <string name="candidat_party_votes_intro">Un bloc par parti : le parti actuel d’abord, puis les anciens, du plus récent au plus ancien, chacun limité à la période où il ou elle en était membre.</string>
     <plurals name="candidat_ballots_count">
         <item quantity="one">%1$s scrutin public</item>
         <item quantity="other">%1$s scrutins publics</item>
@@ -162,17 +174,31 @@
     <string name="candidat_filter_kind">Type de fait</string>
     <string name="candidat_filter_family_first">Choisissez d’abord une famille ci-dessus pour préciser le type de fait.</string>
 
-    <!-- « Prises de position »: page of detail -->
-    <string name="candidat_family_promises">Promesses</string>
-    <string name="candidat_family_words_votes">Paroles et votes</string>
+    <!-- « Discours »: the contradictions first, then the commitments and promises, then the positions by theme -->
+    <string name="candidat_speech_contradictions">Contradictions</string>
+    <string name="candidat_speech_contradictions_note">Deux éléments à chaque fois, chacun avec sa date et sa source, présentés côte à côte. Aucun verdict n’est ajouté.</string>
+    <string name="candidat_speech_contradictions_none">Aucune contradiction publiée au %1$s.</string>
     <string name="candidat_family_contradicted">Déclarations contredites par les faits</string>
     <string name="candidat_family_changes">Changements de position</string>
+    <string name="candidat_family_words_votes">Paroles et votes</string>
+    <string name="candidat_speech_commitments">Engagements et promesses</string>
     <string name="candidat_promises_note">Chaque promesse est suivie de ce qu’elle est devenue : tenue, en cours, abandonnée ou contredite par les actes.</string>
-    <string name="candidat_words_votes_note">La parole et le vote sont présentés côte à côte, sans verdict.</string>
-    <string name="candidat_contradicted_note">Une déclaration, puis ce qu’établissent les sources. Le mot « mensonge » n’est jamais employé sans décision de justice.</string>
-    <string name="candidat_changes_note">Une position, puis une autre, chacune avec sa date et sa source, sans verdict.</string>
+    <string name="candidat_speech_promises_none">Aucune promesse publiée au %1$s.</string>
+    <string name="candidat_speech_positions">Prises de position par thème</string>
+    <string name="candidat_speech_positions_none">Aucune déclaration publiée au %1$s.</string>
+    <string name="candidat_speech_no_theme">Sans thème</string>
+    <string name="candidat_position_on">Position du %1$s</string>
     <string name="candidat_said">Ce qui a été dit</string>
     <string name="candidat_voted">Ce qui a été voté</string>
+    <string name="candidat_established">Ce qu’établissent les sources</string>
+
+    <!-- « Affaires judiciaires »: the same three sections for everyone -->
+    <string name="candidat_justice_ongoing">Procédures en cours</string>
+    <string name="candidat_justice_final">Condamnations définitives</string>
+    <string name="candidat_justice_ended">Relaxes, non-lieux et classements sans suite</string>
+    <string name="candidat_justice_ongoing_none">Aucune procédure en cours publiée au %1$s.</string>
+    <string name="candidat_justice_final_none">Aucune condamnation définitive publiée au %1$s.</string>
+    <string name="candidat_justice_ended_none">Aucune relaxe, aucun non-lieu ni classement sans suite publié au %1$s.</string>
 
     <!-- Timeline -->
     <string name="candidat_filter_all">Tout</string>

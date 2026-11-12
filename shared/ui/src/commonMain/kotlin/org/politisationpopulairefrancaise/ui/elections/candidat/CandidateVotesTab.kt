@@ -2,7 +2,6 @@ package org.politisationpopulairefrancaise.ui.elections.candidat
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,15 +9,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -27,22 +30,24 @@ import org.politisationpopulairefrancaise.core.decider.CandidateVotes
 import org.politisationpopulairefrancaise.core.decider.PartyBallot
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.OwnVote
+import org.politisationpopulairefrancaise.core.elections.candidat.PartyMajority
 import org.politisationpopulairefrancaise.core.elections.candidat.PublicVotes
 import org.politisationpopulairefrancaise.core.elections.candidat.VoteFilter
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
+import org.politisationpopulairefrancaise.core.voir.parlement.Participation
 import org.politisationpopulairefrancaise.core.voir.parlement.PartyBasis
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 import org.politisationpopulairefrancaise.ui.components.InfoCard
 import org.politisationpopulairefrancaise.ui.components.Inset
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.decider.PastVotesState
 import org.politisationpopulairefrancaise.ui.decider.PastVotesStatus
 import org.politisationpopulairefrancaise.ui.decider.megabytes
+import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.revendications.themeLabel
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -53,11 +58,13 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
 /*
- * The tab « Votes publics » (owner's decision of 12 November 2026): every public vote of the candidate, in two
- * lists. « Votes en tant qu'élu »: the person's own nominal votes. « Votes du parti »: how the members of their
- * party voted, in four numbers, for the party of today or for a previous party during the period of membership.
- * Nothing is asked of the server about one candidate: the history of the assemblies is downloaded once, for every
- * party, and read on the device (D-066, D-117).
+ * The tab « Votes publics » (owner's decisions of 12 November 2026): every public vote of the candidate, in two
+ * lists. « Votes en tant qu'élu »: the person's own nominal votes, with their participation in the public ballots
+ * (the rate, the raw numbers and the definition of « Voir », D-065). « Votes du parti »: one accordion per party,
+ * the party of today open first, then the previous ones from the latest to the oldest, each bounded to the period
+ * of membership; on each ballot the four numbers of the party's members and, beside them, the most numerous
+ * position in a word. Nothing is ranked or sorted by a figure. Nothing is asked of the server about one candidate:
+ * the history of the assemblies is downloaded once, for every party, and read on the device (D-066, D-117).
  */
 internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateSheetState, pastVotes: PastVotesState) {
     val sheet = profile.sheet
@@ -68,10 +75,7 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
             PpfTabs(
                 labels = listOf(stringResource(Res.string.candidat_votes_as_elected), stringResource(Res.string.candidat_votes_of_party)),
                 selected = state.votesView.ordinal,
-                onSelect = {
-                    state.votesView = views[it]
-                    state.votesShown = CandidateSheetState.VOTES_PAGE
-                },
+                onSelect = { state.votesView = views[it] },
                 tagFor = { CandidateTags.votesView(views[it].id) },
             )
         }
@@ -90,6 +94,9 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
             item(key = "votes-own-none") { InfoCard(Modifier.fillMaxWidth()) { Quiet(stringResource(Res.string.candidat_no_parliament)) } }
             return
         }
+        // The participation in the public ballots: a figure computed from public facts, with its raw numbers and its definition.
+        val participation = if (ready != null && memberId != null) ready.catalog.participation(memberId) else null
+        if (participation != null) item(key = "votes-participation") { ParticipationCard(participation) }
         filters()
         val listed = PublicVotes.filterOwn(own, state.voteFilter, rules, profile.today)
         item(key = "votes-own-head") {
@@ -102,9 +109,9 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
                 ),
             )
         }
-        val shown = listed.take(state.votesShown)
+        val shown = listed.take(state.votesShown(OWN_LIST))
         items(count = shown.size, key = { "votes-own-${shown[it].id}" }) { index -> OwnVoteCard(shown[index], state) }
-        if (listed.size > shown.size) item(key = "votes-more") { MoreButton(state) }
+        if (listed.size > shown.size) item(key = "votes-more") { MoreButton(state, OWN_LIST) }
         return
     }
 
@@ -143,22 +150,33 @@ internal fun LazyListScope.votesTab(profile: CandidateProfile, state: CandidateS
         return
     }
     filters()
-    val chosen = state.partyChoice
-    item(key = "votes-parties") { PartyChoice(parties.previous, chosen, votes, onSelect = { state.partyChoice = it; state.votesShown = CandidateSheetState.VOTES_PAGE }) }
-    val listed = PublicVotes.filterParty(votes.all, if (chosen == null) parties.current else listOf(chosen), state.voteFilter, rules, profile.today)
-    item(key = "votes-party-head") {
-        ListHead(
-            count = listed.size,
-            notes = listOfNotNull(
+    item(key = "votes-party-notes") {
+        Column(Modifier.fillMaxWidth()) {
+            listOfNotNull(
+                stringResource(Res.string.candidat_party_votes_intro),
                 stringResource(Res.string.candidat_votes_party_note),
+                stringResource(Res.string.candidat_majority_method),
                 stringResource(Res.string.candidat_votes_theme_rule).takeIf { state.voteFilter.theme != null },
-            ),
-        )
+            ).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted) }
+        }
     }
-    val shown = listed.take(state.votesShown)
-    items(count = shown.size, key = { "votes-party-${shown[it].ballot.id}" }) { index -> PartyBallotCard(shown[index]) }
-    if (listed.size > shown.size) item(key = "votes-more") { MoreButton(state) }
+    // One accordion per party: those of today first and open, then the previous ones, the latest first, folded.
+    parties.all.forEach { party ->
+        val key = "${party.party}-${party.from.toIso()}"
+        val current = party.to == null
+        val open = state.isPartyOpen(key, byDefault = current)
+        val listed = PublicVotes.filterParty(votes.all, listOf(party), state.voteFilter, rules, profile.today)
+        item(key = "votes-party-$key") { PartyHeader(party, votes, listed.size, open, onToggle = { state.toggleParty(key, byDefault = current) }, tag = CandidateTags.partyVotes(key)) }
+        if (open) {
+            if (listed.isEmpty()) item(key = "votes-party-none-$key") { Quiet(stringResource(Res.string.candidat_votes_none)) }
+            val shown = listed.take(state.votesShown(key))
+            items(count = shown.size, key = { "votes-party-$key-${shown[it].ballot.id}" }) { index -> PartyBallotCard(shown[index]) }
+            if (listed.size > shown.size) item(key = "votes-more-$key") { MoreButton(state, key) }
+        }
+    }
 }
+
+private const val OWN_LIST = "elu"
 
 /** The search in the official titles, then « Filtres »: period, theme, assembly and, for the person's own votes, the four positions. */
 @Composable
@@ -192,6 +210,31 @@ private fun VoteFilterBar(state: CandidateSheetState, themes: List<String>, with
     }
 }
 
+/**
+ * The participation of the person in the public ballots, as « Voir » defines it (D-065): the rate, the two raw
+ * numbers and the period, the definition, and the sentence that says it never ranks anyone.
+ */
+@Composable
+private fun ParticipationCard(participation: Participation) {
+    val palette = PpfTheme.palette
+    InfoCard(Modifier.fillMaxWidth().testTag(CandidateTags.block("participation"))) {
+        Text(stringResource(Res.string.parl_participation_title), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted, modifier = Modifier.semantics { heading() })
+        Text(stringResource(Res.string.parl_participation_value, participation.percent.toString()), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(
+                Res.string.parl_participation_detail,
+                FrenchNumbers.format(participation.voted.toDouble()),
+                FrenchNumbers.format(participation.total.toDouble()),
+                participation.from?.toFrench() ?: "?",
+                participation.to?.toFrench() ?: "?",
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(stringResource(Res.string.parl_participation_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Text(stringResource(Res.string.parl_participation_no_ranking), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+    }
+}
+
 /** How many ballots the list holds, then what the reader must know to read it. */
 @Composable
 private fun ListHead(count: Int, notes: List<String>) {
@@ -207,21 +250,42 @@ private fun ListHead(count: Int, notes: List<String>) {
 }
 
 @Composable
-private fun MoreButton(state: CandidateSheetState) {
-    PpfTextButton(onClick = { state.votesShown += CandidateSheetState.VOTES_PAGE }, text = stringResource(Res.string.candidat_votes_more), modifier = Modifier.testTag(CandidateTags.VOTES_MORE))
+private fun MoreButton(state: CandidateSheetState, list: String) {
+    PpfTextButton(onClick = { state.showMoreVotes(list) }, text = stringResource(Res.string.candidat_votes_more), modifier = Modifier.testTag(CandidateTags.more(list)))
 }
 
-/** The party of today, then each previous party with the years the person belonged to it. */
+/**
+ * The header of the accordion of one party: its name as the assemblies write it, the years of membership, the
+ * number of ballots listed, and whether it is open. A button, and a heading for screen readers.
+ */
 @Composable
-private fun PartyChoice(previous: List<CandidateParty>, chosen: CandidateParty?, votes: CandidateVotes, onSelect: (CandidateParty?) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PpfSelectableChip(stringResource(Res.string.candidat_membership_current), chosen == null, onClick = { onSelect(null) }, modifier = Modifier.testTag(CandidateTags.choice("parti", null)))
-        previous.forEach { party ->
-            // The name as the assemblies write it; the identifier of the party when no ballot names it.
-            val name = votes.all.firstOrNull { it.distribution.party == party.party }?.party?.label?.withoutExample() ?: party.party
-            val until = party.to
-            val label = if (until != null) stringResource(Res.string.candidat_party_period, name, party.from.year, until.year) else stringResource(Res.string.candidat_party_period_open, name, party.from.year)
-            PpfSelectableChip(label, chosen == party, onClick = { onSelect(if (chosen == party) null else party) }, modifier = Modifier.testTag(CandidateTags.choice("parti", party.party)))
+private fun PartyHeader(party: CandidateParty, votes: CandidateVotes, count: Int, open: Boolean, onToggle: () -> Unit, tag: String) {
+    val palette = PpfTheme.palette
+    // The name as the assemblies write it; the identifier of the party when no ballot names it.
+    val name = votes.all.firstOrNull { it.distribution.party == party.party }?.party?.label ?: party.party
+    val until = party.to
+    val period = if (until != null) stringResource(Res.string.candidat_party_period, name, party.from.year, until.year) else stringResource(Res.string.candidat_party_period_open, name, party.from.year)
+    val state = stringResource(if (open) Res.string.candidat_year_open else Res.string.candidat_year_folded)
+    InfoCard(
+        modifier = Modifier.fillMaxWidth().testTag(tag).semantics {
+            heading()
+            stateDescription = state
+        },
+        onClick = onToggle,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(period, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    listOfNotNull(
+                        stringResource(Res.string.candidat_membership_current).takeIf { until == null },
+                        pluralStringResource(Res.plurals.candidat_ballots_count, count, FrenchNumbers.format(count.toDouble())),
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.inkMuted,
+                )
+            }
+            Icon(if (open) Lucide.ChevronUp else Lucide.ChevronDown, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -262,7 +326,10 @@ private fun OwnVoteCard(vote: OwnVote, state: CandidateSheetState) {
     }
 }
 
-/** One ballot of the party: date, assembly, official title, result, and the four numbers of its members' votes. */
+/**
+ * One ballot of the party: date, assembly, official title, result, the four numbers of its members' votes and,
+ * beside them, the most numerous position in a word (« partagés » when two positions tie).
+ */
 @Composable
 private fun PartyBallotCard(item: PartyBallot) {
     val palette = PpfTheme.palette
@@ -279,8 +346,16 @@ private fun PartyBallotCard(item: PartyBallot) {
         Spacer(Modifier.height(6.dp))
         val party = item.party
         val partyName = party?.let { p -> listOfNotNull(p.label.withoutExample(), p.basisLabel.takeIf { split.basis == PartyBasis.GROUP }).joinToString(", ") } ?: split.party
-        // Always the four numbers together (pour, contre, abstention, non-votants): never a position computed for the party.
         Inset(Modifier.fillMaxWidth()) {
+            Text(
+                when (val majority = PartyMajority.of(split)) {
+                    is PartyMajority.Of -> stringResource(Res.string.candidat_party_majority, stringResource(majority.position.label))
+                    PartyMajority.Split -> stringResource(Res.string.candidat_party_split)
+                    PartyMajority.NoVote -> stringResource(Res.string.candidat_party_no_vote)
+                },
+                style = MaterialTheme.typography.titleSmall,
+            )
+            // The four numbers always stay beside the word: pour, contre, abstention, non-votants.
             Text(
                 stringResource(
                     Res.string.decider_votes_split,

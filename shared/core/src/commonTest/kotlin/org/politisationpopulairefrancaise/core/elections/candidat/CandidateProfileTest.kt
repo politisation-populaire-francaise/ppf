@@ -15,12 +15,14 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
 import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
+import org.politisationpopulairefrancaise.core.elections.scrutins.ExamplePolls
 import org.politisationpopulairefrancaise.core.identity.IdentityKeys
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Mandate
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.Source
 import org.politisationpopulairefrancaise.core.voir.SourceKind
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
@@ -292,8 +294,11 @@ class CandidateProfileTest {
         assertEquals(listOf("sante", "logement"), programme.themes.map { it.theme }, "every theme of the sheet, in its order")
         assertNotNull(programme.themes[0].position)
         assertNull(programme.themes[1].position, "a theme without a published position stays empty")
-        assertEquals(listOf("parole-2026"), p.factsOf(WordsFamily.WORDS_AND_VOTES).map { it.address.identifier })
-        assertTrue(p.factsOf(WordsFamily.POSITION_CHANGES).isEmpty(), "no kind of fact carries a change of position yet")
+        assertEquals(listOf("parole-2026"), p.speech.wordsAndVotes.map { it.address.identifier })
+        assertEquals(listOf("promesse-2019"), p.speech.promises.map { it.address.identifier })
+        assertTrue(p.speech.changes.isEmpty() && p.speech.byTheme.isEmpty(), "no statement and no change of position without their source")
+        assertEquals(listOf("affaire-2024"), p.casesIn(JusticeSection.ENDED_WITHOUT_CONVICTION).map { it.address.identifier })
+        assertTrue(p.casesIn(JusticeSection.ONGOING).isEmpty() && p.casesIn(JusticeSection.FINAL_CONVICTIONS).isEmpty())
         assertNull(p.memberId, "no official identifier on this sheet")
         assertNull(p.photo)
     }
@@ -339,10 +344,14 @@ class CandidateProfileTest {
             widgets.map { it.id },
         )
         assertTrue(widgets.size <= CandidateWidget.MAX)
-        assertEquals(listOf("tableau-de-bord", "programme", "votes-publics", "parti", "historique"), CandidateTab.entries.map { it.id })
-        // Words, justice and popularity open a page of detail; the others open a tab; the identity opens nothing.
-        assertEquals(CandidateDetail.WORDS, CandidateWidget.POSITIONS.detail)
-        assertEquals(CandidateDetail.JUSTICE, CandidateWidget.JUSTICE.detail)
+        assertEquals(
+            listOf("tableau-de-bord", "programme", "votes-publics", "discours", "affaires-judiciaires", "parti", "historique"),
+            CandidateTab.entries.map { it.id },
+            "the order the owner fixed on 12 November 2026",
+        )
+        // The words and justice open their tabs; popularity opens its page of detail; the identity opens nothing.
+        assertEquals(CandidateTab.SPEECH, CandidateWidget.POSITIONS.tab)
+        assertEquals(CandidateTab.JUSTICE, CandidateWidget.JUSTICE.tab)
         assertEquals(CandidateDetail.POPULARITY, CandidateWidget.POPULARITY.detail)
         assertEquals(CandidateTab.PARTY, CandidateWidget.PARTY.tab)
         assertTrue(widgets.all { it == CandidateWidget.IDENTITY || (it.tab != null) != (it.detail != null) })
@@ -402,36 +411,104 @@ class CandidateProfileTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // The polls
+    // The polls, read through the catalog of the ballots lot only
 
-    private fun poll(institute: String, to: CivilDate, percent: Double) = PublishedPoll(
-        institute = institute, sponsor = "[EXEMPLE] Journal", fieldworkFrom = CivilDate(to.year, to.month, 1), fieldworkTo = to, sampleSize = 1_000,
-        measure = "[EXEMPLE] Intentions de vote au premier tour", percent = percent, marginOfError = 2.5,
-        noticeUrl = "https://example.org/notice", publicationUrl = "https://example.org/publication",
-    )
+    private val pollCatalog = ExamplePolls.catalog()
+    private val alexSheet = ExampleElectionResults.sheet("alex-modele")
+    private val camilleSheet = ExampleElectionResults.sheet("camille-exemple")
 
-    private val polls = object : CandidatePollsSource {
-        override fun pollsOf(candidate: ContentAddress): List<PublishedPoll> =
-            if (candidate != address("alex")) emptyList() else listOf(poll("[EXEMPLE] Institut A", CivilDate(2026, 9, 12), 11.0), poll("[EXEMPLE] Institut B", CivilDate(2026, 11, 3), 14.0), poll("[EXEMPLE] Institut C", CivilDate(2026, 10, 20), 12.5))
+    private fun at(day: CivilDate, hour: Int) = ParisTime.toEpochSeconds(day, hour, 0)
+
+    @Test
+    fun thePollsAreListedOneByOneTheLatestFirstAndNeverCombined() {
+        val now = at(today, 12)
+        val shown = assertIs<PopularitySummary.Polls>(PopularitySummary.of(alexSheet, pollCatalog, now, ExamplePolls.ROUNDS))
+        assertEquals(listOf(250, 245), shown.all.map { it.score.share.tenths }, "each published figure as it is, the most recently published poll first")
+        assertEquals(listOf(CivilDate(2026, 11, 5), CivilDate(2026, 10, 15)), shown.all.map { it.poll.publishedOn })
+        assertEquals(1, shown.latest(1).size)
+        assertNull(shown.average, "no average without its source")
+        // Two hypotheses of the same poll stay two lines.
+        val camille = assertIs<PopularitySummary.Polls>(PopularitySummary.of(camilleSheet, pollCatalog, now, ExamplePolls.ROUNDS))
+        assertEquals(listOf(260, 270, 510), camille.all.map { it.score.share.tenths })
+        assertEquals(listOf("h1", "h1", "h2"), camille.all.map { it.hypothesis.id })
+        // Someone no poll tested, and a day before any poll was published.
+        assertEquals(PopularitySummary.NotPublished, PopularitySummary.of(address("alex"), pollCatalog, now, ExamplePolls.ROUNDS))
+        assertEquals(PopularitySummary.NotPublished, PopularitySummary.of(alexSheet, pollCatalog, at(CivilDate(2026, 10, 14), 12), ExamplePolls.ROUNDS))
     }
 
     @Test
-    fun thePollsAreListedOneByOneTheLatestFirstAndNeverAveraged() {
-        val shown = assertIs<PopularitySummary.Polls>(PopularitySummary.of(address("alex"), polls, frozen = false))
-        assertEquals(listOf(14.0, 12.5, 11.0), shown.all.map { it.percent }, "each published figure as it is, the latest interviews first")
-        assertEquals(listOf("[EXEMPLE] Institut B", "[EXEMPLE] Institut C"), shown.latest(PopularitySummary.DASHBOARD_POLLS).map { it.institute })
-        assertEquals(PopularitySummary.NotPublished, PopularitySummary.of(address("sacha"), polls, frozen = false))
+    fun theAverageComesFromItsSourceAndStaysApart() {
+        val average = PollsAverage("[EXEMPLE] Intentions de vote au premier tour", "24,8 %", today, polls = 2, methodUrl = "https://example.org/exemple/methode")
+        val source = object : CandidateAverageSource {
+            override fun averageOf(candidate: ContentAddress, epochSeconds: Long, rounds: List<ElectionRound>): PollsAverage? = average.takeIf { candidate == alexSheet }
+        }
+        val shown = assertIs<PopularitySummary.Polls>(PopularitySummary.of(alexSheet, pollCatalog, at(today, 12), ExamplePolls.ROUNDS, source))
+        assertEquals(average, shown.average)
+        assertEquals(2, shown.all.size, "the polls are still listed one by one above it")
+        // Hidden with the polls on the two silent days.
+        assertEquals(PopularitySummary.Frozen, PopularitySummary.of(alexSheet, pollCatalog, at(CivilDate(2027, 3, 7), 12), ExamplePolls.ROUNDS, source))
     }
 
     @Test
     fun noPollIsShownOnTheEveAndTheDayOfABallot() {
-        assertEquals(PopularitySummary.Frozen, PopularitySummary.of(address("alex"), polls, frozen = true))
-        fun popularityAt(day: CivilDate, hour: Int) =
-            CandidateProfile.build(address("alex"), voir, decider(), CandidateResultsSource.None, today, polls, epochSeconds = ParisTime.toEpochSeconds(day, hour, 0))!!.popularity
+        fun popularityAt(day: CivilDate, hour: Int) = PopularitySummary.of(alexSheet, pollCatalog, at(day, hour), ExamplePolls.ROUNDS)
         assertIs<PopularitySummary.Polls>(popularityAt(CivilDate(2027, 3, 5), 23))
         assertEquals(PopularitySummary.Frozen, popularityAt(CivilDate(2027, 3, 6), 0), "from the eve of the ballot at midnight")
-        assertEquals(PopularitySummary.Frozen, popularityAt(CivilDate(2027, 3, 7), 19))
-        assertIs<PopularitySummary.Polls>(popularityAt(CivilDate(2027, 3, 7), 20), "after the last polling stations close")
+        assertEquals(PopularitySummary.Frozen, popularityAt(CivilDate(2027, 3, 7), 23), "until the end of the voting day")
+        assertIs<PopularitySummary.Polls>(popularityAt(CivilDate(2027, 3, 8), 0))
+        assertEquals(PopularitySummary.Frozen, popularityAt(CivilDate(2027, 3, 19), 12), "the eve of the second round overseas")
+        // The sheet reads the rounds known on the device: here those of the comparator of the test.
+        val frozen = CandidateProfile.build(address("alex"), voir, decider(), CandidateResultsSource.None, today, pollCatalog, epochSeconds = at(CivilDate(2027, 3, 7), 12))!!
+        assertEquals(PopularitySummary.Frozen, frozen.popularity)
+        assertEquals(PopularitySummary.NotPublished, profile("alex").popularity, "the fictitious person of this test is tested by no poll")
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // « Discours » and « Affaires judiciaires »
+
+    private fun parsed(article: Article) = assertNotNull(org.politisationpopulairefrancaise.core.voir.Fact.from(article))
+
+    @Test
+    fun theSpeechPutsTheContradictionsFirstAndGroupsThePositionsByTheme() {
+        val contradicted = parsed(fact("contredite", FactKind.CONTRADICTED_STATEMENT, "2025-02-02", "alex", listOf(VoirTags.QUOTE, "Jamais.")))
+        val wordsAndVote = parsed(fact("parole", FactKind.STATEMENT_VS_VOTE, "2026-03-02", "alex", listOf(VoirTags.VOTE, "contre"), listOf(VoirTags.QUOTE, "Ma priorité.")))
+        val promise = parsed(fact("promesse", FactKind.PROMISE, "2019-05-05", "alex", listOf(VoirTags.PROMISE, "abandonnee")))
+        val official = parsed(fact("declaration", FactKind.OFFICIAL_STATEMENT, "2025-05-05", "alex", listOf(VoirTags.QUOTE, "Nous construirons."), topics = listOf("loyers")))
+        val vote = parsed(fact("vote", FactKind.VOTE, "2026-04-10", "alex", listOf(VoirTags.VOTE, "pour")))
+        fun said(date: CivilDate, theme: String?, text: String) = PublicStatement(date, theme, text, context = "[EXEMPLE] Entretien", source = Source(SourceKind.STATEMENT, "Entretien (exemple)", "https://example.org/entretien", date))
+        val statements = listOf(said(CivilDate(2024, 1, 10), "sante", "A"), said(CivilDate(2026, 6, 1), "sante", "B"), said(CivilDate(2023, 3, 3), null, "C"), said(CivilDate(2022, 2, 2), "theme-inconnu", "D"))
+        val changes = listOf(
+            PositionChange("[EXEMPLE] Âge de départ", "travail", said(CivilDate(2019, 1, 1), "travail", "Avant"), said(CivilDate(2024, 4, 4), "travail", "Après")),
+            PositionChange("[EXEMPLE] Nucléaire", "environnement", said(CivilDate(2020, 1, 1), "environnement", "Avant"), said(CivilDate(2026, 2, 2), "environnement", "Après")),
+        )
+        val speech = CandidateSpeech.build(listOf(vote, wordsAndVote, official, contradicted, promise), statements, changes)
+        assertEquals(listOf(SpeechBlock.CONTRADICTIONS, SpeechBlock.COMMITMENTS, SpeechBlock.POSITIONS), SpeechBlock.entries.toList(), "the contradictions come first")
+        assertFalse(speech.hasNoContradiction)
+        assertEquals(listOf("contredite"), speech.contradicted.map { it.address.identifier })
+        assertEquals(listOf("parole"), speech.wordsAndVotes.map { it.address.identifier })
+        assertEquals(listOf("[EXEMPLE] Nucléaire", "[EXEMPLE] Âge de départ"), speech.changes.map { it.subject }, "the latest change first")
+        assertEquals(listOf("promesse"), speech.promises.map { it.address.identifier })
+        // The positions by theme, in the order of the themes of the demands, then those without a known theme.
+        assertEquals(listOf("sante", "logement", null), speech.byTheme.map { it.theme })
+        assertEquals(listOf("B", "A"), speech.byTheme[0].statements.map { it.text }, "the latest first inside a theme")
+        assertEquals("Nous construirons.", speech.byTheme[1].statements.single().text, "an official statement of Voir joins its theme, with its words")
+        assertEquals(listOf("C", "D"), speech.byTheme[2].statements.map { it.text })
+        assertTrue(CandidateSpeech.build(listOf(vote, promise), emptyList(), emptyList()).hasNoContradiction, "an empty first block says so")
+        // A change of position is also a point of the timeline, at the date of the later position.
+        val timeline = CandidateTimeline.build(emptyList(), emptyList(), emptyList(), changes = speech.changes)
+        assertEquals(listOf(CivilDate(2026, 2, 2), CivilDate(2024, 4, 4)), timeline.entries.map { it.date })
+        assertTrue(timeline.entries.all { it.category == TimelineCategory.STATEMENT && it.subtype == TimelineSubtype.POSITION_CHANGE })
+        assertEquals(listOf("changement-1"), timeline.filtered(TimelineSelection(theme = "travail"), today).map { it.key })
+    }
+
+    @Test
+    fun everyStageOfAProcedureHasItsSectionTheSameForEveryone() {
+        assertEquals(listOf("procedures-en-cours", "condamnations-definitives", "relaxes-non-lieux-classements"), JusticeSection.entries.map { it.id })
+        val ongoing = listOf(ProcedureStage.INVESTIGATION, ProcedureStage.INDICTMENT, ProcedureStage.TRIAL, ProcedureStage.FIRST_INSTANCE_CONVICTION, ProcedureStage.APPEAL)
+        assertTrue(ongoing.all { JusticeSection.of(it) == JusticeSection.ONGOING }, "a conviction that is not final is still a procedure in course")
+        assertEquals(JusticeSection.FINAL_CONVICTIONS, JusticeSection.of(ProcedureStage.FINAL_CONVICTION))
+        assertTrue(listOf(ProcedureStage.ACQUITTAL, ProcedureStage.DISMISSAL, ProcedureStage.NO_FURTHER_ACTION).all { JusticeSection.of(it) == JusticeSection.ENDED_WITHOUT_CONVICTION })
+        assertTrue(ProcedureStage.entries.all { stage -> JusticeSection.entries.count { it == JusticeSection.of(stage) } == 1 })
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -453,6 +530,18 @@ class CandidateProfileTest {
         assertEquals(listOf("fait-vote-2026"), ids(VoteFilter(theme = "fait")))
         assertTrue(ids(VoteFilter(theme = "logement")).isEmpty(), "a theme without published words holds nothing")
         assertEquals(3, VoteFilter(position = BallotPosition.AGAINST, period = Lookback.ONE_YEAR, theme = "sante", query = "x").count, "the search is not counted as a filter")
+    }
+
+    @Test
+    fun theMostNumerousPositionOfAPartyIsSaidInAWordAndATieIsSaid() {
+        fun majority(inFavour: Int, against: Int, abstention: Int, notVoting: Int) =
+            PartyMajority.of(PartyDistribution("an:PO1", PartyBasis.PARTY, inFavour, against, abstention, notVoting, members = 40))
+        assertEquals(PartyMajority.Of(BallotPosition.FOR), majority(20, 5, 3, 0))
+        assertEquals(PartyMajority.Of(BallotPosition.AGAINST), majority(2, 30, 3, 0))
+        assertEquals(PartyMajority.Of(BallotPosition.ABSTENTION), majority(2, 3, 9, 1))
+        assertEquals(PartyMajority.Of(BallotPosition.NOT_VOTING), majority(0, 0, 0, 4))
+        assertEquals(PartyMajority.Split, majority(10, 10, 3, 0), "two positions tie for the first place: « partagés »")
+        assertEquals(PartyMajority.NoVote, majority(0, 0, 0, 0))
     }
 
     private fun ballot(id: String, date: String, title: String, party: String, chamber: Chamber = Chamber.SENAT) = PartyBallot(
@@ -484,6 +573,7 @@ class CandidateProfileTest {
         assertTrue(ids(parties.current, VoteFilter(chamber = Chamber.AN)).isEmpty())
         // The position is not a filter of a party: its votes stay four numbers.
         assertEquals(listOf("senat:2026:12"), ids(parties.current, VoteFilter(position = BallotPosition.AGAINST)))
+        assertEquals(listOf("senat-grp:EXC", "an:PO1"), parties.all.map { it.party }, "one accordion each: the party of today first, then the previous ones")
         assertEquals(Lookback.entries.map { it.id }, listOf("1-an", "5-ans", "10-ans", "tout"))
         assertTrue(Lookback.FIVE_YEARS.covers(CivilDate(2021, 11, 12), today) && !Lookback.FIVE_YEARS.covers(CivilDate(2021, 11, 11), today))
     }

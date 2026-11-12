@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.candidat
 
+import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
 import org.politisationpopulairefrancaise.core.decider.CandidatePhoto
 import org.politisationpopulairefrancaise.core.decider.CandidateRow
 import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
@@ -8,12 +9,15 @@ import org.politisationpopulairefrancaise.core.decider.Election
 import org.politisationpopulairefrancaise.core.decider.Pacte
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
 import org.politisationpopulairefrancaise.core.decider.Position
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Mandate
 import org.politisationpopulairefrancaise.core.voir.PoliticalParty
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PublicPerson
 import org.politisationpopulairefrancaise.core.voir.PublicRole
 import org.politisationpopulairefrancaise.core.voir.RightOfReply
@@ -28,23 +32,25 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
  * the same order, for every candidate (cahier des charges, 9.2; code électoral, article L. 52-8).
  */
 
-/** The tabs of the sheet, in the order the owner fixed on 12 November 2026. */
+/**
+ * The tabs of the sheet, in the order the owner fixed on 12 November 2026 (contract, section 10.4): « il faut
+ * ajouter les onglets "affaires judiciaires" et "discours" ». The row of tabs scrolls sideways on a phone.
+ */
 enum class CandidateTab(val id: String) {
     DASHBOARD("tableau-de-bord"),
     PROGRAMME("programme"),
     PUBLIC_VOTES("votes-publics"),
+    SPEECH("discours"),
+    JUSTICE("affaires-judiciaires"),
     PARTY("parti"),
     HISTORY("historique"),
 }
 
 /**
- * The pages of detail opened from a widget of the dashboard (owner's decision of 12 November 2026: « les paroles,
- * promesses, changements de position et la justice s'ouvrent depuis leurs widgets »). What they show is also in the
- * timeline, behind its filters.
+ * The page of detail opened from a widget of the dashboard without being a tab: the published polls. The words and
+ * justice, first opened this way, became the tabs « Discours » and « Affaires judiciaires ».
  */
 enum class CandidateDetail(val id: String) {
-    WORDS("prises-de-position"),
-    JUSTICE("justice-et-probite"),
     POPULARITY("popularite"),
 }
 
@@ -57,10 +63,10 @@ enum class CandidateWidget(val id: String, val tab: CandidateTab? = null, val de
     RESULTS("resultats", tab = CandidateTab.HISTORY),
     POPULARITY("popularite", detail = CandidateDetail.POPULARITY),
     PARTY("parti", tab = CandidateTab.PARTY),
-    POSITIONS("prises-de-position", detail = CandidateDetail.WORDS),
+    POSITIONS("prises-de-position", tab = CandidateTab.SPEECH),
     HISTORY("historique", tab = CandidateTab.HISTORY),
     PROGRAMME("programme", tab = CandidateTab.PROGRAMME),
-    JUSTICE("justice-et-probite", detail = CandidateDetail.JUSTICE),
+    JUSTICE("justice-et-probite", tab = CandidateTab.JUSTICE),
     TRANSPARENCY("transparence-et-engagements", tab = CandidateTab.PROGRAMME),
     ;
 
@@ -126,15 +132,24 @@ data class CitedWords(val text: String, val date: CivilDate, val fact: Fact?, va
 data class ConstitutionAnswer(val pacte: Pacte, val row: CandidateRow, val deadlinePassed: Boolean)
 
 /**
- * The families of the page « Prises de position », one shown at a time, with the words of the cahier fonctionnel
- * (M17). [kind] is the kind of fact of « Voir » that feeds the family; null for the changes of position, which
- * « Voir » cannot carry yet: the family is there, empty, and says so.
+ * The sections of the tab « Affaires judiciaires », the same three in the same order for everyone, each one said
+ * empty when it is: the procedures in course with their exact stage, the final convictions, and the procedures
+ * ended without a conviction (acquittals, dismissals, cases closed without further action). Never a total, never a
+ * mark of alert; until a conviction is final the person is presumed innocent.
  */
-enum class WordsFamily(val id: String, val kind: FactKind?) {
-    PROMISES("promesses", FactKind.PROMISE),
-    WORDS_AND_VOTES("paroles-et-votes", FactKind.STATEMENT_VS_VOTE),
-    CONTRADICTED("declarations-contredites", FactKind.CONTRADICTED_STATEMENT),
-    POSITION_CHANGES("changements-de-position", null),
+enum class JusticeSection(val id: String) {
+    ONGOING("procedures-en-cours"),
+    FINAL_CONVICTIONS("condamnations-definitives"),
+    ENDED_WITHOUT_CONVICTION("relaxes-non-lieux-classements"),
+    ;
+
+    companion object {
+        fun of(stage: ProcedureStage): JusticeSection = when {
+            stage == ProcedureStage.FINAL_CONVICTION -> FINAL_CONVICTIONS
+            stage.endedWithoutConviction -> ENDED_WITHOUT_CONVICTION
+            else -> ONGOING
+        }
+    }
 }
 
 class CandidateProfile(
@@ -155,6 +170,8 @@ class CandidateProfile(
     /** Every election the person stood in whose official results are held, the latest first. */
     val elections: List<ElectionRounds>,
     val popularity: PopularitySummary,
+    /** The tab « Discours »: the contradictions first, then the commitments and promises, then the positions by theme. */
+    val speech: CandidateSpeech,
     val lastWords: Slot<CitedWords>,
     val lastVote: Slot<Fact>,
     val programme: Slot<CandidateProgramme>,
@@ -183,8 +200,8 @@ class CandidateProfile(
     /** The judicial cases, the latest first: each with the stage of its procedure, never counted. */
     val cases: List<Fact> get() = facts.filter { it.kind == FactKind.CASE }
 
-    /** The facts of one family of « Prises de position », the latest first. */
-    fun factsOf(family: WordsFamily): List<Fact> = family.kind?.let { kind -> facts.filter { it.kind == kind } }.orEmpty()
+    /** The judicial cases of one section of « Affaires judiciaires », the latest first. */
+    fun casesIn(section: JusticeSection): List<Fact> = cases.filter { case -> case.procedure?.let { JusticeSection.of(it) } == section }
 
     companion object {
         private val PARLIAMENTARY = setOf(PublicRole.DEPUTY, PublicRole.SENATOR, PublicRole.MEP)
@@ -198,8 +215,8 @@ class CandidateProfile(
         /**
          * Assembles the sheet of [candidate] from the catalogs of the device; null when « Voir » has no sheet of
          * this person (the page then says so). Nothing is invented: an absent piece of data gives an empty part.
-         * [epochSeconds] tells whether a ballot is being held (the polls are then hidden); null never hides them
-         * (tests of the other parts).
+         * [epochSeconds] is the moment of the reading: it tells whether a ballot is being held (the polls and their
+         * average are then hidden). By default, noon of [today].
          */
         fun build(
             candidate: ContentAddress,
@@ -207,8 +224,10 @@ class CandidateProfile(
             decider: DeciderCatalog,
             results: CandidateResultsSource,
             today: CivilDate,
-            polls: CandidatePollsSource = CandidatePollsSource.None,
-            epochSeconds: Long? = null,
+            polls: PollCatalog = PollCatalog.EMPTY,
+            epochSeconds: Long = ParisTime.toEpochSeconds(today, 12, 0),
+            averages: CandidateAverageSource = CandidateAverageSource.None,
+            statements: CandidateStatementsSource = CandidateStatementsSource.None,
         ): CandidateProfile? {
             val person = voir.person(candidate) ?: return null
             val facts = voir.factsAbout(candidate)
@@ -221,8 +240,7 @@ class CandidateProfile(
             val candidacy = sheet?.let { candidacyOf(candidate, it) }
             val parties = PartyHistory.of(person, voir)
             val constitution = constitutionOf(candidate, voir, decider, today)
-            // The eve and the day of a ballot of any election of the comparators: no poll is shown.
-            val frozen = epochSeconds != null && decider.comparators.any { it.frozenRound(epochSeconds) != null }
+            val speech = CandidateSpeech.build(facts, statements.statementsOf(candidate), statements.changesOf(candidate))
             return CandidateProfile(
                 person = person,
                 party = voir.partyOf(person)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NO_PARTY),
@@ -231,10 +249,12 @@ class CandidateProfile(
                 sheet = sheet,
                 currentMandate = person.mandates.firstOrNull { it.current },
                 facts = facts,
-                timeline = CandidateTimeline.build(person.mandates, facts, own, parties.memberships, candidacy, constitution),
+                timeline = CandidateTimeline.build(person.mandates, facts, own, parties.memberships, candidacy, constitution, speech.changes),
                 results = ResultsSummary.of(candidate, results),
                 elections = ResultsSummary.elections(own),
-                popularity = PopularitySummary.of(candidate, polls, frozen),
+                // The polls leave their catalog only through its own gate, which hides them on the two silent days of every round known on the device.
+                popularity = PopularitySummary.of(candidate, polls, epochSeconds, PollFreeze.roundsOf(decider), averages),
+                speech = speech,
                 lastWords = lastWords(facts, programme)?.let { Slot.Filled(it) } ?: Slot.Empty(EmptyReason.NOTHING_PUBLISHED),
                 lastVote = facts.firstOrNull { it.kind == FactKind.VOTE }?.let { Slot.Filled(it) }
                     ?: Slot.Empty(if (person.roles.any { it in PARLIAMENTARY }) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENTARY_MANDATE),

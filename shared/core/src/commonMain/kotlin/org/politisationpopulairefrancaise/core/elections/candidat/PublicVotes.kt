@@ -12,6 +12,7 @@ import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.VotePosition
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
 import org.politisationpopulairefrancaise.core.voir.parlement.MemberVote
+import org.politisationpopulairefrancaise.core.voir.parlement.PartyDistribution
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 
 /*
@@ -67,6 +68,40 @@ data class VoteFilter(
 /** The parties of a candidate in the history of the assemblies: those of today, and each previous one with its period. */
 class PartyPeriods(val current: List<CandidateParty>, val previous: List<CandidateParty>) {
     val isEmpty: Boolean get() = current.isEmpty() && previous.isEmpty()
+
+    /** One accordion each (owner's decision of 12 November 2026): the parties of today first, then the previous ones, the latest first. */
+    val all: List<CandidateParty> get() = current + previous
+}
+
+/**
+ * How the members of a party voted in one ballot, in a word beside the four numbers (owner's decision of 12 November
+ * 2026: a figure computed from public facts is allowed, with its raw numbers beside it; nothing is ranked by it).
+ * The published method, the same for every party: the position that gathered the most members among pour, contre,
+ * abstention and non-votants; when two positions tie for the first place the members are said « partagés ».
+ */
+sealed interface PartyMajority {
+    data class Of(val position: Position) : PartyMajority
+
+    /** Two positions or more tie for the first place. */
+    data object Split : PartyMajority
+
+    /** No member of the party took any of the four positions in this ballot. */
+    data object NoVote : PartyMajority
+
+    companion object {
+        fun of(distribution: PartyDistribution): PartyMajority {
+            val counts = listOf(
+                Position.FOR to distribution.inFavour,
+                Position.AGAINST to distribution.against,
+                Position.ABSTENTION to distribution.abstention,
+                Position.NOT_VOTING to distribution.notVoting,
+            )
+            val most = counts.maxOf { it.second }
+            if (most <= 0) return NoVote
+            val first = counts.filter { it.second == most }
+            return if (first.size == 1) Of(first.single().first) else Split
+        }
+    }
 }
 
 object PublicVotes {

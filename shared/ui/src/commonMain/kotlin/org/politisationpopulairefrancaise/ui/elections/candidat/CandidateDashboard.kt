@@ -39,11 +39,11 @@ import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidge
 import org.politisationpopulairefrancaise.core.elections.candidat.ElectionRounds
 import org.politisationpopulairefrancaise.core.elections.candidat.EmptyReason
 import org.politisationpopulairefrancaise.core.elections.candidat.PopularitySummary
-import org.politisationpopulairefrancaise.core.elections.candidat.PublishedPoll
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultFormat
 import org.politisationpopulairefrancaise.core.elections.candidat.ResultsSummary
 import org.politisationpopulairefrancaise.core.elections.candidat.Slot
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
@@ -296,17 +296,18 @@ private fun PopularityWidget(profile: CandidateProfile, state: CandidateSheetSta
         PopularitySummary.Frozen -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_frozen))
         PopularitySummary.NotPublished -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier, emptyReason = stringResource(Res.string.candidat_polls_none))
         is PopularitySummary.Polls -> DashboardWidget(CandidateWidget.POPULARITY, state, modifier) {
-            popularity.latest(PopularitySummary.DASHBOARD_POLLS).forEach { poll ->
-                WidgetLine(pollValue(poll), supporting = stringResource(Res.string.candidat_poll_line, poll.institute, poll.fieldworkTo.toFrenchShort()))
+            // Each score apart, with its poll named: nothing is combined on the widget.
+            popularity.latest(PopularitySummary.DASHBOARD_POLLS).forEach { line ->
+                WidgetLine(pollValue(line), supporting = stringResource(Res.string.candidat_poll_line, line.poll.institute, line.poll.publishedOn.toFrenchShort()))
             }
         }
     }
 }
 
-/** « Intentions de vote au premier tour : 12,5 % »: the measure in the words of the publication, then its figure. */
+/** « Premier tour, cinq candidats testés : 24,5 % »: the hypothesis in the words of the publication, then the figure as published. */
 @Composable
-internal fun pollValue(poll: PublishedPoll): String =
-    stringResource(Res.string.candidat_poll_value, poll.measure, FrenchNumbers.format(poll.percent) + " %")
+internal fun pollValue(line: PollCandidateScore): String =
+    stringResource(Res.string.candidat_poll_value, line.hypothesis.label, line.score.share.toFrench())
 
 // ---------------------------------------------------------------------------------------------
 // 4. Party
@@ -379,6 +380,7 @@ internal fun entryTitle(event: TimelineEvent): String = when (event) {
     is TimelineEvent.PartyJoined -> event.membership.name
     is TimelineEvent.PartyLeft -> event.membership.name
     is TimelineEvent.ConstitutionAnswered -> stringResource(Res.string.candidat_constitution)
+    is TimelineEvent.PositionChanged -> event.change.subject
 }
 
 // ---------------------------------------------------------------------------------------------

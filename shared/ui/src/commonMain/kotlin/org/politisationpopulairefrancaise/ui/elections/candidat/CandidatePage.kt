@@ -46,12 +46,14 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.decider.DeciderCatalog
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidatePollsSource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateAverageSource
+import org.politisationpopulairefrancaise.core.elections.candidat.CandidateStatementsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateResultsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.ScrutinResultsSource
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
+import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
@@ -81,13 +83,14 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
 /**
  * The sheet of a candidate (rubric « Élections », contract `docs/integration/elections.md`, sections 5 and 10):
- * five tabs (dashboard of widgets, programme, public votes, party, vertical timeline). It shows the sheet of the
+ * seven tabs (dashboard of widgets, programme, public votes, speech, judicial cases, party, vertical timeline). It shows the sheet of the
  * person of « Voir » another way: [candidate] is the address of that sheet, and nothing is copied from it.
  *
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
  * to the team; [results] and [polls] replace the official results and the published polls read from the device
- * (tests, previews).
+ * (tests, previews); [averages] and [statements] are the provisional sources of the average of the polls and of
+ * the statements, until their models exist.
  */
 @Composable
 fun CandidatePage(
@@ -100,7 +103,9 @@ fun CandidatePage(
     onNavigate: (Space) -> Unit = {},
     requests: VoirRequestSession? = null,
     results: CandidateResultsSource? = null,
-    polls: CandidatePollsSource? = null,
+    polls: PollCatalog? = null,
+    averages: CandidateAverageSource = CandidateAverageSource.None,
+    statements: CandidateStatementsSource = CandidateStatementsSource.None,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
     val session = requests ?: rememberVoirRequestSession(dependencies, messaging = null)
@@ -116,9 +121,9 @@ fun CandidatePage(
         val today = remember(now) { CivilDate.fromEpochSeconds(now) }
         // The official results of the ballots, only the rounds whose polling stations are closed.
         val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
-        // The polls are read through the provisional source until the model of the ballots lot is there.
-        val profile = remember(catalogs, candidate, source, polls, today) {
-            CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, source, today, polls ?: CandidatePollsSource.None, epochSeconds = now)
+        // The published polls of the device; their catalog hides them all on the eve and the day of a ballot.
+        val profile = remember(catalogs, candidate, source, polls, averages, statements, today) {
+            CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, source, today, polls ?: catalogs.polls, now, averages, statements)
         }
         if (profile == null) {
             Notice(stringResource(Res.string.candidat_missing), onBack, Modifier.testTag(CandidateTags.MISSING))
@@ -149,10 +154,10 @@ fun CandidatePage(
 // Reading the device
 
 /** The catalogs the sheet is assembled from, read from the copy of the device. */
-internal class CandidateCatalogs(val voir: VoirCatalog, val decider: DeciderCatalog, val results: ElectionResultsCatalog)
+internal class CandidateCatalogs(val voir: VoirCatalog, val decider: DeciderCatalog, val results: ElectionResultsCatalog, val polls: PollCatalog)
 
 /**
- * Reads « Voir », « Décider » and the results of the past elections from the local copy, trusted editorial authors
+ * Reads « Voir », « Décider », the results of the past elections and the published polls from the local copy, trusted editorial authors
  * only, as the content library of the shell does. Nothing is asked of the server: which candidate is read never
  * leaves the device (contract, section 1). Null while reading. When the sheet is not there yet (the bundled
  * contents are imported at the first launch), the reading is tried again for a few seconds.
@@ -179,13 +184,18 @@ private const val IMPORT_WAIT_MILLIS = 500L
 private const val BLOCK_LIMIT = 1_000
 
 private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
-    val store = dependencies.contentStore ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY)
+    val store = dependencies.contentStore ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY, PollCatalog.EMPTY)
     val trust = dependencies.editorialTrust
     fun blocks(types: List<ArticleType>): List<Article> =
         types.flatMap { type -> store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCK_LIMIT) }
             .filter { trust.isTrusted(it.pubkey) }
             .mapNotNull(Article::from)
-    return CandidateCatalogs(VoirCatalog.from(blocks(VoirCatalog.TYPES)), DeciderCatalog.from(blocks(DeciderCatalog.TYPES)), ElectionResultsCatalog.from(blocks(ElectionResultsCatalog.TYPES)))
+    return CandidateCatalogs(
+        voir = VoirCatalog.from(blocks(VoirCatalog.TYPES)),
+        decider = DeciderCatalog.from(blocks(DeciderCatalog.TYPES)),
+        results = ElectionResultsCatalog.from(blocks(ElectionResultsCatalog.TYPES)),
+        polls = PollCatalog.from(blocks(PollCatalog.TYPES)),
+    )
 }
 
 /** « Suivre »: kept on the device only, in the same list as the follows of « Voir ». */
@@ -314,12 +324,14 @@ internal fun CandidateSheet(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     when {
-                        detail != null -> detailPage(detail, profile, state, wide)
+                        detail != null -> detailPage(detail, profile, state)
                         tab == CandidateTab.DASHBOARD -> item(key = "dashboard") {
                             CandidateDashboard(profile, state, actions, portrait, widgetColumns(width))
                         }
                         tab == CandidateTab.PROGRAMME -> programmeTab(profile, state)
                         tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes)
+                        tab == CandidateTab.SPEECH -> speechTab(profile, state, wide)
+                        tab == CandidateTab.JUSTICE -> justiceTab(profile, state)
                         tab == CandidateTab.PARTY -> partyTab(profile, voir, wide, onOpenParty)
                         else -> historyTab(profile, state, years, onOpenParty)
                     }

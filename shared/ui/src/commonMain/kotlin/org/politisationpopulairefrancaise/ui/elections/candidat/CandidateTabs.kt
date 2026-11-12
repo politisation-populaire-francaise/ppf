@@ -259,6 +259,7 @@ private fun EntryContent(entry: TimelineEntry, profile: CandidateProfile, state:
             Text(stringResource(Res.string.candidat_constitution), style = MaterialTheme.typography.titleSmall)
             Text(constitutionLine(profile), style = MaterialTheme.typography.bodyMedium)
         }
+        is TimelineEvent.PositionChanged -> ChangeContent(event.change, wide = false)
     }
 }
 

@@ -119,12 +119,12 @@ internal fun SourceLines(sources: List<Source>, modifier: Modifier = Modifier) {
 
 /** What unfolds under a fact: the words quoted, the summary, the sentence, the presumption of innocence, the text, the sources. */
 @Composable
-internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: Boolean = true) {
+internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: Boolean = true, showSentence: Boolean = true) {
     val procedure = fact.procedure
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showQuote) fact.quote?.let { NeutralQuote(stringResource(Res.string.candidat_said), it) }
         fact.article.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        if (fact.sentence != null || fact.sentenceServed != null) {
+        if (showSentence && (fact.sentence != null || fact.sentenceServed != null)) {
             Column {
                 fact.sentence?.let { Text(stringResource(Res.string.voir_sentence, it), style = MaterialTheme.typography.bodyMedium) }
                 fact.sentenceServed?.let { Text(stringResource(Res.string.voir_sentence_served, it), style = MaterialTheme.typography.bodyMedium) }
@@ -145,14 +145,14 @@ internal fun FactDetails(fact: Fact, modifier: Modifier = Modifier, showQuote: B
  * what the sheet remembers as unfolded.
  */
 @Composable
-internal fun FactRow(fact: Fact, key: String, state: CandidateSheetState, modifier: Modifier = Modifier) {
+internal fun FactRow(fact: Fact, key: String, state: CandidateSheetState, modifier: Modifier = Modifier, showSentence: Boolean = true) {
     val unfolded = state.isUnfolded(key)
     Column(modifier.fillMaxWidth()) {
         VoirTitle(fact.title, maxLines = if (unfolded) Int.MAX_VALUE else 3)
         Spacer(Modifier.height(4.dp))
         FactStatusWords(fact)
         UnfoldToggle(unfolded, onToggle = { state.toggle(key) }, modifier = Modifier.testTag(CandidateTags.details(key)))
-        AnimatedVisibility(unfolded) { FactDetails(fact) }
+        AnimatedVisibility(unfolded) { FactDetails(fact, showSentence = showSentence) }
     }
 }
 
@@ -175,15 +175,25 @@ internal fun SaidAndVoted(fact: Fact, wide: Boolean, modifier: Modifier = Modifi
             Text(fact.vote?.let { stringResource(it.label) } ?: "", style = MaterialTheme.typography.titleSmall)
         }
     }
+    SideBySide(wide, said, voted, modifier)
+}
+
+/**
+ * Two elements of the same weight, in two columns when [wide], one under the other on a phone: what was said and
+ * what was voted, a statement and what the sources establish, a position and the later one. Neither side is
+ * marked as the right one.
+ */
+@Composable
+internal fun SideBySide(wide: Boolean, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit, modifier: Modifier = Modifier) {
     if (wide) {
-        Row(modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            said(Modifier.weight(1f).fillMaxHeight())
-            voted(Modifier.weight(1f).fillMaxHeight())
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            first(Modifier.weight(1f))
+            second(Modifier.weight(1f))
         }
     } else {
         Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            said(Modifier.fillMaxWidth())
-            voted(Modifier.fillMaxWidth())
+            first(Modifier.fillMaxWidth())
+            second(Modifier.fillMaxWidth())
         }
     }
 }

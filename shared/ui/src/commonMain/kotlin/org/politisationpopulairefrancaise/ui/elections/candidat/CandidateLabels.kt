@@ -9,20 +9,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.politisationpopulairefrancaise.core.decider.CandidateParty
 import org.politisationpopulairefrancaise.core.decider.CellStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateDetail
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
+import org.politisationpopulairefrancaise.core.elections.candidat.JusticeSection
 import org.politisationpopulairefrancaise.core.elections.candidat.Lookback
 import org.politisationpopulairefrancaise.core.elections.candidat.PartyMembership
+import org.politisationpopulairefrancaise.core.elections.candidat.SpeechBlock
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineAssembly
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineCategory
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineEvent
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSelection
 import org.politisationpopulairefrancaise.core.elections.candidat.TimelineSubtype
 import org.politisationpopulairefrancaise.core.elections.candidat.VoteFilter
-import org.politisationpopulairefrancaise.core.elections.candidat.WordsFamily
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FactKind
 import org.politisationpopulairefrancaise.core.voir.Mandate
@@ -63,6 +63,10 @@ object CandidateTags {
     fun votesView(id: String) = "candidate-votes-$id"
     fun partyLink(id: String) = "candidate-party-link-$id"
     fun detail(id: String) = "candidate-detail-$id"
+    fun block(id: String) = "candidate-block-$id"
+    fun section(id: String) = "candidate-section-$id"
+    fun partyVotes(key: String) = "candidate-party-votes-$key"
+    fun more(list: String) = "candidate-votes-more-$list"
 }
 
 /** The two lists of the tab « Votes publics ». */
@@ -83,19 +87,31 @@ internal class CandidateSheetState {
 
     var selection: TimelineSelection by mutableStateOf(TimelineSelection())
     var timelineFiltersOpen: Boolean by mutableStateOf(false)
-    var family: WordsFamily by mutableStateOf(WordsFamily.PROMISES)
 
     var votesView: VotesView by mutableStateOf(VotesView.OWN)
     var voteFilter: VoteFilter by mutableStateOf(VoteFilter())
+        private set
     var voteFiltersOpen: Boolean by mutableStateOf(false)
 
-    /** The previous party whose votes are listed; null lists the votes of the parties of today. */
-    var partyChoice: CandidateParty? by mutableStateOf(null)
+    /** The accordions of « Votes du parti » the reader opened or folded; the others keep their default. */
+    private val openParties = mutableStateMapOf<String, Boolean>()
 
-    /** How many votes are shown: twenty more at each « Afficher plus ». */
-    var votesShown: Int by mutableStateOf(VOTES_PAGE)
+    /** How many votes each list shows: twenty more at each « Afficher plus ». */
+    private val shownVotes = mutableStateMapOf<String, Int>()
 
     private val unfolded = mutableStateMapOf<String, Boolean>()
+
+    fun isPartyOpen(key: String, byDefault: Boolean): Boolean = openParties[key] ?: byDefault
+
+    fun toggleParty(key: String, byDefault: Boolean) {
+        openParties[key] = !isPartyOpen(key, byDefault)
+    }
+
+    fun votesShown(list: String): Int = shownVotes[list] ?: VOTES_PAGE
+
+    fun showMoreVotes(list: String) {
+        shownVotes[list] = votesShown(list) + VOTES_PAGE
+    }
 
     fun isUnfolded(key: String): Boolean = unfolded[key] == true
 
@@ -130,10 +146,10 @@ internal class CandidateSheetState {
         show(target)
     }
 
-    /** A filter of the votes changed: the list starts again from its first page. */
+    /** A filter of the votes changed: every list starts again from its first page. */
     fun filterVotes(filter: VoteFilter) {
         voteFilter = filter
-        votesShown = VOTES_PAGE
+        shownVotes.clear()
     }
 
     companion object {
@@ -145,6 +161,8 @@ internal val CandidateTab.label: StringResource get() = when (this) {
     CandidateTab.DASHBOARD -> Res.string.candidat_tab_dashboard
     CandidateTab.PROGRAMME -> Res.string.candidat_tab_programme
     CandidateTab.PUBLIC_VOTES -> Res.string.candidat_tab_public_votes
+    CandidateTab.SPEECH -> Res.string.candidat_tab_speech
+    CandidateTab.JUSTICE -> Res.string.candidat_tab_justice
     CandidateTab.PARTY -> Res.string.candidat_tab_party
     CandidateTab.HISTORY -> Res.string.candidat_tab_history
 }
@@ -176,9 +194,27 @@ internal val CandidateWidget.icon: ImageVector get() = when (this) {
 
 /** The title of a page of detail: the one of the widget that opens it. */
 internal val CandidateDetail.title: StringResource get() = when (this) {
-    CandidateDetail.WORDS -> Res.string.candidat_widget_positions
-    CandidateDetail.JUSTICE -> Res.string.candidat_widget_justice
     CandidateDetail.POPULARITY -> Res.string.candidat_widget_popularity
+}
+
+/** The title of a block of « Discours ». */
+internal val SpeechBlock.title: StringResource get() = when (this) {
+    SpeechBlock.CONTRADICTIONS -> Res.string.candidat_speech_contradictions
+    SpeechBlock.COMMITMENTS -> Res.string.candidat_speech_commitments
+    SpeechBlock.POSITIONS -> Res.string.candidat_speech_positions
+}
+
+/** The title of a section of « Affaires judiciaires », and what it says when it holds nothing. */
+internal val JusticeSection.title: StringResource get() = when (this) {
+    JusticeSection.ONGOING -> Res.string.candidat_justice_ongoing
+    JusticeSection.FINAL_CONVICTIONS -> Res.string.candidat_justice_final
+    JusticeSection.ENDED_WITHOUT_CONVICTION -> Res.string.candidat_justice_ended
+}
+
+internal val JusticeSection.empty: StringResource get() = when (this) {
+    JusticeSection.ONGOING -> Res.string.candidat_justice_ongoing_none
+    JusticeSection.FINAL_CONVICTIONS -> Res.string.candidat_justice_final_none
+    JusticeSection.ENDED_WITHOUT_CONVICTION -> Res.string.candidat_justice_ended_none
 }
 
 internal val TimelineCategory.label: StringResource get() = when (this) {
@@ -267,21 +303,6 @@ internal val Lookback.label: StringResource get() = when (this) {
     Lookback.ALL -> Res.string.candidat_period_all
 }
 
-internal val WordsFamily.label: StringResource get() = when (this) {
-    WordsFamily.PROMISES -> Res.string.candidat_family_promises
-    WordsFamily.WORDS_AND_VOTES -> Res.string.candidat_family_words_votes
-    WordsFamily.CONTRADICTED -> Res.string.candidat_family_contradicted
-    WordsFamily.POSITION_CHANGES -> Res.string.candidat_family_changes
-}
-
-/** What the reader must know before reading a family: the same sentence for every candidate. */
-internal val WordsFamily.note: StringResource get() = when (this) {
-    WordsFamily.PROMISES -> Res.string.candidat_promises_note
-    WordsFamily.WORDS_AND_VOTES -> Res.string.candidat_words_votes_note
-    WordsFamily.CONTRADICTED -> Res.string.candidat_contradicted_note
-    WordsFamily.POSITION_CHANGES -> Res.string.candidat_changes_note
-}
-
 /** The answer to one measure of the Constitution Citoyenne et Démocratique, in the words of its public table. */
 internal val CellStatus.label: StringResource get() = when (this) {
     CellStatus.SIGNED -> Res.string.decider_cell_signed
@@ -301,6 +322,7 @@ internal fun kindLabel(event: TimelineEvent): String = when (event) {
     is TimelineEvent.PartyJoined -> stringResource(Res.string.candidat_kind_party_joined)
     is TimelineEvent.PartyLeft -> stringResource(Res.string.candidat_kind_party_left)
     is TimelineEvent.ConstitutionAnswered -> stringResource(Res.string.candidat_kind_commitment)
+    is TimelineEvent.PositionChanged -> stringResource(Res.string.candidat_sub_position_change)
 }
 
 /** « Sénateur, Département d'exemple », or the title alone. */

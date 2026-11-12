@@ -77,7 +77,7 @@ enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
     CONTRADICTED_STATEMENT("declaration-contredite", TimelineCategory.STATEMENT),
     OFFICIAL_STATEMENT("declaration-officielle", TimelineCategory.STATEMENT),
 
-    /** A change of position: asked by the owner, not a kind of fact of « Voir » yet (nothing can carry it today). */
+    /** A change of position: asked by the owner; its format comes from the ballots lot ([CandidateStatementsSource] meanwhile). */
     POSITION_CHANGE("changement-de-position", TimelineCategory.STATEMENT),
 
     INVESTIGATION("enquete", TimelineCategory.JUSTICE),
@@ -217,6 +217,9 @@ sealed interface TimelineEvent {
 
     /** The answer of the person to the Constitution Citoyenne et Démocratique was received. */
     data class ConstitutionAnswered(val answer: ConstitutionAnswer) : TimelineEvent
+
+    /** The person took another position on a subject: placed at the date of the later one. */
+    data class PositionChanged(val change: PositionChange) : TimelineEvent
 }
 
 /** One dated point of the timeline. [key] is stable, to remember what is unfolded. */
@@ -267,7 +270,7 @@ data class TimelineSelection(
  * suit une règle publiée ») : every mandate of the sheet enters at its start and, when it ended, at its end; every
  * sourced fact of « Voir » that names the person enters at its date, whatever its kind and whatever it says; every
  * official result enters at the date of its round; a dated candidacy, every dated entry into or departure from a
- * party and the answer to the Constitution Citoyenne et Démocratique enter at their date. Nothing is selected,
+ * party, every change of position and the answer to the Constitution Citoyenne et Démocratique enter at their date. Nothing is selected,
  * weighted or left out by hand. A mandate without any date cannot be placed: it is listed in [undated], never given
  * a guessed date.
  */
@@ -293,6 +296,7 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
             memberships: List<PartyMembership> = emptyList(),
             candidacy: Candidacy? = null,
             constitution: ConstitutionAnswer? = null,
+            changes: List<PositionChange> = emptyList(),
         ): CandidateTimeline {
             val entries = buildList {
                 mandates.forEachIndexed { index, mandate ->
@@ -329,6 +333,18 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                 if (constitution != null && engagement != null) {
                     add(TimelineEntry("constitution-${constitution.pacte.address.identifier}", engagement.receivedOn, TimelineCategory.COMMITMENT, TimelineEvent.ConstitutionAnswered(constitution), TimelineSubtype.CONSTITUTION_ANSWER))
                 }
+                changes.forEachIndexed { index, change ->
+                    add(
+                        TimelineEntry(
+                            key = "changement-$index",
+                            date = change.after.date,
+                            category = TimelineCategory.STATEMENT,
+                            event = TimelineEvent.PositionChanged(change),
+                            subtype = TimelineSubtype.POSITION_CHANGE,
+                            themes = listOfNotNull(change.theme),
+                        ),
+                    )
+                }
             }.sortedWith(ORDER)
             return CandidateTimeline(entries, mandates.filter { it.start == null && it.end == null })
         }
@@ -363,6 +379,7 @@ class CandidateTimeline(val entries: List<TimelineEntry>, val undated: List<Mand
                 is TimelineEvent.PartyJoined -> event.membership.name
                 is TimelineEvent.PartyLeft -> event.membership.name
                 is TimelineEvent.ConstitutionAnswered -> event.answer.pacte.title
+                is TimelineEvent.PositionChanged -> event.change.subject
             },
         )
     }
