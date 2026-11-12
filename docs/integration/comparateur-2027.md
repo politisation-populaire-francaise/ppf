@@ -177,3 +177,11 @@ Décision de la propriétaire : « Si, on inclue la photo. » La photo officiell
 - **Application** : à l'ouverture du comparateur, toutes les photos de la fiche sont demandées ensemble (jamais une seule, qui dirait au serveur quel candidat intéresse), vérifiées par leur empreinte, gardées sur l'appareil pour le hors-ligne ; même taille et même place pour tous ; texte de remplacement « Photo officielle de … » ; mentions de licence, d'auteur et de source sous la grille.
 - **Exemple** : aucune photo dans le jeu [EXEMPLE] (aucun droit à vérifier pour des personnes fictives) ; les tests utilisent des images générées.
 - **Avant la mise en ligne** : droit à l'image et droit d'auteur de chaque photo dans la liste des relectures par un avocat (section 9.8 du cahier des charges).
+
+## Mise à jour du 12 novembre 2026 (rubrique « Élections », D-250 à D-259)
+
+Décisions de la propriétaire, détaillées dans `docs/integration/elections.md`, section 10 : elles priment sur ce document pour la rubrique « Élections ».
+- Section 2, « aucune note » et « sans position majoritaire calculée » : levés (D-257). Un chiffre calculé à partir de faits publics est permis, avec sa méthode publiée et les nombres bruts ; aucun classement, ordre alphabétique ; aucun « score de proximité ».
+- Section 5, « Pas de sondage » : remplacé (D-252, D-256). Les sondages publiés sont listés un par un avec leurs mentions, suivis d'une moyenne calculée par PPF, jamais appelée « sondage » ; tout est masqué la veille et le jour du vote.
+- Section 7, Q1 : pour la rubrique, tous les candidats déclarés publiquement jusqu'à la liste officielle (D-251).
+
