@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.core.voir
 
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.VoirTags.archives
@@ -120,7 +121,9 @@ data class PublicPerson(
                 territory = event.value(Article.TAG_TERRITORY),
                 mandates = event.fields(VoirTags.MANDATE).mapNotNull { f ->
                     val title = f.at(0) ?: return@mapNotNull null
-                    Mandate(title, f.at(1), CivilDate.parseIso(f.at(2)), CivilDate.parseIso(f.at(3)))
+                    // A year or a month as the source gives it: the first and the last day it may mean, so that a mandate
+                    // dated by its year alone never looks current (its end is known).
+                    Mandate(title, f.at(1), PartialDate.parse(f.at(2))?.earliest, PartialDate.parse(f.at(3))?.latest)
                 }.sortedWith(compareBy<Mandate> { !it.current }.thenByDescending { it.start }),
                 sources = event.sources(),
                 corrections = event.corrections(),

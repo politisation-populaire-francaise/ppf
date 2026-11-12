@@ -31,6 +31,14 @@ object CandidateSheetTags {
      *   `senat-grp:…`, `pe-org:…`), to tie the votes of the party to this membership.
      */
     const val PARTY_MEMBERSHIP = "ppf-party-membership"
+
+    /**
+     * The same, as the database of the rubric writes it on a sheet of « Voir » (`membership:`, decision A11):
+     * `party slug (empty without a sheet) | name | from | to | source address | nature | identifier`; `nature` is
+     * `parti`, `ancien-parti` (no longer files accounts under this name) or `mouvement`; `identifier` (`cnccfp:<code>`)
+     * is kept in the data and not shown. The source is the line of the sheet with the same address, when there is one.
+     */
+    const val MEMBERSHIP = "ppf-membership"
 }
 
 /** How precisely a source dates something. */
@@ -48,6 +56,9 @@ val PartialDate.precision: DatePrecision
 enum class MembershipKind(val tagValue: String) {
     PARTY("parti"),
     MOVEMENT("mouvement"),
+
+    /** A party that no longer files accounts under this name (UMP, RPR, Front national…): named as text, without a link. */
+    FORMER_PARTY("ancien-parti"),
     ;
 
     companion object {
@@ -99,7 +110,8 @@ class PartyHistory(val memberships: List<PartyMembership>) {
          * unknown (said so, never guessed). A line that cannot be read is left out.
          */
         fun of(person: PublicPerson, voir: VoirCatalog): PartyHistory {
-            val written = person.article.event.fields(CandidateSheetTags.PARTY_MEMBERSHIP).mapNotNull { parse(it, voir) }
+            val written = person.article.event.fields(CandidateSheetTags.PARTY_MEMBERSHIP).mapNotNull { parse(it, voir) } +
+                person.article.event.fields(CandidateSheetTags.MEMBERSHIP).mapNotNull { parseDatabase(it, person, voir) }
             val linked = person.partyAddress
             val all = if (linked == null || written.any { it.party == linked }) {
                 written
@@ -123,6 +135,21 @@ class PartyHistory(val memberships: List<PartyMembership>) {
             // A movement has no sheet of party: it is never a link, whatever the line says.
             return PartyMembership(named.takeIf { kind == MembershipKind.PARTY }, name, from, to, source, kind, f.at(8))
         }
+
+        /** A line `membership:` of the database (see [CandidateSheetTags.MEMBERSHIP]); null when it cannot be read. */
+        private fun parseDatabase(f: List<String?>, person: PublicPerson, voir: VoirCatalog): PartyMembership? {
+            val kind = f.at(5)?.takeIf { it.isNotBlank() }?.let { MembershipKind.fromTag(it) ?: return null } ?: MembershipKind.PARTY
+            val named = f.at(0)?.takeIf { it.isNotBlank() }?.let { text -> addressOf(text.trim(), voir) ?: return null }
+            val name = f.at(1)?.takeIf { it.isNotBlank() } ?: named?.let { voir.party(it)?.name } ?: return null
+            val from = f.at(2)?.takeIf { it.isNotBlank() }?.let { PartialDate.parse(it) ?: return null }
+            val to = f.at(3)?.takeIf { it.isNotBlank() }?.let { PartialDate.parse(it) ?: return null }
+            if (from != null && to != null && to.latest < from.earliest) return null
+            val url = f.at(4)?.trim()?.takeIf(VoirTags::isWebAddress)
+            val source = url?.let { address -> person.sources.firstOrNull { it.url == address } ?: Source(SourceKind.MEDIA, hostOf(address), address, null) }
+            return PartyMembership(named.takeIf { kind == MembershipKind.PARTY }, name, from, to, source, kind)
+        }
+
+        private fun hostOf(url: String): String = url.removePrefix("https://").substringBefore('/').removePrefix("www.")
 
         /** A full address, or the identifier of a party of the catalog; null for anything else. */
         private fun addressOf(text: String, voir: VoirCatalog): ContentAddress? =
