@@ -9,6 +9,7 @@ import org.politisationpopulairefrancaise.core.decider.CandidateRequest
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
 import org.politisationpopulairefrancaise.core.identity.IdentityKeys
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
@@ -221,6 +222,30 @@ class CandidateProfileTest {
         val never = assertIs<ResultsSummary.NotACandidate>(profile("sacha", results = stood).results)
         assertNull(never.lastOwn)
         assertEquals(ResultsSummary.NotPublished, profile("alex", results = source(last = null)).results)
+    }
+
+    @Test
+    fun theResultsOfTheBallotsAreReadOnlyOnceThePollingStationsAreClosed() {
+        val catalog = ExampleElectionResults.catalog()
+        val after = ScrutinResultsSource(catalog, epochSeconds = 1_794_000_000)
+        assertEquals(ExampleElectionResults.ELECTION_ID, after.lastPresidential()?.id)
+        // [EXEMPLE] Alex Modèle: 187 200 of 720 000 valid votes at the first round, not in the second.
+        val alexRounds = after.resultsOf(ExampleElectionResults.sheet("alex-modele"))
+        assertEquals(listOf(1), alexRounds.map { it.round })
+        assertEquals("26,00 %", ResultFormat.percent(alexRounds.single().percentOfCast))
+        assertEquals(187_200L, alexRounds.single().votes)
+        assertNotNull(alexRounds.single().source?.url, "every figure keeps its official source")
+        val summary = assertIs<ResultsSummary.LastPresidential>(ResultsSummary.of(ExampleElectionResults.sheet("alex-modele"), after))
+        assertNull(summary.rounds.second)
+        // [EXEMPLE] Camille Exemple reached the second round.
+        assertEquals(listOf("28,00 %", "52,00 %"), after.resultsOf(ExampleElectionResults.sheet("camille-exemple")).map { ResultFormat.percent(it.percentOfCast) })
+        // Someone who did not stand: said so, with the election named.
+        assertIs<ResultsSummary.NotACandidate>(ResultsSummary.of(address("alex"), after))
+        // Before the last polling stations close, nothing is read at all.
+        val before = ScrutinResultsSource(catalog, epochSeconds = 1_600_000_000)
+        assertNull(before.lastPresidential())
+        assertTrue(before.resultsOf(ExampleElectionResults.sheet("alex-modele")).isEmpty())
+        assertEquals(ResultsSummary.NotPublished, ResultsSummary.of(ExampleElectionResults.sheet("alex-modele"), before))
     }
 
     @Test

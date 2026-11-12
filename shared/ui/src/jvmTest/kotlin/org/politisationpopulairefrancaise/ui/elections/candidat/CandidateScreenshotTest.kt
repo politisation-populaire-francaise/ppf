@@ -22,18 +22,14 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateResultsSource
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateRoundResult
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
-import org.politisationpopulairefrancaise.core.elections.candidat.ResultElection
+import org.politisationpopulairefrancaise.core.elections.candidat.ScrutinResultsSource
+import org.politisationpopulairefrancaise.core.elections.scrutins.ExampleElectionResults
 import org.politisationpopulairefrancaise.core.identity.InMemoryIdentityStore
 import org.politisationpopulairefrancaise.core.local.JvmDatabase
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
-import org.politisationpopulairefrancaise.core.time.CivilDate
-import org.politisationpopulairefrancaise.core.voir.Source
-import org.politisationpopulairefrancaise.core.voir.SourceKind
 import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.content.rememberContentLibrary
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -64,16 +60,11 @@ class CandidateScreenshotTest {
         waitForIdle()
     }
 
-    /** Fictitious results, marked as such, so that the tiles of the dashboard show their real shape. */
-    private class ExampleResults(private val candidate: ContentAddress) : CandidateResultsSource {
-        private val election = ResultElection("presidentielle-exemple", "[EXEMPLE] Élection présidentielle d’exemple", presidential = true, firstRound = CivilDate(2022, 4, 10))
-        private val official = Source(SourceKind.OFFICIAL_TEXT, "Proclamation des résultats (exemple)", "https://example.org/exemple/resultats", CivilDate(2022, 4, 27))
-        override fun lastPresidential(): ResultElection = election
-        override fun resultsOf(candidate: ContentAddress): List<CandidateRoundResult> = if (candidate != this.candidate) emptyList() else listOf(
-            CandidateRoundResult(election, 1, CivilDate(2022, 4, 10), 18.42, 6_512_340, official),
-            CandidateRoundResult(election, 2, CivilDate(2022, 4, 24), 47.3, 16_204_118, official),
-        )
-    }
+    /**
+     * The fictitious results of the ballots lot ([EXEMPLE] previous presidential election), read as the application
+     * will read them once their signed content is bundled: the tiles of the dashboard then show their real shape.
+     */
+    private val exampleResults = ScrutinResultsSource(ExampleElectionResults.catalog(), epochSeconds = 1_794_000_000)
 
     private fun blocks(store: LocalEventStore, type: ArticleType) = store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = 100)
 
@@ -87,7 +78,7 @@ class CandidateScreenshotTest {
                 PpfTheme(darkTheme = dark) {
                     // The content library imports the bundled examples, as the shell does at launch.
                     rememberContentLibrary(dependencies)
-                    candidate?.let { CandidatePage(it, dependencies, onCompareWith = {}, onOpenParty = {}, onBack = {}, results = ExampleResults(it)) }
+                    candidate?.let { CandidatePage(it, dependencies, onCompareWith = {}, onOpenParty = {}, onBack = {}, results = exampleResults) }
                 }
             }
         }

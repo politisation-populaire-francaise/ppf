@@ -48,6 +48,8 @@ import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateResultsSource
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
+import org.politisationpopulairefrancaise.core.elections.candidat.ScrutinResultsSource
+import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
@@ -78,7 +80,7 @@ import org.politisationpopulairefrancaise.ui.voir.withoutExample
  *
  * The parameters after [modifier] are optional and let the shell share what it already holds: [onNavigate] for
  * the forms of the right of reply (create an account, open the messages), [requests] for its session of requests
- * to the team, [results] for the official electoral results.
+ * to the team, [results] to replace the official electoral results read from the device (tests, previews).
  */
 @Composable
 fun CandidatePage(
@@ -90,7 +92,7 @@ fun CandidatePage(
     modifier: Modifier = Modifier,
     onNavigate: (Space) -> Unit = {},
     requests: VoirRequestSession? = null,
-    results: CandidateResultsSource = CandidateResultsSource.None,
+    results: CandidateResultsSource? = null,
 ) {
     val catalogs = rememberCandidateCatalogs(dependencies, candidate)
     val session = requests ?: rememberVoirRequestSession(dependencies, messaging = null)
@@ -99,8 +101,11 @@ fun CandidatePage(
         when {
             catalogs == null -> Notice(stringResource(Res.string.candidat_loading), onBack)
             else -> {
-                val today = remember { CivilDate.fromEpochSeconds(currentEpochSeconds()) }
-                val profile = remember(catalogs, candidate, results, today) { CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, results, today) }
+                val now = remember { currentEpochSeconds() }
+                val today = remember(now) { CivilDate.fromEpochSeconds(now) }
+                // The official results of the ballots, only the rounds whose polling stations are closed.
+                val source = remember(catalogs, results, now) { results ?: ScrutinResultsSource(catalogs.results, now) }
+                val profile = remember(catalogs, candidate, source, today) { CandidateProfile.build(candidate, catalogs.voir, catalogs.decider, source, today) }
                 if (profile == null) {
                     Notice(stringResource(Res.string.candidat_missing), onBack, Modifier.testTag(CandidateTags.MISSING))
                 } else {
@@ -125,10 +130,10 @@ fun CandidatePage(
 // Reading the device
 
 /** The catalogs the sheet is assembled from, read from the copy of the device. */
-internal class CandidateCatalogs(val voir: VoirCatalog, val decider: DeciderCatalog)
+internal class CandidateCatalogs(val voir: VoirCatalog, val decider: DeciderCatalog, val results: ElectionResultsCatalog)
 
 /**
- * Reads « Voir » and « Décider » from the local copy, trusted editorial authors only, as the content library of
+ * Reads « Voir », « Décider » and the results of the past elections from the local copy, trusted editorial authors only, as the content library of
  * the shell does. Nothing is asked of the server: which candidate is read never leaves the device (contract,
  * section 1). Null while reading. When the sheet is not there yet (the bundled contents are imported at the
  * first launch), the reading is tried again for a few seconds.
@@ -155,13 +160,13 @@ private const val IMPORT_WAIT_MILLIS = 500L
 private const val BLOCK_LIMIT = 1_000
 
 private fun readCatalogs(dependencies: AppDependencies): CandidateCatalogs {
-    val store = dependencies.contentStore ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY)
+    val store = dependencies.contentStore ?: return CandidateCatalogs(VoirCatalog.EMPTY, DeciderCatalog.EMPTY, ElectionResultsCatalog.EMPTY)
     val trust = dependencies.editorialTrust
     fun blocks(types: List<ArticleType>): List<Article> =
         types.flatMap { type -> store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = BLOCK_LIMIT) }
             .filter { trust.isTrusted(it.pubkey) }
             .mapNotNull(Article::from)
-    return CandidateCatalogs(VoirCatalog.from(blocks(VoirCatalog.TYPES)), DeciderCatalog.from(blocks(DeciderCatalog.TYPES)))
+    return CandidateCatalogs(VoirCatalog.from(blocks(VoirCatalog.TYPES)), DeciderCatalog.from(blocks(DeciderCatalog.TYPES)), ElectionResultsCatalog.from(blocks(ElectionResultsCatalog.TYPES)))
 }
 
 /** « Suivre »: kept on the device only, in the same list as the follows of « Voir ». */
