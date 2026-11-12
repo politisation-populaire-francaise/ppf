@@ -1820,3 +1820,14 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Décisions de la propriétaire, 12 novembre 2026 : « je valide ta liste du comparateur » (`docs/integration/elections-criteres.md`) ; « ah si si le taux de présence il faut le mettre, c'est public ça non ? et on ne classe rien du tout, on liste et affiche des faits ».
 - Choix : la participation aux scrutins publics (taux, nombres bruts, définition) et la présence là où une source officielle la donne deviennent des critères, sans aucun classement. Bloc D-250 à D-259 épuisé : les décisions suivantes de la rubrique prennent D-260 et suivants.
 
+
+## D-260 (2026-11-12) Courbe d'évolution de la popularité
+
+- Décision de la propriétaire, 12 novembre 2026 : « j'aimerais qu'on affiche une courbe d'évolution de popularité grâce à ses données stp, au dessus des card contenant les chiffres ».
+- Choix : au-dessus des cartes des sondages, les sondages publiés en points et la moyenne calculée par PPF en ligne pour les intentions de vote ; une série par institut et par question pour les baromètres, jamais fusionnées ; tableau des valeurs sous la courbe ; masquée la veille et le jour du vote. Détail : `docs/integration/elections.md`, section 10.6.
+
+## D-261 (2026-11-12) Affaires judiciaires : toutes les condamnations, violences et VSS en évidence, accusations publiques comptées
+
+- Décision de la propriétaire, 12 novembre 2026 : « on inscrit toutes les condamnations, on met en évidence celle concernant les violences, les VSS etc, on inscrit même les accusations, leur nombre etc tout ce qui est public ».
+- Choix : toutes les condamnations, faits de la sphère privée compris ; une section « Violences et violences sexistes et sexuelles » en tête ; les nombres par section, comptés de la même façon pour tous ; les accusations publiques attribuées, avec le nombre de personnes qui accusent tel que la source le donne, le statut « allégué », la réponse de la personne visée et la suite donnée. Cette décision tranche le domaine « vie privée » de D-161 (règle du chef d'équipe, jamais validée) dans le sens de l'inclusion.
+- Limite légale maintenue : les condamnations amnistiées ou effacées par la réhabilitation ne sont pas rappelées (code pénal, articles 133-11 et 133-16). Relecture par l'avocat avant l'ouverture au public, déjà prévue.
