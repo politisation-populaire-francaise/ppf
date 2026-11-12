@@ -84,4 +84,14 @@
     <string name="elections_scrutin_results_turnout">Participation</string>
     <string name="elections_scrutin_results_order">Par ordre alphabétique. Les parts sont calculées sur les suffrages exprimés.</string>
     <string name="elections_scrutin_results_source">Voir la source officielle</string>
+
+    <!-- The average of the published polls (section 10.4 of the contract). Shared by the lots that show it. The first
+         sentence is imposed: the average is never called a poll. -->
+    <string name="elections_polls_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
+    <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il en faut au moins %1$d, de %1$d instituts différents, sur la même question.</string>
+    <plurals name="elections_polls_average_method">
+        <item quantity="one">Méthode : le dernier sondage de chaque institut publié du %2$s au %3$s, sur la même question et les mêmes candidats ; moyenne simple, arrondie au dixième. %1$d sondage retenu, calcul du %4$s.</item>
+        <item quantity="other">Méthode : le dernier sondage de chaque institut publié du %2$s au %3$s, sur la même question et les mêmes candidats ; moyenne simple, arrondie au dixième. %1$d sondages retenus, calcul du %4$s.</item>
+    </plurals>
+    <string name="elections_polls_average_hidden">La veille et le jour du vote, la loi interdit de publier des sondages : cette moyenne est masquée, comme eux.</string>
 </resources>
