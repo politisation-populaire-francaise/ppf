@@ -60,6 +60,7 @@ require '^assets/composeResources/[^/]+/files/contents/comprendre\.json$' "bundl
 require '^assets/composeResources/[^/]+/files/contents/revendications\.json$' "bundled demands (revendications.json)"
 require '^assets/composeResources/[^/]+/files/contents/voir\.json$' "bundled contents of Voir (voir.json)"
 require '^assets/composeResources/[^/]+/files/contents/decider\.json$' "bundled contents of Decider (decider.json)"
+require '^assets/composeResources/[^/]+/files/contents/elections\.json$' "bundled ballots and past results of Elections (elections.json)"
 require '^assets/composeResources/[^/]+/files/contents/solidarite\.json$' "bundled solidarity funds and missions of Agir (solidarite.json)"
 require '^assets/composeResources/[^/]+/files/contents/suites\.json$' "bundled follow-ups of mobilizations of Agir (suites.json)"
 require '^assets/composeResources/[^/]+/font/atkinson_hyperlegible_regular\.ttf$' "bundled font (Atkinson Hyperlegible)"

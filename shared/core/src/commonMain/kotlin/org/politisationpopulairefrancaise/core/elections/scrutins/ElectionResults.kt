@@ -24,6 +24,34 @@ object ScrutinTags {
     /** The kind of ballot: the stable identifier of an [ElectionKind] (`presidentielle`, `legislatives`…). */
     const val KIND = "ppf-scrutin"
 
+    // The page of one kind of ballot (`ppf-type` = `scrutin`, [Scrutin]).
+    /** What is elected, in a few words. */
+    const val ELECTS = "ppf-elects"
+
+    /** Who votes, in a few words. */
+    const val VOTERS = "ppf-voters"
+
+    /** How the vote works, in one line. */
+    const val VOTING_SYSTEM = "ppf-voting-system"
+
+    /** How long the mandate lasts; absent when nobody is elected (referendums). */
+    const val TERM = "ppf-term"
+
+    /** The last vote: `words to show | first voting day (AAAA-MM-JJ, optional)`. */
+    const val LAST_VOTE = "ppf-last-vote"
+
+    /** The next vote: `words to show | first voting day (AAAA-MM-JJ, optional)`. */
+    const val NEXT_VOTE = "ppf-next-vote"
+
+    /** `annoncee`, `convoquee` or `non-fixee` ([VoteStatus]). */
+    const val VOTE_STATUS = "ppf-vote-status"
+
+    /** The identifier of the election of the personal electoral calendar (DE-28) that carries the dates of the next vote. */
+    const val CALENDAR = "ppf-calendar"
+
+    /** When the official list of the candidates is expected at the latest: `day (AAAA-MM-JJ) | official source (https)`. */
+    const val OFFICIAL_LIST = "ppf-official-list"
+
     /**
      * One round of a past election, as the official results give it: `number | voting day | registered voters
      * (optional) | voters (optional) | valid votes`.
