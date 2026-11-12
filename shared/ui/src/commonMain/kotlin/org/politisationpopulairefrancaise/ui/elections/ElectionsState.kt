@@ -16,8 +16,12 @@ sealed interface ElectionsDestination {
     /** The page of a ballot, under its stable identifier ([ElectionsScrutins]). */
     data class Scrutin(val id: String) : ElectionsDestination
 
-    /** The sheet of a candidate, named by the address of the person's sheet of "Voir". */
-    data class Candidate(val address: ContentAddress) : ElectionsDestination
+    /**
+     * The sheet of a candidate, named by the address of the person's sheet of "Voir". [tab] opens it on
+     * one of its tabs, by its stable identifier (`tableau-de-bord`, `programme`, `votes-publics`,
+     * `discours`, `affaires-judiciaires`, `parti`, `historique`); null opens the first one.
+     */
+    data class Candidate(val address: ContentAddress, val tab: String? = null) : ElectionsDestination
 }
 
 /**
@@ -58,10 +62,23 @@ class ElectionsState {
     var preselected: List<ContentAddress> by mutableStateOf(emptyList())
         private set
 
-    /** Opens a page above the current one; the comparator is the home, under every other page. */
+    /**
+     * Opens a page above the current one; the comparator is the home, under every other page. The
+     * sheet of the candidate already on screen is not stacked again: it only changes tab.
+     */
     fun open(destination: ElectionsDestination) {
-        if (destination == ElectionsDestination.Comparator) home() else if (stack.lastOrNull() != destination) stack.add(destination)
+        val top = stack.lastOrNull()
+        when {
+            destination == ElectionsDestination.Comparator -> home()
+            top == destination -> Unit
+            destination is ElectionsDestination.Candidate && top is ElectionsDestination.Candidate && top.address == destination.address ->
+                stack[stack.lastIndex] = destination
+            else -> stack.add(destination)
+        }
     }
+
+    /** Opens the sheet of a candidate, on one of its tabs when [tab] names it. */
+    fun openCandidate(address: ContentAddress, tab: String? = null) = open(ElectionsDestination.Candidate(address, tab))
 
     /** From the menu or a shortcut: the page alone above the comparator, whatever was open. */
     fun show(destination: ElectionsDestination) {

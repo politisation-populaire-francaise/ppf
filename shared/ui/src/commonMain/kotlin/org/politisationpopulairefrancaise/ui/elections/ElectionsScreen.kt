@@ -71,7 +71,8 @@ fun ElectionsScreen(
         when (val destination = state.current) {
             ElectionsDestination.Comparator -> ComparatorSlot(dependencies, state, onOpenParty, compact, page)
             is ElectionsDestination.Scrutin -> key(destination) { ScrutinSlot(destination.id, dependencies, state, onOpenParty, compact, page) }
-            is ElectionsDestination.Candidate -> key(destination) { CandidateSlot(destination.address, dependencies, state, onOpenParty, compact, page) }
+            // Keyed by the tab too: a link to another tab of the sheet on screen opens it on that tab.
+            is ElectionsDestination.Candidate -> key(destination) { CandidateSlot(destination.address, destination.tab, dependencies, state, onOpenParty, compact, page) }
         }
     }
 }
@@ -79,11 +80,12 @@ fun ElectionsScreen(
 // ---------------------------------------------------------------------------------------------
 // The three slots. Each is replaced at assembly by the single call written in its comment
 // (signatures of `docs/integration/elections.md`, section 7, with `onOpenParty` on the three pages since the
-// owner's decisions of section 10.2); `compact` then goes away with the card.
+// owner's decisions of section 10.2, and the tabs of the candidate sheet of section 10.5); `compact` then goes
+// away with the card.
 
 /**
  * Lot 3, the comparator:
- * `ElectionsComparatorPage(dependencies, preselected = state.preselected, onOpenCandidate = { state.open(ElectionsDestination.Candidate(it)) }, onOpenParty = onOpenParty, modifier = modifier)`
+ * `ElectionsComparatorPage(dependencies, preselected = state.preselected, onOpenCandidate = { state.openCandidate(it) }, onOpenCandidateTab = { candidate, tab -> state.openCandidate(candidate, tab) }, onOpenParty = onOpenParty, modifier = modifier)`
  */
 @Composable
 private fun ComparatorSlot(dependencies: AppDependencies, state: ElectionsState, onOpenParty: (ContentAddress) -> Unit, compact: Boolean, modifier: Modifier) {
@@ -97,7 +99,7 @@ private fun ComparatorSlot(dependencies: AppDependencies, state: ElectionsState,
 
 /**
  * Lot 2, the page of a ballot ([id] is the `id` of its `ElectionKind`):
- * `ScrutinPage(kind, dependencies, onOpenCandidate = { state.open(ElectionsDestination.Candidate(it)) }, onCompare = { state.home() }, onOpenParty = onOpenParty, modifier = modifier)`
+ * `ScrutinPage(kind, dependencies, onOpenCandidate = { state.openCandidate(it) }, onOpenCandidateTab = { candidate, tab -> state.openCandidate(candidate, tab) }, onCompare = { state.home() }, onOpenParty = onOpenParty, modifier = modifier)`
  */
 @Composable
 private fun ScrutinSlot(id: String, dependencies: AppDependencies, state: ElectionsState, onOpenParty: (ContentAddress) -> Unit, compact: Boolean, modifier: Modifier) {
@@ -112,12 +114,13 @@ private fun ScrutinSlot(id: String, dependencies: AppDependencies, state: Electi
 }
 
 /**
- * Lot 4, the sheet of a candidate:
- * `CandidatePage(candidate, dependencies, onCompareWith = state::compareWith, onOpenParty = onOpenParty, onBack = { state.back() }, modifier = modifier)`
+ * Lot 4, the sheet of a candidate, opened on [initialTab] when a link names one of its seven tabs:
+ * `CandidatePage(candidate, dependencies, onCompareWith = state::compareWith, onOpenParty = onOpenParty, onBack = { state.back() }, initialTab = initialTab, modifier = modifier)`
  */
 @Composable
 private fun CandidateSlot(
     candidate: ContentAddress,
+    initialTab: String?,
     dependencies: AppDependencies,
     state: ElectionsState,
     onOpenParty: (ContentAddress) -> Unit,

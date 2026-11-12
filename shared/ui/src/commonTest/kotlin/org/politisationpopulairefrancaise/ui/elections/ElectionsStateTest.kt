@@ -30,6 +30,28 @@ class ElectionsStateTest {
     }
 
     @Test
+    fun aLinkToATabOpensTheSheetOnItWithoutStackingTheCandidateTwice() {
+        val state = ElectionsState()
+        state.show(ElectionsDestination.Scrutin(ElectionsScrutins.PRESIDENTIELLE))
+        // From the page of a ballot, straight to a tab of the sheet.
+        state.openCandidate(candidate, "votes-publics")
+        assertEquals(ElectionsDestination.Candidate(candidate, "votes-publics"), state.current)
+        // Another tab of the same sheet replaces the page on screen; the back still leads to the ballot.
+        state.openCandidate(candidate, "affaires-judiciaires")
+        assertEquals(2, state.stack.size)
+        assertEquals("affaires-judiciaires", (state.current as ElectionsDestination.Candidate).tab)
+        state.openCandidate(candidate)
+        assertEquals(ElectionsDestination.Candidate(candidate), state.current)
+        assertEquals(2, state.stack.size)
+        // Another candidate is another page.
+        state.openCandidate(other, "programme")
+        assertEquals(3, state.stack.size)
+        assertTrue(state.back())
+        assertTrue(state.back())
+        assertEquals(ElectionsDestination.Scrutin("presidentielle"), state.current)
+    }
+
+    @Test
     fun theMenuShowsAPageAloneAboveTheComparator() {
         val state = ElectionsState()
         state.show(ElectionsDestination.Scrutin(ElectionsScrutins.LEGISLATIVES))
