@@ -27,7 +27,7 @@ data class ComparisonSelection(
         copy(candidates = if (candidate in candidates) candidates - candidate else candidates + candidate)
 
     /** « Tout sélectionner » : every candidate of the ballot, or none when they are all ticked already. */
-    fun toggleAll(all: Collection<ContentAddress>): ComparisonSelection =
+    fun toggleAllCandidates(all: Collection<ContentAddress>): ComparisonSelection =
         copy(candidates = if (candidates.containsAll(all)) candidates - all.toSet() else candidates + all)
 
     fun toggleCriterion(id: String): ComparisonSelection =
@@ -45,10 +45,10 @@ data class ComparisonSelection(
     fun stateOf(node: FamilyNode): CheckState = stateOf(node.ids)
 
     /** Ticking a family ticks every criterion of it; ticking it again when all are ticked clears them. */
-    fun toggleAll(ids: Collection<String>): ComparisonSelection =
+    fun toggleCriteria(ids: Collection<String>): ComparisonSelection =
         copy(criteria = if (stateOf(ids) == CheckState.ALL) criteria - ids.toSet() else criteria + ids)
 
-    fun toggleFamily(node: FamilyNode): ComparisonSelection = toggleAll(node.ids)
+    fun toggleFamily(node: FamilyNode): ComparisonSelection = toggleCriteria(node.ids)
 
     fun withPeriod(period: ComparisonPeriod): ComparisonSelection = copy(period = period)
 

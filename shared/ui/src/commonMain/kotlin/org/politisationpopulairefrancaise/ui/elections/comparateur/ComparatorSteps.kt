@@ -127,7 +127,7 @@ internal fun LazyListScope.whoItems(sources: ComparisonSources, sheets: List<Com
             )
             val everyone = state.selection.candidates.containsAll(all) && all.isNotEmpty()
             PpfTextButton(
-                onClick = { state.update(state.selection.toggleAll(all)) },
+                onClick = { state.update(state.selection.toggleAllCandidates(all)) },
                 text = stringResource(if (everyone) Res.string.elections_cmp_unselect_all else Res.string.elections_cmp_select_all),
                 modifier = Modifier.testTag(ElectionsComparatorTags.SELECT_ALL),
             )
@@ -296,7 +296,7 @@ private fun FamilyLines(node: FamilyNode, state: ElectionsComparatorState) {
                 check = state.selection.stateOf(themes.map { it.id }),
                 indent = 36.dp,
                 modifier = Modifier.testTag(ElectionsComparatorTags.domain(domain.id)),
-                onClick = { state.update(state.selection.toggleAll(themes.map { it.id })) },
+                onClick = { state.update(state.selection.toggleCriteria(themes.map { it.id })) },
             )
             themes.forEach { criterion -> CriterionWithPrecisions(node, criterion, 68.dp, state) }
         }

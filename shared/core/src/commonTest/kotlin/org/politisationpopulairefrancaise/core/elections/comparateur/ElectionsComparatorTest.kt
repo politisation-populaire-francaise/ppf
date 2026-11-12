@@ -264,9 +264,9 @@ class ElectionsComparatorTest {
         assertNotNull(ComparisonAssembler.assemble(s, two))
         assertFalse(two.copy(criteria = emptySet()).canCompare)
         // « Tout sélectionner », then again: nobody.
-        val all = empty.toggleAll(s.candidates.map { it.address })
+        val all = empty.toggleAllCandidates(s.candidates.map { it.address })
         assertEquals(4, all.candidates.size)
-        assertTrue(all.toggleAll(s.candidates.map { it.address }).candidates.isEmpty())
+        assertTrue(all.toggleAllCandidates(s.candidates.map { it.address }).candidates.isEmpty())
     }
 
     @Test
