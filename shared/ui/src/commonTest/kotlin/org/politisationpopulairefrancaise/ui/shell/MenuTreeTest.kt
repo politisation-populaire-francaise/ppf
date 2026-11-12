@@ -121,7 +121,8 @@ class MenuTreeTest {
 
     @Test
     fun theTitleOpensTheComparatorAndEachLineItsPage() = runComposeUiTest {
-        setContent { Box(Modifier.requiredSize(1000.dp, 900.dp)) { PpfApp() } }
+        // Within the default window of the test (1024 x 768): a taller box would be centred in it and its bottom cut.
+        setContent { Box(Modifier.requiredSize(1000.dp, 760.dp)) { PpfApp() } }
         onNodeWithTag(ShellTags.subItem("presidentielle")).assertDoesNotExist()
         onNodeWithTag(rubricTag(MenuRubric.ELECTIONS)).performScrollTo().performClick()
         waitForIdle()
