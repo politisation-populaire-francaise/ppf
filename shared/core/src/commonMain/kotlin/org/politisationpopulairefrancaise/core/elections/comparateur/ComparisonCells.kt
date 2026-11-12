@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.core.elections.comparateur
 
 import org.politisationpopulairefrancaise.core.decider.CellStatus
+import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateScore
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
@@ -135,6 +136,12 @@ sealed interface LineMark {
     /** A link to an official page (declaration of interests on the site of the HATVP). */
     data object OfficialLink : LineMark
 
+    /** A public accusation: always « allégué », attributed, with the answer of the person and what became of it. */
+    data class Accusation(val accusation: PublicAccusation) : LineMark
+
+    /** A change of position: the earlier and the later statement, side by side, without comment. */
+    data class PositionChange(val pair: PositionChangePair) : LineMark
+
     /** What one hypothesis of one published poll says of the person, with the poll and its legal mentions. */
     data class Poll(val score: PollCandidateScore) : LineMark
 }
@@ -157,7 +164,7 @@ data class CellLine(
     val url: String? = null,
 ) {
     /** The person is presumed innocent on this line: said in words next to it, for everyone alike. */
-    val presumedInnocent: Boolean get() = (mark as? LineMark.Procedure)?.stage?.presumedInnocent == true
+    val presumedInnocent: Boolean get() = (mark as? LineMark.Procedure)?.stage?.presumedInnocent == true || mark is LineMark.Accusation
 }
 
 /** Whose acts a cell shows: the votes of the elected members of a party are never those of the person. */
@@ -180,10 +187,12 @@ data class ComparisonCell(
     val moreLines: Int = 0,
     /** Popularity only: the average computed by the ballots block, shown apart under its own words; null when there is none. */
     val average: PollAverage? = null,
+    /** Justice only: the numbers of the cell, counted the same way for everyone (section 10.6). */
+    val justice: JusticeCounts? = null,
 ) {
     init {
         require((empty != null) == (lines.isEmpty() && counts == null)) { "A cell is empty with its reason, or filled: never both" }
-        // Words and acts, justice, polls: a list, each line on its own, and nothing that adds them up.
+        // Words and acts, polls: a list, each line on its own, and nothing that adds them up.
         require(!criterion.family.neverCounted || (counts == null && moreLines == 0)) { "No total nor counter on ${criterion.family.id}" }
     }
 

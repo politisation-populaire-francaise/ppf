@@ -11,11 +11,13 @@ import org.politisationpopulairefrancaise.core.decider.PacteBoard
 import org.politisationpopulairefrancaise.core.decider.PacteFollowUp
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
 import org.politisationpopulairefrancaise.core.editorial.Article
+import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.Correction
 import org.politisationpopulairefrancaise.core.voir.Fact
 import org.politisationpopulairefrancaise.core.voir.FactKind
+import org.politisationpopulairefrancaise.core.voir.FactStatus
 import org.politisationpopulairefrancaise.core.voir.PoliticalParty
 import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PublicRole
@@ -55,6 +57,12 @@ class ComparisonSources(
     val polls: PublishedPollsSource = PublishedPollsSource.NONE,
     /** The parties a person belonged to over the years; none until the model of the candidate block is plugged in. */
     val memberships: PartyMembershipsSource = PartyMembershipsSource.NONE,
+    /** The plain statements and the changes of position of the ballots block (`core/elections/paroles`). */
+    val statements: StatementCatalog = StatementCatalog.EMPTY,
+    /** The domains of the cases and the public accusations; none until the ballots block provides them. */
+    val justice: JusticeSource = JusticeSource.NONE,
+    /** The curve of the voting intentions; none until the polls are on the device. */
+    val trend: PollTrendSource = PollTrendSource.NONE,
     /** The identified press mentions, by person and criterion; none until the type of content exists. */
     val press: PressMentionsSource = PressMentionsSource.NONE,
     /** The catalog of the themes of the programme: the list changes there, never in the screens. */
@@ -210,16 +218,17 @@ object ComparisonAssembler {
             CriterionKind.PARTY_VOTES -> partyVotes(candidate, criterion)
             CriterionKind.PROMISES -> filled(candidate, criterion, facts(candidate, FactKind.PROMISE).map(::factLine))
             CriterionKind.PROMISES_OF_STATUS -> filled(candidate, criterion, facts(candidate, FactKind.PROMISE).filter { it.promise?.tagValue == criterion.key }.map(::factLine))
-            // The formats of a plain statement and of a change of position are being written: nothing is deduced meanwhile.
-            CriterionKind.PUBLIC_STATEMENTS -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
+            CriterionKind.PUBLIC_STATEMENTS -> statements(candidate, criterion)
             CriterionKind.CONTRADICTED_STATEMENTS -> filled(candidate, criterion, facts(candidate, FactKind.CONTRADICTED_STATEMENT).map(::factLine))
-            // No content of this kind exists yet: said as such for everyone, never deduced from two positions.
-            CriterionKind.POSITION_CHANGES -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
+            // Only the changes the editorial team published, never deduced from two positions.
+            CriterionKind.POSITION_CHANGES -> changes(candidate, criterion)
             CriterionKind.WORDS_AND_VOTES -> filled(candidate, criterion, facts(candidate, FactKind.STATEMENT_VS_VOTE).map(::factLine))
             CriterionKind.ONGOING_PROCEDURES -> cases(candidate, criterion) { !it.endedWithoutConviction && it.presumedInnocent }
             CriterionKind.FINAL_CONVICTIONS -> cases(candidate, criterion) { !it.presumedInnocent }
             CriterionKind.ACQUITTALS_AND_DISMISSALS -> cases(candidate, criterion) { it.endedWithoutConviction }
             CriterionKind.CASES_AT_STAGE -> cases(candidate, criterion) { it.tagValue == criterion.key }
+            CriterionKind.CASES_IN_DOMAINS -> domains(candidate, criterion)
+            CriterionKind.PUBLIC_ACCUSATIONS -> accusations(candidate, criterion)
             CriterionKind.INTERESTS_DECLARATION -> interests(candidate, criterion)
             CriterionKind.LOBBYING -> filled(candidate, criterion, facts(candidate, FactKind.LOBBYING).map(::factLine))
             CriterionKind.PUBLIC_MONEY -> filled(candidate, criterion, facts(candidate, FactKind.PUBLIC_MONEY).map(::factLine))
@@ -377,7 +386,66 @@ object ComparisonAssembler {
 
         /** The cases of the person, each with the stage of its procedure in words; never those of the party or of anyone else. */
         private fun cases(candidate: ContentAddress, criterion: Criterion, keep: (ProcedureStage) -> Boolean): ComparisonCell =
-            filled(candidate, criterion, facts(candidate, FactKind.CASE).filter { fact -> fact.procedure?.let(keep) == true }.map(::factLine))
+            counted(candidate, criterion, facts(candidate, FactKind.CASE).filter { fact -> fact.procedure?.let(keep) == true }.map(::factLine))
+
+        /** Every case and every public accusation of the person in the domains of the criterion, most recent first. */
+        private fun domains(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            if (!s.justice.domainsPublished) return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
+            val wanted = criterion.key.orEmpty().split('+').mapNotNull { id -> CaseDomain.entries.firstOrNull { it.id == id } }.toSet()
+            val cases = facts(candidate, FactKind.CASE).filter { s.justice.domainOf(it) in wanted }.map(::factLine)
+            val alleged = publicAccusations(candidate).orEmpty().filter { it.domain in wanted }.map(::accusationLine)
+            return counted(candidate, criterion, (cases + alleged).sortedByDescending { it.date })
+        }
+
+        private fun accusations(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val known = publicAccusations(candidate) ?: return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
+            return counted(candidate, criterion, known.map(::accusationLine))
+        }
+
+        private fun publicAccusations(candidate: ContentAddress): List<PublicAccusation>? =
+            s.justice.accusationsOf(candidate)?.filter { it.person == candidate && inPeriod(it.date) }
+
+        private fun accusationLine(accusation: PublicAccusation): CellLine = CellLine(
+            text = accusation.summary,
+            mark = LineMark.Accusation(accusation),
+            date = accusation.date,
+            status = FactStatus.ALLEGED,
+            sources = accusation.sources,
+            content = accusation.content,
+        )
+
+        /** A cell of justice with its numbers, counted from its lines the same way for everyone. */
+        private fun counted(candidate: ContentAddress, criterion: Criterion, lines: List<CellLine>): ComparisonCell {
+            if (lines.isEmpty()) return empty(candidate, criterion, EmptyReason.NOTHING_PUBLISHED)
+            val stages = lines.mapNotNull { (it.mark as? LineMark.Procedure)?.stage }
+            val counts = JusticeCounts(
+                convictions = stages.count { !it.presumedInnocent },
+                ongoing = stages.count { it.presumedInnocent && !it.endedWithoutConviction },
+                accusations = lines.count { it.mark is LineMark.Accusation },
+                endedWithoutConviction = stages.count { it.endedWithoutConviction },
+            )
+            return ComparisonCell(candidate, criterion, lines, justice = counts)
+        }
+
+        /** The plain statements the editorial team published, most recent first, each with its date and its source. */
+        private fun statements(candidate: ContentAddress, criterion: Criterion): ComparisonCell =
+            filled(
+                candidate,
+                criterion,
+                s.statements.statementsOf(candidate)
+                    .filter { inPeriod(it.saidOn) && !(it.article?.let { a -> ElectionFreeze.holdsBack(a, emptyList(), round) } ?: false) }
+                    .map { CellLine(text = null, quote = it.quote, detail = it.context, date = it.saidOn, sources = it.sources, content = it.address) },
+            )
+
+        /** The changes of position published, each with its two statements side by side, the later one dated. */
+        private fun changes(candidate: ContentAddress, criterion: Criterion): ComparisonCell =
+            filled(
+                candidate,
+                criterion,
+                s.statements.changesOf(candidate)
+                    .filter { inPeriod(it.later.saidOn) && !(it.change.article?.let { a -> ElectionFreeze.holdsBack(a, emptyList(), round) } ?: false) }
+                    .map { pair -> CellLine(text = pair.subject, mark = LineMark.PositionChange(pair), date = pair.later.saidOn, sources = (pair.earlier.sources + pair.later.sources).distinct(), content = pair.change.address) },
+            )
 
         private fun interests(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
             val person = s.voir.person(candidate)

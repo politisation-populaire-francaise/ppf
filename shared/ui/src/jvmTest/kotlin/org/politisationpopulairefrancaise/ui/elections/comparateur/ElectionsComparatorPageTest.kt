@@ -179,12 +179,21 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.shown("justice")).performScrollTo().performClick()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         onNodeWithTag(ElectionsComparatorTags.FACE_TO_FACE).performClick()
+        // Violence first: said once for everyone while the domains are not published.
+        onNodeWithTag(ElectionsComparatorTags.card(CriteriaTree.VIOLENCE)).assert(has("PPF ne publie pas encore ce type d’information, pour personne"))
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.ONGOING_PROCEDURES)))
         onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Enquête en cours"))
+        onNodeWithTag(ElectionsComparatorTags.cell("dominique-fictif", CriteriaTree.ONGOING_PROCEDURES)).assert(has("1 procédure en cours"))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.ONGOING_PROCEDURES)).assert(has("Rien de publié au 12 nov. 2026"))
         // Popularity: each published poll on its own line with its mentions, the most recent first; no switch of differences.
         onNodeWithTag(ElectionsComparatorTags.shown("popularite")).performScrollTo().performClick()
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
+        // The curve above the cards, with its table of values.
+        onNodeWithTag(ElectionsComparatorTags.TREND).assertExists()
+        onNodeWithTag(ElectionsComparatorTags.TREND_TABLE).assert(has("Institut d’exemple A : 24,5"))
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.POLLS_FIRST_ROUND)))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_FIRST_ROUND)).assert(has("Institut d’exemple B pour Radio d’exemple"))
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.POLLS_SECOND_ROUND)))
         onNodeWithTag(ElectionsComparatorTags.cell("alex-modele", CriteriaTree.POLLS_SECOND_ROUND)).assert(has("Aucun sondage publié ne le ou la mentionne au 12 nov. 2026"))
     }
 

@@ -63,6 +63,8 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
 import org.politisationpopulairefrancaise.core.elections.comparateur.MemberParticipation
 import org.politisationpopulairefrancaise.core.elections.comparateur.PollAverage
 import org.politisationpopulairefrancaise.core.elections.comparateur.PressMention
+import org.politisationpopulairefrancaise.core.elections.comparateur.PublicAccusation
+import org.politisationpopulairefrancaise.core.elections.paroles.PositionChangePair
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
 import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
@@ -75,7 +77,13 @@ import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_accusers
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_no_outcome
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_no_response
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_outcome
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_accusation_response
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_all_same
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_change_said_on
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_mg
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_pan
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cause_pse
@@ -197,6 +205,10 @@ internal fun ComparisonResult(
             header?.invoke()
             controls()
             Spacer(Modifier.height(12.dp))
+            if (shown.family == CriterionFamily.POPULARITY) {
+                TrendBlock(comparison.candidates, actions.sources.trend, state, comparison.today)
+                Spacer(Modifier.height(12.dp))
+            }
             if (rows.isEmpty()) AllTheSame() else ComparisonTable(comparison.candidates, rows, actions, open, Modifier.weight(1f).fillMaxWidth())
         }
     } else {
@@ -217,6 +229,13 @@ internal fun ComparisonResult(
                 header?.invoke()
                 controls()
                 Spacer(Modifier.height(12.dp))
+            }
+            // The curve above the cards of the polls (section 10.6).
+            if (shown.family == CriterionFamily.POPULARITY) {
+                item("trend") {
+                    TrendBlock(comparison.candidates, actions.sources.trend, state, comparison.today)
+                    Spacer(Modifier.height(12.dp))
+                }
             }
             items(rows, key = { it.criterion.id }) { row ->
                 CriterionCard(row, columns, face, actions, open)
@@ -607,6 +626,8 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
             }
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             is LineMark.ParticipationRate -> ParticipationDetail(mark.participation)
+            is LineMark.Accusation -> AccusationDetail(mark.accusation)
+            is LineMark.PositionChange -> ChangeDetail(mark.pair)
             is LineMark.Presence -> Text(stringResource(Res.string.elections_cmp_presence_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             // The legal mentions of the poll, each time it is shown.
             is LineMark.Poll -> {
@@ -706,6 +727,41 @@ private fun PressBlock(mentions: List<PressMention>?, cell: ComparisonCell, open
                 Text(stringResource(Res.string.elections_cmp_press_line, mention.medium.withoutExample(), mention.date.toFrenchShort()), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Text(stringResource(Res.string.elections_cmp_quote, mention.quote.withoutExample()), style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
                 PpfTextButton(onClick = { open(mention.url) }, text = stringResource(Res.string.elections_cmp_press_open))
+            }
+        }
+    }
+}
+
+/**
+ * A public accusation: who makes it (« selon … »), how many accuse as the source says, the public answer of the
+ * person concerned, what became of it; the status « allégué » and the presumption of innocence are shown by the line.
+ * No adjective, the same words for everyone.
+ */
+@Composable
+private fun AccusationDetail(accusation: PublicAccusation) {
+    val palette = PpfTheme.palette
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        accusation.accusers?.let { Text(stringResource(Res.string.elections_cmp_accusation_accusers, it.withoutExample()), style = MaterialTheme.typography.bodyMedium) }
+        Text(
+            accusation.response?.let { stringResource(Res.string.elections_cmp_accusation_response, it.withoutExample()) } ?: stringResource(Res.string.elections_cmp_accusation_no_response),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            accusation.outcome?.let { stringResource(Res.string.elections_cmp_accusation_outcome, it.withoutExample()) } ?: stringResource(Res.string.elections_cmp_accusation_no_outcome),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.inkMuted,
+        )
+    }
+}
+
+/** A change of position: the two statements side by side, each with its date, without any comment. */
+@Composable
+private fun ChangeDetail(pair: PositionChangePair) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(pair.earlier, pair.later).forEach { statement ->
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.elections_cmp_change_said_on, statement.saidOn.toFrenchShort()), style = MaterialTheme.typography.labelMedium, color = PpfTheme.palette.inkMuted)
+                Text(stringResource(Res.string.elections_cmp_quote, statement.quote.withoutExample()), style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
             }
         }
     }

@@ -102,6 +102,13 @@
     <string name="elections_cmp_contradicted">Déclarations contredites par les faits</string>
     <string name="elections_cmp_position_changes">Changements de position</string>
     <string name="elections_cmp_words_and_votes">Paroles et votes côte à côte</string>
+    <string name="elections_cmp_violence">Violences et violences sexistes et sexuelles</string>
+    <string name="elections_cmp_domain_violence">Violences</string>
+    <string name="elections_cmp_domain_vss">Violences sexistes et sexuelles</string>
+    <string name="elections_cmp_probity">Probité et argent public</string>
+    <string name="elections_cmp_functions">Exercice des fonctions</string>
+    <string name="elections_cmp_other_offences">Autres infractions</string>
+    <string name="elections_cmp_accusations">Accusations publiques</string>
     <string name="elections_cmp_ongoing">Procédures en cours</string>
     <string name="elections_cmp_convictions">Condamnations définitives</string>
     <string name="elections_cmp_acquittals">Relaxes et classements</string>
@@ -130,7 +137,7 @@
     <string name="elections_cmp_note_votes">Seuls les scrutins publics sont nominatifs. Les votes à main levée n’existent pas en données.</string>
     <string name="elections_cmp_note_party_votes">Ce sont les votes des élus du parti, jamais ceux de la personne.</string>
     <string name="elections_cmp_note_words">Chaque fait est montré avec son statut et ses sources, sans verdict.</string>
-    <string name="elections_cmp_note_justice">Toute personne est présumée innocente tant qu’elle n’a pas été condamnée définitivement.</string>
+    <string name="elections_cmp_note_justice">Toute personne est présumée innocente tant qu’elle n’a pas été condamnée définitivement. Les nombres sont comptés de la même façon pour tous ; personne n’est classé.</string>
     <string name="elections_cmp_note_party">Ce que la fiche du parti dit du parti, pas de la personne.</string>
     <string name="elections_cmp_note_popularity">Les sondages publiés, un par un, avec leurs mentions. Masqués la veille et le jour du vote.</string>
 
@@ -193,6 +200,43 @@
     <string name="elections_cmp_leading_tied">Élus partagés</string>
     <string name="elections_cmp_leading_method">Position la plus nombreuse : celle qui réunit le plus d’élus du parti sur ce scrutin, d’après les quatre nombres ; à égalité, « partagés ». Même calcul pour tous les partis.</string>
     <string name="elections_cmp_party_unknown">Parti non précisé par la source</string>
+    <string name="elections_cmp_justice_counts">Condamnations définitives : %1$d · Procédures en cours : %2$d · Accusations publiques : %3$d · Relaxes, non-lieux et classements : %4$d</string>
+    <plurals name="elections_cmp_count_convictions">
+        <item quantity="one">%1$d condamnation définitive</item>
+        <item quantity="other">%1$d condamnations définitives</item>
+    </plurals>
+    <plurals name="elections_cmp_count_ongoing">
+        <item quantity="one">%1$d procédure en cours</item>
+        <item quantity="other">%1$d procédures en cours</item>
+    </plurals>
+    <plurals name="elections_cmp_count_accusations">
+        <item quantity="one">%1$d accusation publique</item>
+        <item quantity="other">%1$d accusations publiques</item>
+    </plurals>
+    <plurals name="elections_cmp_count_ended">
+        <item quantity="one">%1$d relaxe, non-lieu ou classement</item>
+        <item quantity="other">%1$d relaxes, non-lieux ou classements</item>
+    </plurals>
+    <string name="elections_cmp_accusation_by">Allégué, selon %1$s</string>
+    <string name="elections_cmp_accusation_accusers">Personnes qui accusent, selon la source : %1$s</string>
+    <string name="elections_cmp_accusation_response">Réponse publique de la personne visée : « %1$s »</string>
+    <string name="elections_cmp_accusation_no_response">Aucune réponse publique relevée</string>
+    <string name="elections_cmp_accusation_outcome">Suite connue : %1$s</string>
+    <string name="elections_cmp_accusation_no_outcome">Aucune suite connue</string>
+    <string name="elections_cmp_change_dates">A dit le %1$s, puis le %2$s</string>
+    <string name="elections_cmp_change_said_on">Le %1$s</string>
+    <string name="elections_cmp_trend_title">Évolution des intentions de vote, 1er tour</string>
+    <string name="elections_cmp_trend_period_3">3 mois</string>
+    <string name="elections_cmp_trend_period_6">6 mois</string>
+    <string name="elections_cmp_trend_period_1">1 an</string>
+    <string name="elections_cmp_trend_period_all">Tout</string>
+    <string name="elections_cmp_trend_none">Aucun sondage publié ne teste ces candidats sur cette période.</string>
+    <string name="elections_cmp_trend_too_many">Au-delà de %1$d candidats, la courbe serait illisible : le tableau ci-dessous donne toutes les valeurs.</string>
+    <string name="elections_cmp_trend_chart">Courbe des intentions de vote : les points sont les sondages publiés, les lignes la moyenne calculée par PPF. Toutes les valeurs sont dans le tableau qui suit.</string>
+    <string name="elections_cmp_trend_table">Tableau des valeurs</string>
+    <string name="elections_cmp_trend_poll_line">%1$s, %2$s : %3$s</string>
+    <string name="elections_cmp_trend_average_on">Moyenne calculée par PPF ce jour-là : %1$s</string>
+    <string name="elections_cmp_trend_average_none">Pas de moyenne calculée ce jour-là</string>
     <string name="elections_cmp_official_link">Déclaration sur le site de la HATVP</string>
     <string name="elections_cmp_poll_line">%1$s pour %2$s, du %3$s au %4$s, %5$s personnes interrogées</string>
     <string name="elections_cmp_poll_hypothesis">Hypothèse testée : %1$s</string>

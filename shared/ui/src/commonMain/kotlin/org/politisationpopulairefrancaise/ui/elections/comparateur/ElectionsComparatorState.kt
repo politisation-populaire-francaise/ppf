@@ -22,6 +22,8 @@ import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSelection
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
 import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
+import org.politisationpopulairefrancaise.core.elections.comparateur.TrendPeriod
+import org.politisationpopulairefrancaise.core.elections.paroles.StatementCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
@@ -76,6 +78,9 @@ class ElectionsComparatorState {
 
     /** The one rubric of the programme shown in the result; null: the first. */
     var domain: ProgrammeDomain? by mutableStateOf(null)
+
+    /** The period of the curve of the voting intentions. */
+    var trendPeriod: TrendPeriod by mutableStateOf(TrendPeriod.ALL)
 
     /** The last comparison made, kept when the person starts another one. */
     var resumable: Pair<ContentAddress?, ComparisonSelection>? by mutableStateOf(null)
@@ -142,6 +147,8 @@ class ComparatorContents(
     val results: ElectionResultsCatalog = ElectionResultsCatalog.EMPTY,
     /** The published polls (block of the ballots): read only through what the catalog lets a screen see. */
     val polls: PollCatalog = PollCatalog.EMPTY,
+    /** The plain statements and the changes of position (block of the ballots). */
+    val statements: StatementCatalog = StatementCatalog.EMPTY,
 )
 
 /**
@@ -183,6 +190,7 @@ class ElectionsComparatorLoader(
                     voir = VoirCatalog.from(read(VoirCatalog.TYPES)),
                     results = ElectionResultsCatalog.from(read(ElectionResultsCatalog.TYPES)),
                     polls = PollCatalog.from(read(PollCatalog.TYPES)),
+                    statements = StatementCatalog.from(read(StatementCatalog.TYPES)),
                 )
             }
             // The contents first: the candidates can be chosen while the parliamentary data open.
@@ -195,7 +203,7 @@ class ElectionsComparatorLoader(
                     historyNames = names
                     historyOnDevice = true
                 }
-                contents = ComparatorContents(loaded.decider, loaded.voir, snapshot.catalog, loaded.results, loaded.polls)
+                contents = ComparatorContents(loaded.decider, loaded.voir, snapshot.catalog, loaded.results, loaded.polls, loaded.statements)
             }
         }
     }

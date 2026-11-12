@@ -29,7 +29,8 @@ Abréviations des sources : **DE-16** = positions du comparateur de Décider (r�
 - Une case vide est dite vide, avec sa raison en mots. Elle n'est jamais masquée ni comblée.
 - Aucun classement, aucun rang, aucun tri par un chiffre : l'ordre reste alphabétique. Aucun score de proximité avec le lecteur, aucune couleur de parti. Jamais le mot « mensonge ».
 - « Seulement les différences » n'existe que pour les chiffres officiels : résultats électoraux, votes, parrainages.
-- Paroles et actes, justice et probité : jamais de total, de compteur ni de chiffre comparé ; chaque fait porte son statut (établi, allégué, en cours d'enquête), sa date et ses sources.
+- Paroles et actes : jamais de total, de compteur ni de chiffre comparé ; chaque fait porte son statut (établi, allégué, en cours d'enquête), sa date et ses sources.
+- Justice et probité (décision de la propriétaire du 12 novembre 2026, section 10.6 du contrat) : les nombres sont affichés (condamnations définitives, procédures en cours, accusations publiques, relaxes, non-lieux et classements), comptés de la même façon pour tous, à côté de la liste des faits ; jamais un classement ni un tri par ces nombres. Chaque fait garde son statut, sa date et ses sources.
 - Votes : toujours les quatre nombres ensemble (pour, contre, abstention, non-votant).
 - Un chiffre calculé à partir de faits publics est permis (décision de la propriétaire du 12 novembre 2026 : « on ne classe rien du tout, on liste et affiche des faits »), à trois conditions : sa méthode est publiée, elle est la même pour tous, et les nombres bruts sont affichés à côté. Exemples : la participation aux scrutins publics, la position la plus nombreuse des élus d'un parti sur un scrutin (à égalité : « partagés »), la moyenne des sondages publiés.
 - La veille et le jour du vote : rien de nouveau n'apparaît, les sondages sont masqués ; corrections, retraits et droits de réponse passent toujours.
@@ -77,12 +78,12 @@ Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Rég
 | 2 | Résultats électoraux | Ses résultats officiels passés, scrutin par scrutin, tour par tour | prototype (présidentielle), `à coder` (autres scrutins) |
 | 3 | Votes au Parlement | Ses votes, et à part ceux des élus de son parti | prototype (base), `à coder` (assemblée, thème, type) |
 | 4 | Paroles et actes | Promesses, déclarations, changements de position, parole et vote | prototype (3 critères), `format à créer` (2) |
-| 5 | Justice et probité | Procédures, condamnations, relaxes, intérêts déclarés | prototype (4 critères), `à coder` (le détail par étape) |
+| 5 | Justice et probité | Violences et violences sexistes et sexuelles en tête, puis les autres domaines ; procédures, condamnations, relaxes, accusations publiques, intérêts déclarés ; avec leurs nombres | prototype, domaines et accusations en attente du lot 2 |
 | 6 | Parti | Le parti actuel, ses finances, ses élus, les partis successifs | prototype (3 critères), `format à créer` (partis successifs) |
 | 7 | Parcours | Mandats, fonctions, cumul | `à coder` |
 | 8 | Constitution Citoyenne et Démocratique | Sa réponse, mesure par mesure | prototype |
 | 9 | Candidature et parrainages | Déclaration de candidature, investiture, parrainages | `à coder` |
-| 10 | Popularité | Les sondages publiés, un par un, avec leurs mentions | prototype (intentions de vote), `format à créer` (cote de popularité) |
+| 10 | Popularité | La courbe des intentions de vote, puis les sondages publiés un par un avec leurs mentions, et la moyenne à part | prototype (intentions de vote et courbe), `format à créer` (cote de popularité) |
 
 Mise à jour du 12 novembre 2026, après les arbitrages de la session directrice : en plus des lignes notées `prototype` dans les tableaux, le code du prototype porte maintenant, sans avoir été compilé :
 
@@ -242,33 +243,40 @@ Source : faits de **Voir** (M17). Chaque ligne est un fait avec son statut, sa d
 | Promesses | Promesses contredites par les actes | | `à coder` |
 | Promesses | Promesses par thème | les 27 thèmes | `à coder` |
 | Déclarations | Déclarations contredites par les faits | la phrase exacte, puis le fait et sa source | prototype |
-| Déclarations | Prises de position publiques | ses propos sourcés, par thème | `format à créer` (type « déclaration ») |
-| Changements | Changements de position | deux déclarations datées côte à côte, sans commentaire | `format à créer` (type « changement de position ») |
+| Déclarations | Prises de position publiques | ses propos sourcés, la phrase exacte, sa date, son contexte et sa source | prototype (type « déclaration » du lot 2) |
+| Changements | Changements de position | deux déclarations datées côte à côte, sans commentaire : seuls ceux que l'équipe a publiés, jamais déduits | prototype (type « changement de position » du lot 2) |
 | Parole et vote | Paroles et votes côte à côte | la déclaration, puis le vote, sans aucun verdict | prototype |
 | Parole et vote | Parole et vote par thème | les 27 thèmes | `à coder` |
 
 ## 6. Justice et probité
 
+Décision de la propriétaire du 12 novembre 2026 (section 10.6 du contrat) : « on inscrit toutes les condamnations, on met en évidence celle concernant les violences, les VSS etc, on inscrit même les accusations, leur nombre etc tout ce qui est public ».
+
 Depuis une case de cette famille, le détail ouvre la fiche du candidat sur son onglet « Affaires judiciaires » ; depuis « Paroles et actes », sur son onglet « Discours ».
 
-Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enquêtes de presse identifiées. L'étape exacte et datée de la procédure est toujours écrite en toutes lettres ; la présomption d'innocence est rappelée sur chaque ligne tant que rien n'est définitif ; relaxes, non-lieux et classements figurent au même endroit pour tous. Jamais de compteur, de total ni de badge ; « Seulement les différences » : non. Si c'est vide : « Rien de publié au … ».
+Source : faits de **Voir** (M17) : décisions de justice, sources primaires, enquêtes de presse identifiées ; domaines et accusations publiques : contenus du lot 2 (`core/elections/justice/`, à venir). L'étape exacte et datée de la procédure est toujours écrite en toutes lettres ; la présomption d'innocence est rappelée sur chaque ligne tant que rien n'est définitif, accusations comprises ; relaxes, non-lieux et classements figurent au même endroit pour tous. Toutes les condamnations sont inscrites, quel que soit le domaine, sphère privée comprise (violences conjugales, par exemple).
 
-Avant l'ouverture au public, un avocat relit tout ce qui concerne des personnes réelles dans cette famille.
+Nombres : chaque case affiche ses nombres, comptés de la même façon pour tous. Pour un domaine, les quatre nombres dans la même phrase, zéros compris : « Condamnations définitives : 1 · Procédures en cours : 2 · Accusations publiques : 0 · Relaxes, non-lieux et classements : 1 » ; pour les autres critères, le nombre qui les nomme (« 2 procédures en cours »). Aucun classement, aucun tri par ces nombres : l'ordre des candidats reste alphabétique. « Seulement les différences » : non. Si c'est vide : « Rien de publié au … » ; tant que les domaines et les accusations ne sont pas publiés, la carte le dit une fois pour tous.
 
-| Rubrique | Critère (mot à l'écran) | Précision (mots exacts des étapes) | État |
+Accusations publiques : seulement celles faites publiquement par des personnes identifiées, ou rapportées par une enquête de presse identifiée. Toujours : le statut « allégué », l'attribution exacte (« selon … »), le nombre de personnes qui accusent tel que la source le donne, la réponse publique de la personne visée (ou « Aucune réponse publique relevée »), la suite connue (ou « Aucune suite connue »), la présomption d'innocence. Jamais une rumeur sans source identifiée, jamais un élément de la vie privée qui n'est pas une infraction alléguée ou jugée, jamais un adjectif.
+
+Limite légale qui demeure : une condamnation amnistiée ou effacée par la réhabilitation n'est jamais rappelée (code pénal, articles 133-11 et 133-16) ; la base le vérifie avant qu'une condamnation ancienne entre. Avant l'ouverture au public, un avocat relit tout ce qui concerne des personnes réelles dans cette famille (loi du 29 juillet 1881, article 29 : la reprise d'une accusation n'est protégée que par la bonne foi).
+
+| Rubrique | Critère (mot à l'écran) | Précision (mots exacts) | État |
 |---|---|---|---|
-| Procédures en cours | Procédures en cours | toutes | prototype |
-| Procédures en cours | par étape | « Enquête en cours » ; « Mise en examen » ; « Procès en cours » ; « Condamnation en première instance, appel possible » ; « Procès en appel » | `à coder` |
+| Domaines | Violences et violences sexistes et sexuelles (en tête de la famille) | « Violences » ; « Violences sexistes et sexuelles » ; toutes les affaires et accusations de ces domaines, avec les quatre nombres | prototype, domaines du lot 2 attendus |
+| Domaines | Probité et argent public | idem | prototype, domaines du lot 2 attendus |
+| Domaines | Exercice des fonctions | idem | prototype, domaines du lot 2 attendus |
+| Domaines | Autres infractions | idem | prototype, domaines du lot 2 attendus |
+| Procédures en cours | Procédures en cours | toutes ; par étape : « Enquête en cours » ; « Mise en examen » ; « Procès en cours » ; « Condamnation en première instance, appel possible » ; « Procès en appel » | prototype |
 | Décisions définitives | Condamnations définitives | avec la peine prononcée et la peine exécutée | prototype |
-| Fins sans condamnation | Relaxes et classements | toutes | prototype |
-| Fins sans condamnation | par issue | « Relaxe ou acquittement » ; « Non-lieu » ; « Classement sans suite » | `à coder` |
+| Fins sans condamnation | Relaxes et classements | toutes ; par issue : « Relaxe ou acquittement » ; « Non-lieu » ; « Classement sans suite » | prototype |
+| Accusations | Accusations publiques | attribution, nombre de personnes qui accusent, réponse, suite connue, statut « allégué » | prototype, type « accusation publique » du lot 2 attendu |
 | Transparence | Déclaration d'intérêts | lien vers la déclaration sur le site de la HATVP, et les intérêts déclarés relevés par Voir | prototype |
-| Transparence | Déclaration de patrimoine | lien HATVP quand elle est publique | `à coder` |
-| Transparence | Rencontres avec des représentants d'intérêts | faits « influence » de Voir | `à coder` |
-| Argent public | Usage de l'argent public | faits « argent public » de Voir | `à coder` |
-| Comptes de campagne | Comptes de campagne | décision de la CNCCFP (approuvés, réformés, rejetés), par élection | `à coder` (critère prêt dans le prototype, import officiel à venir) |
-
-À valider avec l'avocat avant toute personne réelle : le sort des condamnations anciennes, amnistiées ou réhabilitées (jamais affichées, selon la règle proposée D-161) ; le classement de chaque affaire par domaine (« Exercice des fonctions », « Probité », « Vie privée »).
+| Transparence | Déclaration de patrimoine | lien HATVP quand elle est publique | `à coder` (données à venir) |
+| Transparence | Rencontres avec des représentants d'intérêts | faits « influence » de Voir | prototype |
+| Argent public | Usage de l'argent public | faits « argent public » de Voir | prototype |
+| Comptes de campagne | Comptes de campagne | décision de la CNCCFP (approuvés, réformés, rejetés), par élection | `à coder` (critère prêt, import officiel à venir) |
 
 ## 7. Parti
 
@@ -331,6 +339,8 @@ Les règles des parrainages (nombre requis, répartition par département) seron
 ## 11. Popularité
 
 Décision de la propriétaire (D-252) : les sondages publiés sont listés **un par un**, chacun avec ses mentions légales ; sous cette liste et à part, la moyenne calculée par PPF, sous le libellé exact « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. », avec sa méthode écrite dessous (le dernier sondage de chaque institut sur trente jours, premier tour seulement, à partir de trois instituts ; sinon l'écran dit qu'il n'y en a pas assez), jamais désignée par le mot « sondage » (calcul du lot 2, branché dans le prototype) ; tout est **masqué la veille et le jour du vote**. Source : sondages publiés, saisis avec relecture ; modèle du lot 2 (`core/elections/scrutins/Polls.kt`). « Seulement les différences » : non. Période : oui (dates de terrain).
+
+Courbe (décision de la propriétaire du 12 novembre 2026, section 10.6 du contrat) : au-dessus des cartes des sondages, l'évolution des intentions de vote du premier tour. Chaque sondage publié est un point (date de fin de terrain ; dans un même sondage, la moyenne des hypothèses où la personne est testée) ; une ligne par candidat choisi relie la moyenne calculée chaque jour par la méthode de la section 10.5, nommée en bout de ligne et dans une légende (jamais la seule couleur pour distinguer les candidats, jamais une couleur de parti, jamais le rouge) ; périodes 3 mois, 6 mois, 1 an, tout ; au-delà de sept candidats, la courbe serait illisible et le tableau seul donne les valeurs. Toujours le tableau des valeurs juste dessous (date, institut, valeur, moyenne de ce jour-là). Masquée la veille et le jour du vote, comme les sondages. Les baromètres de popularité, quand ils existeront dans le modèle, auront une série par institut et par question, jamais fusionnées. État : prototype, sur une interface provisoire ; le composant commun de courbe vient du lot 4 et la série du lot 2.
 
 Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le nombre de personnes interrogées, la méthode, la marge d'erreur, la question posée, et le lien vers sa notice à la Commission des sondages.
 

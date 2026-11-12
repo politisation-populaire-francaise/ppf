@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.elections.comparateur.CaseDomain
 import org.politisationpopulairefrancaise.core.elections.comparateur.CellLine
+import org.politisationpopulairefrancaise.core.elections.comparateur.JusticeCounts
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCell
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonPeriod
 import org.politisationpopulairefrancaise.core.elections.comparateur.Criterion
@@ -54,6 +56,9 @@ object ElectionsComparatorTags {
     const val DETAIL_PARTY = "elections-comparator-detail-party"
     const val CRITERIA_SEARCH = "elections-comparator-criteria-search"
     const val PRESS = "elections-comparator-press"
+    const val TREND = "elections-comparator-trend"
+    const val TREND_TABLE = "elections-comparator-trend-table"
+    fun trendPeriod(id: String) = "elections-comparator-trend-period-$id"
     fun precisions(id: String) = "elections-comparator-precisions-$id"
     fun rubric(id: String) = "elections-comparator-rubric-$id"
     fun party(candidate: String) = "elections-comparator-party-$candidate"
@@ -146,6 +151,17 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.PUBLIC_STATEMENTS -> stringResource(Res.string.elections_cmp_public_statements)
     // The exact words of the stage, the same as on the sheets of « Voir ».
     CriterionKind.CASES_AT_STAGE -> ProcedureStage.fromTag(criterion.key)?.let { stringResource(it.label) } ?: criterion.key.orEmpty()
+    CriterionKind.CASES_IN_DOMAINS -> stringResource(
+        when (criterion.key) {
+            CaseDomain.PROBITY.id -> Res.string.elections_cmp_probity
+            CaseDomain.FUNCTIONS.id -> Res.string.elections_cmp_functions
+            CaseDomain.OTHER.id -> Res.string.elections_cmp_other_offences
+            CaseDomain.VIOLENCE.id -> Res.string.elections_cmp_domain_violence
+            CaseDomain.SEXUAL_VIOLENCE.id -> Res.string.elections_cmp_domain_vss
+            else -> Res.string.elections_cmp_violence
+        },
+    )
+    CriterionKind.PUBLIC_ACCUSATIONS -> stringResource(Res.string.elections_cmp_accusations)
     CriterionKind.ASSETS_DECLARATION -> stringResource(Res.string.elections_cmp_assets)
     CriterionKind.LOBBYING -> stringResource(Res.string.elections_cmp_lobbying)
     CriterionKind.PUBLIC_MONEY -> stringResource(Res.string.elections_cmp_public_money)
@@ -207,6 +223,24 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
 internal fun countsText(counts: VoteCounts): String =
     stringResource(Res.string.elections_cmp_counts, counts.inFavour, counts.against, counts.abstention, counts.notVoting)
 
+/**
+ * The numbers of a cell of justice: the four of them for a domain (the same sentence for everyone, zeros included),
+ * the one that names the criterion otherwise.
+ */
+@Composable
+internal fun justiceCountText(cell: ComparisonCell, counts: JusticeCounts): String {
+    val stage = ProcedureStage.fromTag(cell.criterion.key)
+    return when {
+        cell.criterion.kind == CriterionKind.CASES_IN_DOMAINS ->
+            stringResource(Res.string.elections_cmp_justice_counts, counts.convictions, counts.ongoing, counts.accusations, counts.endedWithoutConviction)
+        cell.criterion.kind == CriterionKind.FINAL_CONVICTIONS -> pluralStringResource(Res.plurals.elections_cmp_count_convictions, counts.convictions, counts.convictions)
+        cell.criterion.kind == CriterionKind.PUBLIC_ACCUSATIONS -> pluralStringResource(Res.plurals.elections_cmp_count_accusations, counts.accusations, counts.accusations)
+        cell.criterion.kind == CriterionKind.ACQUITTALS_AND_DISMISSALS || stage?.endedWithoutConviction == true ->
+            pluralStringResource(Res.plurals.elections_cmp_count_ended, counts.endedWithoutConviction, counts.endedWithoutConviction)
+        else -> pluralStringResource(Res.plurals.elections_cmp_count_ongoing, counts.ongoing, counts.ongoing)
+    }
+}
+
 /** « Position la plus nombreuse : contre », « Élus partagés » at a tie, nothing when nobody voted. */
 @Composable
 internal fun leadingText(counts: VoteCounts): String? = when {
@@ -244,6 +278,8 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.Mandate -> datesText(mark.start, mark.end)
     LineMark.EuropeanParty -> stringResource(Res.string.elections_cmp_european_party)
     LineMark.EuropeanGroup -> stringResource(Res.string.elections_cmp_european_group)
+    is LineMark.Accusation -> stringResource(Res.string.elections_cmp_accusation_by, mark.accusation.attribution.withoutExample())
+    is LineMark.PositionChange -> stringResource(Res.string.elections_cmp_change_dates, mark.pair.earlier.saidOn.toFrenchShort(), mark.pair.later.saidOn.toFrenchShort())
     // The figure as the institute published it: never rounded, never recomputed.
     is LineMark.Poll -> mark.score.score.share.toFrench()
 }
@@ -303,13 +339,15 @@ internal const val SHORT_LINES: Int = 2
 @Composable
 internal fun cellShort(cell: ComparisonCell): CellShort {
     if (cell.isEmpty) return CellShort(null, emptyList(), null, emptyText(cell))
-    val counts = cell.counts?.let { countsText(it) }
-    // With the four numbers, the ballots themselves are one touch away.
-    val shown = if (counts != null) emptyList() else cell.lines.take(SHORT_LINES)
+    val votes = cell.counts?.let { countsText(it) }
+    // Justice is counted the same way for everyone (section 10.6); its lines stay under the numbers.
+    val counts = votes ?: cell.justice?.let { justiceCountText(cell, it) }
+    // With the four numbers of the votes, the ballots themselves are one touch away.
+    val shown = if (votes != null) emptyList() else cell.lines.take(SHORT_LINES)
     val lines = shown.map { ShortLine(markText(it.mark), lineText(it)) }
     val hidden = cell.lines.size - shown.size + cell.moreLines
     val more = when {
-        hidden <= 0 || counts != null -> null
+        hidden <= 0 || votes != null -> null
         // Official ballots may be counted; words, acts and procedures never are.
         cell.criterion.family.officialFigures -> pluralStringResource(Res.plurals.elections_cmp_more_ballots, hidden, hidden)
         else -> stringResource(Res.string.elections_cmp_see_more)

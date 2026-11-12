@@ -37,10 +37,11 @@ enum class CriterionFamily(val id: String) {
     val officialFigures: Boolean get() = this == RESULTS || this == PARLIAMENT_VOTES
 
     /**
-     * Words and acts, justice: never a total, never a counter, never a figure set against another. Popularity:
-     * each poll on its own line; the average the ballots block computes is shown apart, under its own words.
+     * Words and acts: never a total, never a counter, never a figure set against another. Popularity: each poll on
+     * its own line; the average the ballots block computes is shown apart, under its own words. Justice is counted
+     * since the owner's decision of 12 November 2026 (contract, section 10.6): the same way for everyone, never sorted.
      */
-    val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == JUSTICE || this == POPULARITY
+    val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == POPULARITY
 
     /** What it shows is dated: the period of the selection narrows it, the same for every candidate. */
     val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE || this == CAREER || this == POPULARITY
@@ -91,6 +92,10 @@ enum class CriterionKind {
 
     /** The cases at one stage of their procedure; [Criterion.key] is the tag value of the stage. */
     CASES_AT_STAGE,
+
+    /** Every case and accusation in some domains; [Criterion.key] lists the ids of the domains, separated by `+`. */
+    CASES_IN_DOMAINS,
+    PUBLIC_ACCUSATIONS,
     INTERESTS_DECLARATION,
     ASSETS_DECLARATION,
     LOBBYING,
@@ -189,6 +194,12 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val PUBLIC_STATEMENTS: String = "paroles-et-actes:prises-de-position"
         const val POSITION_CHANGES: String = "paroles-et-actes:changements-de-position"
         const val WORDS_AND_VOTES: String = "paroles-et-actes:paroles-et-votes"
+        const val VIOLENCE: String = "justice:violences-et-vss"
+        const val PROBITY: String = "justice:probite-et-argent-public"
+        const val FUNCTIONS: String = "justice:exercice-des-fonctions"
+        const val OTHER_OFFENCES: String = "justice:autres-infractions"
+        const val PUBLIC_ACCUSATIONS: String = "justice:accusations-publiques"
+        fun domainId(domain: CaseDomain): String = "justice:domaine:${domain.id}"
         const val ONGOING_PROCEDURES: String = "justice:procedures-en-cours"
         const val FINAL_CONVICTIONS: String = "justice:condamnations-definitives"
         const val ACQUITTALS: String = "justice:relaxes-et-classements"
@@ -296,9 +307,15 @@ class CriteriaTree(val families: List<FamilyNode>) {
                 FamilyNode(
                     justice,
                     listOf(
+                        // Put forward first (owner's decision, section 10.6), then the other domains, then by stage.
+                        fixed(VIOLENCE, justice, CriterionKind.CASES_IN_DOMAINS, key = "${CaseDomain.VIOLENCE.id}+${CaseDomain.SEXUAL_VIOLENCE.id}"),
+                        fixed(PROBITY, justice, CriterionKind.CASES_IN_DOMAINS, key = CaseDomain.PROBITY.id),
+                        fixed(FUNCTIONS, justice, CriterionKind.CASES_IN_DOMAINS, key = CaseDomain.FUNCTIONS.id),
+                        fixed(OTHER_OFFENCES, justice, CriterionKind.CASES_IN_DOMAINS, key = CaseDomain.OTHER.id),
                         fixed(ONGOING_PROCEDURES, justice, CriterionKind.ONGOING_PROCEDURES),
                         fixed(FINAL_CONVICTIONS, justice, CriterionKind.FINAL_CONVICTIONS),
                         fixed(ACQUITTALS, justice, CriterionKind.ACQUITTALS_AND_DISMISSALS),
+                        fixed(PUBLIC_ACCUSATIONS, justice, CriterionKind.PUBLIC_ACCUSATIONS),
                         fixed(INTERESTS, justice, CriterionKind.INTERESTS_DECLARATION),
                         fixed(ASSETS, justice, CriterionKind.ASSETS_DECLARATION),
                         fixed(LOBBYING, justice, CriterionKind.LOBBYING),
@@ -306,6 +323,7 @@ class CriteriaTree(val families: List<FamilyNode>) {
                         fixed(CAMPAIGN_ACCOUNTS, justice, CriterionKind.CAMPAIGN_ACCOUNTS),
                     ),
                     mapOf(
+                        VIOLENCE to listOf(CaseDomain.VIOLENCE, CaseDomain.SEXUAL_VIOLENCE).map { fixed(domainId(it), justice, CriterionKind.CASES_IN_DOMAINS, key = it.id, parent = VIOLENCE) },
                         ONGOING_PROCEDURES to ONGOING_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ONGOING_PROCEDURES) },
                         ACQUITTALS to CLOSED_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ACQUITTALS) },
                     ),
