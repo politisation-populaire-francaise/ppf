@@ -846,6 +846,7 @@ private fun SpaceContent(
         Space.ELECTIONS -> ElectionsScreen(
             dependencies, electionsState, windowClass, modifier,
             onOpenParty = onOpenPartyFromElections,
+            onNavigate = onNavigate,
         )
         Space.MON_ESPACE -> MySpaceScreen(accountSession, windowClass, modifier, mailbox = mailboxSetting, notifications = notificationsSettings, dashboard = true)
         Space.MESSAGES -> MessagesScreen(dependencies, accountSession, contentLibrary, messaging, windowClass, modifier, onNavigate, groups = groupsLibrary)

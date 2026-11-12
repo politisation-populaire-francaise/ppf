@@ -55,7 +55,7 @@ object SiteNavigation {
         Space.APPELS to "hand-fist",
         Space.VOIR to "eye",
         Space.COMPRENDRE to "book-open",
-        Space.DECIDER to "vote",
+        Space.DECIDER to "landmark",
         Space.REVENDICATIONS to "scroll-text",
         Space.MESSAGES to "message-square",
         Space.MON_ESPACE to "circle-user-round",

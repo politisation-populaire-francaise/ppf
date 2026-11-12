@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.CancellationException
+import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionKind
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
@@ -43,6 +44,8 @@ fun ElectionsScreen(
     modifier: Modifier = Modifier,
     /** Opens the sheet of a party in "Voir", where each party has one: every party named on a page is a link to it. */
     onOpenParty: (ContentAddress) -> Unit = {},
+    /** Opens another space of the application (the sheet's « Ouvrir Voir » to download the votes of the assemblies). */
+    onNavigate: ((Space) -> Unit)? = null,
 ) {
     SystemBack(enabled = state.stack.isNotEmpty()) { state.back() }
     // The caller's modifier may carry its own test tag (the shell's, and the first one wins): the screen's goes on an inner box.
@@ -81,6 +84,7 @@ fun ElectionsScreen(
                     onBack = { state.back() },
                     modifier = page,
                     initialTab = tabs.asked(destination.tab),
+                    onNavigate = onNavigate,
                     // The tab chosen is written in the stack, so that coming back to the sheet (from "Voir", from the
                     // menu of another space) opens it on that tab again.
                     onTabChange = { tab ->
