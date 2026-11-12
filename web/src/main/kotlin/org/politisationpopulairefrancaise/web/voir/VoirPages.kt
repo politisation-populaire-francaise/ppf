@@ -469,6 +469,12 @@ private fun FlowContent.procedureBlock(procedure: ProcedureStage) {
             +". ${procedure.explanation}"
         }
         if (procedure.presumedInnocent) presumptionNotice()
+        procedure.nonPenalNotice?.let { notice ->
+            p(classes = "notice") {
+                attributes["role"] = "note"
+                +notice
+            }
+        }
     }
 }
 

@@ -46,6 +46,7 @@ class CatalogJustice(private val accusations: PublicAccusationCatalog) : Justice
 /**
  * The numbers of a criterion of justice, counted the same way for everyone (owner's decision, section 10.6): final
  * convictions, procedures still going on, public accusations, and ends without a conviction (acquittals, dismissals,
- * no further action). Shown beside the list; never used to sort anyone.
+ * no further action). Shown beside the list; never used to sort anyone. Disciplinary sanctions and decisions of the
+ * judge of the election are counted apart ([nonPenal]): they are not criminal convictions.
  */
-data class JusticeCounts(val convictions: Int, val ongoing: Int, val accusations: Int, val endedWithoutConviction: Int)
+data class JusticeCounts(val convictions: Int, val ongoing: Int, val accusations: Int, val endedWithoutConviction: Int, val nonPenal: Int = 0)

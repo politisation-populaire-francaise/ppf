@@ -271,6 +271,11 @@
     <string name="candidat_justice_ongoing">Procédures en cours</string>
     <string name="candidat_justice_accusations">Accusations publiques</string>
     <string name="candidat_justice_ended">Relaxes, non-lieux et classements sans suite</string>
+    <string name="candidat_justice_non_penal">Sanctions disciplinaires et décisions du juge de l’élection, qui ne sont pas des condamnations pénales</string>
+    <plurals name="candidat_justice_non_penal_count">
+        <item quantity="one">%1$d sanction disciplinaire ou décision du juge de l’élection (non pénale)</item>
+        <item quantity="other">%1$d sanctions disciplinaires ou décisions du juge de l’élection (non pénales)</item>
+    </plurals>
     <string name="candidat_justice_rule">Toutes les condamnations sont inscrites, quel que soit le domaine, sauf celles effacées par une amnistie ou une réhabilitation, que la loi interdit de rappeler.</string>
     <string name="candidat_accusation_status">Allégué</string>
     <string name="candidat_accusation_according">Selon %1$s</string>

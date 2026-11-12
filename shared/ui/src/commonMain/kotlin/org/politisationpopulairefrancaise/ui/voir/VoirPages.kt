@@ -97,6 +97,13 @@ internal fun FactPage(fact: Fact, catalog: VoirCatalog, state: VoirState, action
                 Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodyMedium)
             }
         }
+        val nonPenal = procedure?.nonPenalNotice
+        if (fact.kind == FactKind.CASE && nonPenal != null) {
+            Spacer(Modifier.height(12.dp))
+            InfoBox(Lucide.Info) {
+                Text(stringResource(nonPenal), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         fact.quote?.let { quote ->
             Spacer(Modifier.height(16.dp))
             QuoteBlock(quote)

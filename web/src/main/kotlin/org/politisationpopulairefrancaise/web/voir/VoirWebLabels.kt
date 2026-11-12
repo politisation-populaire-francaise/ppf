@@ -131,6 +131,15 @@ internal val ProcedureStage.label: String get() = when (this) {
     ProcedureStage.ACQUITTAL -> "Relaxe ou acquittement"
     ProcedureStage.DISMISSAL -> "Non-lieu"
     ProcedureStage.NO_FURTHER_ACTION -> "Classement sans suite"
+    ProcedureStage.DISCIPLINARY_SANCTION -> "Sanction disciplinaire"
+    ProcedureStage.ELECTION_JUDGE_DECISION -> "Décision du juge de l’élection"
+}
+
+/** The sentence shown with a stage that is not a criminal procedure (no presumption of innocence there); null for the others. */
+internal val ProcedureStage.nonPenalNotice: String? get() = when (this) {
+    ProcedureStage.DISCIPLINARY_SANCTION -> "Il s’agit d’une sanction disciplinaire, non d’une condamnation pénale."
+    ProcedureStage.ELECTION_JUDGE_DECISION -> "Il s’agit d’une décision du juge de l’élection, non d’une condamnation pénale."
+    else -> null
 }
 
 internal val ProcedureStage.tone: BadgeTone get() = when {
@@ -149,6 +158,8 @@ internal val ProcedureStage.explanation: String get() = when (this) {
     ProcedureStage.ACQUITTAL -> "Relaxe ou acquittement : la justice a jugé que la personne n’était pas coupable."
     ProcedureStage.DISMISSAL -> "Non-lieu : le juge d’instruction met fin à l’affaire sans procès, faute de charges suffisantes."
     ProcedureStage.NO_FURTHER_ACTION -> "Classement sans suite : le procureur décide de ne pas poursuivre."
+    ProcedureStage.DISCIPLINARY_SANCTION -> "Sanction disciplinaire : sanction prononcée par le Bureau d’une assemblée ou par une instance professionnelle, comme le conseil de discipline d’un barreau. Il s’agit d’une sanction disciplinaire, non d’une condamnation pénale."
+    ProcedureStage.ELECTION_JUDGE_DECISION -> "Décision du juge de l’élection : le Conseil d’État, le Conseil constitutionnel ou un tribunal administratif prononce une inéligibilité ou annule une élection. Il s’agit d’une décision du juge de l’élection, non d’une condamnation pénale."
 }
 
 internal val PromiseStatus.label: String get() = when (this) {

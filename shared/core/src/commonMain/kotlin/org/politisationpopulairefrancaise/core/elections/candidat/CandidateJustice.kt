@@ -26,10 +26,14 @@ enum class CaseOutcome {
     FINAL_CONVICTION,
     ONGOING,
     ENDED_WITHOUT_CONVICTION,
+
+    /** A disciplinary sanction or a decision of the judge of the election: not a criminal conviction. */
+    NON_PENAL,
     ;
 
     companion object {
         fun of(stage: ProcedureStage): CaseOutcome = when {
+            !stage.penal -> NON_PENAL
             stage == ProcedureStage.FINAL_CONVICTION -> FINAL_CONVICTION
             stage.endedWithoutConviction -> ENDED_WITHOUT_CONVICTION
             else -> ONGOING
@@ -51,6 +55,8 @@ data class JusticeSectionContent(
     val ongoing: List<CandidateCase>,
     val accusations: List<PublicAccusation>,
     val endedWithoutConviction: List<CandidateCase>,
+    /** Disciplinary sanctions and decisions of the judge of the election, listed apart: never criminal convictions. */
+    val nonPenal: List<CandidateCase> = emptyList(),
 )
 
 /** The four sections of the tab, in their order (the violences first), each one present even when empty. */
@@ -78,6 +84,7 @@ class JusticeBoard(val sections: List<JusticeSectionContent>, val summary: Justi
                         ongoing = mine.filter { it.outcome == CaseOutcome.ONGOING },
                         accusations = accusations.filter { it.section == section },
                         endedWithoutConviction = mine.filter { it.outcome == CaseOutcome.ENDED_WITHOUT_CONVICTION },
+                        nonPenal = mine.filter { it.outcome == CaseOutcome.NON_PENAL },
                     )
                 },
                 summary = summary,

@@ -317,6 +317,7 @@ internal fun subtypeLabel(subtype: TimelineSubtype): String = when (subtype) {
     TimelineSubtype.ACQUITTAL -> stringResource(ProcedureStage.ACQUITTAL.label)
     TimelineSubtype.DISMISSAL -> stringResource(ProcedureStage.DISMISSAL.label)
     TimelineSubtype.NO_FURTHER_ACTION -> stringResource(ProcedureStage.NO_FURTHER_ACTION.label)
+    TimelineSubtype.ELECTION_JUDGE_DECISION -> stringResource(ProcedureStage.ELECTION_JUDGE_DECISION.label)
     TimelineSubtype.PARTY_JOINED -> stringResource(Res.string.candidat_sub_party_joined)
     TimelineSubtype.PARTY_LEFT -> stringResource(Res.string.candidat_sub_party_left)
     TimelineSubtype.INTERESTS_DECLARED -> stringResource(FactKind.INTERESTS.label)

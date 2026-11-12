@@ -197,6 +197,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.ReplyCard
 import org.politisationpopulairefrancaise.ui.voir.SourceLine
 import org.politisationpopulairefrancaise.ui.voir.label
+import org.politisationpopulairefrancaise.ui.voir.nonPenalNotice
 import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
@@ -1073,6 +1074,7 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
                 mark.sentence?.let { Text(stringResource(Res.string.elections_cmp_sentence, it), style = MaterialTheme.typography.bodyMedium) }
                 mark.sentenceServed?.let { Text(stringResource(Res.string.elections_cmp_sentence_served, it), style = MaterialTheme.typography.bodyMedium) }
                 if (line.presumedInnocent) Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                mark.stage.nonPenalNotice?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             }
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             is LineMark.ParticipationRate -> ParticipationDetail(mark.participation)

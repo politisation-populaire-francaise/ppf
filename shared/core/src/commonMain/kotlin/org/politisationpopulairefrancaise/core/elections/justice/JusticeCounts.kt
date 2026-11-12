@@ -16,12 +16,15 @@ data class JusticeCount(
     val publicAccusations: Int = 0,
     /** Cases ended without a conviction: acquittals, dismissals, no further action. */
     val endedWithoutConviction: Int = 0,
+    /** Disciplinary sanctions and decisions of the judge of the election: never criminal convictions. */
+    val nonPenalDecisions: Int = 0,
 ) {
     operator fun plus(other: JusticeCount): JusticeCount = JusticeCount(
         finalConvictions + other.finalConvictions,
         ongoingProcedures + other.ongoingProcedures,
         publicAccusations + other.publicAccusations,
         endedWithoutConviction + other.endedWithoutConviction,
+        nonPenalDecisions + other.nonPenalDecisions,
     )
 
     val isEmpty: Boolean get() = this == JusticeCount()
@@ -67,6 +70,7 @@ data class JusticeSummary(
 
         /** One case at [stage]. */
         fun countOf(stage: ProcedureStage): JusticeCount = when {
+            !stage.penal -> JusticeCount(nonPenalDecisions = 1)
             stage == ProcedureStage.FINAL_CONVICTION -> JusticeCount(finalConvictions = 1)
             stage.endedWithoutConviction -> JusticeCount(endedWithoutConviction = 1)
             else -> JusticeCount(ongoingProcedures = 1)

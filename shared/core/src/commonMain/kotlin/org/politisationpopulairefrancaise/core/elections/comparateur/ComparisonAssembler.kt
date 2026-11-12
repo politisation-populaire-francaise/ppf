@@ -226,8 +226,9 @@ object ComparisonAssembler {
             // Only the changes the editorial team published, never deduced from two positions.
             CriterionKind.POSITION_CHANGES -> changes(candidate, criterion)
             CriterionKind.WORDS_AND_VOTES -> filled(candidate, criterion, facts(candidate, FactKind.STATEMENT_VS_VOTE).map(::factLine))
-            CriterionKind.ONGOING_PROCEDURES -> cases(candidate, criterion) { !it.endedWithoutConviction && it.presumedInnocent }
-            CriterionKind.FINAL_CONVICTIONS -> cases(candidate, criterion) { !it.presumedInnocent }
+            CriterionKind.ONGOING_PROCEDURES -> cases(candidate, criterion) { it.isOngoing }
+            // Only criminal convictions: a disciplinary sanction or a decision of the judge of the election is not one.
+            CriterionKind.FINAL_CONVICTIONS -> cases(candidate, criterion) { it.isFinalConviction }
             CriterionKind.ACQUITTALS_AND_DISMISSALS -> cases(candidate, criterion) { it.endedWithoutConviction }
             CriterionKind.CASES_AT_STAGE -> cases(candidate, criterion) { it.tagValue == criterion.key }
             CriterionKind.CASES_IN_DOMAINS -> domains(candidate, criterion)
@@ -432,10 +433,11 @@ object ComparisonAssembler {
             if (lines.isEmpty()) return empty(candidate, criterion, EmptyReason.NOTHING_PUBLISHED)
             val stages = lines.mapNotNull { (it.mark as? LineMark.Procedure)?.stage }
             val counts = JusticeCounts(
-                convictions = stages.count { !it.presumedInnocent },
-                ongoing = stages.count { it.presumedInnocent && !it.endedWithoutConviction },
+                convictions = stages.count { it.isFinalConviction },
+                ongoing = stages.count { it.isOngoing },
                 accusations = lines.count { it.mark is LineMark.Accusation },
                 endedWithoutConviction = stages.count { it.endedWithoutConviction },
+                nonPenal = stages.count { !it.penal },
             )
             return ComparisonCell(candidate, criterion, lines, justice = counts)
         }

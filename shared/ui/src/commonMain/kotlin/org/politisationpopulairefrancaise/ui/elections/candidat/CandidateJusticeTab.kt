@@ -83,6 +83,8 @@ internal fun LazyListScope.justiceTab(profile: CandidateProfile, state: Candidat
             }
         }
         group(section, "sans-condamnation", Res.string.candidat_justice_ended, content.endedWithoutConviction, state)
+        // Never counted as convictions: listed apart, each with the sentence that says so.
+        group(section, "non-penales", Res.string.candidat_justice_non_penal, content.nonPenal, state)
     }
 }
 
@@ -116,6 +118,7 @@ internal fun countsInWords(counts: JusticeCount): String? {
         counts.ongoingProcedures.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_ongoing_count, it, it) },
         counts.publicAccusations.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_accusations_count, it, it) },
         counts.endedWithoutConviction.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_ended_count, it, it) },
+        counts.nonPenalDecisions.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_non_penal_count, it, it) },
     )
     return if (parts.isEmpty()) null else parts.joinToString(", ")
 }

@@ -50,6 +50,17 @@ class JusticeTest {
     private fun accusation(tags: List<List<String>>, type: ArticleType = ArticleType.ACCUSATION_PUBLIQUE) = PublicAccusation.from(block("accusation", type, tags))
 
     @Test
+    fun aDisciplinarySanctionOrADecisionOfTheJudgeOfTheElectionIsNeverCountedAsAConviction() {
+        listOf(ProcedureStage.DISCIPLINARY_SANCTION, ProcedureStage.ELECTION_JUDGE_DECISION).forEach { stage ->
+            assertEquals(JusticeCount(nonPenalDecisions = 1), JusticeSummary.countOf(stage), stage.tagValue)
+            assertTrue(!stage.penal && !stage.presumedInnocent && !stage.isFinalConviction && !stage.isOngoing, stage.tagValue)
+        }
+        val summary = JusticeSummary.of(listOf(JusticeCase(null, JusticeDomain.DUTIES, ProcedureStage.DISCIPLINARY_SANCTION)), emptyList())
+        assertEquals(JusticeCount(nonPenalDecisions = 1), summary.of(JusticeDomain.DUTIES))
+        assertEquals(0, summary.of(JusticeDomain.DUTIES).finalConvictions)
+    }
+
+    @Test
     fun theFiveDomainsAndTheSectionsKeepTheirOrderViolencesFirst() {
         assertEquals(
             listOf("violences", "violences-sexistes-sexuelles", "probite", "fonctions", "autres"),

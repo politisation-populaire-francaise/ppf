@@ -290,8 +290,11 @@ internal fun countsText(counts: VoteCounts): String =
 internal fun justiceCountText(cell: ComparisonCell, counts: JusticeCounts): String {
     val stage = ProcedureStage.fromTag(cell.criterion.key)
     return when {
-        cell.criterion.kind == CriterionKind.CASES_IN_DOMAINS ->
-            stringResource(Res.string.elections_cmp_justice_counts, counts.convictions, counts.ongoing, counts.accusations, counts.endedWithoutConviction)
+        cell.criterion.kind == CriterionKind.CASES_IN_DOMAINS -> listOfNotNull(
+            stringResource(Res.string.elections_cmp_justice_counts, counts.convictions, counts.ongoing, counts.accusations, counts.endedWithoutConviction),
+            // Disciplinary sanctions and decisions of the judge of the election: said apart, never counted as convictions.
+            counts.nonPenal.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.candidat_justice_non_penal_count, it, it) },
+        ).joinToString(" ; ")
         cell.criterion.kind == CriterionKind.FINAL_CONVICTIONS -> pluralStringResource(Res.plurals.elections_cmp_count_convictions, counts.convictions, counts.convictions)
         cell.criterion.kind == CriterionKind.PUBLIC_ACCUSATIONS -> pluralStringResource(Res.plurals.elections_cmp_count_accusations, counts.accusations, counts.accusations)
         cell.criterion.kind == CriterionKind.ACQUITTALS_AND_DISMISSALS || stage?.endedWithoutConviction == true ->

@@ -47,6 +47,7 @@ import org.politisationpopulairefrancaise.ui.voir.CorrectionsSection
 import org.politisationpopulairefrancaise.ui.voir.SourceLine
 import org.politisationpopulairefrancaise.ui.voir.VoirTitle
 import org.politisationpopulairefrancaise.ui.voir.label
+import org.politisationpopulairefrancaise.ui.voir.nonPenalNotice
 
 /*
  * How the sheet of a candidate shows a sourced fact of « Voir »: a title, its status in plain words, then
@@ -82,6 +83,7 @@ internal fun FactStatusWords(fact: Fact, modifier: Modifier = Modifier, showVote
         add(stringResource(Res.string.candidat_fact_status, stringResource(fact.status.label)))
         fact.procedure?.let { add(stringResource(Res.string.candidat_procedure_stage, stringResource(it.label))) }
         if (fact.kind == FactKind.CASE && fact.procedure?.presumedInnocent == true) add(stringResource(Res.string.candidat_presumption_short))
+        if (fact.kind == FactKind.CASE) fact.procedure?.nonPenalNotice?.let { add(stringResource(it)) }
         fact.promise?.let { add(stringResource(Res.string.candidat_promise_status, stringResource(it.label))) }
         if (showVote && (fact.kind == FactKind.VOTE || fact.kind == FactKind.STATEMENT_VS_VOTE)) {
             fact.vote?.let { add(stringResource(Res.string.voir_vote_position, stringResource(it.label))) }

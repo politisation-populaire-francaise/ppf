@@ -96,6 +96,7 @@ enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
     DISMISSAL("non-lieu", TimelineCategory.JUSTICE),
     NO_FURTHER_ACTION("classement-sans-suite", TimelineCategory.JUSTICE),
     DISCIPLINARY_SANCTION("sanctions-disciplinaires-au-parlement", TimelineCategory.JUSTICE),
+    ELECTION_JUDGE_DECISION("decision-du-juge-de-l-election", TimelineCategory.JUSTICE),
 
     PARTY_JOINED("adhesion", TimelineCategory.PARTY),
     PARTY_LEFT("depart", TimelineCategory.PARTY),
@@ -143,6 +144,8 @@ enum class TimelineSubtype(val id: String, val category: TimelineCategory) {
                 ProcedureStage.ACQUITTAL -> ACQUITTAL
                 ProcedureStage.DISMISSAL -> DISMISSAL
                 ProcedureStage.NO_FURTHER_ACTION -> NO_FURTHER_ACTION
+                ProcedureStage.DISCIPLINARY_SANCTION -> DISCIPLINARY_SANCTION
+                ProcedureStage.ELECTION_JUDGE_DECISION -> ELECTION_JUDGE_DECISION
                 null -> null
             }
             FactKind.INTERESTS -> INTERESTS_DECLARED
