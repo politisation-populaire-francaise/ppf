@@ -378,22 +378,23 @@ private fun TwoPanes(
     val palette = PpfTheme.palette
     var tab by remember { mutableStateOf(0) }
     Row(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.width(choiceWidth).fillMaxHeight().testTag(ElectionsComparatorTags.STEP_WHO), contentPadding = PaddingValues(24.dp)) {
-            item("title") {
-                PageHeader(stringResource(Res.string.elections_cmp_title))
-                Spacer(Modifier.height(8.dp))
-                PpfTabs(
-                    labels = listOf(
-                        stringResource(Res.string.elections_cmp_tab_candidates, state.selection.candidates.size),
-                        stringResource(Res.string.elections_cmp_tab_criteria, state.selection.criteria.size),
-                    ),
-                    selected = tab,
-                    onSelect = { tab = it },
-                    tagFor = { ElectionsComparatorTags.paneTab(it) },
-                )
-                HorizontalDivider(color = palette.border)
-                Spacer(Modifier.height(12.dp))
-            }
+        // The title and the two tabs stay above the list: switching to the criteria never needs a scroll back up.
+        Column(Modifier.width(choiceWidth).fillMaxHeight()) {
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
+            PageHeader(stringResource(Res.string.elections_cmp_title))
+            Spacer(Modifier.height(8.dp))
+            PpfTabs(
+                labels = listOf(
+                    stringResource(Res.string.elections_cmp_tab_candidates, state.selection.candidates.size),
+                    stringResource(Res.string.elections_cmp_tab_criteria, state.selection.criteria.size),
+                ),
+                selected = tab,
+                onSelect = { tab = it },
+                tagFor = { ElectionsComparatorTags.paneTab(it) },
+            )
+            HorizontalDivider(color = palette.border)
+        }
+        LazyColumn(Modifier.fillMaxWidth().weight(1f).testTag(ElectionsComparatorTags.STEP_WHO), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp)) {
             if (tab == 0) {
                 whoItems(sources, sheets, state, actions.onOpenParty, images)
                 if (state.selection.hasEnoughCandidates) {
@@ -408,6 +409,7 @@ private fun TwoPanes(
             } else {
                 whatItems(sources, state, title = true)
             }
+        }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(palette.border))
         if (comparison == null || comparison.families.isEmpty()) {
