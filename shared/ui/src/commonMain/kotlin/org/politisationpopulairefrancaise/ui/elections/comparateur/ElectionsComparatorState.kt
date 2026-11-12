@@ -21,6 +21,7 @@ import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSelection
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
+import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
 import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionResultsCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.local.LocalEventStore
@@ -66,6 +67,15 @@ class ElectionsComparatorState {
     var search: String by mutableStateOf("")
 
     var expanded: Set<CriterionFamily> by mutableStateOf(emptySet())
+
+    /** The criteria whose precisions are unfolded. */
+    var expandedCriteria: Set<String> by mutableStateOf(emptySet())
+
+    /** The words typed to find a criterion among all of them. */
+    var criteriaSearch: String by mutableStateOf("")
+
+    /** The one rubric of the programme shown in the result; null: the first. */
+    var domain: ProgrammeDomain? by mutableStateOf(null)
 
     /** The last comparison made, kept when the person starts another one. */
     var resumable: Pair<ContentAddress?, ComparisonSelection>? by mutableStateOf(null)

@@ -24,9 +24,12 @@
     <string name="elections_cmp_resume">Reprendre ma comparaison</string>
 
     <string name="elections_cmp_what_title">Que voulez-vous comparer ?</string>
-    <string name="elections_cmp_what_hint">Cochez une famille entière, ou dépliez-la pour préciser.</string>
+    <string name="elections_cmp_what_hint">Cochez une famille entière, ou dépliez-la pour préciser. Les précisions d’un critère se cochent une à une.</string>
     <string name="elections_cmp_expand">Préciser : %1$s</string>
     <string name="elections_cmp_collapse">Replier : %1$s</string>
+    <string name="elections_cmp_criteria_search">Chercher un critère</string>
+    <string name="elections_cmp_criteria_none">Aucun critère ne correspond.</string>
+    <string name="elections_cmp_criterion_in_family">%1$s : %2$s</string>
     <string name="elections_cmp_period">Période</string>
     <string name="elections_cmp_period_hint">Pour ce qui est daté : votes, paroles et actes, justice. La même pour tous.</string>
     <string name="elections_cmp_period_1">1 an</string>
@@ -61,13 +64,16 @@
     <string name="elections_cmp_family_words">Paroles et actes</string>
     <string name="elections_cmp_family_justice">Justice et probité</string>
     <string name="elections_cmp_family_party">Parti</string>
+    <string name="elections_cmp_family_career">Parcours</string>
     <string name="elections_cmp_family_pacte">Constitution Citoyenne et Démocratique</string>
     <string name="elections_cmp_family_popularity">Popularité</string>
 
     <string name="elections_cmp_domain_social">Mesures sociales</string>
     <string name="elections_cmp_domain_economy">Mesures économiques</string>
     <string name="elections_cmp_domain_environment">Mesures environnementales</string>
-    <string name="elections_cmp_domain_institutions">Démocratie et institutions</string>
+    <string name="elections_cmp_domain_institutions">Institutions, libertés, sécurité</string>
+    <string name="elections_cmp_domain_world">Europe et monde</string>
+    <string name="elections_cmp_domain_territories">Culture, médias, territoires</string>
     <string name="elections_cmp_domain_other">Autres thèmes</string>
 
     <string name="elections_cmp_result_first">Dernière présidentielle, 1er tour</string>
@@ -75,8 +81,22 @@
     <string name="elections_cmp_result_other">Autres scrutins</string>
     <string name="elections_cmp_own_votes">Ses votes</string>
     <string name="elections_cmp_own_votes_against">Scrutins où il ou elle a voté contre</string>
+    <string name="elections_cmp_own_votes_for">Scrutins où il ou elle a voté pour</string>
+    <string name="elections_cmp_own_votes_abstention">Scrutins où il ou elle s’est abstenu ou abstenue</string>
+    <string name="elections_cmp_own_votes_not_voting">Scrutins où il ou elle était non-votant ou non-votante</string>
+    <string name="elections_cmp_votes_an">À l’Assemblée nationale</string>
+    <string name="elections_cmp_votes_senat">Au Sénat</string>
+    <string name="elections_cmp_votes_pe">Au Parlement européen</string>
+    <string name="elections_cmp_votes_solemn">Scrutins solennels</string>
+    <string name="elections_cmp_votes_censure">Motions de censure</string>
+    <string name="elections_cmp_votes_ordinary">Scrutins ordinaires</string>
     <string name="elections_cmp_party_votes">Votes des élus de son parti</string>
     <string name="elections_cmp_promises">Promesses</string>
+    <string name="elections_cmp_promises_kept">Promesses tenues</string>
+    <string name="elections_cmp_promises_in_progress">Promesses en cours</string>
+    <string name="elections_cmp_promises_abandoned">Promesses abandonnées</string>
+    <string name="elections_cmp_promises_contrary">Promesses contredites par les actes</string>
+    <string name="elections_cmp_public_statements">Prises de position publiques</string>
     <string name="elections_cmp_contradicted">Déclarations contredites par les faits</string>
     <string name="elections_cmp_position_changes">Changements de position</string>
     <string name="elections_cmp_words_and_votes">Paroles et votes côte à côte</string>
@@ -84,6 +104,20 @@
     <string name="elections_cmp_convictions">Condamnations définitives</string>
     <string name="elections_cmp_acquittals">Relaxes et classements</string>
     <string name="elections_cmp_interests">Déclaration d’intérêts</string>
+    <string name="elections_cmp_assets">Déclaration de patrimoine</string>
+    <string name="elections_cmp_lobbying">Rencontres avec des représentants d’intérêts</string>
+    <string name="elections_cmp_public_money">Usage de l’argent public</string>
+    <string name="elections_cmp_campaign_accounts">Comptes de campagne</string>
+    <string name="elections_cmp_party_current">Parti actuel</string>
+    <string name="elections_cmp_party_role">Fonction dans le parti</string>
+    <string name="elections_cmp_party_history">Partis successifs</string>
+    <string name="elections_cmp_party_accounts">Comptes du parti</string>
+    <string name="elections_cmp_party_european">Parti européen et groupe</string>
+    <string name="elections_cmp_party_promises">Promesses du programme du parti</string>
+    <string name="elections_cmp_party_cases">Procédures visant le parti</string>
+    <string name="elections_cmp_current_function">Fonction actuelle</string>
+    <string name="elections_cmp_current_mandates">Mandats en cours</string>
+    <string name="elections_cmp_past_mandates">Mandats passés</string>
     <string name="elections_cmp_party_financing">Financement</string>
     <string name="elections_cmp_party_aid">Aide publique</string>
     <string name="elections_cmp_party_seats">Élus</string>
@@ -106,6 +140,7 @@
     <string name="elections_cmp_empty_did_not_run">N’était pas candidat ou candidate</string>
     <string name="elections_cmp_empty_not_collected">PPF ne publie pas encore ce type d’information, pour personne</string>
     <string name="elections_cmp_empty_not_sent">La Constitution ne lui a pas été envoyée</string>
+    <string name="elections_cmp_empty_no_chamber">Pas de mandat dans cette assemblée</string>
     <string name="elections_cmp_empty_no_poll">Aucun sondage publié ne le ou la mentionne au %1$s</string>
     <string name="elections_cmp_empty_masked">Masqué la veille et le jour du vote</string>
     <string name="elections_cmp_reading">Lecture des scrutins en cours…</string>
@@ -123,6 +158,13 @@
     <string name="elections_cmp_aid">%1$s en %2$d</string>
     <string name="elections_cmp_seats">%1$s : %2$d</string>
     <string name="elections_cmp_party_of">Élus de : %1$s</string>
+    <string name="elections_cmp_founded">Fondé le %1$s</string>
+    <string name="elections_cmp_party_leader">Dirige le parti</string>
+    <string name="elections_cmp_since">Depuis le %1$s</string>
+    <string name="elections_cmp_from_to">Du %1$s au %2$s</string>
+    <string name="elections_cmp_until">Jusqu’au %1$s</string>
+    <string name="elections_cmp_european_party">Parti européen</string>
+    <string name="elections_cmp_european_group">Groupe au Parlement européen</string>
     <string name="elections_cmp_official_link">Déclaration sur le site de la HATVP</string>
     <string name="elections_cmp_poll_line">%1$s pour %2$s, du %3$s au %4$s, %5$s personnes interrogées</string>
     <string name="elections_cmp_poll_hypothesis">Hypothèse testée : %1$s</string>

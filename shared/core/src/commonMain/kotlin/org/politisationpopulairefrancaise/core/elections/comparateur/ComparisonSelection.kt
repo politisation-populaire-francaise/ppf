@@ -53,7 +53,7 @@ data class ComparisonSelection(
     fun withPeriod(period: ComparisonPeriod): ComparisonSelection = copy(period = period)
 
     /** The families that have at least one criterion ticked, in the order of [tree]. */
-    fun familiesIn(tree: CriteriaTree): List<CriterionFamily> = tree.families.filter { stateOf(it) != CheckState.NONE }.map { it.family }
+    fun familiesIn(tree: CriteriaTree): List<CriterionFamily> = tree.families.filter { node -> node.all.any { it.id in criteria } }.map { it.family }
 
     /** The selection without what the ballot no longer has (a candidate withdrawn, a theme removed). */
     fun restrictedTo(candidates: Collection<ContentAddress>, tree: CriteriaTree): ComparisonSelection {

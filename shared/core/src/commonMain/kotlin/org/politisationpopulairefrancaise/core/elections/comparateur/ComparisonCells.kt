@@ -41,6 +41,9 @@ enum class EmptyReason {
     /** The Constitution Citoyenne et Démocratique was not sent to this candidate. */
     NOT_SENT,
 
+    /** The person sits in another assembly than the one of the criterion. */
+    NO_MANDATE_IN_CHAMBER,
+
     /** No published poll mentions this person at the date of the cell. */
     NO_POLL,
 
@@ -88,6 +91,24 @@ sealed interface LineMark {
     data class PublicAid(val year: Int, val amountCents: Long) : LineMark
 
     data class Seats(val chamber: Chamber, val count: Int) : LineMark
+
+    /** The party itself: its short name and the day it was founded. */
+    data class PartyIdentity(val acronym: String?, val founded: CivilDate?) : LineMark
+
+    /** The person leads the party, as the sheet of the party says. */
+    data object PartyLeader : LineMark
+
+    /** One party the person belonged to, with the dates when they are known. */
+    data class Membership(val from: CivilDate?, val to: CivilDate?) : LineMark
+
+    /** The European party of the national party. */
+    data object EuropeanParty : LineMark
+
+    /** The group of the party in the European Parliament. */
+    data object EuropeanGroup : LineMark
+
+    /** One mandate or function, with its dates. */
+    data class Mandate(val start: CivilDate?, val end: CivilDate?) : LineMark
 
     /** A link to an official page (declaration of interests on the site of the HATVP). */
     data object OfficialLink : LineMark
@@ -156,7 +177,9 @@ data class ComparisonCell(
             if (!criterion.family.officialFigures) return null
             empty?.let { return "vide:${it.name}" }
             return when (criterion.kind) {
-                CriterionKind.OWN_VOTES, CriterionKind.OWN_VOTES_AGAINST ->
+                CriterionKind.OWN_VOTES, CriterionKind.OWN_VOTES_AGAINST, CriterionKind.OWN_VOTES_FOR, CriterionKind.OWN_VOTES_ABSTENTION,
+                CriterionKind.OWN_VOTES_NOT_VOTING, CriterionKind.OWN_VOTES_IN_CHAMBER, CriterionKind.OWN_VOTES_OF_KIND,
+                ->
                     counts?.let { "${it.inFavour}/${it.against}/${it.abstention}/${it.notVoting}" }
                 CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND, CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND, CriterionKind.RESULT_OTHER_ELECTIONS ->
                     lines.mapNotNull { (it.mark as? LineMark.Result)?.result }.joinToString("|") { "${it.electionId}:${it.round}:${it.votes}:${it.shareOfExpressed}" }

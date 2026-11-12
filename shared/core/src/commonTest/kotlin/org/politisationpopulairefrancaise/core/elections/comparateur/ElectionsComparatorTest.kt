@@ -202,14 +202,27 @@ class ElectionsComparatorTest {
     fun theTreeGoesFromTheWidestToTheMostPrecise() {
         val tree = sources().tree
         assertEquals(
-            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE, CriterionFamily.POPULARITY),
+            listOf(CriterionFamily.PROGRAMME, CriterionFamily.RESULTS, CriterionFamily.PARLIAMENT_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.CAREER, CriterionFamily.PACTE, CriterionFamily.POPULARITY),
             tree.families.map { it.family },
         )
         assertEquals(listOf(CriteriaTree.POLLS_FIRST_ROUND, CriteriaTree.POLLS_SECOND_ROUND, CriteriaTree.POLLS_OTHER), tree.node(CriterionFamily.POPULARITY)!!.criteria.map { it.id })
         val programme = assertNotNull(tree.node(CriterionFamily.PROGRAMME))
-        // By domain (social, then environment, then institutions), whatever the order of the sheet.
-        assertEquals(listOf("programme:sante", "programme:environnement", "programme:democratie"), programme.criteria.map { it.id })
-        assertEquals(listOf(ProgrammeDomain.SOCIAL, ProgrammeDomain.ENVIRONMENT, ProgrammeDomain.INSTITUTIONS), programme.domains)
+        // Every theme of the catalog, by domain, whatever the order of the sheet; the themes of the sheet are among them.
+        assertEquals(ProgrammeCatalog.DEFAULT.themes.size, programme.criteria.size)
+        assertEquals("programme:pouvoir-d-achat", programme.criteria.first().id)
+        assertTrue(programme.criteria.map { it.id }.containsAll(listOf("programme:sante", "programme:environnement", "programme:democratie")))
+        assertEquals(programme.criteria.map { it.domain!!.ordinal }.sorted(), programme.criteria.map { it.domain!!.ordinal })
+        assertEquals(ProgrammeDomain.entries - ProgrammeDomain.OTHER, programme.domains)
+        // A theme is made more precise by its sub-themes; ticking the family never ticks them.
+        val health = programme.precisionsOf("programme:sante")
+        assertEquals("programme:sante:hopital-public-et-urgences", health.first().id)
+        assertEquals("Hôpital public et urgences", health.first().label)
+        assertTrue(health.all { it.parent == "programme:sante" } && health.none { it.id in programme.ids })
+        assertEquals(tree.all.size, tree.all.map { it.id }.distinct().size, "every identifier is unique")
+        // A theme of a sheet the catalog does not know is listed under « Autres thèmes », never dropped.
+        val small = CriteriaTree.of(sheet, null, ProgrammeCatalog(ProgrammeCatalog.DEFAULT.themes.filter { it.id != "sante" }))
+        assertEquals(ProgrammeDomain.OTHER, small.criterion("programme:sante")?.domain)
+        assertNull(small.node(CriterionFamily.PACTE), "no pact sent: no line at all")
         assertEquals(listOf("constitution:ric", "constitution:vote-blanc"), tree.node(CriterionFamily.PACTE)!!.criteria.map { it.id })
         assertEquals(listOf(CriteriaTree.OWN_VOTES, CriteriaTree.OWN_VOTES_AGAINST, CriteriaTree.PARTY_VOTES), tree.node(CriterionFamily.PARLIAMENT_VOTES)!!.criteria.map { it.id })
         assertEquals(ProgrammeDomain.OTHER, ProgrammeDomain.of("chasse"))
@@ -245,6 +258,10 @@ class ElectionsComparatorTest {
         assertEquals(CheckState.ALL, some.toggleFamily(node).stateOf(node), "ticking a family partly ticked completes it")
         assertEquals(CheckState.NONE, all.toggleFamily(node).stateOf(node))
         assertEquals(listOf(CriterionFamily.JUSTICE), some.familiesIn(sources().tree))
+        // A precision is ticked on its own, and its family then counts among those compared.
+        val precise = ComparisonSelection.EMPTY.toggleCriterion(CriteriaTree.stageId(ProcedureStage.INDICTMENT))
+        assertEquals(CheckState.NONE, precise.stateOf(node))
+        assertEquals(listOf(CriterionFamily.JUSTICE), precise.familiesIn(sources().tree))
     }
 
     @Test
@@ -290,6 +307,15 @@ class ElectionsComparatorTest {
         val against = c.cell(CriteriaTree.OWN_VOTES_AGAINST, "camille")
         assertEquals(votes.counts, against.counts)
         assertEquals(listOf(VotePosition.AGAINST, VotePosition.AGAINST), against.lines.map { (it.mark as LineMark.Vote).position })
+        // The other positions, the assemblies and the official categories of ballots are precisions of « Ses votes ».
+        val inFavour = c.cell(CriteriaTree.OWN_VOTES_FOR, "camille")
+        assertEquals(votes.counts, inFavour.counts)
+        assertEquals(listOf(VotePosition.FOR), inFavour.lines.map { (it.mark as LineMark.Vote).position })
+        assertEquals(votes.counts, c.cell(CriteriaTree.chamberVotesId("an"), "camille").counts)
+        assertEquals(EmptyReason.NO_MANDATE_IN_CHAMBER, c.cell(CriteriaTree.chamberVotesId("senat"), "camille").empty)
+        assertEquals(EmptyReason.NO_MANDATE_IN_CHAMBER, c.cell(CriteriaTree.chamberVotesId("an"), "alex").empty, "a senator")
+        assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.chamberVotesId("an"), "dominique").empty)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.kindVotesId("SPS"), "camille").empty, "no solemn ballot among these")
         // The period is the same for everyone and narrows what is dated.
         val year = assertNotNull(ComparisonAssembler.assemble(s, everything(s, period = ComparisonPeriod.ONE_YEAR)))
         assertEquals(VoteCounts(1, 1, 0, 1), year.cell(CriteriaTree.OWN_VOTES, "camille").counts)
@@ -313,6 +339,14 @@ class ElectionsComparatorTest {
         assertTrue(c.cell(CriteriaTree.OWN_VOTES, "alex").lines.none { it.mark is LineMark.PartyBallot })
         assertEquals(Attribution.PARTY, c.cell(CriteriaTree.PARTY_SEATS, "alex").attribution)
         assertEquals(LineMark.PublicAid(2026, 421_034_560), c.cell(CriteriaTree.PARTY_PUBLIC_AID, "camille").lines.single().mark)
+        // What the sheet of the party says of the party, and what is prepared without data yet.
+        val current = c.cell(CriteriaTree.PARTY_CURRENT, "alex")
+        assertEquals(Attribution.PARTY, current.attribution)
+        assertTrue(current.lines.single().mark is LineMark.PartyIdentity)
+        assertEquals(listOf("[EXEMPLE] affaire-parti-a"), c.cell(CriteriaTree.PARTY_CASES, "alex").lines.map { it.text })
+        slugs.forEach { assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell(CriteriaTree.PARTY_HISTORY, it).empty) }
+        slugs.forEach { assertEquals(EmptyReason.NOT_COLLECTED_YET, c.cell("programme:sante:hopital-public-et-urgences", it).empty) }
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.CURRENT_MANDATES, "alex").empty)
     }
 
     @Test
@@ -333,7 +367,7 @@ class ElectionsComparatorTest {
         assertEquals(EmptyReason.DID_NOT_RUN, c.cell(CriteriaTree.RESULT_SECOND_ROUND, "camille").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.RESULT_OTHER, "alex").empty)
         // Elsewhere the switch changes nothing, and no cell offers anything to compare.
-        listOf(CriterionFamily.PROGRAMME, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.PACTE, CriterionFamily.POPULARITY).forEach { family ->
+        listOf(CriterionFamily.PROGRAMME, CriterionFamily.WORDS_AND_ACTS, CriterionFamily.JUSTICE, CriterionFamily.PARTY, CriterionFamily.CAREER, CriterionFamily.PACTE, CriterionFamily.POPULARITY).forEach { family ->
             val f = assertNotNull(c.family(family))
             assertFalse(family.officialFigures)
             assertEquals(f.rows.size, f.rows(onlyDifferences = true).size, family.id)
@@ -358,6 +392,8 @@ class ElectionsComparatorTest {
         val promises = c.cell(CriteriaTree.PROMISES, "alex")
         assertEquals(listOf(PromiseStatus.KEPT, PromiseStatus.ABANDONED), promises.lines.map { (it.mark as LineMark.Promise).status }, "newest first, each with its own status")
         assertTrue(promises.lines.all { it.status == FactStatus.ESTABLISHED && it.content != null })
+        assertEquals(listOf("[EXEMPLE] promesse-alex"), c.cell(CriteriaTree.promisesId(PromiseStatus.KEPT), "alex").lines.map { it.text })
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.promisesId(PromiseStatus.CONTRARY), "alex").empty)
         // The model itself refuses a total on these families.
         assertFailsWith<IllegalArgumentException> {
             ComparisonCell(address("alex"), s.tree.criterion(CriteriaTree.FINAL_CONVICTIONS)!!, lines = promises.lines, counts = VoteCounts(1, 0, 0, 0))
@@ -376,6 +412,10 @@ class ElectionsComparatorTest {
         assertEquals(ProcedureStage.INVESTIGATION, (ongoing.mark as LineMark.Procedure).stage)
         assertEquals(FactStatus.UNDER_INVESTIGATION, ongoing.status)
         assertTrue(ongoing.presumedInnocent)
+        // The same procedure under the exact words of its stage, and nowhere else.
+        assertEquals(1, c.cell(CriteriaTree.stageId(ProcedureStage.INVESTIGATION), "dominique").lines.size)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.stageId(ProcedureStage.INDICTMENT), "dominique").empty)
+        assertEquals(1, c.cell(CriteriaTree.stageId(ProcedureStage.ACQUITTAL), "alex").lines.size)
         // An acquittal has its own line, at the same place for everyone; it is not an ongoing procedure.
         assertEquals(ProcedureStage.ACQUITTAL, (c.cell(CriteriaTree.ACQUITTALS, "alex").lines.single().mark as LineMark.Procedure).stage)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.ONGOING_PROCEDURES, "alex").empty)

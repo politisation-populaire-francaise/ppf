@@ -24,6 +24,8 @@ import org.politisationpopulairefrancaise.core.voir.SourceKind
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
 import org.politisationpopulairefrancaise.core.voir.VotePosition
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
+import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentHistory
+import org.politisationpopulairefrancaise.core.voir.parties
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 import org.politisationpopulairefrancaise.core.voir.parlement.Position as BallotPosition
 
@@ -51,6 +53,10 @@ class ComparisonSources(
     val partyVotes: Map<ContentAddress, CandidateVotes>? = null,
     /** The published polls, each with its legal mentions. */
     val polls: PublishedPollsSource = PublishedPollsSource.NONE,
+    /** The parties a person belonged to over the years; none until the model of the candidate block is plugged in. */
+    val memberships: PartyMembershipsSource = PartyMembershipsSource.NONE,
+    /** The catalog of the themes of the programme: the list changes there, never in the screens. */
+    val programme: ProgrammeCatalog = ProgrammeCatalog.DEFAULT,
 ) {
     val today: CivilDate get() = CivilDate.fromEpochSeconds(nowSeconds)
 
@@ -60,7 +66,7 @@ class ComparisonSources(
     /** The Constitution Citoyenne et Démocratique sent for this ballot, when there is one. */
     val pacte: Pacte? get() = decider.pactes.firstOrNull { it.election.id == sheet.election.id && it.status != PacteStatus.PROPOSED }
 
-    val tree: CriteriaTree by lazy { CriteriaTree.of(sheet, pacte) }
+    val tree: CriteriaTree by lazy { CriteriaTree.of(sheet, pacte, programme) }
 
     /**
      * Every candidate of the ballot, in alphabetical order of the names (accents, case and the [EXEMPLE] marker
@@ -144,7 +150,7 @@ object ComparisonAssembler {
         if (chosen.size < ComparisonSelection.MIN_CANDIDATES) return null
         val builder = Builder(sources, selection.period)
         val families = sources.tree.families.mapNotNull { node ->
-            val rows = node.criteria.filter { it.id in selection.criteria }.map { criterion ->
+            val rows = node.all.filter { it.id in selection.criteria }.map { criterion ->
                 CriterionRow(criterion, chosen.map { builder.cell(it.address, criterion) })
             }
             if (rows.isEmpty()) null else FamilyComparison(node.family, rows)
@@ -185,13 +191,23 @@ object ComparisonAssembler {
 
         fun cell(candidate: ContentAddress, criterion: Criterion): ComparisonCell = when (criterion.kind) {
             CriterionKind.PROGRAMME_THEME -> programme(candidate, criterion)
+            // A position per sub-theme needs a format that does not exist yet: said as such, for everyone.
+            CriterionKind.PROGRAMME_SUBTHEME -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
             CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND -> results(candidate, criterion, ResultSlot.PRESIDENTIAL_FIRST_ROUND)
             CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND -> results(candidate, criterion, ResultSlot.PRESIDENTIAL_SECOND_ROUND)
             CriterionKind.RESULT_OTHER_ELECTIONS -> results(candidate, criterion, ResultSlot.OTHER_ELECTIONS)
-            CriterionKind.OWN_VOTES -> ownVotes(candidate, criterion, againstOnly = false)
-            CriterionKind.OWN_VOTES_AGAINST -> ownVotes(candidate, criterion, againstOnly = true)
+            CriterionKind.OWN_VOTES -> ownVotes(candidate, criterion)
+            CriterionKind.OWN_VOTES_AGAINST -> ownVotes(candidate, criterion, only = BallotPosition.AGAINST)
+            CriterionKind.OWN_VOTES_FOR -> ownVotes(candidate, criterion, only = BallotPosition.FOR)
+            CriterionKind.OWN_VOTES_ABSTENTION -> ownVotes(candidate, criterion, only = BallotPosition.ABSTENTION)
+            CriterionKind.OWN_VOTES_NOT_VOTING -> ownVotes(candidate, criterion, only = BallotPosition.NOT_VOTING)
+            CriterionKind.OWN_VOTES_IN_CHAMBER -> ownVotes(candidate, criterion, chamber = criterion.key)
+            CriterionKind.OWN_VOTES_OF_KIND -> ownVotes(candidate, criterion, ballotKind = criterion.key)
             CriterionKind.PARTY_VOTES -> partyVotes(candidate, criterion)
             CriterionKind.PROMISES -> filled(candidate, criterion, facts(candidate, FactKind.PROMISE).map(::factLine))
+            CriterionKind.PROMISES_OF_STATUS -> filled(candidate, criterion, facts(candidate, FactKind.PROMISE).filter { it.promise?.tagValue == criterion.key }.map(::factLine))
+            // The formats of a plain statement and of a change of position are being written: nothing is deduced meanwhile.
+            CriterionKind.PUBLIC_STATEMENTS -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
             CriterionKind.CONTRADICTED_STATEMENTS -> filled(candidate, criterion, facts(candidate, FactKind.CONTRADICTED_STATEMENT).map(::factLine))
             // No content of this kind exists yet: said as such for everyone, never deduced from two positions.
             CriterionKind.POSITION_CHANGES -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
@@ -199,8 +215,18 @@ object ComparisonAssembler {
             CriterionKind.ONGOING_PROCEDURES -> cases(candidate, criterion) { !it.endedWithoutConviction && it.presumedInnocent }
             CriterionKind.FINAL_CONVICTIONS -> cases(candidate, criterion) { !it.presumedInnocent }
             CriterionKind.ACQUITTALS_AND_DISMISSALS -> cases(candidate, criterion) { it.endedWithoutConviction }
+            CriterionKind.CASES_AT_STAGE -> cases(candidate, criterion) { it.tagValue == criterion.key }
             CriterionKind.INTERESTS_DECLARATION -> interests(candidate, criterion)
-            CriterionKind.PARTY_FINANCING, CriterionKind.PARTY_PUBLIC_AID, CriterionKind.PARTY_SEATS -> party(candidate, criterion)
+            CriterionKind.LOBBYING -> filled(candidate, criterion, facts(candidate, FactKind.LOBBYING).map(::factLine))
+            CriterionKind.PUBLIC_MONEY -> filled(candidate, criterion, facts(candidate, FactKind.PUBLIC_MONEY).map(::factLine))
+            // Prepared as criteria; the official data (HATVP, CNCCFP) will be imported later.
+            CriterionKind.ASSETS_DECLARATION, CriterionKind.CAMPAIGN_ACCOUNTS -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET)
+            CriterionKind.PARTY_ACCOUNTS -> empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET, Attribution.PARTY)
+            CriterionKind.PARTY_HISTORY -> memberships(candidate, criterion)
+            CriterionKind.PARTY_CURRENT, CriterionKind.PARTY_ROLE, CriterionKind.PARTY_FINANCING, CriterionKind.PARTY_PUBLIC_AID, CriterionKind.PARTY_SEATS,
+            CriterionKind.PARTY_EUROPEAN, CriterionKind.PARTY_PROMISES, CriterionKind.PARTY_CASES,
+            -> party(candidate, criterion)
+            CriterionKind.CURRENT_FUNCTION, CriterionKind.CURRENT_MANDATES, CriterionKind.PAST_MANDATES -> career(candidate, criterion)
             CriterionKind.PACTE_MEASURE -> pacte(candidate, criterion)
             CriterionKind.POLLS_FIRST_ROUND -> polls(candidate, criterion, PollSlot.FIRST_ROUND)
             CriterionKind.POLLS_SECOND_ROUND -> polls(candidate, criterion, PollSlot.SECOND_ROUND)
@@ -254,10 +280,26 @@ object ComparisonAssembler {
          * choice), the four numbers of the period and the ballots; otherwise the votes « Voir » noted one by one,
          * listed without any total since they are not the whole list.
          */
-        private fun ownVotes(candidate: ContentAddress, criterion: Criterion, againstOnly: Boolean): ComparisonCell {
+        private fun ownVotes(
+            candidate: ContentAddress,
+            criterion: Criterion,
+            /** Lists the ballots of this position only; the four numbers stay those of every ballot counted. */
+            only: BallotPosition? = null,
+            /** Counts the ballots of this assembly only (`an`, `senat`, `pe`). */
+            chamber: String? = null,
+            /** Counts the ballots of this official category only (`SPS`, `MOC`, `SPO`). */
+            ballotKind: String? = null,
+        ): ComparisonCell {
             val person = s.voir.person(candidate)
             val memberId = person?.let { ParliamentLinks.memberId(it.article.event) }
-            val nominal = memberId?.let { s.parliament?.votesOf(it) }.orEmpty().filter { inPeriod(CivilDate.parseIso(it.ballot.date)) }
+            val sitsAnywhere = memberId != null || person?.roles.orEmpty().any { it in PARLIAMENTARY }
+            if (chamber != null) {
+                val seat = memberId?.let { s.parliament?.member(it) }?.chamber?.let(ParliamentHistory::chamberCode)
+                    ?: person?.roles.orEmpty().firstNotNullOfOrNull { CHAMBER_OF_ROLE[it] }
+                if (seat != chamber) return empty(candidate, criterion, if (sitsAnywhere) EmptyReason.NO_MANDATE_IN_CHAMBER else EmptyReason.NO_PARLIAMENT_MANDATE)
+            }
+            val nominal = memberId?.let { s.parliament?.votesOf(it) }.orEmpty()
+                .filter { inPeriod(CivilDate.parseIso(it.ballot.date)) && (ballotKind == null || it.ballot.kind == ballotKind) }
             if (nominal.isNotEmpty()) {
                 val counts = VoteCounts(
                     inFavour = nominal.count { it.position == BallotPosition.FOR },
@@ -265,7 +307,7 @@ object ComparisonAssembler {
                     abstention = nominal.count { it.position == BallotPosition.ABSTENTION },
                     notVoting = nominal.count { it.position == BallotPosition.NOT_VOTING },
                 )
-                val listed = if (againstOnly) nominal.filter { it.position == BallotPosition.AGAINST } else nominal
+                val listed = if (only != null) nominal.filter { it.position == only } else nominal
                 val lines = listed.take(MAX_LINES).map { vote ->
                     CellLine(
                         text = vote.ballot.title,
@@ -276,10 +318,10 @@ object ComparisonAssembler {
                 }
                 return ComparisonCell(candidate, criterion, lines, counts = counts, moreLines = (listed.size - lines.size).coerceAtLeast(0))
             }
-            val noted = facts(candidate, FactKind.VOTE).filter { !againstOnly || it.vote == VotePosition.AGAINST }
+            // The votes noted one by one carry no official category: they only answer the criteria by position.
+            val noted = if (ballotKind != null) emptyList() else facts(candidate, FactKind.VOTE).filter { only == null || it.vote == only.asVotePosition() }
             if (noted.isNotEmpty()) return ComparisonCell(candidate, criterion, noted.map(::factLine))
-            val sits = memberId != null || person?.roles.orEmpty().any { it in PARLIAMENTARY }
-            return empty(candidate, criterion, if (sits) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENT_MANDATE)
+            return empty(candidate, criterion, if (sitsAnywhere) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENT_MANDATE)
         }
 
         /** The public ballots where the elected members of the candidate's party voted: numbers, ballot by ballot. */
@@ -315,6 +357,18 @@ object ComparisonAssembler {
         private fun party(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
             val party = s.voir.person(candidate)?.let(s.voir::partyOf) ?: return empty(candidate, criterion, EmptyReason.NO_PARTY, Attribution.PARTY)
             val lines = when (criterion.kind) {
+                CriterionKind.PARTY_CURRENT -> listOf(
+                    CellLine(text = party.name, mark = LineMark.PartyIdentity(party.acronym, party.founded), sources = party.sources, content = party.address),
+                )
+                CriterionKind.PARTY_ROLE ->
+                    if (candidate in party.leaders) listOf(CellLine(text = party.name, mark = LineMark.PartyLeader, content = party.address)) else emptyList()
+                CriterionKind.PARTY_EUROPEAN -> listOfNotNull(
+                    party.europeanParty?.let { CellLine(text = it, mark = LineMark.EuropeanParty, content = party.address) },
+                    party.europeanGroup?.let { CellLine(text = it, mark = LineMark.EuropeanGroup, content = party.address) },
+                )
+                // The facts that name the party itself, never those of its members (no guilt by association).
+                CriterionKind.PARTY_PROMISES -> partyFacts(party.address, FactKind.PROMISE).map(::factLine)
+                CriterionKind.PARTY_CASES -> partyFacts(party.address, FactKind.CASE).map(::factLine)
                 CriterionKind.PARTY_FINANCING -> listOf(
                     CellLine(
                         text = party.name,
@@ -334,6 +388,33 @@ object ComparisonAssembler {
                 }
             }
             return filled(candidate, criterion, lines, Attribution.PARTY)
+        }
+
+        private fun partyFacts(party: ContentAddress, kind: FactKind): List<Fact> =
+            s.voir.factsAbout(party, kind).filter { party in it.parties && inPeriod(it.date) && !ElectionFreeze.holdsBack(it.article, it.corrections, round) }
+
+        /** The parties the person belonged to, most recent first; said « not published yet » while no model gives them. */
+        private fun memberships(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val known = s.memberships.membershipsOf(candidate) ?: return empty(candidate, criterion, EmptyReason.NOT_COLLECTED_YET, Attribution.PARTY)
+            return filled(
+                candidate,
+                criterion,
+                known.map { CellLine(text = it.partyName, mark = LineMark.Membership(it.from, it.to), date = it.from, sources = it.sources, content = it.party) },
+                Attribution.PARTY,
+            )
+        }
+
+        /** The function and the mandates of the sheet of « Voir », as written there; the past ones follow the period. */
+        private fun career(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val person = s.voir.person(candidate) ?: return empty(candidate, criterion, EmptyReason.NOTHING_PUBLISHED)
+            val lines = when (criterion.kind) {
+                CriterionKind.CURRENT_FUNCTION -> listOfNotNull(person.function?.let { CellLine(text = it, sources = person.sources, content = person.address) })
+                CriterionKind.CURRENT_MANDATES -> person.mandates.filter { it.current }
+                    .map { CellLine(text = it.title, mark = LineMark.Mandate(it.start, it.end), detail = it.territory, date = it.start, content = person.address) }
+                else -> person.mandates.filter { mandate -> !mandate.current && (mandate.end?.let { period.covers(it, today) } ?: true) }
+                    .map { CellLine(text = it.title, mark = LineMark.Mandate(it.start, it.end), detail = it.territory, date = it.start, content = person.address) }
+            }
+            return filled(candidate, criterion, lines)
         }
 
         /** The answer to one measure, as the public table of « Décider » counts it (D-060, D-062). */
@@ -371,6 +452,9 @@ object ComparisonAssembler {
 }
 
 private val PARLIAMENTARY = setOf(PublicRole.DEPUTY, PublicRole.SENATOR, PublicRole.MEP)
+
+/** The assembly a public role sits in, by the short code of the open data. */
+private val CHAMBER_OF_ROLE = mapOf(PublicRole.DEPUTY to "an", PublicRole.SENATOR to "senat", PublicRole.MEP to "pe")
 
 private fun BallotPosition.asVotePosition(): VotePosition = when (this) {
     BallotPosition.FOR -> VotePosition.FOR

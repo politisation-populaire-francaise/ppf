@@ -4,11 +4,14 @@ import org.politisationpopulairefrancaise.core.decider.ComparatorSheet
 import org.politisationpopulairefrancaise.core.decider.Pacte
 import org.politisationpopulairefrancaise.core.decider.PacteStatus
 import org.politisationpopulairefrancaise.core.time.CivilDate
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
+import org.politisationpopulairefrancaise.core.voir.PromiseStatus
 
 /*
- * The tree of what the comparator of « Élections » can compare (docs/integration/elections.md, section 3):
- * families, then criteria, from the widest to the most precise. Every identifier is stable: it is what the
- * selection of the device keeps. The same tree for every candidate of a ballot (cahier des charges, 9.2).
+ * The tree of what the comparator of « Élections » can compare (docs/integration/elections.md, section 3, and
+ * docs/integration/elections-criteres.md): families, then criteria, then the precisions of a criterion, from the
+ * widest to the most precise. Every identifier is stable: it is what the selection of the device keeps. The same
+ * tree for every candidate of a ballot (cahier des charges, 9.2).
  *
  * « Popularité » (owner's decision of 12 November 2026, D-252): the published polls, one by one, with their legal
  * mentions; never an average nor any aggregate, and nothing shown on the eve and on the day of the vote.
@@ -22,6 +25,7 @@ enum class CriterionFamily(val id: String) {
     WORDS_AND_ACTS("paroles-et-actes"),
     JUSTICE("justice"),
     PARTY("parti"),
+    CAREER("parcours"),
     PACTE("constitution"),
     POPULARITY("popularite"),
     ;
@@ -39,7 +43,7 @@ enum class CriterionFamily(val id: String) {
     val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == JUSTICE || this == POPULARITY
 
     /** What it shows is dated: the period of the selection narrows it, the same for every candidate. */
-    val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE || this == POPULARITY
+    val dated: Boolean get() = this == PARLIAMENT_VOTES || this == WORDS_AND_ACTS || this == JUSTICE || this == CAREER || this == POPULARITY
 
     companion object {
         fun fromId(id: String?): CriterionFamily? = entries.firstOrNull { it.id == id }
@@ -49,62 +53,93 @@ enum class CriterionFamily(val id: String) {
 /** What one criterion reads. */
 enum class CriterionKind {
     PROGRAMME_THEME,
+
+    /** A precision of a theme; [Criterion.key] is `theme/sub-theme`. */
+    PROGRAMME_SUBTHEME,
     RESULT_PRESIDENTIAL_FIRST_ROUND,
     RESULT_PRESIDENTIAL_SECOND_ROUND,
     RESULT_OTHER_ELECTIONS,
     OWN_VOTES,
     OWN_VOTES_AGAINST,
+    OWN_VOTES_FOR,
+    OWN_VOTES_ABSTENTION,
+    OWN_VOTES_NOT_VOTING,
+
+    /** The person's votes in one assembly; [Criterion.key] is `an`, `senat` or `pe`. */
+    OWN_VOTES_IN_CHAMBER,
+
+    /** The person's votes in one official category of ballots; [Criterion.key] is the code of the source (`SPS`, `MOC`, `SPO`). */
+    OWN_VOTES_OF_KIND,
     PARTY_VOTES,
     PROMISES,
+
+    /** The promises of one status; [Criterion.key] is the tag value of the status. */
+    PROMISES_OF_STATUS,
     CONTRADICTED_STATEMENTS,
+    PUBLIC_STATEMENTS,
     POSITION_CHANGES,
     WORDS_AND_VOTES,
     ONGOING_PROCEDURES,
     FINAL_CONVICTIONS,
     ACQUITTALS_AND_DISMISSALS,
+
+    /** The cases at one stage of their procedure; [Criterion.key] is the tag value of the stage. */
+    CASES_AT_STAGE,
     INTERESTS_DECLARATION,
+    ASSETS_DECLARATION,
+    LOBBYING,
+    PUBLIC_MONEY,
+    CAMPAIGN_ACCOUNTS,
+    PARTY_CURRENT,
+    PARTY_ROLE,
+    PARTY_HISTORY,
     PARTY_FINANCING,
     PARTY_PUBLIC_AID,
+    PARTY_ACCOUNTS,
     PARTY_SEATS,
+    PARTY_EUROPEAN,
+    PARTY_PROMISES,
+    PARTY_CASES,
+    CURRENT_FUNCTION,
+    CURRENT_MANDATES,
+    PAST_MANDATES,
     PACTE_MEASURE,
     POLLS_FIRST_ROUND,
     POLLS_SECOND_ROUND,
     POLLS_OTHER_HYPOTHESES,
 }
 
-/** The domains of the programme, from the owner's own words (« mesures sociales, économiques, environnementales »). */
-enum class ProgrammeDomain(val id: String, private val themes: Set<String>) {
-    SOCIAL("social", setOf("societe", "sante", "education", "travail", "logement", "culture", "services-publics")),
-    ECONOMY("economie", setOf("pouvoir-d-achat", "fiscalite", "agriculture", "numerique")),
-    ENVIRONMENT("environnement", setOf("environnement", "transports")),
-    INSTITUTIONS("institutions", setOf("democratie", "justice")),
-    OTHER("autres", emptySet()),
-    ;
-
-    companion object {
-        /** The domain of a theme of the demands wall; a theme nobody listed goes to [OTHER], never dropped. */
-        fun of(theme: String): ProgrammeDomain = entries.firstOrNull { theme in it.themes } ?: OTHER
-    }
-}
-
 /**
- * One criterion: a stable [id], its family, and for the criteria made from the contents their [key] (the theme of
- * the programme, the measure of the Constitution Citoyenne et Démocratique) and the [label] the content gives.
+ * One criterion: a stable [id], its family, and for the criteria made from the contents or the catalogs their
+ * [key] (the theme of the programme, the measure of the Constitution Citoyenne et Démocratique, a stage…) and the
+ * [label] the content or the catalog gives. A precision names the criterion it narrows ([parent]).
  */
 data class Criterion(
     val id: String,
     val family: CriterionFamily,
     val kind: CriterionKind,
     val key: String? = null,
-    /** A title read from the signed content (a measure); null when the interface has its own words. */
+    /** Words read from the signed content (a measure) or from the catalog (a theme); null when the interface has its own. */
     val label: String? = null,
     /** Programme only: the domain the theme is listed under. */
     val domain: ProgrammeDomain? = null,
+    /** The criterion this one makes more precise; null for a criterion of the family itself. */
+    val parent: String? = null,
 )
 
-/** One family with its criteria, in their order. */
-data class FamilyNode(val family: CriterionFamily, val criteria: List<Criterion>) {
+/**
+ * One family with its criteria, in their order, and the precisions of those that have some. Ticking the family
+ * ticks its criteria; a precision is ticked on its own, by unfolding its criterion: it narrows the reading, it is
+ * not one more thing added by default.
+ */
+data class FamilyNode(val family: CriterionFamily, val criteria: List<Criterion>, val precisions: Map<String, List<Criterion>> = emptyMap()) {
+    /** What ticking the family ticks: its criteria, never their precisions. */
     val ids: Set<String> get() = criteria.mapTo(LinkedHashSet()) { it.id }
+
+    fun precisionsOf(criterion: String): List<Criterion> = precisions[criterion].orEmpty()
+
+    /** Every line of the family in the order of the screens: each criterion, then its precisions. */
+    val all: List<Criterion> get() = criteria.flatMap { listOf(it) + precisionsOf(it.id) }
 
     /** Programme: the domains that have at least one theme, in their order. */
     val domains: List<ProgrammeDomain> get() = ProgrammeDomain.entries.filter { d -> criteria.any { it.domain == d } }
@@ -114,9 +149,10 @@ data class FamilyNode(val family: CriterionFamily, val criteria: List<Criterion>
 
 /** The whole tree of one ballot: the same for every candidate. */
 class CriteriaTree(val families: List<FamilyNode>) {
-    private val byId: Map<String, Criterion> = families.flatMap { it.criteria }.associateBy { it.id }
+    /** Every criterion and precision, in the order of the screens. */
+    val all: List<Criterion> = families.flatMap { it.all }
 
-    val all: List<Criterion> get() = families.flatMap { it.criteria }
+    private val byId: Map<String, Criterion> = all.associateBy { it.id }
 
     fun criterion(id: String): Criterion? = byId[id]
 
@@ -124,42 +160,94 @@ class CriteriaTree(val families: List<FamilyNode>) {
 
     companion object {
         fun programmeId(theme: String): String = "${CriterionFamily.PROGRAMME.id}:$theme"
+        fun programmeId(theme: String, subTheme: String): String = "${CriterionFamily.PROGRAMME.id}:$theme:$subTheme"
         fun pacteId(measure: String): String = "${CriterionFamily.PACTE.id}:$measure"
+        fun promisesId(status: PromiseStatus): String = "$PROMISES:${status.tagValue}"
+        fun stageId(stage: ProcedureStage): String = "justice:etape:${stage.tagValue}"
+        fun chamberVotesId(chamber: String): String = "$OWN_VOTES:$chamber"
+        fun kindVotesId(kind: String): String = "$OWN_VOTES:type:${kind.lowercase()}"
 
         const val RESULT_FIRST_ROUND: String = "resultats:presidentielle-1er-tour"
         const val RESULT_SECOND_ROUND: String = "resultats:presidentielle-2e-tour"
         const val RESULT_OTHER: String = "resultats:autres-scrutins"
         const val OWN_VOTES: String = "votes:ses-votes"
         const val OWN_VOTES_AGAINST: String = "votes:contre"
+        const val OWN_VOTES_FOR: String = "votes:ses-votes:pour"
+        const val OWN_VOTES_ABSTENTION: String = "votes:ses-votes:abstention"
+        const val OWN_VOTES_NOT_VOTING: String = "votes:ses-votes:non-votant"
         const val PARTY_VOTES: String = "votes:elus-du-parti"
         const val PROMISES: String = "paroles-et-actes:promesses"
         const val CONTRADICTED: String = "paroles-et-actes:declarations-contredites"
+        const val PUBLIC_STATEMENTS: String = "paroles-et-actes:prises-de-position"
         const val POSITION_CHANGES: String = "paroles-et-actes:changements-de-position"
         const val WORDS_AND_VOTES: String = "paroles-et-actes:paroles-et-votes"
         const val ONGOING_PROCEDURES: String = "justice:procedures-en-cours"
         const val FINAL_CONVICTIONS: String = "justice:condamnations-definitives"
         const val ACQUITTALS: String = "justice:relaxes-et-classements"
         const val INTERESTS: String = "justice:declaration-d-interets"
+        const val ASSETS: String = "justice:declaration-de-patrimoine"
+        const val LOBBYING: String = "justice:representants-d-interets"
+        const val PUBLIC_MONEY: String = "justice:argent-public"
+        const val CAMPAIGN_ACCOUNTS: String = "justice:comptes-de-campagne"
+        const val PARTY_CURRENT: String = "parti:actuel"
+        const val PARTY_ROLE: String = "parti:fonction"
+        const val PARTY_HISTORY: String = "parti:partis-successifs"
         const val PARTY_FINANCING: String = "parti:financement"
         const val PARTY_PUBLIC_AID: String = "parti:aide-publique"
+        const val PARTY_ACCOUNTS: String = "parti:comptes"
         const val PARTY_SEATS: String = "parti:elus"
+        const val PARTY_EUROPEAN: String = "parti:europe"
+        const val PARTY_PROMISES: String = "parti:promesses"
+        const val PARTY_CASES: String = "parti:procedures"
+        const val CURRENT_FUNCTION: String = "parcours:fonction-actuelle"
+        const val CURRENT_MANDATES: String = "parcours:mandats-en-cours"
+        const val PAST_MANDATES: String = "parcours:mandats-passes"
         const val POLLS_FIRST_ROUND: String = "popularite:intentions-1er-tour"
         const val POLLS_SECOND_ROUND: String = "popularite:intentions-2e-tour"
         const val POLLS_OTHER: String = "popularite:autres-hypotheses"
 
+        /** The assemblies, by the short code of the open data. */
+        val CHAMBERS: List<String> = listOf("an", "senat", "pe")
+
+        /** The official categories of the public ballots of the Assemblée nationale: solemn, motion of censure, ordinary. */
+        val BALLOT_KINDS: List<String> = listOf("SPS", "MOC", "SPO")
+
+        /** The stages of a procedure that is still going on, in their order. */
+        val ONGOING_STAGES: List<ProcedureStage> =
+            listOf(ProcedureStage.INVESTIGATION, ProcedureStage.INDICTMENT, ProcedureStage.TRIAL, ProcedureStage.FIRST_INSTANCE_CONVICTION, ProcedureStage.APPEAL)
+
+        /** The ends without a conviction. */
+        val CLOSED_STAGES: List<ProcedureStage> = listOf(ProcedureStage.ACQUITTAL, ProcedureStage.DISMISSAL, ProcedureStage.NO_FURTHER_ACTION)
+
         /**
-         * The tree of the ballot of [sheet]: the themes of the sheet for the programme (by domain, then in the order
-         * of the sheet), the measures of [pacte] once it was sent, and the fixed criteria of the other families.
+         * The tree of the ballot of [sheet]: every theme of [catalog] for the programme (by domain), plus the themes
+         * of the sheet the catalog does not know (never dropped), each with its sub-themes as precisions; the
+         * measures of [pacte] once it was sent; and the fixed criteria of the other families.
          */
-        fun of(sheet: ComparatorSheet, pacte: Pacte?): CriteriaTree {
-            fun fixed(id: String, family: CriterionFamily, kind: CriterionKind) = Criterion(id, family, kind)
-            val programme = sheet.themes
-                .map { Criterion(programmeId(it), CriterionFamily.PROGRAMME, CriterionKind.PROGRAMME_THEME, key = it, domain = ProgrammeDomain.of(it)) }
-                .sortedBy { it.domain!!.ordinal }
+        fun of(sheet: ComparatorSheet, pacte: Pacte?, catalog: ProgrammeCatalog = ProgrammeCatalog.DEFAULT): CriteriaTree {
+            fun fixed(id: String, family: CriterionFamily, kind: CriterionKind, key: String? = null, parent: String? = null) =
+                Criterion(id, family, kind, key = key, parent = parent)
+
+            val unknown = sheet.themes.filter { catalog.theme(it) == null }.map { ProgrammeTheme(it, ProgrammeDomain.OTHER, it, emptyList()) }
+            val themes = catalog.ordered + unknown
+            val programme = themes.map { theme ->
+                // The words of a theme the catalog does not know are left to the interface (the labels of the wall).
+                Criterion(programmeId(theme.id), CriterionFamily.PROGRAMME, CriterionKind.PROGRAMME_THEME, key = theme.id, label = theme.label.takeIf { catalog.theme(theme.id) != null }, domain = theme.domain)
+            }
+            val subThemes = themes.filter { it.subThemes.isNotEmpty() }.associate { theme ->
+                programmeId(theme.id) to theme.subThemes.map { sub ->
+                    Criterion(programmeId(theme.id, sub.id), CriterionFamily.PROGRAMME, CriterionKind.PROGRAMME_SUBTHEME, key = "${theme.id}/${sub.id}", label = sub.label, domain = theme.domain, parent = programmeId(theme.id))
+                }
+            }
             val measures = pacte?.takeIf { it.status != PacteStatus.PROPOSED }?.measures.orEmpty()
                 .map { Criterion(pacteId(it.id), CriterionFamily.PACTE, CriterionKind.PACTE_MEASURE, key = it.id, label = it.title) }
+            val votes = CriterionFamily.PARLIAMENT_VOTES
+            val words = CriterionFamily.WORDS_AND_ACTS
+            val justice = CriterionFamily.JUSTICE
+            val party = CriterionFamily.PARTY
+            val career = CriterionFamily.CAREER
             val families = listOf(
-                FamilyNode(CriterionFamily.PROGRAMME, programme),
+                FamilyNode(CriterionFamily.PROGRAMME, programme, subThemes),
                 FamilyNode(
                     CriterionFamily.RESULTS,
                     listOf(
@@ -169,37 +257,70 @@ class CriteriaTree(val families: List<FamilyNode>) {
                     ),
                 ),
                 FamilyNode(
-                    CriterionFamily.PARLIAMENT_VOTES,
+                    votes,
                     listOf(
-                        fixed(OWN_VOTES, CriterionFamily.PARLIAMENT_VOTES, CriterionKind.OWN_VOTES),
-                        fixed(OWN_VOTES_AGAINST, CriterionFamily.PARLIAMENT_VOTES, CriterionKind.OWN_VOTES_AGAINST),
-                        fixed(PARTY_VOTES, CriterionFamily.PARLIAMENT_VOTES, CriterionKind.PARTY_VOTES),
+                        fixed(OWN_VOTES, votes, CriterionKind.OWN_VOTES),
+                        fixed(OWN_VOTES_AGAINST, votes, CriterionKind.OWN_VOTES_AGAINST),
+                        fixed(PARTY_VOTES, votes, CriterionKind.PARTY_VOTES),
+                    ),
+                    mapOf(
+                        OWN_VOTES to listOf(
+                            fixed(OWN_VOTES_FOR, votes, CriterionKind.OWN_VOTES_FOR, parent = OWN_VOTES),
+                            fixed(OWN_VOTES_ABSTENTION, votes, CriterionKind.OWN_VOTES_ABSTENTION, parent = OWN_VOTES),
+                            fixed(OWN_VOTES_NOT_VOTING, votes, CriterionKind.OWN_VOTES_NOT_VOTING, parent = OWN_VOTES),
+                        ) + CHAMBERS.map { fixed(chamberVotesId(it), votes, CriterionKind.OWN_VOTES_IN_CHAMBER, key = it, parent = OWN_VOTES) } +
+                            BALLOT_KINDS.map { fixed(kindVotesId(it), votes, CriterionKind.OWN_VOTES_OF_KIND, key = it, parent = OWN_VOTES) },
                     ),
                 ),
                 FamilyNode(
-                    CriterionFamily.WORDS_AND_ACTS,
+                    words,
                     listOf(
-                        fixed(PROMISES, CriterionFamily.WORDS_AND_ACTS, CriterionKind.PROMISES),
-                        fixed(CONTRADICTED, CriterionFamily.WORDS_AND_ACTS, CriterionKind.CONTRADICTED_STATEMENTS),
-                        fixed(POSITION_CHANGES, CriterionFamily.WORDS_AND_ACTS, CriterionKind.POSITION_CHANGES),
-                        fixed(WORDS_AND_VOTES, CriterionFamily.WORDS_AND_ACTS, CriterionKind.WORDS_AND_VOTES),
+                        fixed(PROMISES, words, CriterionKind.PROMISES),
+                        fixed(CONTRADICTED, words, CriterionKind.CONTRADICTED_STATEMENTS),
+                        fixed(PUBLIC_STATEMENTS, words, CriterionKind.PUBLIC_STATEMENTS),
+                        fixed(POSITION_CHANGES, words, CriterionKind.POSITION_CHANGES),
+                        fixed(WORDS_AND_VOTES, words, CriterionKind.WORDS_AND_VOTES),
+                    ),
+                    mapOf(PROMISES to PromiseStatus.entries.map { fixed(promisesId(it), words, CriterionKind.PROMISES_OF_STATUS, key = it.tagValue, parent = PROMISES) }),
+                ),
+                FamilyNode(
+                    justice,
+                    listOf(
+                        fixed(ONGOING_PROCEDURES, justice, CriterionKind.ONGOING_PROCEDURES),
+                        fixed(FINAL_CONVICTIONS, justice, CriterionKind.FINAL_CONVICTIONS),
+                        fixed(ACQUITTALS, justice, CriterionKind.ACQUITTALS_AND_DISMISSALS),
+                        fixed(INTERESTS, justice, CriterionKind.INTERESTS_DECLARATION),
+                        fixed(ASSETS, justice, CriterionKind.ASSETS_DECLARATION),
+                        fixed(LOBBYING, justice, CriterionKind.LOBBYING),
+                        fixed(PUBLIC_MONEY, justice, CriterionKind.PUBLIC_MONEY),
+                        fixed(CAMPAIGN_ACCOUNTS, justice, CriterionKind.CAMPAIGN_ACCOUNTS),
+                    ),
+                    mapOf(
+                        ONGOING_PROCEDURES to ONGOING_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ONGOING_PROCEDURES) },
+                        ACQUITTALS to CLOSED_STAGES.map { fixed(stageId(it), justice, CriterionKind.CASES_AT_STAGE, key = it.tagValue, parent = ACQUITTALS) },
                     ),
                 ),
                 FamilyNode(
-                    CriterionFamily.JUSTICE,
+                    party,
                     listOf(
-                        fixed(ONGOING_PROCEDURES, CriterionFamily.JUSTICE, CriterionKind.ONGOING_PROCEDURES),
-                        fixed(FINAL_CONVICTIONS, CriterionFamily.JUSTICE, CriterionKind.FINAL_CONVICTIONS),
-                        fixed(ACQUITTALS, CriterionFamily.JUSTICE, CriterionKind.ACQUITTALS_AND_DISMISSALS),
-                        fixed(INTERESTS, CriterionFamily.JUSTICE, CriterionKind.INTERESTS_DECLARATION),
+                        fixed(PARTY_CURRENT, party, CriterionKind.PARTY_CURRENT),
+                        fixed(PARTY_ROLE, party, CriterionKind.PARTY_ROLE),
+                        fixed(PARTY_HISTORY, party, CriterionKind.PARTY_HISTORY),
+                        fixed(PARTY_FINANCING, party, CriterionKind.PARTY_FINANCING),
+                        fixed(PARTY_PUBLIC_AID, party, CriterionKind.PARTY_PUBLIC_AID),
+                        fixed(PARTY_ACCOUNTS, party, CriterionKind.PARTY_ACCOUNTS),
+                        fixed(PARTY_SEATS, party, CriterionKind.PARTY_SEATS),
+                        fixed(PARTY_EUROPEAN, party, CriterionKind.PARTY_EUROPEAN),
+                        fixed(PARTY_PROMISES, party, CriterionKind.PARTY_PROMISES),
+                        fixed(PARTY_CASES, party, CriterionKind.PARTY_CASES),
                     ),
                 ),
                 FamilyNode(
-                    CriterionFamily.PARTY,
+                    career,
                     listOf(
-                        fixed(PARTY_FINANCING, CriterionFamily.PARTY, CriterionKind.PARTY_FINANCING),
-                        fixed(PARTY_PUBLIC_AID, CriterionFamily.PARTY, CriterionKind.PARTY_PUBLIC_AID),
-                        fixed(PARTY_SEATS, CriterionFamily.PARTY, CriterionKind.PARTY_SEATS),
+                        fixed(CURRENT_FUNCTION, career, CriterionKind.CURRENT_FUNCTION),
+                        fixed(CURRENT_MANDATES, career, CriterionKind.CURRENT_MANDATES),
+                        fixed(PAST_MANDATES, career, CriterionKind.PAST_MANDATES),
                     ),
                 ),
                 FamilyNode(CriterionFamily.PACTE, measures),

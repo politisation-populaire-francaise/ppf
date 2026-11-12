@@ -123,6 +123,9 @@ class ElectionsComparatorPageTest {
         // « Résultat » : the short value, an empty cell said empty, and « candidat, critère, valeur » for screen readers.
         val alex = ElectionsComparatorTags.cell("alex-modele", CriteriaTree.programmeId("sante"))
         val camille = ElectionsComparatorTags.cell("camille-exemple", CriteriaTree.programmeId("sante"))
+        // The programme shows one rubric at a time; « Santé » is further down the social measures.
+        onNodeWithTag(ElectionsComparatorTags.rubric("social")).assertExists()
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.card(CriteriaTree.programmeId("sante"))))
         onNodeWithTag(alex).assert(has("urgences de nuit"))
         onNodeWithTag(alex).assert(hasContentDescription("Alex Modèle, Santé, ", substring = true))
         onNodeWithTag(camille).assert(has("Rien de publié au 12 nov. 2026"))
@@ -132,6 +135,7 @@ class ElectionsComparatorPageTest {
         onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         save("elections-comparateur-3-resultat")
 
+        onNodeWithTag(ElectionsComparatorTags.ONLY_DIFFERENCES).assertDoesNotExist()
         // The detail, its source and the way to the sheet of the candidate.
         onNodeWithTag(alex).performClick()
         onNodeWithTag(ElectionsComparatorTags.DETAIL).assert(has("example.org"))
@@ -139,6 +143,7 @@ class ElectionsComparatorPageTest {
         assertEquals("alex-modele", opened?.identifier)
 
         // « Modifier » goes back without losing what was ticked.
+        onNodeWithTag(ElectionsComparatorTags.STEP_RESULT).performScrollToNode(hasTestTag(ElectionsComparatorTags.MODIFY))
         onNodeWithTag(ElectionsComparatorTags.MODIFY).performClick()
         onNodeWithTag(ElectionsComparatorTags.candidate("alex-modele")).assertIsOn()
         onNodeWithTag(ElectionsComparatorTags.candidate("dominique-fictif")).assertIsOff()

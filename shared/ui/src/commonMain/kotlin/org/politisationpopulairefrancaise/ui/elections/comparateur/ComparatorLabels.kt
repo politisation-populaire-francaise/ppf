@@ -14,7 +14,10 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.EmptyReason
 import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
 import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
 import org.politisationpopulairefrancaise.core.elections.comparateur.VoteCounts
+import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FinancingKind
+import org.politisationpopulairefrancaise.core.voir.ProcedureStage
+import org.politisationpopulairefrancaise.core.voir.PromiseStatus
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.decider.label
 import org.politisationpopulairefrancaise.ui.resources.Res
@@ -49,6 +52,9 @@ object ElectionsComparatorTags {
     const val DETAIL_SHEET = "elections-comparator-detail-sheet"
     const val PANE_HINT = "elections-comparator-pane-hint"
     const val DETAIL_PARTY = "elections-comparator-detail-party"
+    const val CRITERIA_SEARCH = "elections-comparator-criteria-search"
+    fun precisions(id: String) = "elections-comparator-precisions-$id"
+    fun rubric(id: String) = "elections-comparator-rubric-$id"
     fun party(candidate: String) = "elections-comparator-party-$candidate"
     fun scrutin(id: String) = "elections-comparator-scrutin-$id"
     fun candidate(id: String) = "elections-comparator-candidate-$id"
@@ -70,6 +76,7 @@ internal val CriterionFamily.label: StringResource
         CriterionFamily.WORDS_AND_ACTS -> Res.string.elections_cmp_family_words
         CriterionFamily.JUSTICE -> Res.string.elections_cmp_family_justice
         CriterionFamily.PARTY -> Res.string.elections_cmp_family_party
+        CriterionFamily.CAREER -> Res.string.elections_cmp_family_career
         CriterionFamily.PACTE -> Res.string.elections_cmp_family_pacte
         CriterionFamily.POPULARITY -> Res.string.elections_cmp_family_popularity
     }
@@ -91,6 +98,8 @@ internal val ProgrammeDomain.label: StringResource
         ProgrammeDomain.ECONOMY -> Res.string.elections_cmp_domain_economy
         ProgrammeDomain.ENVIRONMENT -> Res.string.elections_cmp_domain_environment
         ProgrammeDomain.INSTITUTIONS -> Res.string.elections_cmp_domain_institutions
+        ProgrammeDomain.WORLD -> Res.string.elections_cmp_domain_world
+        ProgrammeDomain.TERRITORIES -> Res.string.elections_cmp_domain_territories
         ProgrammeDomain.OTHER -> Res.string.elections_cmp_domain_other
     }
 
@@ -105,7 +114,51 @@ internal val ComparisonPeriod.label: StringResource
 /** The words of a criterion: those of the interface, the theme of the demands wall, or the title of the measure. */
 @Composable
 internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind) {
-    CriterionKind.PROGRAMME_THEME -> themeLabel(criterion.key.orEmpty())
+    // The words of the catalog; a theme it does not know keeps the words of the demands wall.
+    CriterionKind.PROGRAMME_THEME -> criterion.label ?: themeLabel(criterion.key.orEmpty())
+    CriterionKind.PROGRAMME_SUBTHEME -> criterion.label ?: criterion.key.orEmpty()
+    CriterionKind.OWN_VOTES_FOR -> stringResource(Res.string.elections_cmp_own_votes_for)
+    CriterionKind.OWN_VOTES_ABSTENTION -> stringResource(Res.string.elections_cmp_own_votes_abstention)
+    CriterionKind.OWN_VOTES_NOT_VOTING -> stringResource(Res.string.elections_cmp_own_votes_not_voting)
+    CriterionKind.OWN_VOTES_IN_CHAMBER -> stringResource(
+        when (criterion.key) {
+            "an" -> Res.string.elections_cmp_votes_an
+            "senat" -> Res.string.elections_cmp_votes_senat
+            else -> Res.string.elections_cmp_votes_pe
+        },
+    )
+    CriterionKind.OWN_VOTES_OF_KIND -> stringResource(
+        when (criterion.key) {
+            "SPS" -> Res.string.elections_cmp_votes_solemn
+            "MOC" -> Res.string.elections_cmp_votes_censure
+            else -> Res.string.elections_cmp_votes_ordinary
+        },
+    )
+    CriterionKind.PROMISES_OF_STATUS -> stringResource(
+        when (PromiseStatus.fromTag(criterion.key)) {
+            PromiseStatus.KEPT -> Res.string.elections_cmp_promises_kept
+            PromiseStatus.IN_PROGRESS -> Res.string.elections_cmp_promises_in_progress
+            PromiseStatus.ABANDONED -> Res.string.elections_cmp_promises_abandoned
+            PromiseStatus.CONTRARY, null -> Res.string.elections_cmp_promises_contrary
+        },
+    )
+    CriterionKind.PUBLIC_STATEMENTS -> stringResource(Res.string.elections_cmp_public_statements)
+    // The exact words of the stage, the same as on the sheets of « Voir ».
+    CriterionKind.CASES_AT_STAGE -> ProcedureStage.fromTag(criterion.key)?.let { stringResource(it.label) } ?: criterion.key.orEmpty()
+    CriterionKind.ASSETS_DECLARATION -> stringResource(Res.string.elections_cmp_assets)
+    CriterionKind.LOBBYING -> stringResource(Res.string.elections_cmp_lobbying)
+    CriterionKind.PUBLIC_MONEY -> stringResource(Res.string.elections_cmp_public_money)
+    CriterionKind.CAMPAIGN_ACCOUNTS -> stringResource(Res.string.elections_cmp_campaign_accounts)
+    CriterionKind.PARTY_CURRENT -> stringResource(Res.string.elections_cmp_party_current)
+    CriterionKind.PARTY_ROLE -> stringResource(Res.string.elections_cmp_party_role)
+    CriterionKind.PARTY_HISTORY -> stringResource(Res.string.elections_cmp_party_history)
+    CriterionKind.PARTY_ACCOUNTS -> stringResource(Res.string.elections_cmp_party_accounts)
+    CriterionKind.PARTY_EUROPEAN -> stringResource(Res.string.elections_cmp_party_european)
+    CriterionKind.PARTY_PROMISES -> stringResource(Res.string.elections_cmp_party_promises)
+    CriterionKind.PARTY_CASES -> stringResource(Res.string.elections_cmp_party_cases)
+    CriterionKind.CURRENT_FUNCTION -> stringResource(Res.string.elections_cmp_current_function)
+    CriterionKind.CURRENT_MANDATES -> stringResource(Res.string.elections_cmp_current_mandates)
+    CriterionKind.PAST_MANDATES -> stringResource(Res.string.elections_cmp_past_mandates)
     CriterionKind.PACTE_MEASURE -> criterion.label ?: criterion.key.orEmpty()
     CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND -> stringResource(Res.string.elections_cmp_result_first)
     CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND -> stringResource(Res.string.elections_cmp_result_second)
@@ -140,6 +193,7 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
     EmptyReason.DID_NOT_RUN -> stringResource(Res.string.elections_cmp_empty_did_not_run)
     EmptyReason.NOT_COLLECTED_YET -> stringResource(Res.string.elections_cmp_empty_not_collected)
     EmptyReason.NOT_SENT -> stringResource(Res.string.elections_cmp_empty_not_sent)
+    EmptyReason.NO_MANDATE_IN_CHAMBER -> stringResource(Res.string.elections_cmp_empty_no_chamber)
     EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll, cell.asOf?.toFrenchShort().orEmpty())
     EmptyReason.MASKED_BEFORE_VOTE -> stringResource(Res.string.elections_cmp_empty_masked)
 }
@@ -169,8 +223,23 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.PublicAid -> stringResource(Res.string.elections_cmp_aid, euros(mark.amountCents), mark.year)
     is LineMark.Seats -> stringResource(Res.string.elections_cmp_seats, stringResource(mark.chamber.label), mark.count)
     LineMark.OfficialLink -> stringResource(Res.string.elections_cmp_official_link)
+    is LineMark.PartyIdentity -> listOfNotNull(mark.acronym, mark.founded?.let { stringResource(Res.string.elections_cmp_founded, it.toFrench()) }).joinToString(" · ").ifEmpty { null }
+    LineMark.PartyLeader -> stringResource(Res.string.elections_cmp_party_leader)
+    is LineMark.Membership -> datesText(mark.from, mark.to)
+    is LineMark.Mandate -> datesText(mark.start, mark.end)
+    LineMark.EuropeanParty -> stringResource(Res.string.elections_cmp_european_party)
+    LineMark.EuropeanGroup -> stringResource(Res.string.elections_cmp_european_group)
     // The figure as the institute published it: never rounded, never recomputed.
     is LineMark.Poll -> mark.score.score.share.toFrench()
+}
+
+/** « Depuis le … », « Du … au … », « Jusqu’au … »; null when no date is known. */
+@Composable
+internal fun datesText(from: CivilDate?, to: CivilDate?): String? = when {
+    from != null && to != null -> stringResource(Res.string.elections_cmp_from_to, from.toFrenchShort(), to.toFrenchShort())
+    from != null -> stringResource(Res.string.elections_cmp_since, from.toFrenchShort())
+    to != null -> stringResource(Res.string.elections_cmp_until, to.toFrenchShort())
+    else -> null
 }
 
 /** The words of a line as the short value shows them: the election and its round, or the title of the content. */

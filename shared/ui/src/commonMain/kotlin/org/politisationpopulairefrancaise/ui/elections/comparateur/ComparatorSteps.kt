@@ -39,6 +39,7 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.CheckState
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCandidate
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonPeriod
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonSources
+import org.politisationpopulairefrancaise.core.elections.comparateur.Criterion
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
 import org.politisationpopulairefrancaise.core.elections.comparateur.FamilyNode
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
@@ -52,6 +53,9 @@ import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_candidates
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_collapse
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_criteria_none
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_criteria_search
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_criterion_in_family
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_expand
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_modify_candidates
@@ -212,13 +216,33 @@ internal fun LazyListScope.whatItems(sources: ComparisonSources, state: Election
     item("what-title") {
         Text(stringResource(Res.string.elections_cmp_what_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(stringResource(Res.string.elections_cmp_what_hint), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
+        Spacer(Modifier.height(8.dp))
+        PpfTextField(
+            value = state.criteriaSearch,
+            onValueChange = { state.criteriaSearch = it },
+            placeholder = stringResource(Res.string.elections_cmp_criteria_search),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag(ElectionsComparatorTags.CRITERIA_SEARCH),
+        )
         Spacer(Modifier.height(12.dp))
     }
     item("what-families") {
         ComparatorCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)) {
-            sources.tree.families.forEachIndexed { index, node ->
-                if (index > 0) HorizontalDivider(color = PpfTheme.palette.border)
-                FamilyLines(node, state)
+            if (state.criteriaSearch.isBlank()) {
+                sources.tree.families.forEachIndexed { index, node ->
+                    if (index > 0) HorizontalDivider(color = PpfTheme.palette.border)
+                    FamilyLines(node, state)
+                }
+            } else {
+                // Every line of the tree whose words match, whatever its level, with its family in front.
+                val named = sources.tree.all.map { it to criterionLabel(it) }
+                val found = named.filter { (_, label) -> FrenchText.matchesAllWords(label, state.criteriaSearch) }
+                found.forEach { (criterion, label) ->
+                    CriterionLine(criterion.id, stringResource(Res.string.elections_cmp_criterion_in_family, stringResource(criterion.family.label), label), 4.dp, state)
+                }
+                if (found.isEmpty()) {
+                    Text(stringResource(Res.string.elections_cmp_criteria_none), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(12.dp))
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -274,20 +298,42 @@ private fun FamilyLines(node: FamilyNode, state: ElectionsComparatorState) {
                 modifier = Modifier.testTag(ElectionsComparatorTags.domain(domain.id)),
                 onClick = { state.update(state.selection.toggleAll(themes.map { it.id })) },
             )
-            themes.forEach { criterion -> CriterionLine(criterion.id, criterionLabel(criterion), 68.dp, state) }
+            themes.forEach { criterion -> CriterionWithPrecisions(node, criterion, 68.dp, state) }
         }
     } else {
-        node.criteria.forEach { criterion -> CriterionLine(criterion.id, criterionLabel(criterion), 36.dp, state) }
+        node.criteria.forEach { criterion -> CriterionWithPrecisions(node, criterion, 36.dp, state) }
     }
 }
 
+/** A criterion and, when it has some, its precisions: unfolded and ticked one by one, never ticked with the family. */
 @Composable
-private fun CriterionLine(id: String, label: String, indent: Dp, state: ElectionsComparatorState) {
+private fun CriterionWithPrecisions(node: FamilyNode, criterion: Criterion, indent: Dp, state: ElectionsComparatorState) {
+    val precisions = node.precisionsOf(criterion.id)
+    val label = criterionLabel(criterion)
+    if (precisions.isEmpty()) {
+        CriterionLine(criterion.id, label, indent, state)
+        return
+    }
+    val open = criterion.id in state.expandedCriteria
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        CriterionLine(criterion.id, label, indent, state, Modifier.weight(1f))
+        PpfIconButton(
+            icon = if (open) Lucide.ChevronUp else Lucide.ChevronDown,
+            contentDescription = stringResource(if (open) Res.string.elections_cmp_collapse else Res.string.elections_cmp_expand, label),
+            onClick = { state.expandedCriteria = if (open) state.expandedCriteria - criterion.id else state.expandedCriteria + criterion.id },
+            modifier = Modifier.testTag(ElectionsComparatorTags.precisions(criterion.id)),
+        )
+    }
+    if (open) precisions.forEach { CriterionLine(it.id, criterionLabel(it), indent + 32.dp, state) }
+}
+
+@Composable
+private fun CriterionLine(id: String, label: String, indent: Dp, state: ElectionsComparatorState, modifier: Modifier = Modifier) {
     CheckLine(
         label = label,
         check = if (id in state.selection.criteria) CheckState.ALL else CheckState.NONE,
         indent = indent,
-        modifier = Modifier.testTag(ElectionsComparatorTags.criterion(id)),
+        modifier = modifier.testTag(ElectionsComparatorTags.criterion(id)),
         onClick = { state.update(state.selection.toggleCriterion(id)) },
     )
 }

@@ -84,6 +84,18 @@ Un seul réglage pour toute la comparaison : **1 an, 5 ans, 10 ans, Tout**. Rég
 | 9 | Candidature et parrainages | Déclaration de candidature, investiture, parrainages | `à coder` |
 | 10 | Popularité | Les sondages publiés, un par un, avec leurs mentions | prototype (intentions de vote), `format à créer` (cote de popularité) |
 
+Mise à jour du 12 novembre 2026, après les arbitrages de la session directrice : en plus des lignes notées `prototype` dans les tableaux, le code du prototype porte maintenant, sans avoir été compilé :
+
+- Programme : les 27 thèmes et leurs sous-thèmes, lus dans le catalogue ; un sous-thème dit « PPF ne publie pas encore ce type d'information, pour personne » tant que le format n'existe pas ;
+- Votes au Parlement : les quatre positions, les trois assemblées et les trois types de scrutin, comme précisions de « Ses votes » ;
+- Paroles et actes : les promesses par statut ; « Prises de position publiques » (en attente du format) ;
+- Justice et probité : les procédures par étape et les fins sans condamnation par issue ; « Rencontres avec des représentants d'intérêts », « Usage de l'argent public » ; « Déclaration de patrimoine » et « Comptes de campagne » (en attente des données) ;
+- Parti : « Parti actuel », « Fonction dans le parti », « Parti européen et groupe », « Promesses du programme du parti », « Procédures visant le parti » ; « Partis successifs » et « Comptes du parti » (en attente du modèle et des données) ;
+- Parcours : « Fonction actuelle », « Mandats en cours », « Mandats passés » ;
+- à l'écran : le champ « Chercher un critère », les précisions à déplier, une rubrique du programme à la fois dans le résultat.
+
+Restent à coder : les résultats par type de scrutin (législatives, européennes, locales, sénatoriales), les votes par thème et par texte, les mises au point, les votes du parti par assemblée, les périodes en plus, la famille « Candidature et parrainages », le cumul de mandats.
+
 La famille « Parcours » et la famille « Candidature et parrainages » sont nouvelles par rapport à la maquette. Si la propriétaire préfère moins de familles, « Candidature et parrainages » peut rejoindre « Parcours ».
 
 ## 2. Programme

@@ -53,11 +53,13 @@ import org.politisationpopulairefrancaise.core.elections.comparateur.CellLine
 import org.politisationpopulairefrancaise.core.elections.comparateur.Comparison
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCandidate
 import org.politisationpopulairefrancaise.core.elections.comparateur.ComparisonCell
+import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionFamily
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionKind
 import org.politisationpopulairefrancaise.core.elections.comparateur.CriterionRow
 import org.politisationpopulairefrancaise.core.elections.comparateur.EmptyReason
 import org.politisationpopulairefrancaise.core.elections.comparateur.FamilyComparison
 import org.politisationpopulairefrancaise.core.elections.comparateur.LineMark
+import org.politisationpopulairefrancaise.core.elections.comparateur.ProgrammeDomain
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
@@ -129,7 +131,10 @@ internal fun ComparisonResult(
 ) {
     val families = comparison.families
     val shown = families.firstOrNull { it.family == state.family } ?: families.first()
-    val rows = shown.rows(state.onlyDifferences)
+    // The programme has many themes: one rubric (a domain) at a time, as for the families.
+    val rubrics = if (shown.family == CriterionFamily.PROGRAMME) shown.rows.mapNotNull { it.criterion.domain }.distinct() else emptyList()
+    val rubric = rubrics.firstOrNull { it == state.domain } ?: rubrics.firstOrNull()
+    val rows = shown.rows(state.onlyDifferences).filter { rubric == null || it.criterion.domain == rubric }
     val count = comparison.candidates.size
     val left = state.faceLeft.coerceIn(0, count - 1)
     val right = state.faceRight.coerceIn(0, count - 1).let { if (it == left) (left + 1) % count else it }
@@ -151,7 +156,7 @@ internal fun ComparisonResult(
     }
 
     val controls: @Composable () -> Unit = {
-        ResultControls(comparison, shown, state, left, right, offerFace = !table && count > 2, onTurn = ::turn)
+        ResultControls(comparison, shown, state, left, right, offerFace = !table && count > 2, rubrics = rubrics, rubric = rubric, onTurn = ::turn)
     }
     if (table) {
         Column(modifier.padding(contentPadding)) {
@@ -203,6 +208,8 @@ private fun ResultControls(
     left: Int,
     right: Int,
     offerFace: Boolean,
+    rubrics: List<ProgrammeDomain>,
+    rubric: ProgrammeDomain?,
     onTurn: (Int) -> Unit,
 ) {
     val palette = PpfTheme.palette
@@ -223,6 +230,18 @@ private fun ResultControls(
                     onClick = { state.family = family.family },
                     modifier = Modifier.testTag(ElectionsComparatorTags.shown(family.family.id)),
                 )
+            }
+        }
+        if (rubrics.size > 1) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rubrics.forEach { domain ->
+                    PpfSelectableChip(
+                        label = stringResource(domain.label),
+                        selected = domain == rubric,
+                        onClick = { state.domain = domain },
+                        modifier = Modifier.testTag(ElectionsComparatorTags.rubric(domain.id)),
+                    )
+                }
             }
         }
         shown.family.note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 4.dp)) }
@@ -292,6 +311,11 @@ private fun CriterionCard(row: CriterionRow, columns: List<ComparisonCandidate>,
             Text(stringResource(Res.string.elections_cmp_note_party_votes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
         Spacer(Modifier.height(4.dp))
+        // Nothing of this kind is published for anyone: said once, not once per candidate.
+        if (row.cells.isNotEmpty() && row.cells.all { it.empty == EmptyReason.NOT_COLLECTED_YET }) {
+            Text(emptyText(row.cells.first()), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+            return@ComparatorCard
+        }
         if (face) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 columns.forEach { candidate ->
@@ -486,7 +510,9 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
                 mentions.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             }
             // The party named is a link to its sheet.
-            is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats -> line.content?.let { party ->
+            is LineMark.Financing, is LineMark.PublicAid, is LineMark.Seats, is LineMark.PartyIdentity, is LineMark.PartyLeader,
+            is LineMark.EuropeanParty, is LineMark.EuropeanGroup, is LineMark.Membership,
+            -> line.content?.let { party ->
                 PpfTextButton(onClick = { actions.onOpenParty(party) }, text = stringResource(Res.string.elections_cmp_party_sheet), modifier = Modifier.testTag(ElectionsComparatorTags.DETAIL_PARTY))
             }
             else -> Unit
