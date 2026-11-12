@@ -191,4 +191,50 @@ class PollsTest {
         assertEquals(2, ExamplePolls.catalog(author).visible(at(2026, 11, 12, 12), ExamplePolls.ROUNDS).size)
         assertTrue(ExamplePolls.catalog(author).visible(at(2027, 3, 6, 12), ExamplePolls.ROUNDS).isEmpty())
     }
+
+    @Test
+    fun aBoundedScoreIsKeptAsPublishedAndNeverCountedAsANumber() {
+        assertEquals(PollShare(10, below = true), PollShare.parse("<1"))
+        assertEquals(PollShare(5, below = true), PollShare.parse(" < 0,5 % "))
+        assertEquals("moins de 1 %", PollShare(10, below = true).toFrench())
+        assertEquals("moins de 0,5 %", PollShare(5, below = true).toFrench())
+        assertTrue(PollShare(10).isNumeric && !PollShare(10, below = true).isNumeric)
+        // A bound of zero, a bound with a second decimal, a doubled sign: refused.
+        listOf("<0", "<0,25", "<<1", "< ", ">1").forEach { assertNull(PollShare.parse(it), it) }
+        // Bounds do not enter the check of the total: 99 % of figures and three « <1 » are read.
+        val bounded = listOf(
+            score("h1", "alex-modele", null, "50"), score("h1", "camille-exemple", null, "49"),
+            score("h1", "dominique-fictif", null, "<1"), score("h1", "sacha-temoin", null, "<1"), score("h1", null, "[EXEMPLE] Morgan Essai", "<0,5"),
+        )
+        val poll = assertNotNull(PublishedPoll.from(article(mentions + listOf(first) + bounded)))
+        assertEquals(PollShare(10, below = true), poll.hypothesis("h1")?.scoreOf(sheet("sacha-temoin"))?.share)
+    }
+
+    @Test
+    fun nonResponsesAreKeptApartAndTheDayOfTheNoticeMayStandForThePublication() {
+        val nonResponse = listOf(PollTags.NONRESPONSE, "[EXEMPLE] Ne se prononcent pas", "18", "ensemble des personnes interrogées", "h1")
+        val poll = assertNotNull(PublishedPoll.from(article(full + listOf(nonResponse, listOf(PollTags.NONRESPONSE, "[EXEMPLE] Abstention", "<1", "", "")))))
+        assertEquals(
+            listOf(
+                PollNonResponse("[EXEMPLE] Ne se prononcent pas", PollShare(180), "ensemble des personnes interrogées", "h1"),
+                PollNonResponse("[EXEMPLE] Abstention", PollShare(10, below = true), null, null),
+            ),
+            poll.nonResponses,
+        )
+        // Never among the scores: the hypothesis keeps its five candidates.
+        assertEquals(5, poll.hypothesis("h1")?.scores?.size)
+        // A non-response without its label or its value, or about a hypothesis that does not exist: the poll is not read.
+        assertNull(PublishedPoll.from(article(full + listOf(listOf(PollTags.NONRESPONSE, "", "18", "", "")))))
+        assertNull(PublishedPoll.from(article(full + listOf(listOf(PollTags.NONRESPONSE, "[EXEMPLE] Ne se prononcent pas", "beaucoup", "", "")))))
+        assertNull(PublishedPoll.from(article(full + listOf(listOf(PollTags.NONRESPONSE, "[EXEMPLE] Ne se prononcent pas", "18", "", "h9")))))
+        // The day of the notice, said so; the medium may then be missing. Without that basis the medium is required.
+        fun replacing(new: List<String>) = article(full.map { if (it == published) new else it })
+        val notice = assertNotNull(PublishedPoll.from(replacing(listOf(PollTags.PUBLISHED, "2026-10-15", "", "", "notice"))))
+        assertTrue(notice.publishedOnIsNoticeDate)
+        assertNull(notice.publishedBy)
+        assertNull(notice.publicationUrl)
+        assertFalse(assertNotNull(PublishedPoll.from(article(full))).publishedOnIsNoticeDate)
+        assertNull(PublishedPoll.from(replacing(listOf(PollTags.PUBLISHED, "2026-10-15", "", "", ""))))
+        assertNull(PublishedPoll.from(replacing(listOf(PollTags.PUBLISHED, "2026-10-15", "[EXEMPLE] Journal", "", "rumeur"))))
+    }
 }
