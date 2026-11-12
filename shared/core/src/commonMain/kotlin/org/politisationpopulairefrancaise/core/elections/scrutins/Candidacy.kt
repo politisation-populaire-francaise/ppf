@@ -23,14 +23,32 @@ object CandidacyTags {
     /** `declaree`, `officielle` or `retiree` ([CandidacyStatus]). */
     const val STATUS = "ppf-candidacy-status"
 
-    /** The public declaration: `day | where it was made or reported | page (https)`. Always present. */
+    /**
+     * The public declaration: `date as the source gives it (AAAA, AAAA-MM, AAAA-MM-JJ, or empty) | where it was made
+     * or reported | page (https)`. Always present; with an empty date, [KNOWN_SINCE] is required.
+     */
     const val DECLARED = "ppf-candidacy-declared"
+
+    /** The day of the oldest dated source that reports the candidacy, when the day of the declaration was not found (AAAA-MM-JJ). */
+    const val KNOWN_SINCE = "ppf-candidacy-known-since"
 
     /** The official list that names the person: `day of publication | page of the official list (https)`. */
     const val OFFICIAL = "ppf-candidacy-official"
 
     /** The withdrawal: `day | where it was announced or reported | page (https)`. */
     const val WITHDRAWN = "ppf-candidacy-withdrawn"
+
+    /** The label the person runs under, as they state it (a party, a movement, « sans étiquette »). Optional. */
+    const val LABEL = "ppf-candidacy-label"
+
+    /** A short, exact quotation of the declaration ([Candidacy.MAX_QUOTE_LENGTH] characters at most). Optional. */
+    const val QUOTE = "ppf-candidacy-quote"
+
+    /** The last time a source confirmed the candidacy: `day | page (https)`. Optional. */
+    const val CONFIRMED = "ppf-candidacy-confirmed"
+
+    /** The campaign site (https). Kept in the data, never shown nor linked by the application. Optional. */
+    const val CAMPAIGN_SITE = "ppf-campaign-site"
 }
 
 /** Where a candidacy stands. The same three words for everyone, each with its date and its source. */
@@ -54,6 +72,26 @@ enum class CandidacyStatus(val tagValue: String) {
 data class CandidacyStep(val date: CivilDate, val source: String?, val url: String)
 
 /**
+ * The public declaration of a candidacy: when, as precisely as the source says ([date]: a year, a month or a day),
+ * where it was made or reported ([source]) and the page ([url]). When the date of the declaration was not found,
+ * [date] is null and [knownSince] gives the day of the oldest dated source that reports the candidacy: the screen
+ * then says « connue depuis le … », never a made-up date.
+ */
+data class CandidacyDeclaration(
+    val date: PartialDate?,
+    val knownSince: CivilDate?,
+    val source: String,
+    val url: String,
+) {
+    init {
+        require(date != null || knownSince != null) { "a declaration has its date, or the day it is known since" }
+    }
+
+    /** The first day the candidacy is known to be public: the earliest day of [date], else [knownSince]. Used to list and to order, never shown as the date of the declaration. */
+    val publicSince: CivilDate get() = date?.earliest ?: knownSince ?: error("unreachable: checked at construction")
+}
+
+/**
  * The candidacy of one person to one election (decision of the owner of 12 November 2026: « oui tous les candidats
  * déclarés publiquement jusqu'à la liste officielle »). Every candidacy carries the date and the source of its public
  * declaration; when the official list is published the rubric follows it ([CandidacyCatalog.listed]). It replaces,
@@ -70,30 +108,46 @@ data class Candidacy(
     /** The sheet of the person in « Voir ». */
     val candidate: ContentAddress,
     val status: CandidacyStatus,
-    val declared: CandidacyStep,
+    val declared: CandidacyDeclaration,
     val official: CandidacyStep?,
     val withdrawn: CandidacyStep?,
     val sources: List<Source>,
+    /** The label the person runs under, as they state it; null when the content gives none. */
+    val label: String? = null,
+    /** A short, exact quotation of the declaration; null when none was found word for word. */
+    val quote: String? = null,
+    /** The last time a source confirmed the candidacy: its day and its page. */
+    val lastConfirmed: CandidacyStep? = null,
+    /**
+     * The campaign site. Kept in the data only: the application never shows it nor links to it (no link to a campaign
+     * site other than the programme: PPF gives no advantage to a candidate, code électoral, article L. 52-8).
+     */
+    val campaignSite: String? = null,
 ) {
     val address: ContentAddress? get() = article?.address
 
     /** Fictional, shown with the [EXEMPLE] mark. */
     val isExample: Boolean get() = election.label.trimStart().startsWith(VoirCatalog.EXAMPLE_MARKER)
 
-    /** The step that gives the current status: the withdrawal, the official list or the declaration. */
-    val currentStep: CandidacyStep get() = when (status) {
-        CandidacyStatus.WITHDRAWN -> withdrawn ?: declared
-        CandidacyStatus.OFFICIAL -> official ?: declared
-        CandidacyStatus.DECLARED -> declared
+    /** The day of the step that gives the current status: the withdrawal, the official list, or the first day the declaration is known. */
+    val currentDay: CivilDate get() = when (status) {
+        CandidacyStatus.WITHDRAWN -> withdrawn?.date ?: declared.publicSince
+        CandidacyStatus.OFFICIAL -> official?.date ?: declared.publicSince
+        CandidacyStatus.DECLARED -> declared.publicSince
     }
 
     val isWithdrawn: Boolean get() = status == CandidacyStatus.WITHDRAWN
 
     companion object {
+        /** A quotation stays short: the exact sentence, not the speech. */
+        const val MAX_QUOTE_LENGTH: Int = 300
+
         /**
          * Reads a candidacy; null when the block is not well formed: an unknown ballot, no election, no person or
-         * several, an unknown status, no declaration with its day, its source and its https page, an official
-         * candidacy without the official list, a withdrawn one without its withdrawal, or steps out of order.
+         * several, an unknown status, no declaration with its source and its https page, a declaration with neither
+         * its date nor the day it is known since, a date that cannot be read, an official candidacy without the
+         * official list, a withdrawn one without its withdrawal, steps out of order, a quotation that is too long,
+         * or an address that is not https.
          */
         fun from(article: Article): Candidacy? {
             if (article.type != ArticleType.CANDIDATURE) return null
@@ -106,28 +160,58 @@ data class Candidacy(
             } ?: return null
             val candidate = event.links(DeciderTags.ROLE_CANDIDATE).singleOrNull() ?: return null
             val status = CandidacyStatus.fromTag(event.value(CandidacyTags.STATUS)) ?: return null
-            val declared = event.fields(CandidacyTags.DECLARED).firstOrNull()?.let { reportedStep(it) ?: return null } ?: return null
+
+            val declaredFields = event.fields(CandidacyTags.DECLARED).firstOrNull() ?: return null
+            // A date that is written but cannot be read makes the block unread; an empty one needs « known since ».
+            val declaredDate = declaredFields.at(0)?.let { PartialDate.parse(it) ?: return null }
+            val knownSince = event.value(CandidacyTags.KNOWN_SINCE)?.let { CivilDate.parseIso(it) ?: return null }
+            if (declaredDate == null && knownSince == null) return null
+            val declaredSource = declaredFields.at(1) ?: return null
+            val declaredUrl = declaredFields.at(2)?.takeIf(::isHttps) ?: return null
+            val declared = CandidacyDeclaration(declaredDate, knownSince, declaredSource, declaredUrl)
+
             val official = event.fields(CandidacyTags.OFFICIAL).firstOrNull()?.let { f ->
                 val date = CivilDate.parseIso(f.at(0)) ?: return null
-                val url = f.at(1)?.takeIf { it.startsWith("https://") } ?: return null
+                val url = f.at(1)?.takeIf(::isHttps) ?: return null
                 CandidacyStep(date, null, url)
             }
-            val withdrawn = event.fields(CandidacyTags.WITHDRAWN).firstOrNull()?.let { reportedStep(it) ?: return null }
+            val withdrawn = event.fields(CandidacyTags.WITHDRAWN).firstOrNull()?.let { f ->
+                val date = CivilDate.parseIso(f.at(0)) ?: return null
+                val source = f.at(1) ?: return null
+                val url = f.at(2)?.takeIf(::isHttps) ?: return null
+                CandidacyStep(date, source, url)
+            }
             if (status == CandidacyStatus.OFFICIAL && official == null) return null
             // A withdrawn candidacy says when and where; a candidacy that is not withdrawn carries no withdrawal.
             if ((status == CandidacyStatus.WITHDRAWN) != (withdrawn != null)) return null
-            if (official != null && official.date < declared.date) return null
-            if (withdrawn != null && withdrawn.date < declared.date) return null
-            return Candidacy(article, kind, election, candidate, status, declared, official, withdrawn, event.sources())
+            if (official != null && official.date < declared.publicSince) return null
+            if (withdrawn != null && withdrawn.date < declared.publicSince) return null
+
+            val quote = event.value(CandidacyTags.QUOTE)?.let { text -> text.takeIf { it.length <= MAX_QUOTE_LENGTH } ?: return null }
+            val lastConfirmed = event.fields(CandidacyTags.CONFIRMED).firstOrNull()?.let { f ->
+                val date = CivilDate.parseIso(f.at(0)) ?: return null
+                val url = f.at(1)?.takeIf(::isHttps) ?: return null
+                CandidacyStep(date, null, url)
+            }
+            val campaignSite = event.value(CandidacyTags.CAMPAIGN_SITE)?.let { url -> url.takeIf(::isHttps) ?: return null }
+            return Candidacy(
+                article = article,
+                kind = kind,
+                election = election,
+                candidate = candidate,
+                status = status,
+                declared = declared,
+                official = official,
+                withdrawn = withdrawn,
+                sources = event.sources(),
+                label = event.value(CandidacyTags.LABEL),
+                quote = quote,
+                lastConfirmed = lastConfirmed,
+                campaignSite = campaignSite,
+            )
         }
 
-        /** `day | who reported it | page (https)`: the three are required. */
-        private fun reportedStep(fields: List<String?>): CandidacyStep? {
-            val date = CivilDate.parseIso(fields.at(0)) ?: return null
-            val source = fields.at(1) ?: return null
-            val url = fields.at(2)?.takeIf { it.startsWith("https://") } ?: return null
-            return CandidacyStep(date, source, url)
-        }
+        private fun isHttps(value: String): Boolean = value.startsWith("https://")
     }
 }
 
@@ -146,7 +230,7 @@ class CandidacyCatalog(
     fun of(electionId: String, candidate: ContentAddress): Candidacy? = all.firstOrNull { it.election.id == electionId && it.candidate == candidate }
 
     /** Every candidacy of [candidate], the most recently declared first. */
-    fun of(candidate: ContentAddress): List<Candidacy> = all.filter { it.candidate == candidate }.sortedByDescending { it.declared.date }
+    fun of(candidate: ContentAddress): List<Candidacy> = all.filter { it.candidate == candidate }.sortedByDescending { it.declared.publicSince }
 
     /** True once the official list of [electionId] is published on [today]: at least one candidacy is official. */
     fun hasOfficialList(electionId: String, today: CivilDate): Boolean =
@@ -158,13 +242,13 @@ class CandidacyCatalog(
      * Withdrawn candidacies and declarations dated after [today] are left out ([withdrawn] keeps the former visible).
      */
     fun listed(electionId: String, today: CivilDate): List<Candidacy> {
-        val current = of(electionId).filter { !it.isWithdrawn && it.declared.date <= today }
+        val current = of(electionId).filter { !it.isWithdrawn && it.declared.publicSince <= today }
         return if (hasOfficialList(electionId, today)) current.filter { it.status == CandidacyStatus.OFFICIAL } else current
     }
 
     /** The withdrawn candidacies of [electionId] on [today]: said apart, never silently erased. */
     fun withdrawn(electionId: String, today: CivilDate): List<Candidacy> =
-        of(electionId).filter { it.isWithdrawn && (it.withdrawn?.date ?: it.declared.date) <= today }
+        of(electionId).filter { it.isWithdrawn && it.currentDay <= today }
 
     val isEmpty: Boolean get() = all.isEmpty()
 
