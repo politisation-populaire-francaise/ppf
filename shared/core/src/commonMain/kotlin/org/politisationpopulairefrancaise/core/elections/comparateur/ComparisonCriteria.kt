@@ -38,7 +38,7 @@ enum class CriterionFamily(val id: String) {
 
     /**
      * Words and acts, justice: never a total, never a counter, never a figure set against another. Popularity:
-     * each poll on its own, never added up nor averaged.
+     * each poll on its own line; the average the ballots block computes is shown apart, under its own words.
      */
     val neverCounted: Boolean get() = this == WORDS_AND_ACTS || this == JUSTICE || this == POPULARITY
 
@@ -70,6 +70,12 @@ enum class CriterionKind {
 
     /** The person's votes in one official category of ballots; [Criterion.key] is the code of the source (`SPS`, `MOC`, `SPO`). */
     OWN_VOTES_OF_KIND,
+
+    /** The share of the public ballots where the person voted, with the raw numbers and its definition (D-065). */
+    PARTICIPATION,
+
+    /** In person, by delegation, not voting, without vote, over the major ballots (VO-35). */
+    PRESENCE_AND_DELEGATIONS,
     PARTY_VOTES,
     PROMISES,
 
@@ -175,6 +181,8 @@ class CriteriaTree(val families: List<FamilyNode>) {
         const val OWN_VOTES_FOR: String = "votes:ses-votes:pour"
         const val OWN_VOTES_ABSTENTION: String = "votes:ses-votes:abstention"
         const val OWN_VOTES_NOT_VOTING: String = "votes:ses-votes:non-votant"
+        const val PARTICIPATION: String = "votes:participation"
+        const val PRESENCE: String = "votes:presence-et-delegations"
         const val PARTY_VOTES: String = "votes:elus-du-parti"
         const val PROMISES: String = "paroles-et-actes:promesses"
         const val CONTRADICTED: String = "paroles-et-actes:declarations-contredites"
@@ -261,6 +269,8 @@ class CriteriaTree(val families: List<FamilyNode>) {
                     listOf(
                         fixed(OWN_VOTES, votes, CriterionKind.OWN_VOTES),
                         fixed(OWN_VOTES_AGAINST, votes, CriterionKind.OWN_VOTES_AGAINST),
+                        fixed(PARTICIPATION, votes, CriterionKind.PARTICIPATION),
+                        fixed(PRESENCE, votes, CriterionKind.PRESENCE_AND_DELEGATIONS),
                         fixed(PARTY_VOTES, votes, CriterionKind.PARTY_VOTES),
                     ),
                     mapOf(

@@ -5,15 +5,16 @@ import org.politisationpopulairefrancaise.core.elections.scrutins.PollCandidateS
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollCatalog
 import org.politisationpopulairefrancaise.core.elections.scrutins.PollFreeze
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.core.time.CivilDate
 
 /*
  * How the comparator reads the published polls of the block of the ballots (`core/elections/scrutins/Polls.kt`;
  * owner's decision of 12 November 2026, D-252: « oui on respectera la loi »).
  *
  * The rules, kept here whatever the screen (loi n° 77-808 du 19 juillet 1977, articles 2 and 11): every poll is
- * listed on its own, with its legal mentions; nothing adds polls up, averages them, draws a trend or ranks anyone
- * (the owner's request for an average is under legal review); everything is hidden the day before and the day of
- * every round. The polls are read through [PollCatalog.visibleScoresOf] only, which applies the two silent days.
+ * listed on its own, with its legal mentions; nothing draws a trend or ranks anyone; the average the owner asked
+ * for is computed by the block of the ballots and shown apart ([PollAverage]); everything is hidden the day before
+ * and the day of every round. The polls are read through [PollCatalog.visibleScoresOf] only, which applies the two silent days.
  */
 
 /** Which hypotheses of the polls a criterion reads. */
@@ -37,12 +38,32 @@ enum class PollSlot {
     }
 }
 
+/**
+ * The average of the published polls, computed by the block of the ballots (owner's decision of 12 November 2026:
+ * validated with its precautions). Always shown apart, under the list of the polls, with the exact words « Moyenne
+ * des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. »,
+ * a link to its published method, never called a poll, and hidden during the two silent days like the polls.
+ */
+data class PollAverage(
+    /** The figure as the ballots block words it (« 24,8 % »). */
+    val value: String,
+    /** How many published polls it is computed from. */
+    val polls: Int,
+    val from: CivilDate,
+    val to: CivilDate,
+    /** Where its method is published. */
+    val methodUrl: String?,
+)
+
 interface PublishedPollsSource {
     /** True during the two silent days of a round: every cell then says so, for everyone. */
     val masked: Boolean
 
     /** The scores of [candidate] in the visible polls, one per poll and hypothesis, most recently published first. */
     fun scoresOf(candidate: ContentAddress, slot: PollSlot): List<PollCandidateScore>
+
+    /** The average of the visible polls for [candidate]; null until the ballots block provides its model, and while masked. */
+    fun averageOf(candidate: ContentAddress, slot: PollSlot): PollAverage? = null
 
     companion object {
         /** No poll on the device. */

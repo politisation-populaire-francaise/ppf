@@ -27,11 +27,11 @@ Abréviations des sources : **DE-16** = positions du comparateur de Décider (r�
 
 - Mêmes critères, même ordre, mêmes mots pour tous les candidats ; candidats par ordre alphabétique ; rien de coché d'avance.
 - Une case vide est dite vide, avec sa raison en mots. Elle n'est jamais masquée ni comblée.
-- Aucune note, aucun classement, aucun score, aucune couleur de parti. Jamais le mot « mensonge ».
+- Aucun classement, aucun rang, aucun tri par un chiffre : l'ordre reste alphabétique. Aucun score de proximité avec le lecteur, aucune couleur de parti. Jamais le mot « mensonge ».
 - « Seulement les différences » n'existe que pour les chiffres officiels : résultats électoraux, votes, parrainages.
 - Paroles et actes, justice et probité : jamais de total, de compteur ni de chiffre comparé ; chaque fait porte son statut (établi, allégué, en cours d'enquête), sa date et ses sources.
 - Votes : toujours les quatre nombres ensemble (pour, contre, abstention, non-votant).
-- Rien n'est calculé à la place d'une personne ou d'un parti (pas de « position du parti », pas de « proximité »).
+- Un chiffre calculé à partir de faits publics est permis (décision de la propriétaire du 12 novembre 2026 : « on ne classe rien du tout, on liste et affiche des faits »), à trois conditions : sa méthode est publiée, elle est la même pour tous, et les nombres bruts sont affichés à côté. Exemples : la participation aux scrutins publics, la position la plus nombreuse des élus d'un parti sur un scrutin (à égalité : « partagés »), la moyenne des sondages publiés.
 - La veille et le jour du vote : rien de nouveau n'apparaît, les sondages sont masqués ; corrections, retraits et droits de réponse passent toujours.
 
 ### La période
@@ -209,12 +209,13 @@ Limite connue des données : les votes nominatifs ne couvrent aujourd'hui que le
 | Par texte | Son vote sur un texte suivi | un critère par projet ou proposition de loi suivi dans Voir | « N'a pas pris part à ce scrutin » | `à coder` |
 | Corrections | Mises au point après le vote | le vote enregistré et la correction déclarée, côte à côte | « Rien de publié au … » | `à coder` |
 | Délégations | Votes par délégation | quand la source le dit | idem | `à coder` |
+| Participation | Participation aux scrutins publics | le taux, les nombres bruts (« a voté dans 120 scrutins publics sur 138 ») et la définition déjà écrite pour Voir (D-065) : ce que le chiffre mesure et ne mesure pas ; un non-votant n'est pas un absent | « Pas de mandat parlementaire en cours » | prototype |
+| Participation | Présence et délégations | sur les scrutins solennels de l'Assemblée nationale : a voté en personne, par délégation, non-votant, sans vote enregistré (VO-35) | « Les données officielles de cette assemblée ne le donnent pas » | prototype |
 
-Non proposé, et pourquoi : un « taux de participation » comparé entre candidats reviendrait à les classer (D-065) ; « non-votant » ne veut pas dire « absent ».
 
 ### 4.2 Votes des élus de son parti (toujours à part, jamais attribués à la personne)
 
-Scrutin par scrutin, les quatre nombres des élus du parti auquel la personne appartenait à la date du vote ; aucune « position du parti » n'est calculée (D-117).
+Scrutin par scrutin, les quatre nombres des élus du parti auquel la personne appartenait à la date du vote ; la position la plus nombreuse est écrite en mots à côté des quatre nombres (à égalité : « partagés »), avec sa méthode, la même pour tous les partis.
 
 | Critère (mot à l'écran) | Précision | Si c'est vide | État |
 |---|---|---|---|
@@ -222,7 +223,7 @@ Scrutin par scrutin, les quatre nombres des élus du parti auquel la personne ap
 | Par assemblée | Assemblée nationale (depuis 2012), Sénat (depuis 2006), Parlement européen (depuis 2019) | idem | `à coder` |
 | Par thème | les 27 thèmes, même règle de mots | idem | `à coder` |
 | Par type de scrutin | solennels, motions de censure, ordinaires | idem | `à coder` |
-| Par parti successif | une pastille par parti précédent, bornée à la période d'appartenance | idem | `format à créer` (partis successifs) |
+| Par parti successif | un accordéon par parti : le parti actuel ouvert en premier, puis les anciens du plus récent au plus ancien, chacun borné à la période d'appartenance | idem | `format à créer` (partis successifs) |
 
 ## 5. Paroles et actes
 
@@ -323,7 +324,7 @@ Les règles des parrainages (nombre requis, répartition par département) seron
 
 ## 11. Popularité
 
-Décision de la propriétaire (D-252) : les sondages publiés sont listés **un par un**, chacun avec ses mentions légales ; **aucune moyenne, aucun agrégat** pour l'instant (sa demande d'une moyenne est à l'étude juridique) ; tout est **masqué la veille et le jour du vote**. Source : sondages publiés, saisis avec relecture ; modèle du lot 2 (`core/elections/scrutins/Polls.kt`). « Seulement les différences » : non. Période : oui (dates de terrain).
+Décision de la propriétaire (D-252) : les sondages publiés sont listés **un par un**, chacun avec ses mentions légales ; sous cette liste et à part, la moyenne calculée par PPF, sous le libellé exact « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. », avec le lien vers sa méthode, jamais désignée par le mot « sondage » (modèle du lot 2 à venir) ; tout est **masqué la veille et le jour du vote**. Source : sondages publiés, saisis avec relecture ; modèle du lot 2 (`core/elections/scrutins/Polls.kt`). « Seulement les différences » : non. Période : oui (dates de terrain).
 
 Chaque sondage affiche : l'institut, le commanditaire, les dates de terrain, le nombre de personnes interrogées, la méthode, la marge d'erreur, la question posée, et le lien vers sa notice à la Commission des sondages.
 

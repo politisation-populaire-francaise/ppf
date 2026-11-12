@@ -11,6 +11,7 @@ import org.politisationpopulairefrancaise.core.voir.ProcedureStage
 import org.politisationpopulairefrancaise.core.voir.PromiseStatus
 import org.politisationpopulairefrancaise.core.voir.Source
 import org.politisationpopulairefrancaise.core.voir.VotePosition
+import org.politisationpopulairefrancaise.core.voir.parlement.Participation
 
 /**
  * Why a cell is empty, always said in words at the same place for everyone: an empty cell is never filled in,
@@ -44,6 +45,9 @@ enum class EmptyReason {
     /** The person sits in another assembly than the one of the criterion. */
     NO_MANDATE_IN_CHAMBER,
 
+    /** The official data of the person's assembly do not give this. */
+    NOT_IN_OFFICIAL_DATA,
+
     /** No published poll mentions this person at the date of the cell. */
     NO_POLL,
 
@@ -57,6 +61,19 @@ enum class EmptyReason {
  */
 data class VoteCounts(val inFavour: Int, val against: Int, val abstention: Int, val notVoting: Int) {
     val total: Int get() = inFavour + against + abstention + notVoting
+
+    /**
+     * The most numerous of the four positions; null when nobody voted or when two positions tie for first
+     * (« partagés »). A figure computed from public facts (owner's decision of 12 November 2026): always shown
+     * beside the four numbers it comes from, with this method, the same for every party. Never used to sort.
+     */
+    val mostNumerous: VotePosition?
+        get() {
+            val all = listOf(VotePosition.FOR to inFavour, VotePosition.AGAINST to against, VotePosition.ABSTENTION to abstention, VotePosition.NOT_VOTING to notVoting)
+            val top = all.maxOf { it.second }
+            if (top == 0) return null
+            return all.filter { it.second == top }.singleOrNull()?.first
+        }
 
     operator fun plus(other: VoteCounts): VoteCounts =
         VoteCounts(inFavour + other.inFavour, against + other.against, abstention + other.abstention, notVoting + other.notVoting)
@@ -110,6 +127,12 @@ sealed interface LineMark {
     /** One mandate or function, with its dates. */
     data class Mandate(val start: CivilDate?, val end: CivilDate?) : LineMark
 
+    /** The share of the public ballots where the person voted, with the raw numbers it comes from. */
+    data class ParticipationRate(val figures: Participation) : LineMark
+
+    /** In person, by delegation, not voting, without vote, over the major ballots. */
+    data class Presence(val figures: MemberPresence) : LineMark
+
     /** A link to an official page (declaration of interests on the site of the HATVP). */
     data object OfficialLink : LineMark
 
@@ -156,6 +179,8 @@ data class ComparisonCell(
     val attribution: Attribution = Attribution.PERSON,
     /** Lines left out of [lines] because the list is long (official ballots only): the interface says so. */
     val moreLines: Int = 0,
+    /** Popularity only: the average computed by the ballots block, shown apart under its own words; null when there is none. */
+    val average: PollAverage? = null,
 ) {
     init {
         require((empty != null) == (lines.isEmpty() && counts == null)) { "A cell is empty with its reason, or filled: never both" }
@@ -181,6 +206,9 @@ data class ComparisonCell(
                 CriterionKind.OWN_VOTES_NOT_VOTING, CriterionKind.OWN_VOTES_IN_CHAMBER, CriterionKind.OWN_VOTES_OF_KIND,
                 ->
                     counts?.let { "${it.inFavour}/${it.against}/${it.abstention}/${it.notVoting}" }
+                CriterionKind.PARTICIPATION -> lines.mapNotNull { (it.mark as? LineMark.ParticipationRate)?.figures }.joinToString("|") { "${it.voted}/${it.total}" }
+                CriterionKind.PRESENCE_AND_DELEGATIONS ->
+                    lines.mapNotNull { (it.mark as? LineMark.Presence)?.figures }.joinToString("|") { "${it.personal}/${it.delegated}/${it.notVoting}/${it.withoutVote}" }
                 CriterionKind.RESULT_PRESIDENTIAL_FIRST_ROUND, CriterionKind.RESULT_PRESIDENTIAL_SECOND_ROUND, CriterionKind.RESULT_OTHER_ELECTIONS ->
                     lines.mapNotNull { (it.mark as? LineMark.Result)?.result }.joinToString("|") { "${it.electionId}:${it.round}:${it.votes}:${it.shareOfExpressed}" }
                 else -> null

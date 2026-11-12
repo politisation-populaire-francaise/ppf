@@ -224,7 +224,10 @@ class ElectionsComparatorTest {
         assertEquals(ProgrammeDomain.OTHER, small.criterion("programme:sante")?.domain)
         assertNull(small.node(CriterionFamily.PACTE), "no pact sent: no line at all")
         assertEquals(listOf("constitution:ric", "constitution:vote-blanc"), tree.node(CriterionFamily.PACTE)!!.criteria.map { it.id })
-        assertEquals(listOf(CriteriaTree.OWN_VOTES, CriteriaTree.OWN_VOTES_AGAINST, CriteriaTree.PARTY_VOTES), tree.node(CriterionFamily.PARLIAMENT_VOTES)!!.criteria.map { it.id })
+        assertEquals(
+            listOf(CriteriaTree.OWN_VOTES, CriteriaTree.OWN_VOTES_AGAINST, CriteriaTree.PARTICIPATION, CriteriaTree.PRESENCE, CriteriaTree.PARTY_VOTES),
+            tree.node(CriterionFamily.PARLIAMENT_VOTES)!!.criteria.map { it.id },
+        )
         assertEquals(ProgrammeDomain.OTHER, ProgrammeDomain.of("chasse"))
     }
 
@@ -316,6 +319,14 @@ class ElectionsComparatorTest {
         assertEquals(EmptyReason.NO_MANDATE_IN_CHAMBER, c.cell(CriteriaTree.chamberVotesId("an"), "alex").empty, "a senator")
         assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.chamberVotesId("an"), "dominique").empty)
         assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.kindVotesId("SPS"), "camille").empty, "no solemn ballot among these")
+        // Participation (D-065): the rate with the two raw numbers it comes from; it sorts nobody.
+        val rate = (c.cell(CriteriaTree.PARTICIPATION, "camille").lines.single().mark as LineMark.ParticipationRate).figures
+        assertEquals(3 to 4, rate.voted to rate.total, "a non-voter did not vote, and is not counted absent either")
+        assertEquals(75, rate.percent)
+        assertEquals(EmptyReason.NO_PARLIAMENT_MANDATE, c.cell(CriteriaTree.PARTICIPATION, "dominique").empty)
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.PARTICIPATION, "zoe").empty)
+        // Presence and delegations: only over the solemn ballots, and there is none here.
+        assertEquals(EmptyReason.NOTHING_PUBLISHED, c.cell(CriteriaTree.PRESENCE, "camille").empty)
         // The period is the same for everyone and narrows what is dated.
         val year = assertNotNull(ComparisonAssembler.assemble(s, everything(s, period = ComparisonPeriod.ONE_YEAR)))
         assertEquals(VoteCounts(1, 1, 0, 1), year.cell(CriteriaTree.OWN_VOTES, "camille").counts)
@@ -335,6 +346,11 @@ class ElectionsComparatorTest {
         val mark = cell.lines.single().mark as LineMark.PartyBallot
         assertEquals(VoteCounts(10, 2, 1, 0), mark.counts)
         assertEquals("[EXEMPLE] Parti des Collines", mark.party)
+        // A figure computed from the four numbers, shown beside them: the most numerous position, or none at a tie.
+        assertEquals(VotePosition.FOR, mark.counts.mostNumerous)
+        assertNull(VoteCounts(2, 2, 1, 0).mostNumerous, "tied: « partagés »")
+        assertNull(VoteCounts.ZERO.mostNumerous)
+        assertEquals(VotePosition.NOT_VOTING, VoteCounts(1, 0, 0, 3).mostNumerous)
         // Alex has no mandate link: the votes of the party never become « ses votes ».
         assertTrue(c.cell(CriteriaTree.OWN_VOTES, "alex").lines.none { it.mark is LineMark.PartyBallot })
         assertEquals(Attribution.PARTY, c.cell(CriteriaTree.PARTY_SEATS, "alex").attribution)
@@ -514,7 +530,8 @@ class ElectionsComparatorTest {
         val first = c.cell(CriteriaTree.POLLS_FIRST_ROUND, "alex")
         // Each poll on its own line, the most recently published first, as published; never the polls of another election.
         assertEquals(listOf(250, 245, 90), tenths(first))
-        assertNull(first.counts, "never an average nor any aggregate")
+        assertNull(first.counts, "the polls themselves are never added up")
+        assertNull(first.average, "the average comes from the ballots block, apart, or not at all")
         assertNull(first.comparable, "no « only the differences » on polls")
         assertEquals("https://example.org/exemple/notice-b", first.lines.first().url)
         assertEquals(listOf(490), tenths(c.cell(CriteriaTree.POLLS_SECOND_ROUND, "dominique")))

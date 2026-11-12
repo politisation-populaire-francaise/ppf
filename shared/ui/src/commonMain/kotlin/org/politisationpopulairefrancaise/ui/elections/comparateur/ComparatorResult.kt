@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -70,6 +71,13 @@ import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_all_same
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_average_basis
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_average_label
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_average_method
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_leading_method
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_participation_definition
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_party_unknown
+import org.politisationpopulairefrancaise.ui.resources.elections_cmp_presence_definition
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_cell
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_close
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_detail_hint
@@ -349,7 +357,8 @@ private fun CellView(
     val reading = cell.empty == EmptyReason.HISTORY_NOT_ON_DEVICE && actions.readingHistory
     val emptyWords = if (reading) stringResource(Res.string.elections_cmp_reading) else short.empty
     val name = candidate.name.withoutExample()
-    val spoken = stringResource(Res.string.elections_cmp_cell, name, criterionLabel(cell.criterion), emptyWords ?: short.spoken)
+    val averageWords = cell.average?.let { it.value + ". " + stringResource(Res.string.elections_cmp_average_label) }
+    val spoken = stringResource(Res.string.elections_cmp_cell, name, criterionLabel(cell.criterion), emptyWords ?: listOfNotNull(short.spoken, averageWords).joinToString(". "))
     val hint = stringResource(Res.string.elections_cmp_detail_hint)
     val touch = if (cell.isEmpty) Modifier else Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClickLabel = hint) { onOpen(candidate, cell) }
     Column(
@@ -366,6 +375,12 @@ private fun CellView(
             line.text?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis) }
         }
         short.more?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.brand) }
+        // Apart, under the polls, with its exact words: never called a poll.
+        cell.average?.let { average ->
+            HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 4.dp))
+            Text(average.value, style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(Res.string.elections_cmp_average_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        }
     }
 }
 
@@ -444,10 +459,56 @@ private fun CellDetailDialog(candidate: ComparisonCandidate, cell: ComparisonCel
                 val noted = cell.counts == null && cell.criterion.kind in setOf(CriterionKind.OWN_VOTES, CriterionKind.OWN_VOTES_AGAINST)
                 if (noted) Text(stringResource(Res.string.elections_cmp_votes_noted), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
                 Spacer(Modifier.height(8.dp))
+                // The votes of the parties: one accordion per party, the current one open first, then the former ones, most recent first.
+                val byParty = remember(cell) {
+                    if (cell.criterion.kind == CriterionKind.PARTY_VOTES) cell.lines.groupBy { (it.mark as? LineMark.PartyBallot)?.party } else emptyMap()
+                }
+                var openParties by remember(cell) { mutableStateOf(setOf(byParty.keys.firstOrNull())) }
+                val open = rememberOpenUrl()
                 LazyColumn(Modifier.weight(1f, fill = false)) {
-                    items(cell.lines) { line ->
-                        DetailLine(line, actions)
-                        HorizontalDivider(color = palette.border)
+                    if (cell.criterion.kind == CriterionKind.PARTY_VOTES) {
+                        item { Text(stringResource(Res.string.elections_cmp_leading_method), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(bottom = 8.dp)) }
+                    }
+                    if (byParty.size > 1) {
+                        byParty.forEach { (party, lines) ->
+                            val shownOpen = party in openParties
+                            item {
+                                Row(
+                                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                        .clickable(role = Role.Button) { openParties = if (shownOpen) openParties - party else openParties + party },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        party?.withoutExample() ?: stringResource(Res.string.elections_cmp_party_unknown),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.weight(1f).semantics { heading() },
+                                    )
+                                    Icon(if (shownOpen) Lucide.ChevronUp else Lucide.ChevronDown, contentDescription = null, tint = palette.inkMuted)
+                                }
+                                HorizontalDivider(color = palette.border)
+                            }
+                            if (shownOpen) {
+                                items(lines) { line ->
+                                    DetailLine(line, actions)
+                                    HorizontalDivider(color = palette.border)
+                                }
+                            }
+                        }
+                    } else {
+                        items(cell.lines) { line ->
+                            DetailLine(line, actions)
+                            HorizontalDivider(color = palette.border)
+                        }
+                    }
+                    cell.average?.let { average ->
+                        item {
+                            Column(Modifier.padding(vertical = 8.dp)) {
+                                Text(average.value, style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(Res.string.elections_cmp_average_label), style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(Res.string.elections_cmp_average_basis, average.polls, average.from.toFrenchShort(), average.to.toFrenchShort()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                                average.methodUrl?.let { url -> PpfTextButton(onClick = { open(url) }, text = stringResource(Res.string.elections_cmp_average_method)) }
+                            }
+                        }
                     }
                     if (cell.moreLines > 0) {
                         item { Text(pluralStringResource(Res.plurals.elections_cmp_more_ballots, cell.moreLines, cell.moreLines), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(vertical = 8.dp)) }
@@ -492,6 +553,8 @@ private fun DetailLine(line: CellLine, actions: ResultActions) {
                 if (line.presumedInnocent) Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
             is LineMark.PartyBallot -> mark.party?.let { Text(stringResource(Res.string.elections_cmp_party_of, it.withoutExample()), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+            is LineMark.ParticipationRate -> Text(stringResource(Res.string.elections_cmp_participation_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            is LineMark.Presence -> Text(stringResource(Res.string.elections_cmp_presence_definition), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             // The legal mentions of the poll, each time it is shown.
             is LineMark.Poll -> {
                 val poll = mark.score.poll

@@ -203,6 +203,8 @@ object ComparisonAssembler {
             CriterionKind.OWN_VOTES_NOT_VOTING -> ownVotes(candidate, criterion, only = BallotPosition.NOT_VOTING)
             CriterionKind.OWN_VOTES_IN_CHAMBER -> ownVotes(candidate, criterion, chamber = criterion.key)
             CriterionKind.OWN_VOTES_OF_KIND -> ownVotes(candidate, criterion, ballotKind = criterion.key)
+            CriterionKind.PARTICIPATION -> participation(candidate, criterion)
+            CriterionKind.PRESENCE_AND_DELEGATIONS -> presence(candidate, criterion)
             CriterionKind.PARTY_VOTES -> partyVotes(candidate, criterion)
             CriterionKind.PROMISES -> filled(candidate, criterion, facts(candidate, FactKind.PROMISE).map(::factLine))
             CriterionKind.PROMISES_OF_STATUS -> filled(candidate, criterion, facts(candidate, FactKind.PROMISE).filter { it.promise?.tagValue == criterion.key }.map(::factLine))
@@ -246,6 +248,7 @@ object ComparisonAssembler {
                 candidate,
                 criterion,
                 scores.map { CellLine(text = it.poll.institute, mark = LineMark.Poll(it), detail = it.hypothesis.label, date = it.poll.publishedOn, sources = it.poll.sources, url = it.poll.noticeUrl) },
+                average = s.polls.averageOf(candidate, slot),
             )
         }
 
@@ -322,6 +325,34 @@ object ComparisonAssembler {
             val noted = if (ballotKind != null) emptyList() else facts(candidate, FactKind.VOTE).filter { only == null || it.vote == only.asVotePosition() }
             if (noted.isNotEmpty()) return ComparisonCell(candidate, criterion, noted.map(::factLine))
             return empty(candidate, criterion, if (sitsAnywhere) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENT_MANDATE)
+        }
+
+        /**
+         * The participation of the person as « Voir » defines it (D-065): the share of the public ballots of the
+         * mandate, among those on the device, where the member voted, with the two raw numbers. The same
+         * computation for everyone; it sorts nobody.
+         */
+        private fun participation(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val person = s.voir.person(candidate)
+            val memberId = person?.let { ParliamentLinks.memberId(it.article.event) }
+            val sits = memberId != null || person?.roles.orEmpty().any { it in PARLIAMENTARY }
+            val figures = memberId?.let { s.parliament?.participation(it) }
+                ?: return empty(candidate, criterion, if (sits) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENT_MANDATE)
+            return ComparisonCell(candidate, criterion, listOf(CellLine(text = null, mark = LineMark.ParticipationRate(figures), date = figures.to)))
+        }
+
+        /** Presence and delegations over the major ballots, where the official data define them (VO-35). */
+        private fun presence(candidate: ContentAddress, criterion: Criterion): ComparisonCell {
+            val person = s.voir.person(candidate)
+            val memberId = person?.let { ParliamentLinks.memberId(it.article.event) }
+            val sits = memberId != null || person?.roles.orEmpty().any { it in PARLIAMENTARY }
+            val catalog = s.parliament
+            if (memberId == null || catalog == null || catalog.member(memberId) == null) {
+                return empty(candidate, criterion, if (sits) EmptyReason.NOTHING_PUBLISHED else EmptyReason.NO_PARLIAMENT_MANDATE)
+            }
+            if (!MemberPresence.covers(catalog, memberId)) return empty(candidate, criterion, EmptyReason.NOT_IN_OFFICIAL_DATA)
+            val figures = MemberPresence.of(catalog, memberId) ?: return empty(candidate, criterion, EmptyReason.NOTHING_PUBLISHED)
+            return ComparisonCell(candidate, criterion, listOf(CellLine(text = null, mark = LineMark.Presence(figures), date = figures.to)))
         }
 
         /** The public ballots where the elected members of the candidate's party voted: numbers, ballot by ballot. */

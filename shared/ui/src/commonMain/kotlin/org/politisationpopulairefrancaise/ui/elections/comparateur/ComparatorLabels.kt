@@ -165,6 +165,8 @@ internal fun criterionLabel(criterion: Criterion): String = when (criterion.kind
     CriterionKind.RESULT_OTHER_ELECTIONS -> stringResource(Res.string.elections_cmp_result_other)
     CriterionKind.OWN_VOTES -> stringResource(Res.string.elections_cmp_own_votes)
     CriterionKind.OWN_VOTES_AGAINST -> stringResource(Res.string.elections_cmp_own_votes_against)
+    CriterionKind.PARTICIPATION -> stringResource(Res.string.elections_cmp_participation)
+    CriterionKind.PRESENCE_AND_DELEGATIONS -> stringResource(Res.string.elections_cmp_presence)
     CriterionKind.PARTY_VOTES -> stringResource(Res.string.elections_cmp_party_votes)
     CriterionKind.PROMISES -> stringResource(Res.string.elections_cmp_promises)
     CriterionKind.CONTRADICTED_STATEMENTS -> stringResource(Res.string.elections_cmp_contradicted)
@@ -194,6 +196,7 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
     EmptyReason.NOT_COLLECTED_YET -> stringResource(Res.string.elections_cmp_empty_not_collected)
     EmptyReason.NOT_SENT -> stringResource(Res.string.elections_cmp_empty_not_sent)
     EmptyReason.NO_MANDATE_IN_CHAMBER -> stringResource(Res.string.elections_cmp_empty_no_chamber)
+    EmptyReason.NOT_IN_OFFICIAL_DATA -> stringResource(Res.string.elections_cmp_empty_not_in_data)
     EmptyReason.NO_POLL -> stringResource(Res.string.elections_cmp_empty_no_poll, cell.asOf?.toFrenchShort().orEmpty())
     EmptyReason.MASKED_BEFORE_VOTE -> stringResource(Res.string.elections_cmp_empty_masked)
 }
@@ -202,6 +205,13 @@ internal fun emptyText(cell: ComparisonCell): String = when (cell.empty) {
 @Composable
 internal fun countsText(counts: VoteCounts): String =
     stringResource(Res.string.elections_cmp_counts, counts.inFavour, counts.against, counts.abstention, counts.notVoting)
+
+/** « Position la plus nombreuse : contre », « Élus partagés » at a tie, nothing when nobody voted. */
+@Composable
+internal fun leadingText(counts: VoteCounts): String? = when {
+    counts.total == 0 -> null
+    else -> counts.mostNumerous?.let { stringResource(Res.string.elections_cmp_leading, stringResource(it.label)) } ?: stringResource(Res.string.elections_cmp_leading_tied)
+}
 
 /** "27,85" for 2 785 hundredths of a percent: two decimals always, like the official results. */
 internal fun shareText(hundredths: Int): String = "${hundredths / 100},${(hundredths % 100).toString().padStart(2, '0')}"
@@ -213,7 +223,10 @@ internal fun markText(mark: LineMark?): String? = when (mark) {
     is LineMark.Promise -> stringResource(mark.status.label)
     is LineMark.Vote -> stringResource(Res.string.elections_cmp_vote, stringResource(mark.position.label))
     is LineMark.Procedure -> stringResource(mark.stage.label)
-    is LineMark.PartyBallot -> countsText(mark.counts)
+    // The four numbers first, then the computed words they give (never the words alone).
+    is LineMark.PartyBallot -> listOfNotNull(countsText(mark.counts), leadingText(mark.counts)).joinToString(" · ")
+    is LineMark.ParticipationRate -> stringResource(Res.string.elections_cmp_percent, mark.figures.percent)
+    is LineMark.Presence -> null
     is LineMark.Result -> listOfNotNull(
         mark.result.shareOfExpressed?.let { stringResource(Res.string.elections_cmp_share, shareText(it)) },
         mark.result.votes?.let { stringResource(Res.string.elections_cmp_votes_cast, FrenchNumbers.format(it.toDouble())) },
@@ -246,6 +259,16 @@ internal fun datesText(from: CivilDate?, to: CivilDate?): String? = when {
 @Composable
 internal fun lineText(line: CellLine): String? = when (val mark = line.mark) {
     is LineMark.Result -> stringResource(Res.string.elections_cmp_round, mark.result.electionLabel.withoutExample(), mark.result.round)
+    // The raw numbers always sit beside the rate.
+    is LineMark.ParticipationRate -> stringResource(Res.string.elections_cmp_participation_raw, mark.figures.voted.toString(), mark.figures.total.toString())
+    is LineMark.Presence -> stringResource(
+        Res.string.elections_cmp_presence_raw,
+        mark.figures.expected.toString(),
+        mark.figures.personal.toString(),
+        mark.figures.delegated.toString(),
+        mark.figures.notVoting.toString(),
+        mark.figures.withoutVote.toString(),
+    )
     // The mentions that travel with the figure wherever it is shown; the others are in the detail.
     is LineMark.Poll -> stringResource(
         Res.string.elections_cmp_poll_line,

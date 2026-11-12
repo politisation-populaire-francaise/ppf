@@ -90,6 +90,8 @@
     <string name="elections_cmp_votes_solemn">Scrutins solennels</string>
     <string name="elections_cmp_votes_censure">Motions de censure</string>
     <string name="elections_cmp_votes_ordinary">Scrutins ordinaires</string>
+    <string name="elections_cmp_participation">Participation aux scrutins publics</string>
+    <string name="elections_cmp_presence">Présence et délégations</string>
     <string name="elections_cmp_party_votes">Votes des élus de son parti</string>
     <string name="elections_cmp_promises">Promesses</string>
     <string name="elections_cmp_promises_kept">Promesses tenues</string>
@@ -130,7 +132,7 @@
     <string name="elections_cmp_note_words">Chaque fait est montré avec son statut et ses sources, sans verdict.</string>
     <string name="elections_cmp_note_justice">Toute personne est présumée innocente tant qu’elle n’a pas été condamnée définitivement.</string>
     <string name="elections_cmp_note_party">Ce que la fiche du parti dit du parti, pas de la personne.</string>
-    <string name="elections_cmp_note_popularity">Les sondages publiés, un par un, avec leurs mentions. Aucune moyenne. Masqués la veille et le jour du vote.</string>
+    <string name="elections_cmp_note_popularity">Les sondages publiés, un par un, avec leurs mentions. Masqués la veille et le jour du vote.</string>
 
     <string name="elections_cmp_empty_nothing">Rien de publié au %1$s</string>
     <string name="elections_cmp_empty_no_mandate">Pas de mandat parlementaire en cours</string>
@@ -141,6 +143,7 @@
     <string name="elections_cmp_empty_not_collected">PPF ne publie pas encore ce type d’information, pour personne</string>
     <string name="elections_cmp_empty_not_sent">La Constitution ne lui a pas été envoyée</string>
     <string name="elections_cmp_empty_no_chamber">Pas de mandat dans cette assemblée</string>
+    <string name="elections_cmp_empty_not_in_data">Les données officielles de cette assemblée ne le donnent pas</string>
     <string name="elections_cmp_empty_no_poll">Aucun sondage publié ne le ou la mentionne au %1$s</string>
     <string name="elections_cmp_empty_masked">Masqué la veille et le jour du vote</string>
     <string name="elections_cmp_reading">Lecture des scrutins en cours…</string>
@@ -165,6 +168,18 @@
     <string name="elections_cmp_until">Jusqu’au %1$s</string>
     <string name="elections_cmp_european_party">Parti européen</string>
     <string name="elections_cmp_european_group">Groupe au Parlement européen</string>
+    <string name="elections_cmp_percent">%1$d %</string>
+    <string name="elections_cmp_participation_raw">A voté dans %1$s scrutins publics sur %2$s</string>
+    <string name="elections_cmp_participation_definition">Part des scrutins publics de son mandat, présents sur cet appareil, où la personne a voté pour, contre ou s’est abstenue. Ne mesure ni le travail en commission ni les autres activités. Un non-votant n’est pas un absent. Même calcul pour tous ; PPF ne classe personne selon ce chiffre.</string>
+    <string name="elections_cmp_presence_raw">Scrutins solennels : %1$s. En personne : %2$s ; par délégation : %3$s ; non-votant : %4$s ; sans vote enregistré : %5$s</string>
+    <string name="elections_cmp_presence_definition">Sur les scrutins publics solennels de l’Assemblée nationale depuis le début de son mandat, présents sur cet appareil. « Sans vote enregistré » : absent, ou présent sans voter ; les données ouvertes ne le distinguent pas. Même calcul pour tous.</string>
+    <string name="elections_cmp_leading">Position la plus nombreuse : %1$s</string>
+    <string name="elections_cmp_leading_tied">Élus partagés</string>
+    <string name="elections_cmp_leading_method">Position la plus nombreuse : celle qui réunit le plus d’élus du parti sur ce scrutin, d’après les quatre nombres ; à égalité, « partagés ». Même calcul pour tous les partis.</string>
+    <string name="elections_cmp_party_unknown">Parti non précisé par la source</string>
+    <string name="elections_cmp_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
+    <string name="elections_cmp_average_basis">Calculée sur %1$d publications, du %2$s au %3$s</string>
+    <string name="elections_cmp_average_method">Méthode de calcul</string>
     <string name="elections_cmp_official_link">Déclaration sur le site de la HATVP</string>
     <string name="elections_cmp_poll_line">%1$s pour %2$s, du %3$s au %4$s, %5$s personnes interrogées</string>
     <string name="elections_cmp_poll_hypothesis">Hypothèse testée : %1$s</string>
