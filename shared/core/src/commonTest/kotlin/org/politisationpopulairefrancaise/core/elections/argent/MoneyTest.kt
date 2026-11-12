@@ -97,7 +97,6 @@ class MoneyTest {
         listOf(MoneyTags.INCOME, "[EXEMPLE] Juriste salariée, Société d’exemple", "2023", "38 400"),
         listOf(MoneyTags.DIRECTORSHIP, "[EXEMPLE] Association d’exemple pour le logement", "Présidente bénévole", "2019 à 2024", ""),
         listOf(MoneyTags.HOLDING, "[EXEMPLE] Coopérative d’exemple", "20", "", "400", ""),
-        listOf(MoneyTags.SPOUSE_ACTIVITY, "[EXEMPLE] Enseignant", "[EXEMPLE] Éducation nationale"),
     )
 
     @Test
@@ -108,7 +107,6 @@ class MoneyTest {
         assertEquals(listOf(2023, 2022), read.incomesOf("[EXEMPLE] Conseillère municipale d’Exempleville").map { it.year })
         assertEquals(Amount(3_840_000), read.incomesOf("[EXEMPLE] Juriste salariée, Société d’exemple").single().netBeforeTax)
         assertEquals(Holding("[EXEMPLE] Coopérative d’exemple", 20, null, Amount(40_000), null), read.holdings.single())
-        assertEquals(SpouseActivity("[EXEMPLE] Enseignant", "[EXEMPLE] Éducation nationale"), read.spouseActivity)
         assertFalse(read.uncheckedByHatvp)
         assertTrue(read.isExample)
         assertEquals(read.copy(article = null), ExampleMoney.interests(author))
@@ -130,8 +128,13 @@ class MoneyTest {
         }
         // Any field the type does not know is refused as well.
         assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, interests + listOf(listOf("ppf-commentaire", "[EXEMPLE] Remarque")))))
-        // Two spouse lines, an unknown quality, no declaration page, an income year that is not a year, a holding with words.
-        assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, interests + listOf(listOf(MoneyTags.SPOUSE_ACTIVITY, "[EXEMPLE] Autre")))))
+        // Nothing about the spouse, not even their activity (owner's decision): every such field is refused, so is « néant » for it.
+        listOf("ppf-spouse-activity", "ppf-spouse", "ppf-conjoint", "ppf-activite-conjoint", "ppf-partner-activity", "ppf-epouse", "ppf-epoux").forEach { field ->
+            assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, interests + listOf(listOf(field, "[EXEMPLE] Enseignant")))), field)
+        }
+        assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, listOf(person, mp, declaration, listOf(MoneyTags.DECLARED_NONE, "conjoint")))))
+        assertEquals(listOf("revenus", "fonctions", "participations"), InterestSection.entries.map { it.tagValue })
+        // An unknown quality, no declaration page, an income year that is not a year, a holding with words.
         assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, interests.map { if (it == mp) listOf(MoneyTags.QUALITY, "maire") else it })))
         assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, interests - setOf(declaration))))
         assertNull(InterestsDeclaration.from(block(ArticleType.DECLARATION_INTERETS, listOf(person, mp, declaration, listOf(MoneyTags.INCOME, "[EXEMPLE] Activité", "23", "100")))))

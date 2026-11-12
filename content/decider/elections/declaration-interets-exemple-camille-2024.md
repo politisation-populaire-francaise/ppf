@@ -10,7 +10,6 @@ income: [EXEMPLE] Conseillère municipale d’Exempleville | 2023 | 4 920
 income: [EXEMPLE] Juriste salariée, Société d’exemple | 2023 | 38 400
 directorship: [EXEMPLE] Association d’exemple pour le logement | Présidente bénévole | 2019 à 2024 |
 holding: [EXEMPLE] Coopérative d’exemple | 20 | | 400 |
-spouse-activity: [EXEMPLE] Enseignant | [EXEMPLE] Éducation nationale
 topics: élections
 origin: human
 published_at: 2026-11-12

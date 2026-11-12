@@ -50,7 +50,6 @@ object ExampleMoney {
         ),
         directorships = listOf(Directorship("[EXEMPLE] Association d’exemple pour le logement", "Présidente bénévole", "2019 à 2024", null)),
         holdings = listOf(Holding("[EXEMPLE] Coopérative d’exemple", 20, null, eur("400"), null)),
-        spouseActivity = SpouseActivity("[EXEMPLE] Enseignant", "[EXEMPLE] Éducation nationale"),
         declaredNone = emptySet(),
     )
 

@@ -261,7 +261,7 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
     ArticleType.MENTION_PRESSE to setOf(PERSON_KEY, PressMentionTags.CRITERION, PressMentionTags.ARTICLE, PressMentionTags.QUOTE, PressMentionTags.AUTHOR),
     ArticleType.BAREME to setOf(MoneyTags.MANDATE, MoneyTags.ALLOWANCE),
     ArticleType.DECLARATION_INTERETS to setOf(
-        PERSON_KEY, MoneyTags.QUALITY, MoneyTags.HATVP_DECLARATION, MoneyTags.INCOME, MoneyTags.DIRECTORSHIP, MoneyTags.HOLDING, MoneyTags.SPOUSE_ACTIVITY, MoneyTags.DECLARED_NONE,
+        PERSON_KEY, MoneyTags.QUALITY, MoneyTags.HATVP_DECLARATION, MoneyTags.INCOME, MoneyTags.DIRECTORSHIP, MoneyTags.HOLDING, MoneyTags.DECLARED_NONE,
     ),
     ArticleType.PATRIMOINE to setOf(PERSON_KEY, MoneyTags.QUALITY, MoneyTags.HATVP_DECLARATION, MoneyTags.ASSET_TOTAL),
     ArticleType.DEPORT to setOf(PERSON_KEY, MoneyTags.REGISTER_READ, MoneyTags.DEPORT),

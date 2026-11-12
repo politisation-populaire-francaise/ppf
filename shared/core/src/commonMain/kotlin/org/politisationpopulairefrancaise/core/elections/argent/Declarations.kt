@@ -44,15 +44,11 @@ data class Directorship(val organisation: String, val function: String, val peri
 /** A direct holding in a company, as declared: number of shares, percentage when known, value, remuneration. */
 data class Holding(val company: String, val shares: Long?, val percentage: Percentage?, val value: Amount?, val remuneration: Amount?)
 
-/** The professional activity of the spouse as published, never their name; the employer is a company, never a person. */
-data class SpouseActivity(val activity: String, val employer: String?)
-
 /** The parts of a declaration of interests that may be declared « néant ». */
 enum class InterestSection(val tagValue: String) {
     INCOMES("revenus"),
     DIRECTORSHIPS("fonctions"),
     HOLDINGS("participations"),
-    SPOUSE("conjoint"),
     ;
 
     companion object {
@@ -70,10 +66,11 @@ private fun readDeclaration(event: SignedEvent): HatvpDeclaration? = event.field
 /**
  * An extract of a declaration of interests published by the HATVP (code électoral, article LO 135-1 III; loi
  * n° 2013-907, articles 5 and 12), reused under the Licence Ouverte without being altered, with its source and the
- * date of its update: incomes by activity and by year, management and advisory positions, direct holdings, and the
- * professional activity of the spouse (never their name). Investment funds are not declared: the screens say so.
+ * date of its update: incomes by activity and by year, management and advisory positions, direct holdings. Investment
+ * funds are not declared: the screens say so.
  *
- * The content is not read at all when it carries a field for a name, an address, an account or a bank
+ * Nothing about the spouse, not even their professional activity (decision of the owner of 12 November 2026: « Non »).
+ * The content is not read at all when it carries a field about the spouse, a name, an address, an account or a bank
  * ([MoneyFields.onlyAllowed]).
  */
 data class InterestsDeclaration(
@@ -84,7 +81,6 @@ data class InterestsDeclaration(
     val incomes: List<DeclaredIncome>,
     val directorships: List<Directorship>,
     val holdings: List<Holding>,
-    val spouseActivity: SpouseActivity?,
     /** The sections declared « néant ». */
     val declaredNone: Set<InterestSection>,
 ) {
@@ -99,7 +95,7 @@ data class InterestsDeclaration(
     fun incomesOf(activity: String): List<DeclaredIncome> = incomes.filter { it.activity == activity }.sortedByDescending { it.year }
 
     companion object {
-        private val ALLOWED = setOf(MoneyTags.HATVP_DECLARATION, MoneyTags.QUALITY, MoneyTags.INCOME, MoneyTags.DIRECTORSHIP, MoneyTags.HOLDING, MoneyTags.SPOUSE_ACTIVITY, MoneyTags.DECLARED_NONE)
+        private val ALLOWED = setOf(MoneyTags.HATVP_DECLARATION, MoneyTags.QUALITY, MoneyTags.INCOME, MoneyTags.DIRECTORSHIP, MoneyTags.HOLDING, MoneyTags.DECLARED_NONE)
 
         fun from(article: Article): InterestsDeclaration? {
             if (article.type != ArticleType.DECLARATION_INTERETS) return null
@@ -132,17 +128,12 @@ data class InterestsDeclaration(
                     remuneration = f.at(4)?.let { Amount.parse(it) ?: return null },
                 )
             }
-            val spouse = event.fields(MoneyTags.SPOUSE_ACTIVITY).let { lines ->
-                if (lines.size > 1) return null
-                lines.firstOrNull()?.let { f -> SpouseActivity(f.at(0) ?: return null, f.at(1)) }
-            }
             val none = event.fields(MoneyTags.DECLARED_NONE).map { InterestSection.fromTag(it.at(0)) ?: return null }.toSet()
             // A section is either declared « néant » or filled, never both.
             if (InterestSection.INCOMES in none && incomes.isNotEmpty()) return null
             if (InterestSection.DIRECTORSHIPS in none && directorships.isNotEmpty()) return null
             if (InterestSection.HOLDINGS in none && holdings.isNotEmpty()) return null
-            if (InterestSection.SPOUSE in none && spouse != null) return null
-            return InterestsDeclaration(article, person, quality, declaration, incomes, directorships, holdings, spouse, none)
+            return InterestsDeclaration(article, person, quality, declaration, incomes, directorships, holdings, none)
         }
     }
 }

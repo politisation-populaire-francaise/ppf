@@ -16,8 +16,9 @@ import org.politisationpopulairefrancaise.core.voir.VoirTags.links
  * - only what the law makes public, copied as published, with its official page and its date (code des relations
  *   entre le public et l'administration, articles L. 322-1 and L. 322-2: never altered, never distorted);
  * - the same sheet for everyone, « néant » included; no word such as « conflit », no colour, nothing put forward;
- * - never an address, a name of a spouse or of a relative, a bank account, a bank, or the name of a private donor or
- *   of a collaborator: a content that carries a field for one of them is not read at all ([MoneyFields]);
+ * - never an address, anything about the spouse (not even their professional activity: decision of the owner of
+ *   12 November 2026), a name of a relative, a bank account, a bank, or the name of a private donor or of a
+ *   collaborator: a content that carries a field for one of them is not read at all ([MoneyFields]);
  * - never the declaration of assets of a member of Parliament or of a local elected official (loi n° 2013-907,
  *   article 26 III): [AssetDeclaration] refuses it.
  */
@@ -104,7 +105,6 @@ object MoneyTags {
     const val INCOME = "ppf-income"
     const val DIRECTORSHIP = "ppf-directorship"
     const val HOLDING = "ppf-holding"
-    const val SPOUSE_ACTIVITY = "ppf-spouse-activity"
     const val DECLARED_NONE = "ppf-declared-none"
     const val ASSET_TOTAL = "ppf-asset-total"
 
@@ -132,10 +132,14 @@ object MoneyTags {
 /** What every content of this package checks about its tags. */
 internal object MoneyFields {
     /**
-     * Pieces of a tag name that a content of this family must never carry: a name of a spouse or of a relative, an
-     * address, an account, a bank, a private donor, a collaborator. A content with such a field is not read at all.
+     * Pieces of a tag name that a content of this family must never carry: anything about the spouse, a name, an
+     * address, an account, a bank, a relative, a private donor, a collaborator. A content with such a field is not read
+     * at all.
      */
-    private val FORBIDDEN = listOf("name", "nom", "address", "adresse", "account", "compte", "iban", "bank", "banque", "spouse-identity", "family", "famille", "collaborat", "private-donor")
+    private val FORBIDDEN = listOf(
+        "spouse", "conjoint", "partner", "partenaire", "epoux", "epouse", "concubin",
+        "name", "nom", "address", "adresse", "account", "compte", "iban", "bank", "banque", "family", "famille", "collaborat", "private-donor",
+    )
 
     /** The tags every article carries, whatever its type. */
     private val COMMON = setOf("ppf-type", "ppf-origin", "ppf-status", "ppf-territory", "ppf-duration", VoirTags.SOURCE)
