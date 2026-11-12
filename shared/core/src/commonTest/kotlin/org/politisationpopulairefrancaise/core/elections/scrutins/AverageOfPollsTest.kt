@@ -216,4 +216,47 @@ class AverageOfPollsTest {
         // Without any poll it is still « hidden » during the silence, never « not enough »: nothing is said at all.
         assertEquals(AverageOfPollsResult.Hidden, compute(emptyList(), at(2027, 3, 6, 10)))
     }
+
+    /** A poll of [institute] where Alex has [alex] (« <1 » allowed) and the two others a figure. */
+    private fun withAlex(institute: String, day: Int, alex: String) = poll(institute, CivilDate(2026, 11, day), listOf(0, 600, 400)).let { base ->
+        val h = base.hypotheses.single()
+        base.copy(hypotheses = listOf(h.copy(scores = listOf(PollScore(sheet("alex-modele"), null, PollShare.parse(alex)!!)) + h.scores.drop(1))))
+    }
+
+    @Test
+    fun theAverageRestsOnTheFiguresOnlyAndOnlyBoundsSayLessThan() {
+        // Three figures and one bound: the mean of the three figures, the bound shown beside.
+        val mixed = assertIs<AverageOfPollsResult.Computed>(compute(listOf(withAlex("A", 2, "2"), withAlex("B", 4, "3"), withAlex("C", 6, "4"), withAlex("D", 8, "<1"))))
+        val alex = mixed.averages.single().lineOf(sheet("alex-modele"))!!
+        assertEquals(PollShare(30), alex.mean)
+        assertEquals(4, alex.instituteCount)
+        assertEquals(3, alex.numericCount)
+        assertFalse(alex.boundedOnly)
+        assertEquals(PollShare(10, below = true), alex.values.first())
+        // Only bounds in three polls: « moins de 1 % dans 3 sondages », the largest bound.
+        val bounds = assertIs<AverageOfPollsResult.Computed>(compute(listOf(withAlex("A", 2, "<1"), withAlex("B", 4, "<0,5"), withAlex("C", 6, "<1"))))
+        val onlyBounds = bounds.averages.single().lineOf(sheet("alex-modele"))!!
+        assertTrue(onlyBounds.boundedOnly)
+        assertEquals(PollShare(10, below = true), onlyBounds.mean)
+        assertEquals("moins de 1 %", onlyBounds.mean.toFrench())
+        assertEquals(3, onlyBounds.instituteCount)
+        assertEquals(0, onlyBounds.numericCount)
+        // Two figures and one bound: too few figures, and a bound is not a figure: no line for Alex.
+        val tooFew = assertIs<AverageOfPollsResult.Computed>(compute(listOf(withAlex("A", 2, "2"), withAlex("B", 4, "3"), withAlex("C", 6, "<1"))))
+        assertNull(tooFew.averages.single().lineOf(sheet("alex-modele")))
+        assertEquals(PollShare(600), tooFew.averages.single().lineOf(sheet("camille-exemple"))?.mean)
+        // The mean of figures leaves bounds out; only bounds give the largest one.
+        assertEquals(PollShare(30), AverageOfPollsMethod.meanOf(listOf(PollShare(20), PollShare(40), PollShare(10, below = true))))
+        assertEquals(PollShare(10, below = true), AverageOfPollsMethod.meanOf(listOf(PollShare(5, below = true), PollShare(10, below = true))))
+    }
+
+    @Test
+    fun aBoundIsNeverDrawnOnTheLineOfTheAverage() {
+        val catalog = PollCatalog.of(listOf(withAlex("A", 2, "<1"), withAlex("B", 4, "<1"), withAlex("C", 6, "<1")))
+        val series = assertIs<PollSeriesResult.Computed>(AverageOfPollsMethod.series(catalog, ExamplePolls.ELECTION_ID, at(2026, 11, 12), rounds))
+        assertNull(series.votingIntentions.averageOf(sheet("alex-modele")))
+        assertEquals(1, series.votingIntentions.averageOf(sheet("camille-exemple"))?.points?.size)
+        // The raw points keep the bound as published.
+        assertTrue(series.votingIntentions.pointsOf(sheet("alex-modele")).all { it.share.below })
+    }
 }

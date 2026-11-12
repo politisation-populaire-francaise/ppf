@@ -253,7 +253,7 @@ private val ELECTIONS_KEYS: Map<ArticleType, Set<String>> = mapOf(
     ),
     ArticleType.SONDAGE to setOf(
         ScrutinTags.KIND, DeciderTags.ELECTION, PollTags.INSTITUTE, PollTags.SPONSOR, PollTags.FIELDWORK, PollTags.SAMPLE, PollTags.METHOD, PollTags.MARGINS,
-        PollTags.NOTICE, PollTags.PUBLISHED, PollTags.HYPOTHESIS, PollTags.SCORE, PollTags.MEASURE, VoirTags.SOURCE,
+        PollTags.NOTICE, PollTags.PUBLISHED, PollTags.HYPOTHESIS, PollTags.SCORE, PollTags.MEASURE, PollTags.NONRESPONSE, VoirTags.SOURCE,
     ),
     ArticleType.DECLARATION to setOf(PERSON_KEY, StatementTags.QUOTE, StatementTags.SAID, StatementTags.CONTEXT, DeciderTags.THEME, VoirTags.SOURCE),
     ArticleType.CHANGEMENT_POSITION to setOf(PERSON_KEY, StatementTags.SUBJECT, DeciderTags.THEME, EARLIER_KEY, LATER_KEY),
