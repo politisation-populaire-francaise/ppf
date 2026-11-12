@@ -145,7 +145,9 @@ Points de raccord (noms imposés, pour un assemblage sans surprise) :
 - lot 2 : `@Composable fun ScrutinPage(kind: ElectionKind, dependencies: AppDependencies, onOpenCandidate: (ContentAddress) -> Unit, onCompare: (ElectionKind) -> Unit, modifier: Modifier = Modifier)` ;
 - lot 3 : `@Composable fun ElectionsComparatorPage(dependencies: AppDependencies, preselected: List<ContentAddress> = emptyList(), onOpenCandidate: (ContentAddress) -> Unit, modifier: Modifier = Modifier)` ;
 - lot 4 : `@Composable fun CandidatePage(candidate: ContentAddress, dependencies: AppDependencies, onCompareWith: (ContentAddress) -> Unit, onOpenParty: (ContentAddress) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier)` ;
-- un candidat est toujours désigné par l'adresse de sa fiche de personne de Voir (`ContentAddress`) ; un scrutin par son `ElectionKind` et l'identifiant de son élection.
+- un candidat est toujours désigné par l'adresse de sa fiche de personne de Voir (`ContentAddress`) ; un scrutin par son `ElectionKind` et l'identifiant de son élection ;
+- identifiants stables des scrutins (valeur `id` de `ElectionKind`, entrées du menu, adresses du site `/elections/<id>`), dans l'ordre du menu : `presidentielle`, `legislatives`, `europeennes`, `regionales`, `departementales`, `municipales`, `outre-mer-etranger`, `referendums`. Le lot 1 ne connaît les scrutins que par ces chaînes (`ElectionsDestination.Scrutin(id: String)`), sans dépendre du code du lot 2 ;
+- captures d'écran de démonstration : dans `C:\Users\clair\.ppf\passation\elections\captures\`, par les tests de capture existants (`PPF_SCREENSHOTS_DIR`).
 
 Dépendances entre lots :
 - le lot 2 livre d'abord le modèle des résultats électoraux (`core/elections/scrutins/ElectionResults.kt`) et prévient la session directrice ; les lots 3 et 4 font leur partie « résultats » en dernier, sur ce modèle ;
