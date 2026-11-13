@@ -309,9 +309,9 @@ fun Route.teamAppLinkApi(
 
     post(TEAM_LINK_PATH) {
         if (links == null || codes == null || backOfficeOrigin == null) return@post call.unavailable()
-        if ((call.request.contentLength() ?: 0) > MAX_BODY_BYTES) return@post call.respond(HttpStatusCode.PayloadTooLarge, ApiError("too_large", "The body is too large."))
+        if ((call.request.contentLength() ?: 0) > LINK_MAX_BODY_BYTES) return@post call.respond(HttpStatusCode.PayloadTooLarge, ApiError("too_large", "The body is too large."))
         val body = call.receiveText()
-        if (body.length > MAX_BODY_BYTES) return@post call.respond(HttpStatusCode.PayloadTooLarge, ApiError("too_large", "The body is too large."))
+        if (body.length > LINK_MAX_BODY_BYTES) return@post call.respond(HttpStatusCode.PayloadTooLarge, ApiError("too_large", "The body is too large."))
         val pubkey = call.account(body) ?: return@post
         if (call.limited(guesses.tryAcquire("all"))) return@post
         val badCode = suspend { call.respond(HttpStatusCode.NotFound, ApiError("bad_code", "This code is unknown, already used or expired.")) }
@@ -330,7 +330,7 @@ fun Route.teamAppLinkApi(
 const val TEAM_LINK_PATH: String = "/api/v1/team/link"
 private const val REQUESTS_PER_MINUTE: Int = 6
 private const val CODE_TRIES_PER_MINUTE: Int = 20
-private const val MAX_BODY_BYTES: Long = 512
+private const val LINK_MAX_BODY_BYTES: Long = 512
 
 /** The French texts of « Mon application » (kept apart from [BackOfficeTexts]). */
 object TeamAppLinkTexts {
