@@ -353,9 +353,17 @@ class BackOfficeRoutesTest {
         val client = start()
         val admin = member(data, "Admin", listOf(TeamRole.ADMIN))
         val csrf = Csrf.tokenFor(admin.token)
-        val team = client.page("/equipe", admin.token).bodyAsText()
+        // The team page leads to the invitation form, on its own page since the new layout (D-257).
+        assertTrue(client.page("/equipe", admin.token).bodyAsText().contains("href=\"$INVITE_PATH\""))
+        val team = client.page(INVITE_PATH, admin.token).bodyAsText()
         assertTrue(team.contains(BackOfficeTexts.INVITE_BUTTON))
         assertFalse(team.contains("value=\"super_admin\""), "an administrator never proposes the super administrator role")
+        assertEquals(HttpStatusCode.Forbidden, client.page(INVITE_PATH, member(data, "Moderateur", listOf(TeamRole.MODERATOR)).token).status)
+        // The matrix of the roles is read-only and open to every member.
+        val roles = client.page(ROLES_PATH, admin.token).bodyAsText()
+        assertTrue(roles.contains(BackOfficeTexts.ROLES_MATRIX_TITLE))
+        assertTrue(client.page("/equipe?role=admin&etat=active", admin.token).bodyAsText().contains("Admin"))
+        assertFalse(client.page("/equipe?role=editor", admin.token).bodyAsText().contains("/equipe/membres/${admin.id}"))
         val created = client.form("/equipe/invitations", admin.token, mapOf("csrf" to csrf, "pseudonyme" to "Nouvelle recrue", "roles" to "moderator"))
         assertEquals(HttpStatusCode.OK, created.status)
         val link = Regex("value=\"(http://localhost:8081/invitation/[A-Za-z0-9_-]{43})\"").find(created.bodyAsText())!!.groupValues[1]
@@ -363,6 +371,6 @@ class BackOfficeRoutesTest {
         // The link is not on the team page.
         assertFalse(client.page("/equipe", admin.token).bodyAsText().contains(link.substringAfterLast('/')))
         val refused = client.form("/equipe/invitations", admin.token, mapOf("csrf" to csrf, "pseudonyme" to "x@y.fr"))
-        assertEquals("/equipe?erreur=bad_pseudonym", refused.headers[HttpHeaders.Location])
+        assertEquals("$INVITE_PATH?erreur=bad_pseudonym", refused.headers[HttpHeaders.Location])
     }
 }

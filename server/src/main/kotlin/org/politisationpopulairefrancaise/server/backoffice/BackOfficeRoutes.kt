@@ -226,7 +226,7 @@ fun Route.backOfficeRoutes(backOffice: BackOffice) {
         val cursor = call.request.queryParameters["curseur"]?.take(200)
         val page = io { runCatching { queue.page(cursor, QUEUE_PAGE) }.getOrNull() }
             ?: return@get call.respondHtml(HttpStatusCode.ServiceUnavailable) { messagePage(queue.title, BackOfficeTexts.error("queue_unavailable"), auth) }
-        call.respondHtml { queuePage(auth, queue, page, noticeOf(call.request.queryParameters)) }
+        call.respondHtml { queuePage(auth, queue, page, noticeOf(call.request.queryParameters), backOffice.clock.instant()) }
     }
     get("/files/{queue}/{item}") {
         val auth = call.requireAuth(backOffice) ?: return@get
@@ -262,20 +262,41 @@ fun Route.backOfficeRoutes(backOffice: BackOffice) {
     get("/equipe") {
         val auth = call.requireAuth(backOffice) ?: return@get
         if (TEAM_PERMISSIONS.none(auth.actor::has)) return@get call.forbidden(auth)
+        // Filters of the page, read from the address: only known values, anything else means « everything ».
+        val filter = TeamFilter(
+            role = call.request.queryParameters["role"]?.let(TeamRole::fromId),
+            status = call.request.queryParameters["etat"]?.let { value -> AccountStatus.entries.firstOrNull { it.column == value } },
+        )
         val (members, invitations) = io {
-            backOffice.members().map { MemberLine(it, backOffice.liveGrants(it.id)) } to backOffice.pendingInvitations()
+            backOffice.members().map { account ->
+                val keys = backOffice.keysOf(account.id)
+                MemberLine(account, backOffice.liveGrants(account.id), keys.size, keys.mapNotNull { it.lastUsedAt }.maxOrNull())
+            } to backOffice.pendingInvitations()
         }
-        call.respondHtml { teamPage(auth, members, invitations, noticeOf(call.request.queryParameters)) }
+        val shown = members.filter(filter::matches)
+        call.respondHtml { teamPage(auth, shown, invitations, noticeOf(call.request.queryParameters), filter, members.size) }
+    }
+    // The form of an invitation, on its own page (it posts to /equipe/invitations below).
+    get(INVITE_PATH) {
+        val auth = call.requireAuth(backOffice) ?: return@get
+        if (!auth.actor.has(Permissions.TEAM_INVITE)) return@get call.forbidden(auth)
+        call.respondHtml { invitePage(auth, noticeOf(call.request.queryParameters)) }
+    }
+    // The fixed roles and what each allows: read-only, the same for every member (nothing secret, the code is public).
+    get(ROLES_PATH) {
+        val auth = call.requireAuth(backOffice) ?: return@get
+        val queueTitles = backOffice.queues.all().associate { it.viewPermission to it.title }
+        call.respondHtml { rolesPage(auth, queueTitles, noticeOf(call.request.queryParameters)) }
     }
     formPost("/equipe/invitations", backOffice) { auth, form ->
         val roles = form.getAll("roles").orEmpty().mapNotNull(TeamRole::fromId)
         val end = when (val parsed = parseEndDate(form["fin"])) {
-            is Outcome.Denied -> return@formPost call.redirectWith("/equipe", error = parsed.code)
+            is Outcome.Denied -> return@formPost call.redirectWith(INVITE_PATH, error = parsed.code)
             is Outcome.Ok -> parsed.value
         }
         when (val outcome = io { backOffice.createInvitation(auth, form["pseudonyme"].orEmpty(), roles, form["organisation"], end) }) {
             is Outcome.Ok -> call.respondHtml { invitationIssuedPage(auth, outcome.value.invitation, "${config.origin}/invitation/${outcome.value.token}") }
-            is Outcome.Denied -> if (outcome.code == "confirmation_required") call.confirm(auth, form) else call.redirectWith("/equipe", error = outcome.code)
+            is Outcome.Denied -> if (outcome.code == "confirmation_required") call.confirm(auth, form) else call.redirectWith(INVITE_PATH, error = outcome.code)
         }
     }
     formPost("/equipe/invitations/{id}/retrait", backOffice) { auth, form ->

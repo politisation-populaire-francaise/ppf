@@ -1,6 +1,7 @@
 /* Politisation Populaire Française : feuille de style de l'espace de l'équipe (back-office).
-   Mêmes jetons que le site (identité visuelle du 6 novembre 2026), police Atkinson Hyperlegible
-   auto-hébergée, aucune ressource externe, modes clair et sombre. */
+   Mêmes jetons que le site (identité visuelle du 6 novembre 2026, D-025), police Atkinson Hyperlegible
+   auto-hébergée, icônes Lucide auto-hébergées (masques CSS), aucune ressource externe, modes clair et
+   sombre. Aucun style en ligne dans les pages : tout est ici (CSP « style-src 'self' »). */
 
 @font-face {
   font-family: "Atkinson Hyperlegible";
@@ -18,11 +19,14 @@
   font-display: swap;
 }
 
+/* 1. Jetons ------------------------------------------------------------------------------------------ */
+
 :root {
   color-scheme: light dark;
   --surface-0: #ffffff;
   --surface-1: #f3f5fb;
   --surface-2: #ffffff;
+  --surface-3: #f8f9fd;
   --ink: #14182b;
   --ink-muted: #4a5272;
   --border: #dce0ee;
@@ -39,9 +43,11 @@
   --warning: #7a4f00;
   --warning-tint: #fdf1d6;
   --focus: #1f2a6b;
+  --shadow: 0 1px 2px rgba(20, 24, 43, 0.06), 0 4px 12px rgba(20, 24, 43, 0.05);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --sidebar-width: 17rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,6 +55,7 @@
     --surface-0: #0f1220;
     --surface-1: #181c30;
     --surface-2: #1e2339;
+    --surface-3: #232843;
     --ink: #eef0f8;
     --ink-muted: #b4b9d0;
     --border: #2e3452;
@@ -65,8 +72,11 @@
     --warning: #f2c96b;
     --warning-tint: #33270d;
     --focus: #c3caf7;
+    --shadow: none;
   }
 }
+
+/* 2. Base -------------------------------------------------------------------------------------------- */
 
 * {
   box-sizing: border-box;
@@ -80,6 +90,9 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   color: var(--ink);
   background: var(--surface-1);
 }
@@ -87,6 +100,11 @@ body {
 a {
   color: var(--brand);
   font-weight: 700;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--brand-strong);
 }
 
 a:focus-visible,
@@ -94,6 +112,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+summary:focus-visible,
 main:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -115,76 +134,26 @@ main:focus-visible {
   z-index: 10;
 }
 
-.bo-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--surface-0);
-  border-bottom: 1px solid var(--border);
-}
-
-.bo-title {
-  text-decoration: none;
-  line-height: 1.15;
-}
-
-.bo-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.bo-header nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
+.bo-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   padding: 0;
-  list-style: none;
-}
-
-.bo-header nav a {
-  display: inline-block;
-  min-height: 44px;
-  padding: 0.6rem 0.75rem;
-  border-radius: var(--radius-md);
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-
-.bo-header nav a[aria-current="page"] {
-  color: var(--brand);
-  background: var(--brand-tint);
-}
-
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
-}
-
-main > section,
-main > article,
-.bo-item {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1rem 1.25rem;
-  margin: 0 0 1rem;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 h1 {
   font-size: 1.75rem;
   line-height: 1.2;
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
 }
 
 h2 {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   line-height: 1.3;
   color: var(--brand);
   margin: 0 0 0.75rem;
@@ -196,15 +165,740 @@ h3 {
   margin: 0 0 0.25rem;
 }
 
+h2.bo-item-title {
+  color: var(--ink);
+}
+
+code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* 3. Icônes (Lucide, fichiers de /static/icons, teintées par la couleur du texte) -------------------- */
+
+.bo-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: -0.25em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.bo-icon-large {
+  width: 2rem;
+  height: 2rem;
+}
+
+@media (forced-colors: active) {
+  .bo-icon {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+.bo-icon-arrow-left { --icon: url("/static/icons/arrow-left.svg"); }
+.bo-icon-badge-check { --icon: url("/static/icons/badge-check.svg"); }
+.bo-icon-ban { --icon: url("/static/icons/ban.svg"); }
+.bo-icon-bell { --icon: url("/static/icons/bell.svg"); }
+.bo-icon-calendar { --icon: url("/static/icons/calendar.svg"); }
+.bo-icon-chevron-right { --icon: url("/static/icons/chevron-right.svg"); }
+.bo-icon-circle-check { --icon: url("/static/icons/circle-check.svg"); }
+.bo-icon-circle-user-round { --icon: url("/static/icons/circle-user-round.svg"); }
+.bo-icon-clock { --icon: url("/static/icons/clock.svg"); }
+.bo-icon-copy { --icon: url("/static/icons/copy.svg"); }
+.bo-icon-eye { --icon: url("/static/icons/eye.svg"); }
+.bo-icon-flag { --icon: url("/static/icons/flag.svg"); }
+.bo-icon-house { --icon: url("/static/icons/house.svg"); }
+.bo-icon-inbox { --icon: url("/static/icons/inbox.svg"); }
+.bo-icon-info { --icon: url("/static/icons/info.svg"); }
+.bo-icon-key-round { --icon: url("/static/icons/key-round.svg"); }
+.bo-icon-landmark { --icon: url("/static/icons/landmark.svg"); }
+.bo-icon-list-checks { --icon: url("/static/icons/list-checks.svg"); }
+.bo-icon-lock { --icon: url("/static/icons/lock.svg"); }
+.bo-icon-log-out { --icon: url("/static/icons/log-out.svg"); }
+.bo-icon-mail { --icon: url("/static/icons/mail.svg"); }
+.bo-icon-menu { --icon: url("/static/icons/menu.svg"); }
+.bo-icon-messages-square { --icon: url("/static/icons/messages-square.svg"); }
+.bo-icon-newspaper { --icon: url("/static/icons/newspaper.svg"); }
+.bo-icon-pencil { --icon: url("/static/icons/pencil.svg"); }
+.bo-icon-plus { --icon: url("/static/icons/plus.svg"); }
+.bo-icon-scroll-text { --icon: url("/static/icons/scroll-text.svg"); }
+.bo-icon-search { --icon: url("/static/icons/search.svg"); }
+.bo-icon-settings { --icon: url("/static/icons/settings.svg"); }
+.bo-icon-shield-check { --icon: url("/static/icons/shield-check.svg"); }
+.bo-icon-triangle-exclamation-point { --icon: url("/static/icons/triangle-exclamation-point.svg"); }
+.bo-icon-user { --icon: url("/static/icons/user.svg"); }
+.bo-icon-users { --icon: url("/static/icons/users.svg"); }
+.bo-icon-users-round { --icon: url("/static/icons/users-round.svg"); }
+.bo-icon-vote { --icon: url("/static/icons/vote.svg"); }
+.bo-icon-x { --icon: url("/static/icons/x.svg"); }
+
+/* 4. En-tête ----------------------------------------------------------------------------------------- */
+
+.bo-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface-0);
+  border-bottom: 1px solid var(--border);
+}
+
+.bo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.15;
+}
+
+.bo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.25rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-md);
+  border-bottom: 4px solid var(--accent);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+}
+
+.bo-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bo-user-identity {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.bo-user-name {
+  font-weight: 700;
+}
+
+.bo-user-role {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.bo-signout {
+  margin: 0;
+}
+
+.bo-signout .bo-button-secondary {
+  margin: 0;
+}
+
+/* 5. Coquille : barre latérale et contenu ------------------------------------------------------------ */
+
+.bo-shell {
+  flex: 1;
+  display: block;
+  width: 100%;
+}
+
+.bo-sidebar {
+  position: relative;
+  background: var(--surface-0);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+}
+
+/* Menu repliable sans JavaScript : une case à cocher (gardée au clavier) et son étiquette en bouton. */
+.bo-menu-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.bo-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bo-menu-toggle:focus-visible + .bo-menu-button {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bo-menu-toggle:checked + .bo-menu-button {
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}
+
+.bo-nav {
+  display: none;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.bo-menu-toggle:checked ~ .bo-nav {
+  display: block;
+}
+
+.bo-nav-heading {
+  margin: 1rem 0 0.25rem;
+  padding: 0 0.75rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bo-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.bo-nav a .bo-icon {
+  color: var(--ink-muted);
+}
+
+.bo-nav a:hover {
+  background: var(--surface-1);
+}
+
+.bo-nav a[aria-current="page"] {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.bo-nav a[aria-current="page"] .bo-icon {
+  color: var(--brand);
+}
+
+.bo-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bo-count {
+  flex: none;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bo-count {
+    color: #0f1220;
+  }
+}
+
+.bo-count-quiet {
+  background: var(--surface-1);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+
+main {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.bo-guest main {
+  max-width: 34rem;
+  padding-top: 2.5rem;
+}
+
+.bo-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  background: var(--surface-0);
+}
+
+.bo-footer p {
+  margin: 0.15rem 0;
+}
+
+@media (min-width: 62rem) {
+  .bo-header {
+    padding: 0.6rem 1.5rem;
+  }
+
+  .bo-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+
+  .bo-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    min-height: 100%;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .bo-menu-toggle,
+  .bo-menu-button {
+    display: none;
+  }
+
+  .bo-nav {
+    display: block;
+    padding: 0;
+  }
+
+  .bo-nav > ul:first-child {
+    margin-top: 0;
+  }
+
+  main {
+    margin: 0;
+    padding: 1.75rem 2rem 3rem;
+  }
+
+  .bo-guest main {
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .bo-user-role,
+  .bo-title-text {
+    display: none;
+  }
+}
+
+/* 6. Fil d'Ariane et tête de page -------------------------------------------------------------------- */
+
+.bo-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+.bo-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bo-crumbs li + li::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: url("/static/icons/chevron-right.svg") center / contain no-repeat;
+  mask: url("/static/icons/chevron-right.svg") center / contain no-repeat;
+}
+
+.bo-crumbs a {
+  font-weight: 400;
+}
+
+.bo-lead {
+  max-width: 48rem;
+  margin: 0 0 1.25rem;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+}
+
+.bo-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.bo-page-actions .bo-button,
+.bo-page-actions .bo-button-secondary {
+  margin: 0;
+}
+
+/* 7. Cartes ------------------------------------------------------------------------------------------ */
+
+main > section,
+main > article,
+.bo-item,
+.bo-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.25rem;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.bo-card > :last-child,
+main > section > :last-child {
+  margin-bottom: 0;
+}
+
+.bo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.bo-card-head h2 {
+  margin: 0;
+}
+
+.bo-card-head a {
+  font-size: 0.9375rem;
+}
+
+.bo-danger {
+  border-color: var(--accent);
+  border-left-width: 6px;
+}
+
+.bo-danger h2 {
+  color: var(--accent-ink);
+}
+
+.bo-columns {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.bo-columns > .bo-card,
+.bo-columns > section {
+  margin: 0;
+}
+
+@media (min-width: 62rem) {
+  .bo-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Détail d'un élément : le contenu à gauche, la décision à droite sur ordinateur, en bas sur téléphone. */
+.bo-split {
+  display: grid;
+  gap: 1rem;
+}
+
+.bo-split > * {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (min-width: 70rem) {
+  .bo-split {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+
+  .bo-split > .bo-aside {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* 8. Chiffres du tableau de bord --------------------------------------------------------------------- */
+
+.bo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--brand);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+a.bo-stat:hover {
+  border-color: var(--brand);
+  color: var(--ink);
+}
+
+.bo-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.bo-stat-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bo-stat-hint {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.bo-stat-danger {
+  border-left-color: var(--accent);
+}
+
+.bo-stat-danger .bo-stat-value {
+  color: var(--accent-ink);
+}
+
+.bo-stat-warning {
+  border-left-color: var(--warning);
+}
+
+.bo-stat-warning .bo-stat-value {
+  color: var(--warning);
+}
+
+.bo-stat-calm {
+  border-left-color: var(--success);
+}
+
+/* Barres en CSS pur (part de chaque file) : la largeur vient d'une classe, jamais d'un style en ligne. */
+.bo-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-bars > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.bo-bars > li:first-child {
+  border-top: none;
+}
+
+.bo-bar {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.bo-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+.bo-w-0 { width: 0; }
+.bo-w-1 { width: 10%; }
+.bo-w-2 { width: 20%; }
+.bo-w-3 { width: 30%; }
+.bo-w-4 { width: 40%; }
+.bo-w-5 { width: 50%; }
+.bo-w-6 { width: 60%; }
+.bo-w-7 { width: 70%; }
+.bo-w-8 { width: 80%; }
+.bo-w-9 { width: 90%; }
+.bo-w-10 { width: 100%; }
+
+.bo-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-shortcuts .bo-button,
+.bo-shortcuts .bo-button-secondary {
+  margin: 0;
+}
+
+/* 9. Boutons ----------------------------------------------------------------------------------------- */
+
+.bo-button,
+.bo-button-secondary,
+.bo-button-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0.75rem 0.5rem 0 0;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--brand);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bo-button {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.bo-button:hover {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+  color: var(--on-brand);
+}
+
+.bo-button-secondary {
+  background: transparent;
+  color: var(--brand);
+}
+
+.bo-button-secondary:hover {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+}
+
+.bo-button-danger {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: #ffffff;
+}
+
+.bo-button-danger:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .bo-button-danger {
+    background: var(--accent-tint);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .bo-button-danger:hover {
+    background: var(--accent);
+    color: #0f1220;
+  }
+}
+
+.bo-button-quiet-danger {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.bo-button-quiet-danger:hover {
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.bo-inline {
+  display: inline-block;
+  vertical-align: top;
+  margin-right: 1rem;
+}
+
+/* 10. Formulaires ------------------------------------------------------------------------------------ */
+
 label,
 legend {
   display: block;
   font-weight: 700;
-  margin: 0.75rem 0 0.25rem;
+  margin: 0.9rem 0 0.3rem;
+}
+
+legend {
+  padding: 0 0.35rem;
+  margin: 0;
 }
 
 input[type="text"],
+input[type="url"],
 input[type="date"],
+input[type="datetime-local"],
 input[type="number"],
 select,
 textarea {
@@ -220,17 +914,23 @@ textarea {
   font: inherit;
 }
 
+input[readonly] {
+  background: var(--surface-1);
+}
+
 fieldset {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  margin: 0.75rem 0;
-  padding: 0.5rem 1rem 0.75rem;
+  margin: 1rem 0;
+  padding: 0.5rem 1rem 0.9rem;
 }
 
 .bo-check {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  min-height: 44px;
 }
 
 .bo-check label {
@@ -240,226 +940,46 @@ fieldset {
 }
 
 .bo-check input {
-  width: 1.25rem;
-  height: 1.25rem;
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--brand);
 }
 
-.bo-button,
-.bo-button-secondary,
-.bo-button-danger {
-  display: inline-block;
-  min-height: 44px;
-  margin: 0.75rem 0.5rem 0 0;
-  padding: 0.6rem 1rem;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--brand);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+/* Un choix avec son explication (rôles de l'invitation). */
+.bo-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.1rem 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
 }
 
-.bo-button {
-  background: var(--brand);
-  color: var(--on-brand);
+.bo-choice:first-of-type {
+  border-top: none;
 }
 
-.bo-button-secondary {
-  background: transparent;
-  color: var(--brand);
+.bo-choice input {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--brand);
 }
 
-.bo-button-danger {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
-  color: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  .bo-button-danger {
-    background: var(--accent-tint);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.bo-signout {
+.bo-choice label {
   margin: 0;
 }
 
-.bo-signout .bo-button-secondary {
+.bo-choice .bo-hint {
+  grid-column: 2;
   margin: 0;
-}
-
-.bo-inline {
-  display: inline-block;
-  vertical-align: top;
-  margin-right: 1rem;
-}
-
-.bo-notice {
-  border-left: 6px solid var(--success);
-  background: var(--success-tint);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  margin: 0 0 1rem;
-}
-
-.bo-notice-error {
-  border-left-color: var(--accent);
-  background: var(--accent-tint);
-}
-
-.bo-notice-warning {
-  border-left-color: var(--warning);
-  background: var(--warning-tint);
 }
 
 .bo-hint {
   color: var(--ink-muted);
   font-size: 0.9375rem;
-  margin: 0.5rem 0 0;
-}
-
-.bo-ceremony-status:empty {
-  display: none;
-}
-
-.bo-ceremony-status {
-  font-weight: 700;
-}
-
-.bo-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.bo-list > li {
-  border-top: 1px solid var(--border);
-  padding: 0.75rem 0;
-}
-
-.bo-list > li:first-child {
-  border-top: none;
-}
-
-.bo-badge {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-sm);
-  background: var(--brand-tint);
-  color: var(--brand-strong);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.bo-badge-danger {
-  background: var(--accent-tint);
-  color: var(--accent-ink);
-}
-
-.bo-badge-warning {
-  background: var(--warning-tint);
-  color: var(--warning);
-}
-
-.bo-facts {
-  display: grid;
-  grid-template-columns: minmax(7rem, max-content) 1fr;
-  gap: 0.25rem 1rem;
-  margin: 0.5rem 0;
-}
-
-.bo-facts dt {
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-
-.bo-facts dd {
-  margin: 0;
-}
-
-.bo-summary {
-  margin: 0.25rem 0;
-  color: var(--ink-muted);
-}
-
-.bo-pseudonym {
-  font-size: 1.25rem;
-}
-
-.bo-danger {
-  border-color: var(--accent);
-}
-
-.bo-table {
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-caption {
-  text-align: left;
-  font-weight: 700;
-  padding: 0 0 0.5rem;
-}
-
-th,
-td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-code {
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
-.bo-footer {
-  padding: 1rem;
-  border-top: 1px solid var(--border);
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-  background: var(--surface-0);
-}
-
-@media (min-width: 48rem) {
-  .bo-header {
-    padding: 1rem 2rem;
-  }
-
-  h1 {
-    font-size: 2.25rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
-}
-
-/* Sections of the poles: the editorial drafts (circuit éditorial, step 3). */
-.bo-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+  margin: 0.4rem 0 0;
 }
 
 .bo-error {
@@ -487,6 +1007,40 @@ code {
   max-width: 48rem;
 }
 
+.bo-field > label:first-child {
+  margin-top: 0;
+}
+
+/* Filtres regroupés (journal, équipe) : les champs côte à côte, le bouton au bout. */
+.bo-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.25rem 1rem;
+  align-items: end;
+}
+
+.bo-filters .bo-field {
+  margin: 0.5rem 0;
+}
+
+.bo-filters .bo-field input,
+.bo-filters .bo-field select {
+  max-width: none;
+}
+
+.bo-filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  grid-column: 1 / -1;
+}
+
+.bo-filters-actions .bo-button,
+.bo-filters-actions .bo-button-secondary {
+  margin: 0.25rem 0 0;
+}
+
 .bo-body {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
   min-height: 24rem;
@@ -496,6 +1050,412 @@ code {
 .bo-form-actions {
   margin: 0.75rem 0;
 }
+
+.bo-action {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.bo-action:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.bo-action textarea,
+.bo-action input[type="text"] {
+  max-width: none;
+}
+
+/* Le lien d'invitation, montré une seule fois. */
+.bo-copy {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 2px dashed var(--brand);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+}
+
+.bo-copy label {
+  margin-top: 0;
+}
+
+.bo-copy input[type="text"] {
+  max-width: none;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9375rem;
+  background: var(--surface-0);
+}
+
+.bo-steps {
+  margin: 0.75rem 0;
+  padding-left: 1.4rem;
+}
+
+.bo-steps li {
+  margin: 0.3rem 0;
+}
+
+/* 11. Messages et états ------------------------------------------------------------------------------ */
+
+.bo-notice {
+  border: 1px solid var(--success);
+  border-left-width: 6px;
+  background: var(--success-tint);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  margin: 0 0 1rem;
+}
+
+.bo-notice > p {
+  margin: 0.25rem 0;
+}
+
+.bo-notice-error {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.bo-notice-warning {
+  border-color: var(--warning);
+  background: var(--warning-tint);
+}
+
+.bo-notice-info {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+
+.bo-ceremony-status:empty {
+  display: none;
+}
+
+.bo-ceremony-status {
+  font-weight: 700;
+}
+
+.bo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.75rem 1rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.bo-empty .bo-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--success);
+}
+
+.bo-empty p {
+  margin: 0;
+}
+
+.bo-badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.bo-badge-danger {
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+
+.bo-badge-warning {
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+
+.bo-badge-success {
+  background: var(--success-tint);
+  color: var(--success);
+}
+
+.bo-badge-muted {
+  background: var(--surface-1);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+
+.bo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+/* 12. Listes et faits -------------------------------------------------------------------------------- */
+
+.bo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bo-list > li {
+  border-top: 1px solid var(--border);
+  padding: 0.8rem 0;
+}
+
+.bo-list > li:first-child {
+  border-top: none;
+  padding-top: 0.25rem;
+}
+
+.bo-list > li:last-child {
+  padding-bottom: 0.25rem;
+}
+
+.bo-list > li > p {
+  margin: 0.25rem 0;
+}
+
+/* Niveau d'une alerte (1 à 5) : un filet de couleur à gauche. */
+.bo-list > li[class*="bo-level-"] {
+  padding-left: 0.9rem;
+  border-left: 5px solid var(--border-strong);
+}
+
+.bo-list > li.bo-level-4 {
+  border-left-color: var(--warning);
+}
+
+.bo-list > li.bo-level-5 {
+  border-left-color: var(--accent);
+}
+
+.bo-facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.bo-facts dt {
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.bo-facts dd {
+  margin: 0;
+}
+
+.bo-summary {
+  margin: 0.25rem 0;
+  color: var(--ink-muted);
+}
+
+.bo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+.bo-pseudonym {
+  font-size: 1.25rem;
+}
+
+.bo-wrap {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.bo-fingerprint {
+  margin: 0.25rem 0;
+  color: var(--ink-muted);
+}
+
+.bo-fingerprint code {
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+/* 13. Tableaux --------------------------------------------------------------------------------------- */
+
+.bo-table {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 0 0 0.5rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+tbody tr:last-child > th,
+tbody tr:last-child > td {
+  border-bottom: none;
+}
+
+tbody tr:hover > th,
+tbody tr:hover > td {
+  background: var(--surface-3);
+}
+
+.bo-action-code {
+  display: block;
+  color: var(--ink-muted);
+}
+
+/* Tableaux qui se replient en fiches sur téléphone (équipe, files) : l'en-tête de colonne est repris
+   devant chaque valeur par l'attribut data-label. */
+@media (max-width: 47.99rem) {
+  .bo-table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .bo-table-stack tr {
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bo-table-stack tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .bo-table-stack th,
+  .bo-table-stack td {
+    display: block;
+    padding: 0.15rem 0;
+    border-bottom: none;
+  }
+
+  .bo-table-stack td[data-label]::before {
+    content: attr(data-label) " : ";
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .bo-table-stack tbody th {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Matrice des rôles : première colonne gardée à l'écran quand on fait défiler. */
+.bo-matrix th,
+.bo-matrix td {
+  padding: 0.5rem 0.6rem;
+}
+
+.bo-matrix thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+  vertical-align: bottom;
+  min-width: 7rem;
+}
+
+.bo-matrix tbody th {
+  position: sticky;
+  left: 0;
+  min-width: 14rem;
+  max-width: 22rem;
+  background: var(--surface-2);
+  font-weight: 400;
+}
+
+.bo-matrix tbody tr:hover > th {
+  background: var(--surface-3);
+}
+
+.bo-matrix td {
+  text-align: center;
+}
+
+.bo-matrix .bo-matrix-group th {
+  position: static;
+  background: var(--surface-1);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.bo-yes {
+  color: var(--success);
+}
+
+.bo-no {
+  color: var(--border-strong);
+}
+
+.bo-role-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-role-cards > li {
+  margin: 0;
+}
+
+.bo-role-cards .bo-card {
+  height: 100%;
+  margin: 0;
+}
+
+.bo-role-cards h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+}
+
+.bo-role-cards p {
+  margin: 0.25rem 0;
+}
+
+details > summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  color: var(--brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.2rem;
+}
+
+/* 14. Sections des pôles (circuit éditorial, clés de la plateforme) ---------------------------------- */
 
 .bo-diff {
   list-style: none;
@@ -518,6 +1478,7 @@ code {
 
 .bo-preview-content {
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 1rem;
   background: var(--surface-2);
 }
@@ -537,12 +1498,21 @@ code {
   background: #ffffff;
 }
 
-.bo-wrap {
-  overflow-wrap: anywhere;
-  word-break: break-all;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
 
-.bo-fingerprint code {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  letter-spacing: 0.05em;
+@media print {
+  .bo-sidebar,
+  .bo-user,
+  .skip-link {
+    display: none;
+  }
+}
+
+.bo-block {
+  display: block;
+  font-weight: 400;
 }

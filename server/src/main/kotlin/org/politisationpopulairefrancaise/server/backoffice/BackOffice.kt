@@ -31,6 +31,8 @@ class Authenticated(
     val credentialCount: Int,
     /** The sections of the poles this member may open, for the navigation (contract, section 14). */
     val sections: List<SectionLink> = emptyList(),
+    /** What waits, shown beside the entries of the navigation (counts only, a few seconds old at most). */
+    val nav: NavCounts = NavCounts(),
 ) {
     val csrf: String get() = Csrf.tokenFor(token)
 
@@ -59,12 +61,42 @@ data class PriorityItem(val queue: BackOfficeQueue, val item: QueueItem, val ove
 /** A queue as the dashboard shows it: its count, or null when it could not be read. */
 data class QueueCount(val queue: BackOfficeQueue, val pending: Int?)
 
+/** The counts of the navigation: the queues the member may see and the two-person requests waiting for them. */
+data class NavCounts(val queues: List<QueueCount> = emptyList(), val approvals: Int = 0)
+
+/** A role with an end date coming soon (temporary access, S-60). */
+data class ExpiringGrant(val account: TeamAccount, val grant: RoleGrant)
+
+/** The state of the team, for those who manage it (dashboard): counts and the accounts that need attention. */
+data class TeamState(
+    val activeMembers: Int,
+    val suspendedMembers: Int,
+    val pendingInvitations: Int,
+    /** Active accounts with a single passkey: their permissions wait for a backup key. */
+    val withoutBackupKey: List<TeamAccount>,
+    /** Roles of active accounts that end within [BackOffice.EXPIRING_GRANT_DAYS] days. */
+    val expiringGrants: List<ExpiringGrant>,
+)
+
 data class Dashboard(
     val queues: List<QueueCount>,
     val priorities: List<PriorityItem>,
     val alerts: List<DashboardAlert>,
     val approvalsToDecide: Int,
-)
+    /** Items past their deadline, among the first items of each visible queue. */
+    val overdue: Int = 0,
+    /** Items whose deadline comes within 24 hours. */
+    val nearDeadline: Int = 0,
+    /** Pending items of the queue `reports`, when it is plugged and visible; null otherwise. */
+    val reportsOpen: Int? = null,
+    /** The last lines of the journal, for `audit.read` only; null without the permission. */
+    val recent: List<AuditRecord>? = null,
+    /** The state of the team, for those who manage it; null otherwise. */
+    val team: TeamState? = null,
+) {
+    /** Everything that waits in the queues the member may see. */
+    val pendingTotal: Int get() = queues.sumOf { it.pending ?: 0 }
+}
 
 /**
  * What the pages show of a key: never its public key nor its counter, only the short fingerprint of its
@@ -118,6 +150,9 @@ class BackOffice(
     private val approvals = PendingApprovals(dataSource)
     private val validationSessions = ValidationSessions(dataSource)
     private val alerts = DashboardAlerts(dataSource)
+
+    /** The counts of the navigation, per queue: when it was read (milliseconds) and what it answered. */
+    private val navCounts = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Int?>>()
 
     /** Sign-in: no state until a signature is verified (D-127). */
     private val signInChallenges = SignInChallenges(clock)
@@ -392,7 +427,8 @@ class BackOffice(
             grants.live(connection, account.id, now).map { it.role }.toSet() to accounts.credentialCount(connection, account.id)
         }
         val actor = TeamActor.of(account.id, account.pseudonym, roles, keys)
-        return Authenticated(session, token, account, actor, keys, sections.linksFor(actor))
+        val nav = NavCounts(queues.visibleTo(actor).map { QueueCount(it, navCount(it)) }, approvalsWaitingFor(actor))
+        return Authenticated(session, token, account, actor, keys, sections.linksFor(actor), nav)
     }
 
     fun signOut(auth: Authenticated) {
@@ -942,6 +978,7 @@ class BackOffice(
         audit.record(queueEntry(actor, queueId, itemId, actionId, text, null, null, chosen))
         val outcome = runQueueAction(queue, itemId, actionId, text, chosen, actor)
         audit.record(queueEntry(actor, queueId, itemId, actionId, text, outcome, null, chosen))
+        navCounts.remove(queueId)
         return Outcome.Ok(QueueResult.Performed(outcome))
     }
 
@@ -999,20 +1036,69 @@ class BackOffice(
         )
     }
 
-    /** The dashboard of [actor] (S-64): counts of the queues they may see, priorities, alerts, requests. */
+    /**
+     * The dashboard of [actor] (S-64): counts of the queues they may see, priorities, alerts, requests; the last
+     * lines of the journal with `audit.read`, the state of the team for those who manage it. Each block is
+     * computed only for who may see it.
+     */
     fun dashboard(actor: TeamActor): Dashboard {
         val now = clock.instant().epochSecond
         val visible = queues.visibleTo(actor)
         val counts = visible.map { queue -> QueueCount(queue, runCatching { queue.pendingCount() }.onFailure { logQueueFailure(queue, it) }.getOrNull()) }
-        val priorities = visible.flatMap { queue ->
+        counts.forEach { navCounts[it.queue.id] = clock.millis() to it.pending }
+        val flagged = visible.flatMap { queue ->
             val items = runCatching { queue.page(null, PRIORITY_SCAN).items }.onFailure { logQueueFailure(queue, it) }.getOrDefault(emptyList())
             items.filter { it.deadline != null || (it.level ?: 0) >= 4 }.map { item ->
                 val deadline = item.deadline
                 PriorityItem(queue, item, overdue = deadline != null && deadline < now, nearDeadline = deadline != null && deadline >= now && deadline - now <= NEAR_DEADLINE_SECONDS)
             }
-        }.sortedWith(compareBy<PriorityItem> { it.item.deadline ?: Long.MAX_VALUE }.thenByDescending { it.item.level ?: 0 }).take(MAX_PRIORITIES)
-        val visibleAlerts = alerts.open().filter { actor.has(it.permission) }
-        return Dashboard(counts, priorities, visibleAlerts, openApprovals(actor).count { it.requestedBy != actor.accountId })
+        }.sortedWith(compareBy<PriorityItem> { it.item.deadline ?: Long.MAX_VALUE }.thenByDescending { it.item.level ?: 0 })
+        val visibleAlerts = alerts.open().filter { actor.has(it.permission) }.sortedByDescending { it.level }
+        return Dashboard(
+            queues = counts,
+            priorities = flagged.take(MAX_PRIORITIES),
+            alerts = visibleAlerts,
+            approvalsToDecide = approvalsWaitingFor(actor),
+            overdue = flagged.count { it.overdue },
+            nearDeadline = flagged.count { it.nearDeadline },
+            reportsOpen = counts.firstOrNull { it.queue.id == REPORTS_QUEUE }?.let { it.pending ?: 0 },
+            recent = if (actor.has(Permissions.AUDIT_READ)) audit.query(AuditFilter(), RECENT_ACTIVITY) else null,
+            team = if (TEAM_PERMISSIONS.any(actor::has)) teamState() else null,
+        )
+    }
+
+    /** The two-person requests [actor] could decide now (never their own). */
+    private fun approvalsWaitingFor(actor: TeamActor): Int = openApprovals(actor).count { it.requestedBy != actor.accountId }
+
+    /**
+     * The count of a queue for the navigation, read at most once every [NAV_COUNT_TTL_MILLIS] for the whole
+     * team (the navigation is on every page); null when the queue cannot be read.
+     */
+    private fun navCount(queue: BackOfficeQueue): Int? {
+        val now = clock.millis()
+        navCounts[queue.id]?.let { (readAt, count) -> if (now - readAt in 0 until NAV_COUNT_TTL_MILLIS) return count }
+        val fresh = runCatching { queue.pendingCount() }.getOrNull()
+        navCounts[queue.id] = now to fresh
+        return fresh
+    }
+
+    private fun teamState(): TeamState {
+        val now = clock.instant()
+        val soon = now.plusSeconds(EXPIRING_GRANT_DAYS * 24L * 3600L)
+        val all = accounts.all()
+        val active = all.filter { it.status == AccountStatus.ACTIVE }
+        val pending = invitations.pending(now).size
+        return dataSource.connection.use { connection ->
+            TeamState(
+                activeMembers = active.size,
+                suspendedMembers = all.count { it.status == AccountStatus.SUSPENDED },
+                pendingInvitations = pending,
+                withoutBackupKey = active.filter { accounts.credentialCount(connection, it.id) < 2 },
+                expiringGrants = active.flatMap { account ->
+                    grants.live(connection, account.id, now).filter { it.endsAt?.isBefore(soon) == true }.map { ExpiringGrant(account, it) }
+                }.sortedBy { it.grant.endsAt },
+            )
+        }
     }
 
     private fun logQueueFailure(queue: BackOfficeQueue, e: Throwable) {
@@ -1413,6 +1499,14 @@ class BackOffice(
         const val TARGET_GRANT: String = "team_role_grant"
         const val TARGET_QUEUE_ITEM: String = "queue_item"
         const val TARGET_SECTION_ITEM: String = "section_item"
+
+        /** The queue of the reports of contents (contract, section 9), plugged by its own code. */
+        const val REPORTS_QUEUE: String = "reports"
+
+        /** The dashboard warns about roles that end within this number of days. */
+        const val EXPIRING_GRANT_DAYS: Int = 7
+        private const val RECENT_ACTIVITY = 8
+        private const val NAV_COUNT_TTL_MILLIS = 15_000L
 
         /** The target of the actions of « Clés de la plateforme » (a working key, a root request). */
         const val TARGET_PLATFORM: String = "platform"
