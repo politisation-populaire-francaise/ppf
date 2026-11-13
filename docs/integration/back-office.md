@@ -139,6 +139,11 @@ Le socle fournit, en version 1 :
 - **PHAROS** : date et numéro de dossier enregistrés sur l'élément, dans la section `moderation` (`pharos.record`, ligne `section.moderation.pharos_recorded` du journal).
 - **Reste à faire** : informer l'auteur du contenu et la personne qui signale (motif, recours, usage d'un outil automatisé) dans l'application ; signaleurs de confiance ; signalement d'un compte ou d'un message chiffré par son destinataire (S-127) ; rapport de transparence public ; purge des éléments anciens ; retrait des index dérivés (agenda, annuaire des salons) pour un contenu masqué ; suppression définitive à deux.
 
+### 9 ter. Interface et accès depuis l'application (13 novembre 2026, D-255 à D-258)
+
+- **Interface** (`BackOfficeLayout.kt`, D-255 à D-257) : barre latérale par groupes (Modération, Éditorial, Équipe, Sécurité, Mon compte) avec le nombre d'éléments en attente, tableau de bord dont chaque bloc suit la permission, page « Équipe », invitation sur sa page, matrice « Rôles et permissions » calculée depuis `TeamRole`. Une section branchée par un pôle apparaît seule dans le groupe « Modération » (ou « Éditorial » si son identifiant commence par `editorial.`).
+- **« Mon application »** (section `application`, permission `account.self` que tout membre a, migration `V24__team_app_link.sql`, D-258) : le membre demande un code à usage unique (8 caractères, 10 minutes), le saisit dans « Mon espace » de l'application, qui l'envoie par une requête signée (NIP-98) à `POST /api/v1/team/link`. L'application reliée lit ensuite `GET /api/v1/team/link` à chaque lancement et affiche « Administration » en dernier dans son menu ; ce lien n'ouvre aucun droit, la clé d'accès reste demandée dans le navigateur. La page est rangée dans le groupe « Mon compte ».
+
 ## 10. Données (à reporter dans `docs/REGISTRE_DONNEES.md`)
 
 | Donnée | Finalité | Durée |

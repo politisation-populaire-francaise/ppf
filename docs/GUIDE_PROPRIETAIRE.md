@@ -815,6 +815,17 @@ La **préproduction** est la version d'essai de PPF sur Internet, sur le vrai se
 - **L'APK d'essai** se connecte tout seul à la préproduction quand le tunnel est actif sur le téléphone : fil, messages, salons et propositions passent alors par le vrai serveur, et deux téléphones peuvent échanger.
 - **La production** (le site public) ne reçoit une version qu'avec votre accord écrit, et seulement une version que vous avez vue tourner en préproduction.
 
+## 6 ter. Essayer le back-office de l'équipe sur votre ordinateur (ajouté le 13 novembre 2026)
+
+Le back-office est l'espace réservé à l'équipe : tableau de bord, signalements, équipe, rôles. Cet essai se fait sur votre ordinateur, avec des données d'exemple, sans rien mettre en ligne.
+
+1. Demandez-moi de lancer le serveur d'essai avec le back-office. Je vous donne alors un lien qui commence par `http://localhost:8081/invitation/`.
+2. Ouvrez ce lien dans votre navigateur (Edge ou Firefox). La page vous propose de créer une **clé d'accès** (un moyen de connexion sans mot de passe, gardé par Windows) : acceptez, puis validez avec votre code Windows ou votre empreinte.
+3. Vous arrivez sur le tableau de bord en tant que super administratrice. Dans la barre de gauche : « Signalements », « Recours », « Équipe », « Rôles et permissions », « Signaler un contenu », « Mon application ».
+4. Pour ajouter un membre : « Équipe », puis « Inviter un membre », choisissez un pseudonyme et un rôle (de modérateur à super administrateur). La page affiche un lien à usage unique à transmettre à cette personne.
+5. Pour voir l'entrée « Administration » dans l'application : dans le back-office, ouvrez « Mon application » et cliquez sur « Obtenir un code ». Dans l'application de bureau (reliée au serveur d'essai), ouvrez « Mon espace », tout en bas « Équipe PPF », saisissez le code puis « Activer l'accès à l'administration ». L'entrée « Administration » apparaît en dernier dans le menu ; elle ouvre le back-office dans le navigateur.
+6. Pour voir arriver un signalement : dans le back-office, ouvrez « Signaler un contenu » (un membre de l'équipe signale lui-même), ou, dans l'application reliée au serveur d'essai, touchez « Signaler » sur un appel, une mobilisation ou une revendication. Le contenu apparaît dans la file « Signalements » et sur le tableau de bord.
+
 ## 7. Comment je travaille avec vous
 
 - Par petites étapes : j'annonce, je fais, je teste, je vous explique comment tester.
