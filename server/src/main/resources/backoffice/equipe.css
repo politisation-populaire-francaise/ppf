@@ -1516,3 +1516,11 @@ details ul {
   display: block;
   font-weight: 400;
 }
+
+/* « Mon application » (D-258) : le code à usage unique, lisible de loin. */
+.bo-code {
+  display: inline-block;
+  font-size: 1.75rem;
+  letter-spacing: 0.12em;
+  user-select: all;
+}

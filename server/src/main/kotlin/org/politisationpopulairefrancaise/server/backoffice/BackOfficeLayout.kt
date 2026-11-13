@@ -152,6 +152,9 @@ private fun isEditorial(queue: BackOfficeQueue): Boolean = queue.id.startsWith("
 private fun isEditorial(section: SectionLink): Boolean =
     section.href.startsWith(sectionPath("editorial.")) || section.href == sectionPath("verifications")
 
+/** « Mon application » (D-258) is about the member's own account, not about moderation. */
+private fun isOwnAccount(section: SectionLink): Boolean = section.href == sectionPath(TeamAppLinkSection.ID)
+
 /** The entries of the navigation [auth] may open, by groups; a group without entry is left out. */
 private fun navGroups(auth: Authenticated): List<NavGroup> {
     val actor = auth.actor
@@ -162,7 +165,7 @@ private fun navGroups(auth: Authenticated): List<NavGroup> {
     val moderation = buildList {
         auth.nav.queues.filterNot { isEditorial(it.queue) }.forEach { add(queueEntry(it)) }
         add(NavEntry("/validations", BackOfficeTexts.NAV_APPROVALS, "list-checks", auth.nav.approvals))
-        auth.sections.filterNot(::isEditorial).forEach { add(NavEntry(it.href, it.title, "messages-square", prefix = true)) }
+        auth.sections.filterNot { isEditorial(it) || isOwnAccount(it) }.forEach { add(NavEntry(it.href, it.title, "messages-square", prefix = true)) }
         if (actor.has(Permissions.VALIDATION_SESSION_OPEN) || actor.has(Permissions.TEAM_REVOKE) || TeamRole.VALIDATOR in actor.roles) {
             add(NavEntry("/seances", BackOfficeTexts.NAV_SESSIONS, "vote"))
         }
@@ -180,13 +183,17 @@ private fun navGroups(auth: Authenticated): List<NavGroup> {
         if (actor.has(Permissions.LEGAL_REQUISITION)) add(NavEntry("/requisitions", BackOfficeTexts.NAV_REQUISITIONS, "landmark"))
         if (actor.has(Permissions.PLATFORM_KEYS)) add(NavEntry(BackOffice.PLATFORM_PATH, BackOfficeTexts.NAV_PLATFORM_KEYS, "lock"))
     }
+    val account = buildList {
+        add(NavEntry("/cles", BackOfficeTexts.NAV_KEYS, "key-round"))
+        auth.sections.filter(::isOwnAccount).forEach { add(NavEntry(it.href, it.title, "circle-user-round", prefix = true)) }
+    }
     return listOf(
         NavGroup(null, listOf(NavEntry("/", BackOfficeTexts.NAV_DASHBOARD, "house"))),
         NavGroup(BackOfficeTexts.NAV_GROUP_MODERATION, moderation),
         NavGroup(BackOfficeTexts.NAV_GROUP_EDITORIAL, editorial),
         NavGroup(BackOfficeTexts.NAV_GROUP_TEAM, team),
         NavGroup(BackOfficeTexts.NAV_GROUP_SECURITY, security),
-        NavGroup(BackOfficeTexts.NAV_GROUP_ACCOUNT, listOf(NavEntry("/cles", BackOfficeTexts.NAV_KEYS, "key-round"))),
+        NavGroup(BackOfficeTexts.NAV_GROUP_ACCOUNT, account),
     ).filter { it.entries.isNotEmpty() }
 }
 
