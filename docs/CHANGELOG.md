@@ -5,6 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### Ajouté
+- Modération, corrections après relecture (13 novembre 2026, complément de D-250) : un contenu masqué ou retiré disparaît aussi de l’agenda, de l’annuaire des salons, des revendications et des organisations ; il ne peut plus être remplacé par son auteur ni remis en ligne par un simple « maintenir » ou un nouveau signalement ; un échange chiffré n’entre jamais dans la file, quel que soit le type annoncé ; un contenu n’a plus qu’une adresse dans la file ; les alertes rouges passent en premier.
 - Entrée « Administration » pour l’équipe de PPF (13 novembre 2026, D-258) : page « Mon application » du back-office qui donne un code à usage unique, ligne « Équipe PPF » en bas de « Mon espace » pour saisir ce code et activer l’accès, puis « Administration » en dernier dans le menu ; elle ouvre le back-office dans le navigateur, la clé d’accès reste demandée.
 
 - Back-office, signalements et modération (13 novembre 2026, D-250 à D-254) : file « Signalements » (un élément par contenu signalé par des citoyens, par l'équipe ou par un outil automatisé ; maintenir, masquer, retirer avec un motif de la charte), file « Recours » (jamais examiné par l'auteur de la décision), section « Signaler un contenu » avec l'enregistrement d'une transmission à PHAROS, alertes du tableau de bord sans doublon, point d'entrée des alertes de l'outil automatisé (aucun modèle appelé). Un contenu masqué ou retiré n'est plus servi, sans être effacé.

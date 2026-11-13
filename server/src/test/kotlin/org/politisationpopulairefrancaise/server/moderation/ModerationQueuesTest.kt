@@ -254,6 +254,7 @@ class ModerationQueuesTest {
         assertEquals(StoreOutcome.SUPERSEDED, events.store(v2))
         assertEquals(ActionOutcome.Done, reports.perform(first.itemId.toString(), "keep", null, null, moderator))
         assertEquals(StoreOutcome.STORED, events.store(v2))
+        clock.now = clock.now.plusSeconds(600)
         // The team kept version 1, not version 2: a red alert masks the new version.
         val masked = assertIs<AlertOutcome.Filed>(alert(stable))
         assertTrue(masked.masked, "a decision to keep says nothing of a later version")

@@ -177,7 +177,7 @@ internal class ModerationStore(private val dataSource: DataSource) {
 
     /** The last decision taken on [address], whatever it was. */
     fun lastDecided(connection: Connection, address: String): ModerationItem? =
-        connection.prepareStatement("$SELECT WHERE i.content_address = ? AND i.status = 'decided' ORDER BY i.decided_at DESC, i.id LIMIT 1").use { statement ->
+        connection.prepareStatement("$SELECT WHERE i.content_address = ? AND i.status = 'decided' ORDER BY i.decided_at DESC, i.created_at DESC, i.id LIMIT 1").use { statement ->
             statement.setString(1, address)
             val rows = statement.executeQuery()
             if (rows.next()) rows.toItem() else null

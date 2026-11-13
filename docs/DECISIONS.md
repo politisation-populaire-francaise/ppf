@@ -1775,6 +1775,13 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Décision humaine : maintenir, masquer, retirer, avec un motif de la charte de contenu (cahier des charges, 9.3) et un texte libre ; retirer demande le texte et une nouvelle vérification de la clé d'accès. La décision clôt les dossiers des citoyens sur ce contenu et ferme l'alerte du tableau de bord.
 - Effet réel : un contenu masqué ou retiré n'est plus servi par le serveur (table `moderation_withheld`, lue par le filtre déjà en place dans `EventRepository`, celui des messages retirés d'un salon). L'événement signé reste en base : preuve, registre légal (D-077), recours. La suppression définitive reste une autre action, à deux (contrat, section 5), non codée ici.
 - Options écartées : copier les signalements des citoyens dans la nouvelle table (doublon de données) ; effacer l'événement au retrait (irréversible, incompatible avec le recours).
+- Complément du 13 novembre 2026 (après relecture, choix techniques à confirmer) :
+  - un contenu a une seule adresse dans la file (son adresse stable s'il en a une, y compris un profil ; sinon son type et son identifiant), et une adresse dont le type n'est pas celui du contenu est refusée ;
+  - tous les lecteurs publics appliquent le masquage (agenda, annuaire des salons, revendications, organisations), par une condition SQL commune (`WithheldContents`) ;
+  - tant qu'un contenu est signalé et en attente, masqué ou retiré, son auteur ne peut pas le remplacer : la version jugée serait effacée. La nouvelle version est refusée comme une version périmée ;
+  - « maintenir » ne lève que le masquage provisoire d'un outil ; un contenu masqué ou retiré par décision ne revient que par un recours, et un nouveau signalement de ce contenu n'ouvre rien ;
+  - une décision « maintenir » vaut pour la version examinée, pas pour les suivantes ;
+  - l'urne d'une revendication masquée ou retirée par décision se ferme, définitivement même si un recours rétablit la revendication (une urne ne se rouvre jamais, D-110) ; le masquage provisoire d'un outil ne ferme aucune urne. Point à faire confirmer par la propriétaire.
 
 ## D-251 (2026-11-13) Importance et échéances des signalements
 
