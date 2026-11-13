@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -8,6 +9,7 @@ import androidx.compose.runtime.setValue
 import org.politisationpopulairefrancaise.ui.crash.CrashReportDialog
 import org.politisationpopulairefrancaise.ui.crash.PendingCrashReport
 import org.politisationpopulairefrancaise.ui.shell.AdaptiveShell
+import org.politisationpopulairefrancaise.ui.team.LocalTeamAccess
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /**
@@ -19,7 +21,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 @Composable
 fun PpfApp(dependencies: AppDependencies = AppDependencies.inMemory(), crashReport: PendingCrashReport? = null) {
     PpfTheme {
-        AdaptiveShell(dependencies)
+        CompositionLocalProvider(LocalTeamAccess provides dependencies.teamAccess) { AdaptiveShell(dependencies) }
         var offered by remember(crashReport) { mutableStateOf(crashReport) }
         offered?.let { report -> CrashReportDialog(report, onDismiss = { offered = null }) }
     }

@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.app
 
+import java.io.File
 import android.app.Application
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +18,9 @@ import org.politisationpopulairefrancaise.core.notifications.PushClient
 import org.politisationpopulairefrancaise.core.notifications.PushManager
 import org.politisationpopulairefrancaise.core.publication.ServerPublicationPort
 import org.politisationpopulairefrancaise.core.reminders.ReminderStore
+import org.politisationpopulairefrancaise.core.team.HttpTeamAccessRemote
+import org.politisationpopulairefrancaise.core.team.TeamAccess
+import org.politisationpopulairefrancaise.core.team.TeamAccessStore
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.core.urne.HttpUrneRemote
 import org.politisationpopulairefrancaise.core.voir.parlement.OpenDataKeys
@@ -64,6 +68,13 @@ class PpfApplication : Application() {
         val url = serverUrl ?: return@lazy null
         val client = httpClient ?: return@lazy null
         HttpUrneRemote(client, HttpClient(), url) { currentEpochSeconds() }
+    }
+
+    /** The entry « Administration » of the team (D-258): the address of the back-office in one private file once turned on. */
+    val teamAccess: TeamAccess by lazy {
+        val file = File(filesDir, "team-access")
+        val remote = serverUrl?.let { url -> httpClient?.let { HttpTeamAccessRemote(it, url) { currentEpochSeconds() } } }
+        TeamAccess(remote, TeamAccessStore({ file.takeIf(File::exists)?.readText() }, { value -> if (value == null) file.delete() else file.writeText(value) }))
     }
 
     /** Work started by a wake-up or a registration answer, outliving the screen that asked it. */

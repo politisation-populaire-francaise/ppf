@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The access of the team of PPF to its back-office from the menu (D-258). -->
+<resources>
+    <string name="team_admin_menu">Administration</string>
+    <string name="team_admin_open_label">Ouvrir l’administration de PPF dans le navigateur</string>
+
+    <string name="team_access_open">Équipe PPF</string>
+    <string name="team_access_title">Équipe PPF</string>
+    <string name="team_access_intro">Réservé aux membres de l’équipe de PPF. Une fois activé, l’entrée « Administration » apparaît à la fin du menu, sur cet appareil seulement.</string>
+    <string name="team_access_step_1">1. Copiez votre clé publique</string>
+    <string name="team_access_copy">Copier la clé</string>
+    <string name="team_access_copied">Clé copiée.</string>
+    <string name="team_access_step_2">2. Dans l’administration, ouvrez « Mon application », collez la clé et enregistrez.</string>
+    <string name="team_access_step_3">3. Revenez ici et activez</string>
+    <string name="team_access_activate">Activer l’accès à l’administration</string>
+    <string name="team_access_checking">Vérification…</string>
+    <string name="team_access_privacy">La vérification envoie une seule demande au serveur, signée par votre compte. Tant que vous n’activez rien, l’application ne demande rien.</string>
+    <string name="team_access_not_linked">Ce compte n’est relié à aucun membre de l’équipe. Reliez-le d’abord dans l’administration, page « Mon application ».</string>
+    <string name="team_access_unreachable">Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="team_access_on">Accès à l’administration activé</string>
+    <string name="team_access_on_explanation">L’entrée « Administration » est à la fin du menu. Elle ouvre l’espace de l’équipe dans le navigateur, où votre clé d’accès reste demandée.</string>
+    <string name="team_access_deactivate">Désactiver sur cet appareil</string>
+</resources>

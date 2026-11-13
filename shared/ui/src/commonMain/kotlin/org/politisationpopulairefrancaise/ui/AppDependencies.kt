@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui
 
 import org.politisationpopulairefrancaise.ui.endirect.LiveBoardStore
+import org.politisationpopulairefrancaise.core.team.TeamAccess
 import org.politisationpopulairefrancaise.ui.onboarding.TutorialStore
 import org.politisationpopulairefrancaise.core.agir.security.DeviceSecurityStorage
 import org.politisationpopulairefrancaise.core.db.PpfDatabase
@@ -87,6 +88,8 @@ class AppDependencies(
     val tutorial: TutorialStore? = null,
     /** Keeps how the person composed « En direct » (views, blocks), on the device only; null: in memory (tests, previews). */
     val liveBoard: LiveBoardStore? = null,
+    /** The entry « Administration » of the menu, for the team of PPF (D-258); null: never shown (tests, previews). */
+    val teamAccess: TeamAccess? = null,
 ) {
     companion object {
         /** For tests and previews: nothing survives the process, no contents, no network. */
@@ -111,6 +114,7 @@ class AppDependencies(
             closeApplication: (() -> Unit)? = null,
             tutorial: TutorialStore? = null,
             liveBoard: LiveBoardStore? = null,
+            teamAccess: TeamAccess? = null,
         ): AppDependencies = AppDependencies(
             identityStore = identityStore,
             openDataTrust = openDataTrust,
@@ -130,6 +134,7 @@ class AppDependencies(
             closeApplication = closeApplication,
             tutorial = tutorial,
             liveBoard = liveBoard,
+            teamAccess = teamAccess,
         )
     }
 }

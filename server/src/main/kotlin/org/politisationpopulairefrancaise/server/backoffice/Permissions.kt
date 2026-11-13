@@ -58,6 +58,12 @@ object Permissions {
     const val CONTACT_VERIFICATION: String = "contact.verification"
 
     /**
+     * What every signed-in member may do for their own account, whatever their roles and even with a single
+     * passkey: the page « Mon application » (D-258). Held by everyone ([TeamActor.has]), never granted.
+     */
+    const val ACCOUNT_SELF: String = "account.self"
+
+    /**
      * Writing the drafts of the editorial circuit of [space] (`comprendre`, `voir`) in the back-office section
      * `editorial.<space>` (docs/integration/circuit-editorial.md, step 3). Reviewing and publishing stay the
      * permissions of the queue (`queue.editorial.<space>.review`, `.publish`).
@@ -179,7 +185,7 @@ data class TeamActor(
     private val superAdmin: Boolean = false,
 ) {
     fun has(permission: String): Boolean =
-        permission in permissions || (superAdmin && permission != Permissions.VALIDATION_SESSION_OPEN)
+        permission == Permissions.ACCOUNT_SELF || permission in permissions || (superAdmin && permission != Permissions.VALIDATION_SESSION_OPEN)
 
     companion object {
         /**

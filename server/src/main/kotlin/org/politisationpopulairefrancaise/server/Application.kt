@@ -54,6 +54,9 @@ import org.politisationpopulairefrancaise.server.backoffice.BackOfficeSpace
 import org.politisationpopulairefrancaise.server.backoffice.GroupCreationsQueue
 import org.politisationpopulairefrancaise.server.backoffice.GroupOrphansQueue
 import org.politisationpopulairefrancaise.server.backoffice.PortSelector
+import org.politisationpopulairefrancaise.server.backoffice.TeamAppLinkSection
+import org.politisationpopulairefrancaise.server.backoffice.TeamAppLinks
+import org.politisationpopulairefrancaise.server.backoffice.teamAppLinkApi
 import org.politisationpopulairefrancaise.server.backoffice.backOfficeHeaders
 import org.politisationpopulairefrancaise.server.backoffice.backOfficeRoutes
 import org.politisationpopulairefrancaise.server.backoffice.publicPort
@@ -398,6 +401,9 @@ fun Application.module(
         dataSource == null -> null.also { log.warn("Back-office: ${BackOfficeConfig.ORIGIN_VARIABLE} is set but no database is configured, back-office off.") }
         else -> BackOfficeSpace.start(this, dataSource, backOffice, agirSpace, compromised, platformSigner as? SignerAdmin)
     }
+    // « Mon application » (D-258): a member links their application, which then shows « Administration » in its menu.
+    val teamAppLinks = if (teamBackOffice != null && dataSource != null) TeamAppLinks(dataSource) else null
+    if (teamBackOffice != null && teamAppLinks != null) teamBackOffice.sections.register(TeamAppLinkSection(teamAppLinks, teamBackOffice.clock))
     // The testimonies wait in the queue agir.testimonies (refusal only: the server cannot read them).
     testimonySpace?.let { teamBackOffice?.queues?.register(TestimonyQueue(it)) }
     // The inbox of the team for the cases (M30): a section of the back-office, metadata only; alerts for the legal holds to review.
@@ -615,6 +621,7 @@ fun Application.module(
             elusApi(elusService)
             territoiresApi(territoiresService)
             urneApi(urnes, urne, validations = inPerson, certifications = certifications)
+            teamAppLinkApi(teamAppLinks, backOffice?.config?.origin, urne.publicUrl)
             archivesApi(archives)
             transparencyApi(dataSource) // Requisitions answered per month only (D-077).
             exportApi(openExport) // The open export and its datasets (M34, S-48).

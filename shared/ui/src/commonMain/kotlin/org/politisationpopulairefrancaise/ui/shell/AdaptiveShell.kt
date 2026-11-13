@@ -95,6 +95,8 @@ import org.politisationpopulairefrancaise.ui.account.AccountUiState
 import org.politisationpopulairefrancaise.ui.account.MailboxSetting
 import org.politisationpopulairefrancaise.ui.account.MySpaceScreen
 import org.politisationpopulairefrancaise.ui.account.rememberAccountSession
+import org.politisationpopulairefrancaise.ui.team.TeamAccessEffects
+import org.politisationpopulairefrancaise.ui.team.TeamAdminMenuEntry
 import org.politisationpopulairefrancaise.ui.account.rememberMailboxSetting
 import org.politisationpopulairefrancaise.ui.agir.AgirRoute
 import org.politisationpopulairefrancaise.ui.agir.AgirScreen
@@ -281,7 +283,10 @@ fun AdaptiveShell(dependencies: AppDependencies) {
         notificationCenter?.reload()
         dependencies.push?.let { push -> shellScope.launch { runCatching { push.clear() } } }
         testimonyLibrary.forgetAll()
+        // The entry « Administration » belonged to the account that leaves (D-258).
+        dependencies.teamAccess?.deactivate()
     })
+    TeamAccessEffects(dependencies.teamAccess, accountSession, dependencies.erasables)
     // M33: the lock of the application, the content hidden from the system and the quick erase (S-43 to S-45).
     val security = rememberDeviceSecurity(dependencies)
     // The tutorial of the first launch (D-211, D-216), seen again from Mon espace and the AIDE sheet.
@@ -1034,6 +1039,8 @@ private fun SideBar(selected: Space, onSelect: (Space) -> Unit, modifier: Modifi
             }
             HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = palette.border)
             RubricMenu(selected)
+            // Last of all, and only on the application of a member of the team (D-258).
+            TeamAdminMenuEntry()
         }
         Disclaimer()
     }
@@ -1055,6 +1062,8 @@ private fun MoreMenu(selected: Space, onPicked: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             // A sub-rubric chosen closes the menu of phones (its page is then on screen).
             RubricMenu(selected, onPicked = onPicked)
+            // Last of all, and only on the application of a member of the team (D-258).
+            TeamAdminMenuEntry(onPicked = onPicked)
         }
         Disclaimer()
     }

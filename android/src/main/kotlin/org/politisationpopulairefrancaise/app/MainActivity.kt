@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
             // The tutorial of the first launch (D-216): seen or not, kept on the phone only.
             tutorial = FileTutorialStore(File(filesDir, "tutorial-seen")),
             liveBoard = FileLiveBoardStore(File(filesDir, "en-direct-blocs.txt")),
+            teamAccess = app.teamAccess,
             closeApplication = {
                 finishAndRemoveTask()
                 Process.killProcess(Process.myPid())

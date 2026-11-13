@@ -54,6 +54,7 @@ import org.politisationpopulairefrancaise.core.identity.RecoveryPhrase
 import org.politisationpopulairefrancaise.ui.agir.security.AppLockSetupStep
 import org.politisationpopulairefrancaise.ui.agir.security.DeviceSecurityCard
 import org.politisationpopulairefrancaise.ui.components.Avatar
+import org.politisationpopulairefrancaise.ui.team.TeamAccessCard
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfCard
@@ -272,7 +273,10 @@ private fun NoAccountCard(session: AccountSession) {
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        PpfTextButton(onClick = session.lostControl::begin, text = stringResource(Res.string.lost_open), modifier = Modifier.testTag(LostControlTags.OPEN), color = PpfTheme.palette.inkMuted)
+        // « Équipe PPF »: a discreet line, for the members of the team who want « Administration » in their menu (D-258).
+    TeamAccessCard(session)
+
+    PpfTextButton(onClick = session.lostControl::begin, text = stringResource(Res.string.lost_open), modifier = Modifier.testTag(LostControlTags.OPEN), color = PpfTheme.palette.inkMuted)
     }
 }
 

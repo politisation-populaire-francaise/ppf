@@ -12,6 +12,9 @@ import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
 import org.politisationpopulairefrancaise.core.AppInfo
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
+import org.politisationpopulairefrancaise.core.team.HttpTeamAccessRemote
+import org.politisationpopulairefrancaise.core.team.TeamAccess
+import org.politisationpopulairefrancaise.core.team.TeamAccessStore
 import org.politisationpopulairefrancaise.core.urne.HttpUrneRemote
 import org.politisationpopulairefrancaise.core.urne.UrneSelfTest
 import kotlin.system.exitProcess
@@ -59,6 +62,13 @@ fun main(args: Array<String>) {
         // The tutorial of the first launch (D-216): seen or not, kept on the computer only.
         tutorial = FileTutorialStore(dataDirectory.resolve("tutorial-seen").toFile()),
         liveBoard = FileLiveBoardStore(dataDirectory.resolve("en-direct-blocs.txt").toFile()),
+        // The entry « Administration » of the team (D-258): the address of the back-office in one file once turned on.
+        teamAccess = dataDirectory.resolve("team-access").toFile().let { file ->
+            TeamAccess(
+                serverUrl?.let { HttpTeamAccessRemote(client!!, it) { currentEpochSeconds() } },
+                TeamAccessStore({ file.takeIf(File::exists)?.readText() }, { value -> if (value == null) file.delete() else file.writeText(value) }),
+            )
+        },
         closeApplication = { exitProcess(0) },
     )
     // What the host itself keeps, for the quick erase: the crash report.
