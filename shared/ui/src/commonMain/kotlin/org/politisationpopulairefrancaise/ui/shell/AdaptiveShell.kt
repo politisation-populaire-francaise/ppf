@@ -271,6 +271,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     val help = rememberHelpState(dependencies, organisationsLibrary, contentLibrary)
     // Erasing the keys also forgets the followed accounts, the conversations and the joined rooms (protection by default).
     val accountSession = rememberAccountSession(dependencies.identityStore, remote = dependencies.remote, onSignOut = {
+        // First, before anything that waits: the entry « Administration » belonged to the account that leaves (D-258).
+        dependencies.teamAccess?.deactivate()
         voting.forget()
         contentLibrary.clearFollowed()
         // Awaited to the end: the conversations and the joined rooms are really gone when the keys are.
@@ -283,8 +285,6 @@ fun AdaptiveShell(dependencies: AppDependencies) {
         notificationCenter?.reload()
         dependencies.push?.let { push -> shellScope.launch { runCatching { push.clear() } } }
         testimonyLibrary.forgetAll()
-        // The entry « Administration » belonged to the account that leaves (D-258).
-        dependencies.teamAccess?.deactivate()
     })
     TeamAccessEffects(dependencies.teamAccess, accountSession, dependencies.erasables)
     // M33: the lock of the application, the content hidden from the system and the quick erase (S-43 to S-45).

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,11 +29,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -46,6 +46,7 @@ import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.*
@@ -58,6 +59,7 @@ object TeamAdminTags {
     /** The entry « Administration » at the end of the menu: only on the application of a team member. */
     const val MENU_ENTRY = "nav-team-admin"
     const val OPEN_CARD = "team-access-open"
+    const val CODE = "team-access-code"
     const val ACTIVATE = "team-access-activate"
     const val DEACTIVATE = "team-access-deactivate"
     const val STATUS = "team-access-status"
@@ -97,8 +99,7 @@ fun TeamAdminMenuEntry(onPicked: () -> Unit = {}) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.team_admin_open_label)) {
-                runCatching { uris.openUri(target) }
-                onPicked()
+                if (runCatching { uris.openUri(target) }.isSuccess) onPicked()
             }
             .heightIn(min = 48.dp)
             .padding(horizontal = 12.dp)
@@ -114,21 +115,21 @@ fun TeamAdminMenuEntry(onPicked: () -> Unit = {}) {
 
 /**
  * « Équipe PPF » at the bottom of « Mon espace »: a discreet line that unfolds the steps to turn the access
- * on (the public key to copy into the back-office, then the check by the server), or to turn it off.
+ * on (a one-time code shown by the back-office, typed here, then the check by the server), or to turn it off.
  */
 @Composable
 fun TeamAccessCard(session: AccountSession) {
     val access = LocalTeamAccess.current ?: return
     if (!access.available) return
-    val state = session.state as? AccountUiState.Ready ?: return
+    if (session.state !is AccountUiState.Ready) return
     val palette = PpfTheme.palette
     val url by access.url.collectAsState()
     var open by rememberSaveable { mutableStateOf(false) }
     var message by remember { mutableStateOf<TeamAccessMessage?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var code by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val uris = LocalUriHandler.current
-    val clipboard = LocalClipboardManager.current
 
     if (!open && url == null) {
         PpfTextButton(onClick = { open = true }, text = stringResource(Res.string.team_access_open), modifier = Modifier.testTag(TeamAdminTags.OPEN_CARD), color = palette.inkMuted)
@@ -143,12 +144,22 @@ fun TeamAccessCard(session: AccountSession) {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.team_access_on_explanation), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
             Spacer(Modifier.height(12.dp))
-            PpfPrimaryButton(onClick = { runCatching { uris.openUri(current) } }, text = stringResource(Res.string.team_admin_menu), icon = Lucide.ExternalLink, modifier = Modifier.fillMaxWidth())
+            PpfPrimaryButton(
+                onClick = { message = if (runCatching { uris.openUri(current) }.isSuccess) null else TeamAccessMessage.NO_BROWSER },
+                text = stringResource(Res.string.team_admin_menu),
+                icon = Lucide.ExternalLink,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (message == TeamAccessMessage.NO_BROWSER) {
+                Spacer(Modifier.height(8.dp))
+                SelectionContainer { Text(current, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace) }
+            }
             Spacer(Modifier.height(8.dp))
             PpfSecondaryButton(
                 onClick = {
                     access.deactivate()
                     message = null
+                    code = ""
                     open = false
                 },
                 text = stringResource(Res.string.team_access_deactivate),
@@ -157,31 +168,28 @@ fun TeamAccessCard(session: AccountSession) {
         } else {
             Text(stringResource(Res.string.team_access_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.team_access_step_1), style = MaterialTheme.typography.labelLarge)
-            SelectionContainer { Text(state.publicKey.npub, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace) }
+            Text(stringResource(Res.string.team_access_step_1), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            PpfSecondaryButton(
-                onClick = {
-                    clipboard.setText(AnnotatedString(state.publicKey.npub))
-                    message = TeamAccessMessage.COPIED
-                },
-                text = stringResource(Res.string.team_access_copy),
-                icon = Lucide.Copy,
+            Text(stringResource(Res.string.team_access_step_2), style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            PpfTextField(
+                value = code,
+                onValueChange = { typed -> code = typed.take(20) },
+                placeholder = stringResource(Res.string.team_access_code_placeholder),
+                modifier = Modifier.fillMaxWidth().testTag(TeamAdminTags.CODE),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
             )
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.team_access_step_2), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.team_access_step_3), style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(8.dp))
             PpfPrimaryButton(
                 onClick = {
                     val signer = session.signer ?: return@PpfPrimaryButton
                     busy = true
                     message = null
                     scope.launch {
-                        message = when (access.activate(signer)) {
+                        message = when (access.activate(signer, code)) {
                             is TeamLinkAnswer.Linked -> null
-                            TeamLinkAnswer.NotLinked -> TeamAccessMessage.NOT_LINKED
+                            TeamLinkAnswer.NotLinked -> if (code.isBlank()) TeamAccessMessage.NOT_LINKED else TeamAccessMessage.BAD_CODE
                             TeamLinkAnswer.Unreachable -> TeamAccessMessage.UNREACHABLE
                         }
                         busy = false
@@ -200,7 +208,7 @@ fun TeamAccessCard(session: AccountSession) {
             Text(
                 stringResource(it.text),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (it == TeamAccessMessage.COPIED) palette.inkMuted else palette.accentInk,
+                color = palette.accentInk,
                 modifier = Modifier.testTag(TeamAdminTags.STATUS),
             )
         }
@@ -208,7 +216,8 @@ fun TeamAccessCard(session: AccountSession) {
 }
 
 private enum class TeamAccessMessage(val text: org.jetbrains.compose.resources.StringResource) {
-    COPIED(Res.string.team_access_copied),
+    BAD_CODE(Res.string.team_access_bad_code),
+    NO_BROWSER(Res.string.team_access_no_browser),
     NOT_LINKED(Res.string.team_access_not_linked),
     UNREACHABLE(Res.string.team_access_unreachable),
 }

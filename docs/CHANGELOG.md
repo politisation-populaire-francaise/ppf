@@ -5,7 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### Ajouté
-- Entrée « Administration » pour l’équipe de PPF (13 novembre 2026, D-258) : page « Mon application » du back-office pour relier son application, ligne « Équipe PPF » en bas de « Mon espace » pour activer l’accès, puis « Administration » en dernier dans le menu ; elle ouvre le back-office dans le navigateur, la clé d’accès reste demandée.
+- Entrée « Administration » pour l’équipe de PPF (13 novembre 2026, D-258) : page « Mon application » du back-office qui donne un code à usage unique, ligne « Équipe PPF » en bas de « Mon espace » pour saisir ce code et activer l’accès, puis « Administration » en dernier dans le menu ; elle ouvre le back-office dans le navigateur, la clé d’accès reste demandée.
 
 ### Modifié
 - « En direct », près de chez moi (12 novembre 2026) : les prochaines mobilisations de la commune choisie dans « Mes élus » (ou, à défaut, de son département) passent en premier, marquées « Près de chez vous » ; la commune se choisit directement depuis « En direct » (bloc des mobilisations et bloc « Mes élus »), avec la même fenêtre que « Mes élus », et reste sur l’appareil.

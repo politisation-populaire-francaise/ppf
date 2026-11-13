@@ -273,10 +273,7 @@ private fun NoAccountCard(session: AccountSession) {
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        // « Équipe PPF »: a discreet line, for the members of the team who want « Administration » in their menu (D-258).
-    TeamAccessCard(session)
-
-    PpfTextButton(onClick = session.lostControl::begin, text = stringResource(Res.string.lost_open), modifier = Modifier.testTag(LostControlTags.OPEN), color = PpfTheme.palette.inkMuted)
+        PpfTextButton(onClick = session.lostControl::begin, text = stringResource(Res.string.lost_open), modifier = Modifier.testTag(LostControlTags.OPEN), color = PpfTheme.palette.inkMuted)
     }
 }
 
@@ -513,6 +510,9 @@ private fun ReadyCards(
     if (mailbox != null && session.compromise == null) MailboxCard(mailbox, session)
 
     if (notifications != null) NotificationsCard(notifications)
+
+    // « Équipe PPF »: a discreet line, for the members of the team who want « Administration » in their menu (D-258).
+    TeamAccessCard(session)
 
     PpfTextButton(onClick = session.lostControl::begin, text = stringResource(Res.string.lost_open), modifier = Modifier.testTag(LostControlTags.OPEN), color = palette.inkMuted)
     PpfTextButton(onClick = { pending = PendingDialog.SIGN_OUT }, text = stringResource(Res.string.account_sign_out), modifier = Modifier.testTag(AccountTags.SIGN_OUT), color = palette.accentInk)

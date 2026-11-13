@@ -66,7 +66,7 @@ fun main(args: Array<String>) {
         teamAccess = dataDirectory.resolve("team-access").toFile().let { file ->
             TeamAccess(
                 serverUrl?.let { HttpTeamAccessRemote(client!!, it) { currentEpochSeconds() } },
-                TeamAccessStore({ file.takeIf(File::exists)?.readText() }, { value -> if (value == null) file.delete() else file.writeText(value) }),
+                TeamAccessStore({ file.takeIf(File::exists)?.readText() }, { value -> if (value == null) check(!file.exists() || file.delete()) { "team access not erased" } else file.writeText(value) }),
             )
         },
         closeApplication = { exitProcess(0) },

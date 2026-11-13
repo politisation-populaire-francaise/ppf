@@ -74,7 +74,7 @@ class PpfApplication : Application() {
     val teamAccess: TeamAccess by lazy {
         val file = File(filesDir, "team-access")
         val remote = serverUrl?.let { url -> httpClient?.let { HttpTeamAccessRemote(it, url) { currentEpochSeconds() } } }
-        TeamAccess(remote, TeamAccessStore({ file.takeIf(File::exists)?.readText() }, { value -> if (value == null) file.delete() else file.writeText(value) }))
+        TeamAccess(remote, TeamAccessStore({ file.takeIf(File::exists)?.readText() }, { value -> if (value == null) check(!file.exists() || file.delete()) { "team access not erased" } else file.writeText(value) }))
     }
 
     /** Work started by a wake-up or a registration answer, outliving the screen that asked it. */

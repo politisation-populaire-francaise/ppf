@@ -54,6 +54,8 @@ import org.politisationpopulairefrancaise.server.backoffice.BackOfficeSpace
 import org.politisationpopulairefrancaise.server.backoffice.GroupCreationsQueue
 import org.politisationpopulairefrancaise.server.backoffice.GroupOrphansQueue
 import org.politisationpopulairefrancaise.server.backoffice.PortSelector
+import org.politisationpopulairefrancaise.server.backoffice.TeamActor
+import org.politisationpopulairefrancaise.server.backoffice.TeamAppLinkCodes
 import org.politisationpopulairefrancaise.server.backoffice.TeamAppLinkSection
 import org.politisationpopulairefrancaise.server.backoffice.TeamAppLinks
 import org.politisationpopulairefrancaise.server.backoffice.teamAppLinkApi
@@ -403,7 +405,8 @@ fun Application.module(
     }
     // « Mon application » (D-258): a member links their application, which then shows « Administration » in its menu.
     val teamAppLinks = if (teamBackOffice != null && dataSource != null) TeamAppLinks(dataSource) else null
-    if (teamBackOffice != null && teamAppLinks != null) teamBackOffice.sections.register(TeamAppLinkSection(teamAppLinks, teamBackOffice.clock))
+    val teamAppLinkCodes = teamBackOffice?.let { TeamAppLinkCodes(it.clock) }
+    if (teamBackOffice != null && teamAppLinks != null && teamAppLinkCodes != null) teamBackOffice.sections.register(TeamAppLinkSection(teamAppLinks, teamAppLinkCodes))
     // The testimonies wait in the queue agir.testimonies (refusal only: the server cannot read them).
     testimonySpace?.let { teamBackOffice?.queues?.register(TestimonyQueue(it)) }
     // The inbox of the team for the cases (M30): a section of the back-office, metadata only; alerts for the legal holds to review.
@@ -621,7 +624,12 @@ fun Application.module(
             elusApi(elusService)
             territoiresApi(territoiresService)
             urneApi(urnes, urne, validations = inPerson, certifications = certifications)
-            teamAppLinkApi(teamAppLinks, backOffice?.config?.origin, urne.publicUrl)
+            teamAppLinkApi(teamAppLinks, teamAppLinkCodes, backOffice?.config?.origin, urne.publicUrl, onLinked = { account ->
+                // The journal names the member, never the key (D-258).
+                teamBackOffice?.member(account)?.let { member ->
+                    teamBackOffice.recordSectionAction(TeamActor.of(member.id, member.pseudonym, emptySet(), 0), TeamAppLinkSection.ID, "linked", member.id.toString(), null, emptyMap())
+                }
+            })
             archivesApi(archives)
             transparencyApi(dataSource) // Requisitions answered per month only (D-077).
             exportApi(openExport) // The open export and its datasets (M34, S-48).
