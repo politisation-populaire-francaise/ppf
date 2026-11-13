@@ -12,6 +12,7 @@ import kotlinx.html.button
 import kotlinx.html.caption
 import kotlinx.html.code
 import kotlinx.html.dd
+import kotlinx.html.details
 import kotlinx.html.div
 import kotlinx.html.dl
 import kotlinx.html.dt
@@ -33,6 +34,7 @@ import kotlinx.html.section
 import kotlinx.html.select
 import kotlinx.html.span
 import kotlinx.html.strong
+import kotlinx.html.summary
 import kotlinx.html.table
 import kotlinx.html.tbody
 import kotlinx.html.td
@@ -408,7 +410,7 @@ fun HTML.queuePage(auth: Authenticated, queue: BackOfficeQueue, page: QueuePage,
                                     th {
                                         attributes["scope"] = "row"
                                         a(href = itemPath(queue.id, item.id)) { +item.title }
-                                        item.summary?.let { summary -> p(classes = "bo-summary") { +summary } }
+                                        item.summary?.let { summary -> span(classes = "bo-summary bo-block") { +summary } }
                                     }
                                     cell(BackOfficeTexts.RECEIVED) { item.receivedAt?.let { shortDateTime(it) } }
                                     cell(BackOfficeTexts.DEADLINE) {
@@ -682,7 +684,7 @@ fun HTML.teamPage(
 
 /** « Inviter un membre », on one page: who, which roles (each with what it allows), an optional end date. */
 fun HTML.invitePage(auth: Authenticated, notice: Notice?) {
-    val proposable = TeamRole.entries.filter { auth.actor.has(it.grantPermission) }.sortedBy { it.isAdministration }
+    val proposable = ROLES_BY_REACH.filter { auth.actor.has(it.grantPermission) }
     backOfficeLayout(BackOfficeTexts.INVITE_PAGE_TITLE, auth, current = "/equipe", notice = notice, crumbs = listOf(Crumb(BackOfficeTexts.TEAM_TITLE, "/equipe"))) {
         h1 { +BackOfficeTexts.INVITE_PAGE_TITLE }
         p(classes = "bo-lead") { +BackOfficeTexts.INVITE_LEAD }
@@ -1019,7 +1021,13 @@ private fun FlowContent.reasonField(fieldId: String, required: Boolean) {
 // Roles and permissions (D-257) -------------------------------------------------------------------------
 
 /** The roles in the order of the page: from the plain moderator to the super administrator. */
-private val ROLES_BY_REACH: List<TeamRole> = TeamRole.entries.sortedBy { it.isAdministration }
+internal val ROLES_BY_REACH: List<TeamRole> = TeamRole.entries.sortedBy {
+    when (it) {
+        TeamRole.SUPER_ADMIN -> 2
+        TeamRole.ADMIN -> 1
+        else -> 0
+    }
+}
 
 /** Whether a member holding only [role] (with a backup key) has [permission]: the same rule as the base. */
 private fun holds(role: TeamRole, permission: String): Boolean = TeamActor.of(UUID(0, 0), "", setOf(role), 2).has(permission)
@@ -1049,8 +1057,8 @@ fun HTML.rolesPage(auth: Authenticated, queueTitles: Map<String, String>, notice
                         }
                         p { +BackOfficeTexts.roleDescription(role) }
                         p(classes = "bo-hint") { +(if (role.isAdministration) BackOfficeTexts.ROLES_GRANTED_BY_SUPER else BackOfficeTexts.ROLES_GRANTED_BY_ADMINS) }
-                        kotlinx.html.details {
-                            kotlinx.html.summary { +"${BackOfficeTexts.ROLES_DETAILS} (${held.size} ${BackOfficeTexts.ROLES_COUNT})" }
+                        details {
+                            summary { +"${BackOfficeTexts.ROLES_DETAILS} (${held.size} ${BackOfficeTexts.ROLES_COUNT})" }
                             ul { held.forEach { permission -> li { +label(permission) } } }
                         }
                     }

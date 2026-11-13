@@ -1376,8 +1376,9 @@ tbody tr:hover > td {
 
 .bo-matrix thead th {
   white-space: normal;
+  overflow-wrap: normal;
   vertical-align: bottom;
-  min-width: 6.5rem;
+  min-width: 7rem;
 }
 
 .bo-matrix tbody th {
@@ -1509,4 +1510,9 @@ details ul {
   .skip-link {
     display: none;
   }
+}
+
+.bo-block {
+  display: block;
+  font-weight: 400;
 }

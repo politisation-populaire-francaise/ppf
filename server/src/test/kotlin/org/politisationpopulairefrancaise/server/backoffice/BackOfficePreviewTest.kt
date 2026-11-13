@@ -16,8 +16,8 @@ import kotlin.test.assertTrue
 /**
  * The pages of the back-office rendered without database nor server, with fictitious data ([EXEMPLE]): checks
  * the rules every page keeps (no inline style, no script but the passkey ceremony, permissions of the blocks)
- * and, when `PPF_BACKOFFICE_PREVIEW_DIR` is set, writes them there with the stylesheet, the icons and the
- * fonts, to be looked at through any static file server (the addresses stay `/static/...`).
+ * and writes them with the stylesheet, the icons and the fonts into `server/build/backoffice-preview` (or
+ * `PPF_BACKOFFICE_PREVIEW_DIR`), to be looked at through any static file server (the addresses stay `/static/...`).
  */
 class BackOfficePreviewTest {
     private val now: Instant = Instant.parse("2026-11-13T09:30:00Z")
@@ -186,8 +186,8 @@ class BackOfficePreviewTest {
     }
 
     @Test
-    fun writesThePreviewsWhenAsked() {
-        val target = System.getenv("PPF_BACKOFFICE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let(::File) ?: return
+    fun writesThePreviews() {
+        val target = System.getenv("PPF_BACKOFFICE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let(::File) ?: File("build/backoffice-preview")
         val static = File(target, "static").apply { mkdirs() }
         File("src/main/resources/backoffice").copyRecursively(static, overwrite = true)
         File("../web/src/main/resources/static/fonts").takeIf { it.isDirectory }?.copyRecursively(File(static, "fonts"), overwrite = true)

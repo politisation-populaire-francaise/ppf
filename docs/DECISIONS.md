@@ -1767,3 +1767,17 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Contexte : la propriétaire juge les écrans du tutoriel trop longs, pas assez fédérateurs, et veut leur contenu dans « une belle card moderne, design a fond blanc ».
 - Décision de la propriétaire, 11 novembre 2026 : « Essayons tes textes courts pour visualiser et me faire une idée concrète mais sauvegarde mon texte pour qu'on puisse le retablir au cas ou ».
 - Choix : sept écrans (pourquoi, les sept rubriques en pictogrammes, Agir près de chez vous, s'unir, votre voix compte, protection et AIDE, par où commencer), environ vingt-cinq mots chacun, dans une carte blanche arrondie sur le bleu de l'identité. Ses textes de la version 2 (D-186) sont gardés mot pour mot dans `docs/ergonomie/tutoriel-v2-textes-proprietaire.xml`.
+
+## D-255 (2026-11-13) Back-office : barre latérale par groupes, menu sans JavaScript, icônes en masques CSS
+
+- Contexte : la propriétaire demande un back-office « fonctionnel, design, épuré, moderne, ergonomique ». Le socle marchait, avec une navigation plate et des listes à puces.
+- Choix : mise en page commune (`BackOfficeLayout.kt`) avec en-tête (pseudonyme, rôle, déconnexion), barre latérale en six groupes et fil d'Ariane. Sur téléphone, le menu se replie derrière une case à cocher et son étiquette (pas de JavaScript, utilisable au clavier). Les icônes Lucide sont des fichiers de `/static/icons`, dessinés par `mask-image` dans la feuille de style : aucun style ni SVG en ligne, CSP inchangée. Les classes `bo-` existantes restent valables pour les sections des pôles.
+- Compteurs de la navigation : lus au plus une fois toutes les 15 secondes par file pour toute l'équipe (la navigation est sur chaque page), remis à zéro après une décision.
+
+## D-256 (2026-11-13) Back-office : tableau de bord administratif, chaque bloc selon la permission
+
+- Choix : `Dashboard` porte en plus les éléments en retard et proches de l'échéance, les signalements ouverts (file `reports` si elle est branchée), les huit dernières lignes du journal (`audit.read`) et l'état de l'équipe (membres actifs, invitations, comptes sans clé de secours, rôles qui expirent sous 7 jours) pour qui gère l'équipe. Un bloc sans permission n'est ni calculé ni affiché. Barres en CSS pur, aucun graphique en JavaScript.
+
+## D-257 (2026-11-13) Back-office : invitation sur sa page, matrice des rôles calculée depuis le code
+
+- Choix : deux routes de lecture ajoutées, `/equipe/inviter` (`team.invite` ; le formulaire poste toujours vers `/equipe/invitations`, et une erreur y ramène) et `/equipe/roles` (tout membre connecté : les rôles sont fixes et le code est public). La matrice rôles × permissions vient de `TeamRole` et de `TeamActor.has`, jamais d'une liste tenue à la main ; chaque permission a un libellé français (`BackOfficeTexts.permission`), une file branchée plus tard apparaît avec le titre donné par son pôle. Filtres de la page « Équipe » par l'adresse (`role`, `etat`). Aucune route existante, aucun champ, aucune permission ne change.
