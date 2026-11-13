@@ -422,3 +422,12 @@ Détail : `docs/integration/agir-proches.md`. Finalité : aider la personne à p
 | Lien partagé ou copié (titre du contenu et son adresse publique, sans paramètre) | Presse-papiers ou application choisie par la personne | Partager un contenu public | Hors du contrôle de PPF ; le texte ne dit jamais qui le partage ni pour qui |
 
 La liste n'est liée à aucun compte et ne passe par aucune requête : rien n'est lu sur le réseau pour elle (les contenus proposés sont ceux que l'appareil a déjà). Les rappels de l'étape 1 s'affichent seulement dans la liste ; les notifications viendront avec les rappels de l'appareil de « Décider » (`ReminderStore`, partie `core-reminders`), sans jamais le surnom dans le texte de la notification.
+
+## Ajout du 13 novembre 2026 : entrée « Administration » de l'équipe (D-258)
+
+| Donnée | Finalité | Où | Durée | Qui y accède |
+|---|---|---|---|---|
+| Application reliée à un compte de l'équipe : identifiant du compte, clé publique (pseudonyme) de l'application du membre, date du lien ; donnée fournie par le membre lui-même, jamais pour un citoyen | Montrer l'entrée « Administration » dans le menu de l'application de ce membre | PostgreSQL, `team_app_link` (migration `V24__team_app_link.sql`) | Jusqu'au retrait du lien par le membre ou au retrait du compte ; un compte coupé garde sa ligne, sans effet | Le membre (page « Mon application ») ; le serveur, pour répondre à sa seule application |
+| Sur l'appareil du membre : adresse du back-office, une fois l'accès activé | Afficher et ouvrir l'entrée « Administration » | Un fichier privé de l'application (`team-access`) | Jusqu'à la désactivation, la déconnexion, l'effacement rapide ou le retrait du lien (revérifié à chaque lancement) | Le membre seul |
+
+Le journal de l'équipe garde le lien et son retrait (`section.application.linked`, `.removed`) avec les douze premiers caractères de la clé. L'application d'un citoyen n'envoie aucune demande à ce sujet : la vérification ne part qu'après le choix « Activer l'accès à l'administration ».

@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### Ajouté
+- Entrée « Administration » pour l’équipe de PPF (13 novembre 2026, D-258) : page « Mon application » du back-office pour relier son application, ligne « Équipe PPF » en bas de « Mon espace » pour activer l’accès, puis « Administration » en dernier dans le menu ; elle ouvre le back-office dans le navigateur, la clé d’accès reste demandée.
+
 ### Modifié
 - « En direct », près de chez moi (12 novembre 2026) : les prochaines mobilisations de la commune choisie dans « Mes élus » (ou, à défaut, de son département) passent en premier, marquées « Près de chez vous » ; la commune se choisit directement depuis « En direct » (bloc des mobilisations et bloc « Mes élus »), avec la même fenêtre que « Mes élus », et reste sur l’appareil.
 - « En direct » vivant (12 novembre 2026) : tant qu’il est à l’écran et l’application au premier plan, il redemande les nouvelles de ses sources toutes les 3 minutes ; jamais en mode économie de données ni en arrière-plan ; le bouton « Actualiser » reste.
