@@ -41,6 +41,11 @@ import org.politisationpopulairefrancaise.server.events.EventRepository
 import org.politisationpopulairefrancaise.server.events.PublicationPolicy
 import org.politisationpopulairefrancaise.server.agir.collectives.exampleCollectives
 import org.politisationpopulairefrancaise.server.groups.GroupKinds
+import org.politisationpopulairefrancaise.core.contact.ContentReports
+import org.politisationpopulairefrancaise.core.contact.ReportReason
+import org.politisationpopulairefrancaise.server.moderation.AiLevel
+import org.politisationpopulairefrancaise.server.moderation.AutomatedAlert
+import org.politisationpopulairefrancaise.server.moderation.Moderation
 import org.politisationpopulairefrancaise.server.revendications.DecisionOutcome
 import org.politisationpopulairefrancaise.server.revendications.ProposalQueue
 import org.politisationpopulairefrancaise.server.revendications.RevendicationsSetup
@@ -96,6 +101,8 @@ fun main() {
     exampleGroup(developmentKey).forEach(repository::store)
     // Two example collectifs of Agir (M24) and an event in the name of the first one (DevCollectives.kt).
     exampleCollectives().forEach(repository::store)
+    // Two example alerts of an automated tool for the queue « Signalements » of the back-office (no model runs here).
+    exampleModerationAlerts(developmentKey, repository, Moderation(dataSource))
 
     val editors = PublicationPolicy.parseKeys(System.getenv(PublicationPolicy.EDITOR_KEYS_VARIABLE)) +
         seeded.map { it.pubkey } + developmentKey.publicKey.hex
@@ -218,6 +225,20 @@ private suspend fun io.ktor.server.application.ApplicationCall.answer(id: String
     DecisionOutcome.Rejected -> respond(DevDecision(id, "rejected"))
     DecisionOutcome.NotFound -> respond(HttpStatusCode.NotFound, ApiError("not_found", "No proposal with this id."))
     is DecisionOutcome.AlreadyDecided -> respond(HttpStatusCode.Conflict, ApiError("already_decided", "This proposal is already ${outcome.status.column}."))
+}
+
+/**
+ * Two example posts marked [EXEMPLE] and an alert on each, as the future moderation tool will raise them: an orange
+ * one (the post stays visible) and a red one (the post is masked until a member of the team decides in the queue
+ * « Signalements » of the back-office).
+ */
+private fun exampleModerationAlerts(developmentKey: LocalEventSigner, repository: EventRepository, moderation: Moderation) = runBlocking {
+    val now = System.currentTimeMillis() / 1000
+    val borderline = developmentKey.sign(kind = 1, content = "[EXEMPLE] Publication limite, signalée par l’outil automatisé (alerte orange) : elle reste visible.", createdAt = now - 1_200)
+    val serious = developmentKey.sign(kind = 1, content = "[EXEMPLE] Publication signalée par l’outil automatisé (alerte rouge) : masquée en attendant la décision de l’équipe.", createdAt = now - 600)
+    listOf(borderline, serious).forEach(repository::store)
+    moderation.raise(AutomatedAlert(ContentReports.eventAddress(borderline.kind, borderline.id), AiLevel.ORANGE, ReportReason.DECEPTION, "exemple-outil"))
+    moderation.raise(AutomatedAlert(ContentReports.eventAddress(serious.kind, serious.id), AiLevel.ROUGE, ReportReason.ILLEGAL, "exemple-outil"))
 }
 
 /**

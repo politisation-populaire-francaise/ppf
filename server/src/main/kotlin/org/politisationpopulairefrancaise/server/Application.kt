@@ -117,6 +117,10 @@ import org.politisationpopulairefrancaise.server.groups.GroupGuardrails
 import org.politisationpopulairefrancaise.server.groups.GroupIndex
 import org.politisationpopulairefrancaise.server.groups.GroupOrphans
 import org.politisationpopulairefrancaise.server.groups.OrganisationNames
+import org.politisationpopulairefrancaise.server.moderation.AppealsQueue
+import org.politisationpopulairefrancaise.server.moderation.Moderation
+import org.politisationpopulairefrancaise.server.moderation.ModerationSection
+import org.politisationpopulairefrancaise.server.moderation.ReportsQueue
 import org.politisationpopulairefrancaise.server.push.PushConfig
 import org.politisationpopulairefrancaise.server.push.PushService
 import org.politisationpopulairefrancaise.server.push.pushApi
@@ -408,6 +412,19 @@ fun Application.module(
         contactSpace.onHoldsDue = { count ->
             teamBackOffice.postAlert(ContactSection.ID, ContactTexts.holdsDueAlert(count), 4, Permissions.CONTACT_LEGAL_HOLD, sectionPath(ContactSection.ID) + "?dossiers=archives")
         }
+    }
+    // Reported contents (contract of the back-office, section 9, D-250): the queues `reports` and `appeals`, the section
+    // « Signaler un contenu », an alert of the dashboard per new reported content. `moderation` is also the entry point
+    // of the alerts of the future automated tool (ModerationAlerts): nothing calls a model here.
+    if (teamBackOffice != null && dataSource != null) {
+        val moderation = Moderation(dataSource, teamBackOffice.clock) { title, level, link ->
+            teamBackOffice.postAlert(Moderation.REPORTS_QUEUE, title, level, Permissions.REPORTS_DECIDE, link).id
+        }
+        teamBackOffice.queues.register(ReportsQueue(moderation))
+        teamBackOffice.queues.register(AppealsQueue(moderation))
+        teamBackOffice.sections.register(ModerationSection(moderation, teamBackOffice.clock))
+        val interval = teamBackOffice.config.maintenanceInterval
+        if (interval.isPositive()) moderation.start(this, interval, log)
     }
     // The demands proposed by citizens, reviewed by the team (Décider, contract of the back-office, section 7).
     proposals?.let { teamBackOffice?.queues?.register(ProposalsBackOfficeQueue(it.queue, CompromisedAuthors(compromised))) }
