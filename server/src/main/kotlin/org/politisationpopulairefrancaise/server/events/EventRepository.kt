@@ -345,8 +345,12 @@ class EventRepository(internal val dataSource: DataSource, internal val register
     private companion object {
         const val SELECT = "SELECT id, pubkey, created_at, kind, tags::text AS tags, content, sig FROM events"
 
-        /** Not removed from its room by a moderator (group_removed_event, V10). */
-        const val NOT_REMOVED = "NOT EXISTS (SELECT 1 FROM group_removed_event r WHERE r.event_id = events.id)"
+        /**
+         * Not removed from its room by a moderator (group_removed_event, V10), nor withheld by the moderation of the
+         * team (moderation_withheld, V23, D-250: masked for a time by a red alert, hidden or removed by a decision).
+         */
+        const val NOT_REMOVED = "NOT EXISTS (SELECT 1 FROM group_removed_event r WHERE r.event_id = events.id) " +
+            "AND NOT EXISTS (SELECT 1 FROM moderation_withheld w WHERE w.event_id = events.id OR w.address = events.address)"
 
         /** PostgreSQL SQLSTATE of a unique index violation. */
         const val UNIQUE_VIOLATION = "23505"

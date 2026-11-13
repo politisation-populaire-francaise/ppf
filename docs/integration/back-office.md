@@ -129,6 +129,16 @@ Le socle fournit, en version 1 :
 - PHAROS : le signalement se fait sur le site officiel par une personne de l'équipe ; le back-office enregistre la date et le numéro de dossier (`pharos.record`).
 - Rapport de transparence public : nombres agrégés par mois (signalements reçus, décisions, délais, recours, transmissions), jamais un contenu ni un compte.
 
+### 9 bis. Ce qui est codé (13 novembre 2026, D-250 à D-254, paquet `server/.../moderation/`, migration `V23__moderation_reports.sql`)
+
+- **Entrée des signalements** : ceux des citoyens arrivent comme des dossiers M30 de sous-type `report` (D-234), et non par NIP-56 ; la file les compte par l'adresse du contenu, sans les copier. Un modérateur signale un contenu depuis la section `moderation` (« Signaler un contenu »). Un outil automatisé passe par l'interface `ModerationAlerts.raise` (niveau `rouge` ou `orange`) : aucun modèle n'est appelé tant que son hébergement n'est pas décidé.
+- **File `reports`** (`ReportsQueue`, permission `reports.decide`) : un élément par contenu, avec le nombre de signalements par origine, les motifs, la date du dernier, une échéance et un niveau d'importance (D-251). Détail : le contenu public, la clé pseudonyme de son auteur, jamais qui signale. Actions : `keep` (maintenir), `hide` (masquer, motif de la charte en choix), `remove` (retirer, motif de la charte, texte obligatoire, action sensible). La décision clôt les dossiers des citoyens sur ce contenu et ferme ses alertes.
+- **Effet d'une décision** : un contenu masqué (provisoirement par une alerte rouge, ou par décision) ou retiré figure dans `moderation_withheld` ; `EventRepository.find` et `query` ne le servent plus (par identifiant, et par adresse pour toutes les versions d'un contenu adressable). L'événement reste en base.
+- **File `appeals`** (`AppealsQueue`, permission `appeals.decide`) : les réclamations de motif `moderation_decision` encore ouvertes. Actions : `link` (désigner la décision contestée, parmi les contenus masqués ou retirés), `uphold` (confirmer), `overturn` (annuler et rétablir le contenu, action sensible). Refusées à l'auteur de la décision. Le dossier reste dans « Échanges » pour la réponse.
+- **Alertes** : une par nouveau contenu signalé (source `reports`, permission `reports.decide`, lien vers l'élément), une de plus pour une première alerte rouge ; reprises périodiquement, sans doublon.
+- **PHAROS** : date et numéro de dossier enregistrés sur l'élément, dans la section `moderation` (`pharos.record`, ligne `section.moderation.pharos_recorded` du journal).
+- **Reste à faire** : informer l'auteur du contenu et la personne qui signale (motif, recours, usage d'un outil automatisé) dans l'application ; signaleurs de confiance ; signalement d'un compte ou d'un message chiffré par son destinataire (S-127) ; rapport de transparence public ; purge des éléments anciens ; retrait des index dérivés (agenda, annuaire des salons) pour un contenu masqué ; suppression définitive à deux.
+
 ## 10. Données (à reporter dans `docs/REGISTRE_DONNEES.md`)
 
 | Donnée | Finalité | Durée |
