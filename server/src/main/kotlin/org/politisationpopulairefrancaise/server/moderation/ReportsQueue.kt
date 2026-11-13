@@ -55,7 +55,7 @@ class ReportsQueue(private val moderation: Moderation) : BackOfficeQueue {
     }
 
     override fun render(itemId: String, html: FlowContent) {
-        val reported = uuid(itemId)?.let(moderation::find)
+        val reported = itemIdOf(itemId)?.let(moderation::find)
         if (reported == null) {
             html.h1 { +ModerationTexts.ITEM_GONE }
             return
@@ -66,7 +66,7 @@ class ReportsQueue(private val moderation: Moderation) : BackOfficeQueue {
     }
 
     override fun actions(itemId: String): List<QueueAction> {
-        uuid(itemId)?.let(moderation::find)?.takeIf { it.item.open } ?: return emptyList()
+        itemIdOf(itemId)?.let(moderation::find)?.takeIf { it.item.open } ?: return emptyList()
         val motives = QueueChoice.OneOf(ModerationTexts.MOTIVE_CHOICE, CharterMotive.entries.map { QueueOption(it.code, it.label) })
         return listOf(
             QueueAction(KEEP, ModerationTexts.ACTION_KEEP, viewPermission, reasonAllowed = true),
@@ -78,7 +78,7 @@ class ReportsQueue(private val moderation: Moderation) : BackOfficeQueue {
     override fun perform(itemId: String, action: String, reason: String?, actor: TeamActor): ActionOutcome = perform(itemId, action, reason, null, actor)
 
     override fun perform(itemId: String, action: String, reason: String?, choice: String?, actor: TeamActor): ActionOutcome {
-        val id = uuid(itemId) ?: return ActionOutcome.NotFound
+        val id = itemIdOf(itemId) ?: return ActionOutcome.NotFound
         val decision = when (action) {
             KEEP -> ModerationDecision.KEEP
             HIDE -> ModerationDecision.HIDE
@@ -121,8 +121,6 @@ class ReportsQueue(private val moderation: Moderation) : BackOfficeQueue {
         const val KEEP: String = "keep"
         const val HIDE: String = "hide"
         const val REMOVE: String = "remove"
-
-        internal fun uuid(value: String): UUID? = runCatching { UUID.fromString(value) }.getOrNull()
 
         /** The title of a content for the lists: its own title when it has one, never its text. */
         internal fun contentTitle(event: SignedEvent?): String =
@@ -226,6 +224,9 @@ internal fun FlowContent.reportedContent(moderation: Moderation, reported: Repor
         event.content.lines().filter { it.isNotBlank() }.forEach { line -> p { +line } }
     }
 }
+
+/** The id of an item as the pages carry it, or null when it is not one. */
+internal fun itemIdOf(value: String): UUID? = runCatching { UUID.fromString(value) }.getOrNull()
 
 private val LINK_TAGS = setOf("r", "link", "url", "image")
 

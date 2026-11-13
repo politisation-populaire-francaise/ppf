@@ -1767,3 +1767,30 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Contexte : la propriétaire juge les écrans du tutoriel trop longs, pas assez fédérateurs, et veut leur contenu dans « une belle card moderne, design a fond blanc ».
 - Décision de la propriétaire, 11 novembre 2026 : « Essayons tes textes courts pour visualiser et me faire une idée concrète mais sauvegarde mon texte pour qu'on puisse le retablir au cas ou ».
 - Choix : sept écrans (pourquoi, les sept rubriques en pictogrammes, Agir près de chez vous, s'unir, votre voix compte, protection et AIDE, par où commencer), environ vingt-cinq mots chacun, dans une carte blanche arrondie sur le bleu de l'identité. Ses textes de la version 2 (D-186) sont gardés mot pour mot dans `docs/ergonomie/tutoriel-v2-textes-proprietaire.xml`.
+
+## D-250 (2026-11-13) Signalements : un élément par contenu, trois origines, masquage sans effacement
+
+- Contexte : demande de la propriétaire du 13 novembre 2026 (« recevoir les alertes des signalements de contenus (que ce soit signalé par l'ia ou un modérateur ou un user) ») ; étape 2 du contrat du back-office (section 9). Choix techniques pris sous autorisation générale, à confirmer.
+- Choix : la file `reports` montre un élément par contenu signalé (table `moderation_item`, migration V23), quel que soit le nombre de signalements. Les signalements des citoyens restent où ils sont (dossiers M30, `contact_case`, D-234) : ils sont comptés par l'adresse du contenu, jamais copiés, et le serveur n'apprend toujours pas qui signale. Les signalements de l'équipe et les alertes d'un outil automatisé vont dans `moderation_report`.
+- Décision humaine : maintenir, masquer, retirer, avec un motif de la charte de contenu (cahier des charges, 9.3) et un texte libre ; retirer demande le texte et une nouvelle vérification de la clé d'accès. La décision clôt les dossiers des citoyens sur ce contenu et ferme l'alerte du tableau de bord.
+- Effet réel : un contenu masqué ou retiré n'est plus servi par le serveur (table `moderation_withheld`, lue par le filtre déjà en place dans `EventRepository`, celui des messages retirés d'un salon). L'événement signé reste en base : preuve, registre légal (D-077), recours. La suppression définitive reste une autre action, à deux (contrat, section 5), non codée ici.
+- Options écartées : copier les signalements des citoyens dans la nouvelle table (doublon de données) ; effacer l'événement au retrait (irréversible, incompatible avec le recours).
+
+## D-251 (2026-11-13) Importance et échéances des signalements
+
+- Choix : niveau 5 pour une alerte rouge d'un outil automatisé ou un motif « illicite » ; 4 pour « haine » ou « données personnelles » ; 3 pour une alerte orange ou « tromperie » ; 2 sinon ; un niveau de plus à partir de 5 signalements. Échéance comptée du premier signalement : 24 heures (niveau 5), 48 heures (niveau 4), 7 jours sinon.
+- Ce sont des objectifs de l'équipe, affichés comme tels, pas des délais légaux : à faire relire avec le reste du dispositif DSA.
+
+## D-252 (2026-11-13) Point d'entrée des alertes de l'outil automatisé
+
+- Contexte : l'hébergement du modèle d'IA de modération n'est pas décidé ; rien n'appelle un modèle.
+- Choix : une interface `ModerationAlerts.raise` (adresse du contenu, niveau, motif, nom de l'outil). Rouge : le contenu est masqué provisoirement jusqu'à la décision humaine. Orange : il est signalé sans être masqué. L'élément porte la mention « outil automatisé ». Une alerte sur un échange chiffré est refusée. Si un membre de l'équipe a déjà décidé de maintenir un contenu (ou si un recours l'a rétabli), une nouvelle alerte rouge ne le masque plus : la parole humaine prime.
+
+## D-253 (2026-11-13) Recours : file `appeals` sur les réclamations M30
+
+- Contexte : un recours arrive comme une réclamation de motif « décision de modération », dont le texte est chiffré pour la boîte de l'équipe : le serveur ne peut pas savoir quelle décision est contestée.
+- Choix : un membre qui a lu le recours désigne la décision contestée, puis la décision est confirmée ou annulée (le contenu est alors rétabli). Ni la désignation, ni la confirmation, ni l'annulation ne sont possibles pour l'auteur de la décision ; la désignation inscrit aussi cet auteur sur le dossier, pour que « Échanges » applique la même règle. La réponse à la personne et la clôture du dossier restent dans « Échanges ».
+
+## D-254 (2026-11-13) Alertes de l'équipe et PHAROS
+
+- Choix : une alerte du tableau de bord par nouveau contenu signalé, plus une pour une première alerte rouge, jamais deux pour la même chose ; elles se ferment avec la décision. PHAROS : le signalement se fait sur le site officiel par un membre ; le back-office n'enregistre que la date et le numéro de dossier (`pharos.record`), dans la section « Signaler un contenu ».

@@ -59,11 +59,11 @@ class ModerationSection(private val moderation: Moderation, private val clock: C
             }
         }
         routes.get("contenus/{id}") {
-            val reported = pathParameter("id")?.let(ReportsQueue::uuid)?.let(moderation::find) ?: return@get notFound()
+            val reported = pathParameter("id")?.let(::itemIdOf)?.let(moderation::find) ?: return@get notFound()
             itemPage(reported)
         }
         routes.post("contenus/{id}/pharos") { form ->
-            val reported = pathParameter("id")?.let(ReportsQueue::uuid)?.let(moderation::find) ?: return@post notFound()
+            val reported = pathParameter("id")?.let(::itemIdOf)?.let(moderation::find) ?: return@post notFound()
             val back = "contenus/${reported.item.id}"
             if (!actor.has(Permissions.PHAROS_RECORD)) return@post redirect(back, "erreur=forbidden")
             val on = runCatching { LocalDate.parse(form["date"].orEmpty()) }.getOrNull()

@@ -316,6 +316,20 @@ Contrat : `docs/integration/contact-reclamations.md`. Les textes des personnes p
 
 Aucune adresse IP, aucune adresse e-mail, aucun numéro de téléphone, aucun identifiant d'appareil, aucun compte de la personne n'est collecté ni journalisé ; les plafonds de débit (30 créations et 120 messages par minute) sont globaux, sans aucune clé liée à la personne ; la preuve de travail est calculée sur l'appareil. Aucun e-mail n'est envoyé en version 1. En développement seulement, la boîte d'exemple (clé secrète publique, marquée [EXEMPLE]) remplace la boîte de l'équipe : elle ne protège rien et n'est jamais acceptée en production.
 
+## Ajout du 13 novembre 2026 : modération des contenus signalés (D-250 à D-254)
+
+Contrat : `docs/integration/back-office.md`, section 9. Base légale : obligation légale (traitement des signalements et des recours, règlement DSA) et intérêt légitime de l'association (faire respecter la charte de contenu). Les signalements des citoyens ne sont pas copiés : ils restent des dossiers M30 (tableau du 8 novembre 2026), comptés par l'adresse du contenu ; rien ne dit qui a signalé.
+
+| Donnée | Finalité | Où | Durée | Accès |
+|---|---|---|---|---|
+| Contenu signalé : adresse du contenu (déjà publique), date du premier signalement, niveau d'une alerte d'outil automatisé, décision (maintenu, masqué, retiré), motif de la charte, texte libre du membre, membre qui a décidé, date, nombre de signalements, recours qui a rétabli le contenu | Décider, motiver, permettre le recours, préparer le rapport de transparence | Serveur, table `moderation_item` | Proposée : 3 ans après la décision, comme les dossiers de signalement ; **purge automatique à coder**, durée à faire relire par un avocat | L'équipe (`reports.decide`) |
+| Signalements de l'équipe et alertes d'un outil automatisé : motif (code), niveau de l'alerte, membre qui signale, note courte du membre ou nom de l'outil | Faire entrer un contenu dans la file | Serveur, table `moderation_report` | Comme l'élément | L'équipe (`reports.decide`) ; le membre qui a signalé n'est pas affiché |
+| Contenus qui ne sont plus servis : adresse, identifiant de l'événement, état (masqué provisoirement, masqué, retiré), date | Appliquer la décision sans effacer la preuve | Serveur, table `moderation_withheld` | Tant que la décision tient ; effacé si le contenu est maintenu ou rétabli | Le serveur |
+| Recours : numéro du dossier M30, décision contestée, membre qui l'a désignée, issue (confirmée, annulée), motif, membre qui a examiné, dates | Examiner le recours par une autre personne que l'auteur de la décision | Serveur, table `moderation_appeal` | Comme la réclamation (table `contact_case`) | L'équipe (`appeals.decide`) |
+| Transmission à PHAROS : date et numéro de dossier, membre qui l'enregistre | Tracer la transmission (cahier des charges, 9.4) | Serveur, table `moderation_item` | Comme l'élément | L'équipe (`pharos.record`) |
+
+Le texte d'un contenu n'est jamais copié dans ces tables ni dans le journal ; aucune adresse IP ; un outil automatisé ne reçoit jamais un échange chiffré.
+
 ## Ajout du 11 novembre 2026 : « En direct » composé par chacun
 
 | Donnée | Finalité | Où | Durée | Accès |

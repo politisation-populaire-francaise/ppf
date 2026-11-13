@@ -113,7 +113,7 @@ class AppealsQueue(private val moderation: Moderation) : BackOfficeQueue {
         val text = reason?.trim().orEmpty()
         val result = when (action) {
             LINK -> {
-                val decision = choice?.let(ReportsQueue::uuid) ?: return ActionOutcome.Refused(BackOfficeTexts.error("choice_required"))
+                val decision = choice?.let(::itemIdOf) ?: return ActionOutcome.Refused(BackOfficeTexts.error("choice_required"))
                 moderation.linkAppeal(itemId, decision, actor.accountId)
             }
             UPHOLD, OVERTURN -> {

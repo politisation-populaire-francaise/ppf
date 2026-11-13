@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### Ajouté
+- Back-office, signalements et modération (13 novembre 2026, D-250 à D-254) : file « Signalements » (un élément par contenu signalé par des citoyens, par l'équipe ou par un outil automatisé ; maintenir, masquer, retirer avec un motif de la charte), file « Recours » (jamais examiné par l'auteur de la décision), section « Signaler un contenu » avec l'enregistrement d'une transmission à PHAROS, alertes du tableau de bord sans doublon, point d'entrée des alertes de l'outil automatisé (aucun modèle appelé). Un contenu masqué ou retiré n'est plus servi, sans être effacé.
+
 ### Modifié
 - « En direct », près de chez moi (12 novembre 2026) : les prochaines mobilisations de la commune choisie dans « Mes élus » (ou, à défaut, de son département) passent en premier, marquées « Près de chez vous » ; la commune se choisit directement depuis « En direct » (bloc des mobilisations et bloc « Mes élus »), avec la même fenêtre que « Mes élus », et reste sur l’appareil.
 - « En direct » vivant (12 novembre 2026) : tant qu’il est à l’écran et l’application au premier plan, il redemande les nouvelles de ses sources toutes les 3 minutes ; jamais en mode économie de données ni en arrière-plan ; le bouton « Actualiser » reste.
