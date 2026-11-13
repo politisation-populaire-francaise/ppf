@@ -13,6 +13,7 @@ import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.server.backoffice.isHexKey
 import org.politisationpopulairefrancaise.server.backoffice.nowSeconds
 import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -56,9 +57,13 @@ sealed interface AlertOutcome {
     /** In the queue; [masked] says whether the content was masked for a time by this alert. */
     data class Filed(val itemId: UUID, val masked: Boolean) : AlertOutcome
 
+    /** No such content on this server, or the kind written in the address is not the kind of the content. */
     data object NotAContent : AlertOutcome
 
     data object Encrypted : AlertOutcome
+
+    /** The team already hid or removed this content: nothing to examine again. */
+    data object AlreadyWithheld : AlertOutcome
 }
 
 /** What a report of the team led to. */
@@ -75,6 +80,9 @@ sealed interface DecisionResult {
     data object NotFound : DecisionResult
 
     data object AlreadyDecided : DecisionResult
+
+    /** The content is an encrypted exchange: it is never hidden nor removed here. */
+    data object Encrypted : DecisionResult
 }
 
 sealed interface AppealResult {
@@ -167,13 +175,18 @@ class Moderation(
      */
     @Synchronized
     fun refresh() {
-        store.tx { connection -> store.syncUserReports(connection) }
+        store.tx { connection -> store.syncUserReports(connection, now()) }
         val poster = postAlert ?: return
         val due = store.read { connection -> withTallies(connection, store.needingAlert(connection)) }
         due.forEach { reported ->
             val red = reported.item.aiLevel == AiLevel.ROUGE
-            val id = runCatching { poster(if (red) ModerationTexts.ALERT_RED else ModerationTexts.ALERT_NEW, reported.level, reportPath(reported.item.id)) }.getOrNull()
-            if (id != null) store.tx { connection -> store.setAlert(connection, reported.item.id, id, red) }
+            try {
+                val id = poster(if (red) ModerationTexts.ALERT_RED else ModerationTexts.ALERT_NEW, reported.level, reportPath(reported.item.id))
+                if (id != null) store.tx { connection -> store.setAlert(connection, reported.item.id, id, red) }
+            } catch (e: Exception) {
+                // The alert stays due and is posted at the next pass. Only the class: a database message could quote a row.
+                log.warn("Moderation: an alert of the dashboard could not be posted (${e::class.simpleName}); it will be tried again.")
+            }
         }
     }
 
@@ -182,11 +195,17 @@ class Moderation(
         return store.read(store::countOpen)
     }
 
-    /** The contents waiting for a decision: the most important first, then by deadline. */
+    /**
+     * The contents waiting for a decision: those an automated tool masked for a time and the red alerts first (a
+     * content is offline, or may be gravely illegal), then the most important, then by deadline.
+     */
     fun pending(): List<ReportedItem> {
         refresh()
         return store.read { connection -> withTallies(connection, store.openItems(connection, MAX_OPEN)) }
-            .sortedWith(compareByDescending<ReportedItem> { it.level }.thenBy { it.deadline }.thenBy { it.item.id })
+            .sortedWith(
+                compareByDescending<ReportedItem> { it.item.withheld == WithheldState.PROVISIONAL || it.item.aiLevel == AiLevel.ROUGE }
+                    .thenByDescending { it.level }.thenBy { it.deadline }.thenBy { it.item.id },
+            )
     }
 
     fun find(id: UUID): ReportedItem? = store.read { connection -> store.find(connection, id)?.let { withTallies(connection, listOf(it)).single() } }
@@ -213,43 +232,55 @@ class Moderation(
     fun reportByTeam(reporter: UUID, input: String, reason: ReportReason?, note: String?): TeamReportOutcome {
         if (reason == null) return TeamReportOutcome.Refused("bad_reason")
         val typed = input.trim()
-        val address = store.read { connection ->
-            when {
-                isHexKey(typed) -> store.addressOfEvent(connection, typed)
-                ContentReports.isContentAddress(typed) && store.event(connection, typed) != null -> typed
-                else -> null
-            }
-        } ?: return TeamReportOutcome.Refused("bad_address")
-        if (isEncrypted(address)) return TeamReportOutcome.Refused("encrypted")
+        if (!isHexKey(typed) && !ContentReports.isContentAddress(typed)) return TeamReportOutcome.Refused("bad_address")
+        if (!isHexKey(typed) && isEncrypted(typed)) return TeamReportOutcome.Refused("encrypted")
         val text = note?.trim()?.take(MAX_NOTE)?.ifEmpty { null }
-        val id = store.tx { connection ->
-            val item = store.openItem(connection, address, now())
+        val outcome: TeamReportOutcome = store.tx { connection ->
+            val content = store.resolve(connection, typed) ?: return@tx TeamReportOutcome.Refused("bad_address")
+            // The real kind of the stored event, not the one a typed address claims.
+            if (content.kind in ENCRYPTED_KINDS) return@tx TeamReportOutcome.Refused("encrypted")
+            if (decidedWithheld(store.withheldState(connection, content.address))) return@tx TeamReportOutcome.Refused("already_withheld")
+            val item = store.openItem(connection, content.address, now())
             store.addReport(connection, item.id, ReportOrigin.TEAM, reason.wire, null, reporter, text, now())
-            item.id
+            TeamReportOutcome.Filed(item.id)
         }
-        refresh()
-        return TeamReportOutcome.Filed(id)
+        if (outcome is TeamReportOutcome.Filed) refresh()
+        return outcome
     }
 
     override fun raise(alert: AutomatedAlert): AlertOutcome {
-        val address = alert.contentAddress.trim()
-        if (!ContentReports.isContentAddress(address)) return AlertOutcome.NotAContent
-        if (isEncrypted(address)) return AlertOutcome.Encrypted
+        val typed = alert.contentAddress.trim()
+        if (!ContentReports.isContentAddress(typed)) return AlertOutcome.NotAContent
+        if (isEncrypted(typed)) return AlertOutcome.Encrypted
         val now = now()
-        val outcome = store.tx { connection ->
+        val outcome: AlertOutcome = store.tx { connection ->
+            val content = store.resolve(connection, typed) ?: return@tx AlertOutcome.NotAContent
+            // The real kind of the stored event: an automated tool never touches an encrypted exchange.
+            if (content.kind in ENCRYPTED_KINDS) return@tx AlertOutcome.Encrypted
+            val address = content.address
+            if (decidedWithheld(store.withheldState(connection, address))) return@tx AlertOutcome.AlreadyWithheld
+            val last = store.lastDecided(connection, address)?.takeIf { it.decidedEventId == content.eventId }
+            // The same alert on the very version a human already decided on reopens nothing: no replay after a decision.
+            if (last != null && store.findOpen(connection, address) == null && store.hasAiReport(connection, last.id, alert.reason.wire, alert.level)) {
+                return@tx AlertOutcome.Filed(last.id, masked = false)
+            }
             val item = store.openItem(connection, address, now)
             if (!store.hasAiReport(connection, item.id, alert.reason.wire, alert.level)) {
                 store.addReport(connection, item.id, ReportOrigin.AI, alert.reason.wire, alert.level, null, alert.tool, now)
             }
             if (item.aiLevel != AiLevel.ROUGE && item.aiLevel != alert.level) store.setAiLevel(connection, item.id, alert.level)
-            // Red masks for a time, unless a human already said to keep this content online: the human word stays.
-            val mask = alert.level == AiLevel.ROUGE && item.withheld == null && !store.humanKept(connection, address)
+            // Red masks for a time, unless a human already said to keep this very version online: the human word
+            // stays (D-252). A later version of the content is a new content for this purpose.
+            val humanKept = last != null && (last.decision == ModerationDecision.KEEP || last.overturnedAt != null)
+            val mask = alert.level == AiLevel.ROUGE && item.withheld == null && !humanKept
             if (mask) store.withhold(connection, item, WithheldState.PROVISIONAL, now)
             AlertOutcome.Filed(item.id, mask)
         }
-        refresh()
+        if (outcome is AlertOutcome.Filed) refresh()
         return outcome
     }
+
+    private fun decidedWithheld(state: WithheldState?): Boolean = state == WithheldState.HIDDEN || state == WithheldState.REMOVED
 
     // Decisions --------------------------------------------------------------------------------------------------
 
@@ -264,13 +295,17 @@ class Moderation(
             val item = store.find(connection, itemId, lock = true) ?: return@tx DecisionResult.NotFound
             if (!item.open) return@tx DecisionResult.AlreadyDecided
             val answered = store.tallies(connection, listOf(item))[item.id]?.total ?: 0
+            val event = store.event(connection, item.address)
+            // Last safeguard: whatever the address says, an encrypted exchange is never hidden nor removed here.
+            if (decision != ModerationDecision.KEEP && (isEncrypted(item.address) || event?.kind in ENCRYPTED_KINDS)) return@tx DecisionResult.Encrypted
             when (decision) {
-                ModerationDecision.KEEP -> store.release(connection, item.address)
+                // Only the provisional mask of a tool: an earlier decision to hide or remove is undone by an appeal alone.
+                ModerationDecision.KEEP -> store.releaseProvisional(connection, item.address)
                 ModerationDecision.HIDE -> store.withhold(connection, item, WithheldState.HIDDEN, now)
                 ModerationDecision.REMOVE -> store.withhold(connection, item, WithheldState.REMOVED, now)
             }
             store.closeUserCases(connection, item.address, now)
-            store.markDecided(connection, item.id, decision, motive?.code.takeIf { decision != ModerationDecision.KEEP }, reason?.trim()?.take(MAX_REASON)?.ifEmpty { null }, actor, answered, now)
+            store.markDecided(connection, item.id, decision, motive?.code.takeIf { decision != ModerationDecision.KEEP }, reason?.trim()?.take(MAX_REASON)?.ifEmpty { null }, actor, answered, event?.id, now)
             store.dismissAlerts(connection, item, actor, now)
             DecisionResult.Done
         }
@@ -294,11 +329,16 @@ class Moderation(
     /** The decisions an appeal may contest: the contents hidden or removed and not given back, newest first. */
     fun contestable(limit: Int = 50): List<ModerationItem> = store.read { store.decided(it, limit, withheldOnly = true) }
 
+    /** A decision to hide or remove that no appeal cancelled yet. */
+    private fun contestable(item: ModerationItem): Boolean =
+        (item.decision == ModerationDecision.HIDE || item.decision == ModerationDecision.REMOVE) && item.overturnedAt == null
+
     /** Says which decision the claim contests (the text of the claim is encrypted: a member reads it and links it). */
     fun linkAppeal(caseNumber: String, itemId: UUID, actor: UUID): AppealResult = store.tx { connection ->
-        store.pendingAppeal(connection, caseNumber, lock = true) ?: return@tx AppealResult.NotFound
-        val item = store.find(connection, itemId)?.takeIf { it.decision != null && it.decision != ModerationDecision.KEEP && it.overturnedAt == null }
-            ?: return@tx AppealResult.UnknownDecision
+        val appeal = store.pendingAppeal(connection, caseNumber, lock = true) ?: return@tx AppealResult.NotFound
+        // The author of the decision already designated cannot point the appeal at the decision of a colleague instead.
+        if (appeal.itemId?.let { store.find(connection, it) }?.decidedBy == actor) return@tx AppealResult.OwnDecision
+        val item = store.find(connection, itemId)?.takeIf(::contestable) ?: return@tx AppealResult.UnknownDecision
         if (item.decidedBy == actor) return@tx AppealResult.OwnDecision
         store.linkAppeal(connection, caseNumber, item, actor, now())
         AppealResult.Done
@@ -314,8 +354,10 @@ class Moderation(
             val appeal = store.pendingAppeal(connection, caseNumber, lock = true) ?: return@tx AppealResult.NotFound
             val item = appeal.itemId?.let { store.find(connection, it, lock = true) } ?: return@tx AppealResult.NotLinked
             if (item.decidedBy == actor) return@tx AppealResult.OwnDecision
+            if (!contestable(item)) return@tx AppealResult.UnknownDecision
             if (overturn) {
-                store.release(connection, item.address)
+                // Only what this very decision withholds: a later decision on the same content stays in force.
+                store.releaseDecision(connection, item.address, item.id)
                 store.markOverturned(connection, item.id, actor, now)
             }
             store.decideAppeal(connection, caseNumber, overturn, reason.trim().take(MAX_REASON), actor, now)
@@ -353,7 +395,9 @@ class Moderation(
          * The kinds of the encrypted exchanges (direct messages, seals, gift wraps): never moderated here, an
          * automated tool never reads them and only their recipient can report them (S-127).
          */
-        private val ENCRYPTED_KINDS: Set<Int> = setOf(4, 13, 14, 15, 1059, 1060)
+        val ENCRYPTED_KINDS: Set<Int> = setOf(4, 13, 14, 15, 1059, 1060)
+
+        private val log = LoggerFactory.getLogger(Moderation::class.java)
 
         fun isEncrypted(address: String): Boolean = address.substringBefore(':').toIntOrNull() in ENCRYPTED_KINDS
 

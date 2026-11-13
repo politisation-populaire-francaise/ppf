@@ -96,6 +96,7 @@ class ReportsQueue(private val moderation: Moderation) : BackOfficeQueue {
             DecisionResult.Done -> ActionOutcome.Done
             DecisionResult.NotFound -> ActionOutcome.NotFound
             DecisionResult.AlreadyDecided -> ActionOutcome.AlreadyDecided
+            DecisionResult.Encrypted -> ActionOutcome.Refused(ModerationTexts.ERRORS.getValue("encrypted"))
         }
     }
 

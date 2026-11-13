@@ -65,6 +65,7 @@ class VerifiedOrganisations(
                 """
                 SELECT e.id, e.pubkey, e.created_at, e.tags::text FROM events e
                 WHERE e.kind = ? AND EXISTS (SELECT 1 FROM event_tags t WHERE t.event_id = e.id AND t.name = ? AND t.value = ?)
+                  AND ${org.politisationpopulairefrancaise.server.events.WithheldContents.NOT_WITHHELD_E}
                 """.trimIndent(),
             ).use { statement ->
                 statement.setInt(1, Article.KIND)

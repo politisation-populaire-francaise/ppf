@@ -161,6 +161,8 @@ class EventRepository(internal val dataSource: DataSource, internal val register
                     if (!EventReplacement.supersedes(event.createdAt, event.id, existingCreatedAt, existingId)) {
                         return StoreOutcome.SUPERSEDED
                     }
+                    // A version the moderation withholds, or examines, is not replaced: the new one is dropped (D-250).
+                    if (WithheldContents.blocksReplacement(connection, address, existingId)) return StoreOutcome.SUPERSEDED
                     // The address holds the key: the old version has the same author.
                     replaced = LegalRegister.ReplacedVersion(existingId, existingCreatedAt, event.pubkey, existing.getString(3))
                     // The tag rows of the old version go with it (ON DELETE CASCADE).
@@ -349,8 +351,7 @@ class EventRepository(internal val dataSource: DataSource, internal val register
          * Not removed from its room by a moderator (group_removed_event, V10), nor withheld by the moderation of the
          * team (moderation_withheld, V23, D-250: masked for a time by a red alert, hidden or removed by a decision).
          */
-        const val NOT_REMOVED = "NOT EXISTS (SELECT 1 FROM group_removed_event r WHERE r.event_id = events.id) " +
-            "AND NOT EXISTS (SELECT 1 FROM moderation_withheld w WHERE w.event_id = events.id OR w.address = events.address)"
+        const val NOT_REMOVED = "NOT EXISTS (SELECT 1 FROM group_removed_event r WHERE r.event_id = events.id) AND " + WithheldContents.NOT_WITHHELD
 
         /** PostgreSQL SQLSTATE of a unique index violation. */
         const val UNIQUE_VIOLATION = "23505"

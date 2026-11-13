@@ -140,6 +140,7 @@ object ModerationTexts {
     val ERRORS: Map<String, String> = mapOf(
         "bad_address" to "Cette adresse n’est pas celle d’un contenu publié sur ce serveur.",
         "encrypted" to "Un échange chiffré ne se signale pas ici : seul son destinataire peut le signaler.",
+        "already_withheld" to "Ce contenu est déjà masqué ou retiré par une décision de l’équipe. Seul un recours, examiné par un autre membre, peut revenir dessus.",
         "bad_reason" to "Choisissez un motif.",
         "bad_pharos" to "Donnez la date de la transmission (pas dans le futur) et le numéro de dossier (lettres, chiffres, espaces, points, tirets, 60 caractères au plus).",
         "forbidden" to "Vous n’avez pas la permission d’enregistrer une transmission à PHAROS.",

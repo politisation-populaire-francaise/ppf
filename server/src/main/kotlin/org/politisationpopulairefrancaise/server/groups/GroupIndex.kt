@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.server.groups
 
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.signing.TagsJson
+import org.politisationpopulairefrancaise.server.events.WithheldContents
 import java.sql.Connection
 import java.sql.ResultSet
 import java.util.concurrent.TimeUnit
@@ -39,7 +40,8 @@ class GroupIndex(
      * territory is [territory] (already normalized; null for every territory).
      */
     fun search(text: String?, territory: String?, limit: Int): List<SignedEvent> = dataSource.connection.use { connection ->
-        val conditions = mutableListOf(CANONICAL)
+        // A description the moderation withholds (D-250) leaves the directory; its name still counts for the duplicates.
+        val conditions = mutableListOf(CANONICAL, WithheldContents.NOT_WITHHELD_E)
         val values = mutableListOf<String>()
         if (text != null) {
             conditions += "(strpos(d.name_key, ?) > 0 OR strpos(d.territory_key, ?) > 0 OR strpos(d.about_key, ?) > 0)"

@@ -10,7 +10,8 @@
 
 CREATE TABLE moderation_item (
     id                  UUID        PRIMARY KEY,
-    -- `<kind>:<author key>:<identifier>` or `<kind>:<event id>` (ContentReports.isContentAddress): already public.
+    -- The one canonical address of the content: its stable address when it has one (`<kind>:<author key>:<identifier>`,
+    -- or `<kind>:<author key>` for a replaceable content such as a profile), `<kind>:<event id>` otherwise. Already public.
     content_address     TEXT        NOT NULL CHECK (length(content_address) BETWEEN 3 AND 300),
     status              TEXT        NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'decided')),
     -- The first report (the internal deadline counts from it).
@@ -24,6 +25,9 @@ CREATE TABLE moderation_item (
     decision_reason     TEXT        CHECK (decision_reason IS NULL OR length(decision_reason) <= 1000),
     decided_by          UUID,
     decided_at          TIMESTAMPTZ,
+    -- The version of the content the decision was taken on (the id of the event then in place): a decision to keep
+    -- says nothing of a later version.
+    decided_event_id    TEXT        CHECK (decided_event_id IS NULL OR decided_event_id ~ '^[0-9a-f]{64}$'),
     -- How many reports the decision answered (the cases of the citizens are closed with it).
     reports_at_decision INTEGER,
     -- An appeal examined by another member gave the content back.
@@ -72,7 +76,9 @@ CREATE INDEX moderation_report_item_idx ON moderation_report (item_id);
 -- EventRepository leaves these rows out of every reading. One row per content.
 CREATE TABLE moderation_withheld (
     content_address TEXT        PRIMARY KEY CHECK (length(content_address) BETWEEN 3 AND 300),
-    item_id         UUID        NOT NULL REFERENCES moderation_item (id) ON DELETE CASCADE,
+    -- The item whose alert or decision withholds the content. On purpose not a foreign key: purging old items must
+    -- never serve a hidden or removed content again.
+    item_id         UUID,
     -- The event withheld by its id, and/or every version published at this address (events.address).
     event_id        TEXT        CHECK (event_id ~ '^[0-9a-f]{64}$'),
     address         TEXT        CHECK (address IS NULL OR length(address) <= 300),
@@ -90,12 +96,14 @@ CREATE INDEX moderation_withheld_address_idx ON moderation_withheld (address) WH
 CREATE TABLE moderation_appeal (
     case_number TEXT        PRIMARY KEY REFERENCES contact_case (number) ON DELETE CASCADE,
     item_id     UUID        NOT NULL REFERENCES moderation_item (id) ON DELETE CASCADE,
-    linked_by   UUID        NOT NULL,
+    -- The members named and the reason are removed when the claim is anonymised (5 years after its closing); the
+    -- outcome and the dates stay.
+    linked_by   UUID,
     linked_at   TIMESTAMPTZ NOT NULL,
     outcome     TEXT        CHECK (outcome IN ('upheld', 'overturned')),
     decided_by  UUID,
     decided_at  TIMESTAMPTZ,
     reason      TEXT        CHECK (reason IS NULL OR length(reason) <= 1000),
     CHECK ((outcome IS NULL) = (decided_at IS NULL)),
-    CHECK ((outcome IS NULL) = (decided_by IS NULL))
+    CHECK (outcome IS NOT NULL OR decided_by IS NULL)
 );

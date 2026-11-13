@@ -5,6 +5,7 @@ import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.RevendicationStatus
 import org.politisationpopulairefrancaise.core.revendications.StatusLabels
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.server.events.WithheldContents
 import java.time.Clock
 import javax.sql.DataSource
 
@@ -28,6 +29,9 @@ import javax.sql.DataSource
  * The server computes one token per account and per open box (measured at step 1, D-110): with every
  * published demand open, the number of boxes follows the number of demands kept on the wall; the
  * reviewed publication of the citizens' demands and [UrneConfig.maxTokensPerRequest] keep it bounded.
+ *
+ * A demand the team hid or removed (moderation, D-250) has disappeared for this purpose: its box closes, for good
+ * even if an appeal gives the demand back. The provisional mask of an automated tool never closes a box.
  *
  * Run by the closing task of [UrneService] at every pass; it only reads the events and opens or
  * closes boxes, idempotently.
@@ -72,6 +76,7 @@ class RevendicationUrnes(
             JOIN event_tags a ON a.event_id = e.id AND a.name = 'a'
             WHERE e.kind = ?
               AND EXISTS (SELECT 1 FROM event_tags n WHERE n.event_id = e.id AND n.name = 'L' AND n.value = ?)
+              AND ${WithheldContents.NOT_DECIDED_WITHHELD_E}
             """.trimIndent(),
         ).use { s ->
             s.setInt(1, StatusLabels.KIND)
@@ -90,6 +95,7 @@ class RevendicationUrnes(
             FROM events e
             WHERE e.kind = ? AND e.address IS NOT NULL
               AND EXISTS (SELECT 1 FROM event_tags t WHERE t.event_id = e.id AND t.name = ? AND t.value = ?)
+              AND ${WithheldContents.NOT_DECIDED_WITHHELD_E}
             ORDER BY e.address
             """.trimIndent(),
         ).use { s ->

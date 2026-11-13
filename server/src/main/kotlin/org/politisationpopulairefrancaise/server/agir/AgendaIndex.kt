@@ -4,6 +4,7 @@ import org.politisationpopulairefrancaise.core.agir.AgirFormats
 import org.politisationpopulairefrancaise.core.signing.EventReplacement
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.signing.TagsJson
+import org.politisationpopulairefrancaise.server.events.WithheldContents
 import org.politisationpopulairefrancaise.server.groups.GroupNames
 import java.sql.Connection
 import java.sql.ResultSet
@@ -43,7 +44,8 @@ class AgendaIndex(private val dataSource: DataSource) {
 
     /** The signed events of the mobilizations matching [filter], by start then event id. */
     fun query(filter: AgendaFilter): List<SignedEvent> = dataSource.connection.use { connection ->
-        val conditions = mutableListOf("a.starts_at <= ?", "COALESCE(a.ends_at, a.starts_at) >= ?")
+        // A mobilization the moderation withholds (D-250) leaves the agenda, like every other public reading.
+        val conditions = mutableListOf("a.starts_at <= ?", "COALESCE(a.ends_at, a.starts_at) >= ?", WithheldContents.NOT_WITHHELD_E)
         val binders = mutableListOf<(java.sql.PreparedStatement, Int) -> Unit>(
             { s, i -> s.setLong(i, filter.to) },
             { s, i -> s.setLong(i, filter.from) },

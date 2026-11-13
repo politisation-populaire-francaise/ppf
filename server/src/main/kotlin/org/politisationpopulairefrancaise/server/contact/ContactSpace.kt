@@ -28,6 +28,7 @@ import org.politisationpopulairefrancaise.core.crypto.secureRandomBytes
 import org.politisationpopulairefrancaise.core.identity.PublicKey
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.server.backoffice.nowSeconds
+import org.politisationpopulairefrancaise.server.moderation.Moderation
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -125,6 +126,8 @@ class ContactSpace(
             if (!isReport || reportContent == null || !ContentReports.isContentAddress(reportContent) || ReportReason.fromWire(reportReason) == null) {
                 return refused(BAD_REPORT)
             }
+            // An encrypted exchange is never moderated here: only its recipient can report it, another way (S-127).
+            if (Moderation.isEncrypted(reportContent)) return refused(BAD_REPORT)
         }
         CaseEnvelopes.check(request.envelope, inbox.hex, now.epochSecond, config.workBits)?.let { return refused(ContactRefusal(422, it.code, it.message)) }
         val deadline = CaseDeadlines.of(nature, now.epochSecond, config.goals)

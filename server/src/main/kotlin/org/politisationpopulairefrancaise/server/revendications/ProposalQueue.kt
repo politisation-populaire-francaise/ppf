@@ -351,6 +351,7 @@ class ProposalQueue(
                 """
                 SELECT id, pubkey, created_at, kind, tags::text AS tags, sig FROM events e
                 WHERE kind = ? AND EXISTS (SELECT 1 FROM event_tags t WHERE t.event_id = e.id AND t.name = ? AND t.value = ?)
+                AND ${org.politisationpopulairefrancaise.server.events.WithheldContents.NOT_WITHHELD_E}
                 $clause
                 """.trimIndent(),
             ).use { statement ->

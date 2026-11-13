@@ -71,6 +71,8 @@ data class ModerationItem(
     val decidedBy: UUID?,
     val decidedAt: Instant?,
     val reportsAtDecision: Int?,
+    /** The version of the content the decision was taken on. */
+    val decidedEventId: String?,
     val overturnedAt: Instant?,
     val alertId: UUID?,
     val redAlertId: UUID?,
@@ -98,6 +100,11 @@ data class ReportTally(
     )
 }
 
+/** A stored content: its event, its real kind, and its one canonical address (see [ModerationStore.resolve]). */
+data class ResolvedContent(val eventId: String, val kind: Int, private val stableAddress: String?) {
+    val address: String get() = stableAddress ?: "$kind:$eventId"
+}
+
 /** An appeal waiting in the queue: a claim of M30 against a moderation decision, and the decision it was linked to. */
 data class PendingAppeal(val caseNumber: String, val receivedAt: Instant, val deadlineAt: Instant?, val itemId: UUID?)
 
@@ -114,34 +121,67 @@ internal class ModerationStore(private val dataSource: DataSource) {
 
     // Items ------------------------------------------------------------------------------------------------
 
-    /** Opens an item for every content the citizens reported that has none open yet; returns how many were opened. */
-    fun syncUserReports(connection: Connection): Int = connection.prepareStatement(
-        """
-        INSERT INTO moderation_item (id, content_address, created_at)
-        SELECT gen_random_uuid(), c.report_content, min(c.received_at)
-        FROM contact_case c
-        WHERE c.report_content IS NOT NULL AND c.status <> 'closed'
-          AND NOT EXISTS (SELECT 1 FROM moderation_item i WHERE i.content_address = c.report_content AND i.status = 'open')
-        GROUP BY c.report_content
-        ON CONFLICT DO NOTHING
-        """.trimIndent(),
-    ).use { it.executeUpdate() }
+    /**
+     * Takes in the reports of the citizens: opens an item for every reported content that exists on this server, is
+     * not an encrypted exchange and has no open item yet; returns how many were opened. A report of a content the
+     * team already hid or removed opens nothing: its case is closed (the decision already answers it), so that a new
+     * report can never bring a decided content back to the queue, nor online.
+     */
+    fun syncUserReports(connection: Connection, now: Instant): Int {
+        connection.prepareStatement(
+            """
+            UPDATE contact_case SET status = 'closed', closed_at = ?, last_activity_at = ?
+            WHERE number IN (
+                SELECT r.number FROM $REPORT_CASES
+                JOIN moderation_withheld w ON w.content_address = r.canonical AND w.state IN ('hidden', 'removed')
+            )
+            """.trimIndent(),
+        ).use { update ->
+            update.setInstant(1, now)
+            update.setInstant(2, now)
+            update.executeUpdate()
+        }
+        return connection.prepareStatement(
+            """
+            INSERT INTO moderation_item (id, content_address, created_at)
+            SELECT gen_random_uuid(), r.canonical, min(r.received_at)
+            FROM $REPORT_CASES
+            WHERE NOT EXISTS (SELECT 1 FROM moderation_item i WHERE i.content_address = r.canonical AND i.status = 'open')
+            GROUP BY r.canonical
+            ON CONFLICT DO NOTHING
+            """.trimIndent(),
+        ).use { it.executeUpdate() }
+    }
 
     /** The open item of [address], created now when none exists; its row is locked until the end of the transaction. */
     fun openItem(connection: Connection, address: String, now: Instant): ModerationItem {
-        connection.prepareStatement("INSERT INTO moderation_item (id, content_address, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").use { insert ->
-            insert.setObject(1, UUID.randomUUID())
-            insert.setString(2, address)
-            insert.setInstant(3, now)
-            insert.executeUpdate()
+        // A decision committed between the INSERT (which then found the item open) and the SELECT leaves nothing open: again.
+        repeat(OPEN_ATTEMPTS) {
+            connection.prepareStatement("INSERT INTO moderation_item (id, content_address, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").use { insert ->
+                insert.setObject(1, UUID.randomUUID())
+                insert.setString(2, address)
+                insert.setInstant(3, now)
+                insert.executeUpdate()
+            }
+            findOpen(connection, address, lock = true)?.let { return it }
         }
-        return connection.prepareStatement("$SELECT WHERE i.content_address = ? AND i.status = 'open' FOR UPDATE OF i").use { statement ->
+        error("No open item after $OPEN_ATTEMPTS attempts")
+    }
+
+    fun findOpen(connection: Connection, address: String, lock: Boolean = false): ModerationItem? =
+        connection.prepareStatement("$SELECT WHERE i.content_address = ? AND i.status = 'open'" + if (lock) " FOR UPDATE OF i" else "").use { statement ->
             statement.setString(1, address)
             val rows = statement.executeQuery()
-            check(rows.next()) { "The open item exists" }
-            rows.toItem()
+            if (rows.next()) rows.toItem() else null
         }
-    }
+
+    /** The last decision taken on [address], whatever it was. */
+    fun lastDecided(connection: Connection, address: String): ModerationItem? =
+        connection.prepareStatement("$SELECT WHERE i.content_address = ? AND i.status = 'decided' ORDER BY i.decided_at DESC, i.id LIMIT 1").use { statement ->
+            statement.setString(1, address)
+            val rows = statement.executeQuery()
+            if (rows.next()) rows.toItem() else null
+        }
 
     fun find(connection: Connection, id: UUID, lock: Boolean = false): ModerationItem? =
         connection.prepareStatement("$SELECT WHERE i.id = ?" + if (lock) " FOR UPDATE OF i" else "").use { statement ->
@@ -150,8 +190,16 @@ internal class ModerationStore(private val dataSource: DataSource) {
             if (rows.next()) rows.toItem() else null
         }
 
+    /**
+     * The open items, at most [limit]: those an automated tool masked for a time and the red alerts first, then the
+     * other alerts, then the oldest, so that the limit never leaves an urgent one out.
+     */
     fun openItems(connection: Connection, limit: Int): List<ModerationItem> =
-        connection.prepareStatement("$SELECT WHERE i.status = 'open' ORDER BY i.created_at LIMIT ?").use { statement ->
+        connection.prepareStatement(
+            "$SELECT WHERE i.status = 'open' ORDER BY " +
+                "EXISTS (SELECT 1 FROM moderation_withheld p WHERE p.content_address = i.content_address AND p.state = 'provisional') DESC, " +
+                "COALESCE(i.ai_level = 'rouge', false) DESC, (i.ai_level IS NOT NULL) DESC, i.created_at, i.id LIMIT ?",
+        ).use { statement ->
             statement.setInt(1, limit)
             statement.executeQuery().items()
         }
@@ -171,15 +219,6 @@ internal class ModerationStore(private val dataSource: DataSource) {
         }
     }
 
-    /** Whether the last human word on [address] was to keep it online (a decision to keep, or an appeal that gave it back). */
-    fun humanKept(connection: Connection, address: String): Boolean = connection.prepareStatement(
-        "SELECT decision, overturned_at FROM moderation_item WHERE content_address = ? AND status = 'decided' ORDER BY decided_at DESC LIMIT 1",
-    ).use { statement ->
-        statement.setString(1, address)
-        val rows = statement.executeQuery()
-        rows.next() && (rows.getString(1) == ModerationDecision.KEEP.db || rows.instant("overturned_at") != null)
-    }
-
     fun setAiLevel(connection: Connection, id: UUID, level: AiLevel) {
         connection.prepareStatement("UPDATE moderation_item SET ai_level = ? WHERE id = ?").use { update ->
             update.setString(1, level.db)
@@ -188,10 +227,12 @@ internal class ModerationStore(private val dataSource: DataSource) {
         }
     }
 
-    fun markDecided(connection: Connection, id: UUID, decision: ModerationDecision, motive: String?, reason: String?, by: UUID, reports: Int, now: Instant) {
+    /** [eventId]: the version of the content the member decided on (null when the content is not on this server). */
+    fun markDecided(connection: Connection, id: UUID, decision: ModerationDecision, motive: String?, reason: String?, by: UUID, reports: Int, eventId: String?, now: Instant) {
         connection.prepareStatement(
             """
-            UPDATE moderation_item SET status = 'decided', decision = ?, decision_motive = ?, decision_reason = ?, decided_by = ?, decided_at = ?, reports_at_decision = ?
+            UPDATE moderation_item SET status = 'decided', decision = ?, decision_motive = ?, decision_reason = ?, decided_by = ?, decided_at = ?,
+                reports_at_decision = ?, decided_event_id = ?
             WHERE id = ? AND status = 'open'
             """.trimIndent(),
         ).use { update ->
@@ -201,7 +242,8 @@ internal class ModerationStore(private val dataSource: DataSource) {
             update.setObject(4, by)
             update.setInstant(5, now)
             update.setInt(6, reports)
-            update.setObject(7, id)
+            update.setText(7, eventId)
+            update.setObject(8, id)
             check(update.executeUpdate() == 1) { "The item was open" }
         }
     }
@@ -275,7 +317,7 @@ internal class ModerationStore(private val dataSource: DataSource) {
         }
     }
 
-    /** Whether an automated tool already raised [level] (or higher) with [reason] on this item: the same alert is not counted twice. */
+    /** Whether an automated tool already raised [level] (or red) with [reason] on this item: the same alert is not counted twice. */
     fun hasAiReport(connection: Connection, itemId: UUID, reason: String, level: AiLevel): Boolean = connection.prepareStatement(
         "SELECT 1 FROM moderation_report WHERE item_id = ? AND origin = 'ai' AND reason = ? AND (ai_level = ? OR ai_level = 'rouge')",
     ).use { statement ->
@@ -302,8 +344,8 @@ internal class ModerationStore(private val dataSource: DataSource) {
             val byAddress = open.associate { it.address to it.id }
             connection.prepareStatement(
                 """
-                SELECT report_content, COALESCE(report_reason, 'autre'), count(*), max(received_at) AS last_at
-                FROM contact_case WHERE report_content = ANY (?) AND status <> 'closed'
+                SELECT r.canonical, COALESCE(r.report_reason, 'autre'), count(*), max(r.received_at) AS last_at
+                FROM $REPORT_CASES WHERE r.canonical = ANY (?)
                 GROUP BY 1, 2
                 """.trimIndent(),
             ).use { statement ->
@@ -329,7 +371,9 @@ internal class ModerationStore(private val dataSource: DataSource) {
 
     /** Closes the cases of the citizens who reported [address] (the decision answers them); returns how many. */
     fun closeUserCases(connection: Connection, address: String, now: Instant): Int =
-        connection.prepareStatement("UPDATE contact_case SET status = 'closed', closed_at = ?, last_activity_at = ? WHERE report_content = ? AND status <> 'closed'").use { update ->
+        connection.prepareStatement(
+            "UPDATE contact_case SET status = 'closed', closed_at = ?, last_activity_at = ? WHERE number IN (SELECT r.number FROM $REPORT_CASES WHERE r.canonical = ?)",
+        ).use { update ->
             update.setInstant(1, now)
             update.setInstant(2, now)
             update.setString(3, address)
@@ -341,8 +385,11 @@ internal class ModerationStore(private val dataSource: DataSource) {
     /** Stops serving the content of [item] (see EventRepository.NOT_REMOVED); a later state replaces an earlier one. */
     fun withhold(connection: Connection, item: ModerationItem, state: WithheldState, now: Instant) {
         val parts = item.address.split(':', limit = 3)
-        // `<kind>:<event id>` names one event; `<kind>:<author>:<identifier>` names every version at that address.
-        val eventId = if (parts.size == 2) parts[1] else currentEventId(connection, item.address)
+        // A stable address (`<kind>:<author>:<identifier>`, or `<kind>:<author>` for a replaceable content) names every
+        // version published there; `<kind>:<event id>` names one event.
+        val current = currentEventId(connection, item.address)
+        val stable = current != null || parts.size == 3
+        val eventId = if (stable) current else parts[1]
         connection.prepareStatement(
             """
             INSERT INTO moderation_withheld (content_address, item_id, event_id, address, state, since) VALUES (?, ?, ?, ?, ?, ?)
@@ -352,18 +399,30 @@ internal class ModerationStore(private val dataSource: DataSource) {
             insert.setString(1, item.address)
             insert.setObject(2, item.id)
             insert.setText(3, eventId)
-            insert.setString(4, item.address)
+            insert.setText(4, item.address.takeIf { stable })
             insert.setString(5, state.db)
             insert.setInstant(6, now)
             insert.executeUpdate()
         }
     }
 
-    /** Serves the content again; returns whether it was withheld. */
-    fun release(connection: Connection, address: String): Boolean = connection.prepareStatement("DELETE FROM moderation_withheld WHERE content_address = ?").use { delete ->
-        delete.setString(1, address)
-        delete.executeUpdate() == 1
-    }
+    /**
+     * A decision to keep serves the content again only when an automated tool had masked it for a time: it never
+     * undoes an earlier human decision to hide or remove (that is the work of an appeal, by another member).
+     */
+    fun releaseProvisional(connection: Connection, address: String): Boolean =
+        connection.prepareStatement("DELETE FROM moderation_withheld WHERE content_address = ? AND state = 'provisional'").use { delete ->
+            delete.setString(1, address)
+            delete.executeUpdate() == 1
+        }
+
+    /** An appeal won serves the content again only if the contested decision ([itemId]) is the one that still withholds it. */
+    fun releaseDecision(connection: Connection, address: String, itemId: UUID): Boolean =
+        connection.prepareStatement("DELETE FROM moderation_withheld WHERE content_address = ? AND item_id = ? AND state IN ('hidden', 'removed')").use { delete ->
+            delete.setString(1, address)
+            delete.setObject(2, itemId)
+            delete.executeUpdate() == 1
+        }
 
     fun withheldState(connection: Connection, address: String): WithheldState? =
         connection.prepareStatement("SELECT state FROM moderation_withheld WHERE content_address = ?").use { statement ->
@@ -388,13 +447,32 @@ internal class ModerationStore(private val dataSource: DataSource) {
         return byId ?: eventWhere(connection, "address", address)
     }
 
-    /** The content address of the event [eventId]: its stable address when it has one, `<kind>:<id>` otherwise. */
-    fun addressOfEvent(connection: Connection, eventId: String): String? =
-        connection.prepareStatement("SELECT kind, address FROM events WHERE id = ?").use { statement ->
-            statement.setString(1, eventId)
-            val rows = statement.executeQuery()
-            if (!rows.next()) null else rows.getString(2)?.takeIf { it.count { c -> c == ':' } == 2 } ?: "${rows.getInt(1)}:$eventId"
+    /**
+     * The stored content that [typed] names: an event id (64 hexadecimal characters) or a content address in any of
+     * its forms. Null when no such event is stored, or when the kind written in the address is not the kind of the
+     * event (so that one content cannot be filed under several addresses, nor an encrypted exchange under another kind).
+     */
+    fun resolve(connection: Connection, typed: String): ResolvedContent? {
+        val parts = typed.split(':', limit = 3)
+        val sql = when (parts.size) {
+            1 -> "id = ?"
+            2 -> "id = ? OR address = ?"
+            else -> "address = ?"
         }
+        return connection.prepareStatement("SELECT id, kind, address FROM events WHERE $sql LIMIT 2").use { statement ->
+            when (parts.size) {
+                1 -> statement.setString(1, typed)
+                2 -> {
+                    statement.setString(1, parts[1])
+                    statement.setString(2, typed)
+                }
+                else -> statement.setString(1, typed)
+            }
+            val rows = statement.executeQuery()
+            val found = buildList { while (rows.next()) add(ResolvedContent(rows.getString(1), rows.getInt(2), rows.getString(3))) }
+            if (parts.size == 1) found.firstOrNull() else found.firstOrNull { it.kind == parts[0].toIntOrNull() }
+        }
+    }
 
     private fun eventWhere(connection: Connection, column: String, value: String): SignedEvent? =
         connection.prepareStatement("SELECT id, pubkey, created_at, kind, tags::text AS tags, content, sig FROM events WHERE $column = ? LIMIT 1").use { statement ->
@@ -479,6 +557,7 @@ internal class ModerationStore(private val dataSource: DataSource) {
         decidedBy = uuid("decided_by"),
         decidedAt = instant("decided_at"),
         reportsAtDecision = getObject("reports_at_decision") as Int?,
+        decidedEventId = getString("decided_event_id"),
         overturnedAt = instant("overturned_at"),
         alertId = uuid("alert_id"),
         redAlertId = uuid("red_alert_id"),
@@ -492,8 +571,22 @@ internal class ModerationStore(private val dataSource: DataSource) {
     private companion object {
         const val SELECT =
             "SELECT i.id, i.content_address, i.status, i.created_at, i.ai_level, i.decision, i.decision_motive, i.decision_reason, i.decided_by, i.decided_at, " +
-                "i.reports_at_decision, i.overturned_at, i.alert_id, i.red_alert_id, i.pharos_on, i.pharos_reference, " +
+                "i.reports_at_decision, i.decided_event_id, i.overturned_at, i.alert_id, i.red_alert_id, i.pharos_on, i.pharos_reference, " +
                 "(SELECT w.state FROM moderation_withheld w WHERE w.content_address = i.content_address) AS withheld FROM moderation_item i"
+
+        const val OPEN_ATTEMPTS = 3
+
+        /**
+         * The open reports of the citizens (`r`), each with the canonical address of the content it names: the
+         * stable address of the event when it has one, `<kind>:<event id>` otherwise. A report whose content is not
+         * on this server, whose kind is not the kind of the event, or that names an encrypted exchange is left out:
+         * it stays a case of « Échanges » and never enters the queue.
+         */
+        const val REPORT_CASES =
+            "(SELECT c.number, c.received_at, c.report_reason, COALESCE(e.address, e.kind || ':' || e.id) AS canonical " +
+                "FROM contact_case c JOIN events e ON (e.id = split_part(c.report_content, ':', 2) OR e.address = c.report_content) " +
+                "WHERE c.report_content IS NOT NULL AND c.status <> 'closed' AND e.kind::text = split_part(c.report_content, ':', 1) " +
+                "AND e.kind NOT IN (4, 13, 14, 15, 1059, 1060)) r"
 
         const val APPEALS =
             "SELECT c.number, c.received_at, c.deadline_at, a.item_id FROM contact_case c LEFT JOIN moderation_appeal a ON a.case_number = c.number " +

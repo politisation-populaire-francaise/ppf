@@ -474,6 +474,11 @@ class ContactStore(private val dataSource: DataSource) {
             delete.setArray(1, array)
             delete.executeUpdate()
         }
+        // The examination of an appeal (moderation_appeal, V23) follows its claim: members named and reason removed.
+        connection.prepareStatement("UPDATE moderation_appeal SET reason = NULL, linked_by = NULL, decided_by = NULL WHERE case_number = ANY (?)").use { update ->
+            update.setArray(1, array)
+            update.executeUpdate()
+        }
         connection.prepareStatement(
             """
             UPDATE contact_case SET anonymized_at = ?, access_hash = NULL, case_pubkey = NULL, assigned_to = NULL, decision_author = NULL,

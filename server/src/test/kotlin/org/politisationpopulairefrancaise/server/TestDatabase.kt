@@ -45,6 +45,8 @@ object TestDatabase {
                         // of the archive; their background tasks must find nothing left by another test.
                         "vote_account, urne, urne_issued, ballot, public_vote, vote_validation_pending, vote_validation, " +
                         "vote_validation_batch, elected_certification, vote_session_review, deliberation_submission, petition_draft, " +
+                        // Moderation: a content withheld by one test must not stay withheld for the next.
+                        "moderation_withheld, moderation_item, " +
                         "archive_proof CASCADE",
                 )
             }
