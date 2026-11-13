@@ -33,6 +33,200 @@ object BackOfficeTexts {
     const val ALERT_SIGNER_JOURNAL_BROKEN: String = "Journal du service de signature : la copie a trouvé une rupture de la chaîne d’empreintes. Copie arrêtée : examinez-la, puis marquez l’alerte traitée."
     const val ALERT_ORGANISATIONS_SHRANK: String = "Organisations vérifiées : liste vide ou réduite de plus de moitié. Aucun validateur suspendu, leurs séances sont refusées. Vérifiez l’annuaire, puis marquez l’alerte traitée."
 
+    // Layout (D-255): side navigation by groups, header, breadcrumb
+    const val MARK: String = "PPF"
+    const val NAV_MENU: String = "Menu"
+    const val NAV_GROUP_MODERATION: String = "Modération et files"
+    const val NAV_GROUP_EDITORIAL: String = "Rédaction"
+    const val NAV_GROUP_TEAM: String = "Équipe"
+    const val NAV_GROUP_SECURITY: String = "Sécurité et journal"
+    const val NAV_GROUP_ACCOUNT: String = "Mon compte"
+    const val NAV_ROLES: String = "Rôles et permissions"
+    const val NAV_PENDING: String = "en attente"
+    const val CRUMBS_LABEL: String = "Fil d’Ariane"
+    const val HEADER_NO_ROLE: String = "Aucun rôle"
+    const val HEADER_MORE_ROLES: String = "et"
+    const val HEADER_MORE_ROLES_END: String = "autre(s)"
+
+    // Dashboard blocks (D-256)
+    const val DASHBOARD_LEAD: String = "Voici ce qui attend l’équipe, du plus urgent au moins urgent."
+    const val STAT_PENDING: String = "En attente"
+    const val STAT_PENDING_HINT: String = "dans les files que vous voyez"
+    const val STAT_OVERDUE: String = "En retard"
+    const val STAT_OVERDUE_HINT: String = "échéance dépassée"
+    const val STAT_NEAR: String = "Échéance proche"
+    const val STAT_NEAR_HINT: String = "à traiter très vite"
+    const val STAT_APPROVALS: String = "Validations à deux"
+    const val STAT_APPROVALS_HINT: String = "attendent votre accord"
+    const val STAT_REPORTS: String = "Signalements ouverts"
+    const val STAT_REPORTS_HINT: String = "contenus signalés à examiner"
+    const val STAT_REPORTS_UNPLUGGED: String = "file pas encore branchée"
+    const val QUEUES_SHARE: String = "Répartition par file"
+    const val RECENT_TITLE: String = "Activité récente de l’équipe"
+    const val RECENT_EMPTY: String = "Le journal est encore vide."
+    const val RECENT_ALL: String = "Ouvrir le journal"
+    const val TEAM_STATE_TITLE: String = "État de l’équipe"
+    const val TEAM_STATE_ACTIVE: String = "Membres actifs"
+    const val TEAM_STATE_SUSPENDED: String = "Comptes coupés"
+    const val TEAM_STATE_INVITATIONS: String = "Invitations en cours"
+    const val TEAM_STATE_NO_BACKUP: String = "Comptes sans clé de secours"
+    const val TEAM_STATE_EXPIRING: String = "Accès temporaires qui expirent sous 7 jours"
+    const val TEAM_STATE_NONE: String = "aucun"
+    const val TEAM_STATE_OPEN: String = "Voir l’équipe"
+    const val SHORTCUTS_TITLE: String = "Raccourcis"
+    const val SHORTCUT_INVITE: String = "Inviter un membre"
+    const val SHORTCUT_ROLES: String = "Voir les rôles et permissions"
+    const val SHORTCUT_KEYS: String = "Gérer mes clés d’accès"
+
+    // Team pages (D-257)
+    const val TEAM_LEAD: String = "Les membres de l’équipe, leurs rôles et l’état de leur accès. Un membre est un pseudonyme : jamais un nom, jamais une adresse e-mail."
+    const val TEAM_KEYS: String = "Clés"
+    const val TEAM_ONE_KEY: String = "pas de clé de secours"
+    const val TEAM_LAST_USE: String = "Dernier usage d’une clé"
+    const val TEAM_NEVER: String = "jamais"
+    const val TEAM_FILTER_TITLE: String = "Filtrer les membres"
+    const val TEAM_FILTER_ROLE: String = "Rôle"
+    const val TEAM_FILTER_STATUS: String = "État"
+    const val TEAM_FILTER_ALL_ROLES: String = "Tous les rôles"
+    const val TEAM_FILTER_ALL_STATUS: String = "Tous les états"
+    const val TEAM_FILTER_BUTTON: String = "Filtrer"
+    const val TEAM_FILTER_RESET: String = "Tout afficher"
+    const val TEAM_EMPTY: String = "Aucun membre ne correspond à ces filtres."
+    const val TEAM_SHOWN: String = "membre(s) affiché(s) sur"
+    const val INVITE_PAGE_TITLE: String = "Inviter un membre"
+    const val INVITE_LEAD: String = "Une invitation crée un lien à usage unique, valable 48 heures. La personne l’ouvre à travers le tunnel de l’équipe, enregistre sa clé d’accès, puis une clé de secours."
+    const val INVITE_WHO: String = "Qui invitez-vous ?"
+    const val INVITE_PSEUDONYM_HINT: String = "De 2 à 40 caractères. Ce pseudonyme apparaîtra dans le journal de l’équipe."
+    const val INVITE_ROLES_HINT: String = "Cochez un ou plusieurs rôles, ou aucun pour décider plus tard. Chaque rôle proposé attendra l’accord d’une deuxième personne."
+    const val INVITE_OPTIONS: String = "Options"
+    const val INVITE_END_HINT: String = "Laissez vide pour un accès sans date de fin. À l’échéance, le serveur retire les rôles tout seul."
+    const val INVITE_CANCEL: String = "Annuler"
+    const val INVITE_ISSUED_LEAD: String = "L’invitation est créée pour"
+    const val INVITE_ISSUED_WARNING: String = "Ce lien ne sera plus jamais affiché. Copiez-le maintenant."
+    const val INVITE_ISSUED_NEXT: String = "Et ensuite ?"
+    const val INVITE_ISSUED_STEP_1: String = "Copiez le lien et transmettez-le à la personne par un canal sûr, avec son profil WireGuard."
+    const val INVITE_ISSUED_STEP_2: String = "Elle l’ouvre dans les 48 heures et enregistre sa clé d’accès, puis une clé de secours."
+    const val INVITE_ISSUED_STEP_3: String = "Une deuxième personne valide les rôles proposés dans « Validations à deux »."
+    const val INVITE_ISSUED_ROLES: String = "Rôles proposés"
+    const val INVITE_ISSUED_EXPIRES: String = "Le lien expire le"
+    const val INVITE_ANOTHER: String = "Inviter une autre personne"
+    const val INVITE_BACK: String = "Revenir à l’équipe"
+    const val MEMBER_SELF: String = "C’est votre compte."
+    const val MEMBER_ACTIVE_ROLES: String = "Rôles en cours"
+    const val MEMBER_NO_ACTIVE_ROLE: String = "Aucun rôle en cours."
+    const val MEMBER_HISTORY: String = "Historique des rôles"
+    const val MEMBER_GRANT_STATE: String = "État"
+    const val MEMBER_GRANT_END: String = "Fin"
+    const val MEMBER_GRANT_NO_END: String = "sans date de fin"
+    const val MEMBER_KEYS_NONE: String = "Aucune clé enregistrée."
+    const val MEMBER_DANGER_ZONE: String = "Actions sensibles"
+    const val MEMBER_DANGER_LEAD: String = "Deux gestes différents : la coupure d’urgence suspend tout de suite et peut être annulée ; le retrait est définitif."
+    const val ROLES_TITLE: String = "Rôles et permissions"
+    const val ROLES_LEAD: String = "Chaque rôle ne donne que ce qu’il faut. Un membre peut avoir plusieurs rôles ; ses permissions s’additionnent. Tant qu’un compte n’a qu’une seule clé d’accès, ses permissions attendent la clé de secours."
+    const val ROLES_CARDS_TITLE: String = "Les rôles, du plus simple au plus étendu"
+    const val ROLES_MATRIX_TITLE: String = "Qui peut faire quoi"
+    const val ROLES_MATRIX_HINT: String = "Une ligne par permission, une colonne par rôle. Sur un petit écran, faites défiler le tableau vers la droite."
+    const val ROLES_PERMISSION: String = "Permission"
+    const val ROLES_YES: String = "oui"
+    const val ROLES_NO: String = "non"
+    const val ROLES_COUNT: String = "permission(s)"
+    const val ROLES_DETAILS: String = "Voir ce que ce rôle permet"
+    const val ROLES_YOURS: String = "votre rôle"
+    const val ROLES_GRANTED_BY_ADMINS: String = "Attribué par un administrateur, avec l’accord d’une deuxième personne."
+    const val ROLES_GRANTED_BY_SUPER: String = "Attribué par un super-administrateur, avec l’accord d’un deuxième super-administrateur."
+
+    private val roleDescriptions: Map<String, String> = mapOf(
+        "moderator" to "Relit ce que les citoyens publient et décide des signalements : mobilisations, appels, témoignages, revendications, salons. Ne gère ni l’équipe ni les réglages.",
+        "editor" to "Rédige, relit et publie les contenus de « Comprendre » et de « Voir », traite les droits de réponse et les demandes de vérification.",
+        "organisation_verifier" to "Vérifie les organisations qui demandent à figurer dans l’annuaire d’« Agir ». Rien d’autre.",
+        "validator" to "Bénévole désigné par une organisation vérifiée : ouvre sa propre séance pour valider des comptes en personne. Rien d’autre.",
+        "elected_certifier" to "Contrôle le mandat des élus qui demandent un compte certifié, et retire une certification.",
+        "admin" to "Gère l’équipe : invitations, rôles, coupures d’urgence, journal, réquisitions judiciaires, clés de la plateforme, réclamations réservées.",
+        "super_admin" to "A toutes les permissions, et lui seul nomme ou retire les administrateurs. Il en faut au moins deux, chacun avec une clé de sécurité.",
+    )
+
+    /** One plain sentence saying what [role] allows (invitation form, page of the roles). */
+    fun roleDescription(role: TeamRole): String = roleDescriptions[role.id].orEmpty()
+
+    const val PERMISSION_GROUP_TEAM: String = "Équipe et sécurité"
+    const val PERMISSION_GROUP_MODERATION: String = "Modération"
+    const val PERMISSION_GROUP_EDITORIAL: String = "Rédaction"
+    const val PERMISSION_GROUP_CONTACT: String = "Échanges et réclamations"
+    const val PERMISSION_GROUP_VALIDATION: String = "Validation en personne et élus"
+
+    private val permissionLabels: Map<String, String> = mapOf(
+        "team.manage_admins" to "Nommer et retirer les administrateurs et les super-administrateurs",
+        "team.invite" to "Inviter une personne dans l’équipe",
+        "team.grant" to "Demander un rôle pour un membre et valider ces demandes",
+        "team.revoke" to "Retirer un rôle, couper un accès en urgence, retirer un membre",
+        "audit.read" to "Lire et exporter le journal de l’équipe",
+        "settings.manage" to "Modifier les réglages de la plateforme",
+        "legal.requisition" to "Répondre à une réquisition judiciaire (toujours à deux)",
+        "platform.keys" to "Préparer les cérémonies des clés de la plateforme",
+        "reports.decide" to "Décider des signalements de contenus",
+        "appeals.decide" to "Examiner les recours (jamais sur sa propre décision)",
+        "pharos.record" to "Enregistrer une transmission à PHAROS",
+        "queue.agir.held.decide" to "Relire les mobilisations et les appels d’« Agir »",
+        "queue.agir.testimonies.decide" to "Relire les témoignages",
+        "queue.agir.organisations.decide" to "Vérifier les organisations de l’annuaire d’« Agir »",
+        "queue.revendications.proposals.decide" to "Relire les revendications proposées",
+        "queue.groups.creations.decide" to "Décider des créations de salons retenues",
+        "queue.groups.orphans.decide" to "Confier les salons restés sans administrateur",
+        "queue.decider.deliberation.decide" to "Modérer les propositions et les amendements des délibérations",
+        "queue.decider.validation_sessions.decide" to "Examiner les séances de validation au rythme anormal",
+        "queue.decider.petitions.decide" to "Approuver les pétitions officielles liées aux revendications",
+        "editorial.comprendre.write" to "Rédiger les brouillons de « Comprendre »",
+        "editorial.voir.write" to "Rédiger les brouillons de « Voir »",
+        "queue.editorial.comprendre.review" to "Relire les contenus de « Comprendre »",
+        "queue.editorial.comprendre.publish" to "Publier les contenus de « Comprendre » (à deux)",
+        "queue.editorial.voir.review" to "Relire les contenus de « Voir »",
+        "queue.editorial.voir.publish" to "Publier les contenus de « Voir » (à deux)",
+        "rightofreply.decide" to "Décider des droits de réponse",
+        "contact.verification" to "Traiter les demandes de vérification de « Comprendre »",
+        "contact.triage" to "Trier la boîte des échanges et des réclamations",
+        "contact.data_rights" to "Traiter les demandes sur les données personnelles (RGPD)",
+        "contact.legal_hold" to "Demander ou confirmer une archive juridique (à deux)",
+        "contact.restricted" to "Lire les réclamations réservées aux administrateurs",
+        "validation.session.open" to "Ouvrir sa propre séance de validation en personne",
+        "elected.certify" to "Certifier le compte d’un élu",
+        "elected.revoke" to "Retirer la certification d’un élu",
+    )
+
+    /**
+     * French label of a permission; for a queue plugged later, the title its pole gave ([queueTitle]), and
+     * the identifier itself as a last resort.
+     */
+    fun permission(id: String, queueTitle: String? = null): String =
+        permissionLabels[id] ?: queueTitle?.let { "Décider dans la file « $it »" } ?: id
+
+    /** The group of a permission in the matrix of the roles. */
+    fun permissionGroup(id: String): String = when {
+        id.startsWith("editorial.") || id.startsWith("queue.editorial.") || id == "rightofreply.decide" || id == "contact.verification" -> PERMISSION_GROUP_EDITORIAL
+        id.startsWith("contact.") -> PERMISSION_GROUP_CONTACT
+        id.startsWith("validation.") || id.startsWith("elected.") || id == "queue.decider.validation_sessions.decide" -> PERMISSION_GROUP_VALIDATION
+        id.startsWith("queue.") || id.startsWith("reports.") || id.startsWith("appeals.") || id.startsWith("pharos.") -> PERMISSION_GROUP_MODERATION
+        else -> PERMISSION_GROUP_TEAM
+    }
+
+    val PERMISSION_GROUPS: List<String> =
+        listOf(PERMISSION_GROUP_MODERATION, PERMISSION_GROUP_EDITORIAL, PERMISSION_GROUP_CONTACT, PERMISSION_GROUP_VALIDATION, PERMISSION_GROUP_TEAM)
+
+    // Queues and items
+    const val QUEUE_LEAD_COUNT: String = "élément(s) en attente"
+    const val QUEUE_ITEM: String = "Élément"
+    const val QUEUE_OPEN_ITEM: String = "Examiner"
+    const val ITEM_CRUMB: String = "Élément à examiner"
+    const val ITEM_CONTENT: String = "Contenu à examiner"
+    const val NO_DEADLINE: String = "sans échéance"
+    const val KEYS_LIST_TITLE: String = "Clés enregistrées"
+    const val KEYS_NAME: String = "Nom"
+    const val JOURNAL_INTEGRITY: String = "Intégrité du journal"
+    const val JOURNAL_FILTER_RESET: String = "Effacer les filtres"
+    const val JOURNAL_ACTION_QUEUE: String = "Action sur une file"
+    const val JOURNAL_ACTION_SECTION: String = "Action dans une section"
+    const val SIGN_IN_PRIVATE: String = "Espace réservé à l’équipe de PPF, sur invitation."
+    const val CONFIRM_WHY: String = "Vos choix sont gardés : rien n’est à saisir de nouveau."
+
     // Roles
     const val ROLE_SUPER_ADMIN: String = "Super-administrateur"
     const val ROLE_ADMIN: String = "Administrateur"
@@ -72,8 +266,8 @@ object BackOfficeTexts {
     const val ALERTS_TITLE: String = "Alertes"
     const val ALERT_DISMISS: String = "Marquer comme traitée"
     const val ALERT_OPEN: String = "Voir"
-    const val PRIORITIES_TITLE: String = "À traiter en priorité"
-    const val PRIORITIES_EMPTY: String = "Aucun élément n’approche de son échéance."
+    const val PRIORITIES_TITLE: String = "À traiter en premier"
+    const val PRIORITIES_EMPTY: String = "Rien d’urgent : aucun élément n’approche de son échéance."
     const val QUEUES_TITLE: String = "Files"
     const val QUEUES_EMPTY: String = "Aucune file ne vous concerne pour l’instant."
     const val QUEUE_UNAVAILABLE: String = "indisponible"
@@ -111,9 +305,9 @@ object BackOfficeTexts {
     const val STATUS_REMOVED: String = "retiré"
     const val INVITE_TITLE: String = "Inviter une personne"
     const val INVITE_PSEUDONYM: String = "Pseudonyme (jamais une adresse e-mail)"
-    const val INVITE_ROLES: String = "Rôles proposés (chacun attendra l’accord d’une deuxième personne)"
+    const val INVITE_ROLES: String = "Rôles proposés"
     const val INVITE_ORGANISATION: String = "Clé publique de l’organisation vérifiée qui désigne le validateur (obligatoire pour le rôle Validateur)"
-    const val INVITE_END: String = "Fin des rôles proposés (facultatif, accès temporaire)"
+    const val INVITE_END: String = "Date de fin des rôles (facultatif, pour un accès temporaire)"
     const val INVITE_BUTTON: String = "Créer le lien d’invitation"
     const val INVITE_ISSUED_TITLE: String = "Lien d’invitation"
     const val INVITE_ISSUED_TEXT: String = "Transmettez ce lien à la personne par un canal sûr, avec son profil WireGuard. Il ne sera plus jamais affiché, sert une seule fois et expire dans 48 heures :"
