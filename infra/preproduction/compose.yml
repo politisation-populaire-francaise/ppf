@@ -305,7 +305,7 @@ services:
 
   db:
     # PostgreSQL 17 with PostGIS, pinned by digest (Dependabot proposes updates).
-    image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+    image: postgis/postgis:17-3.7@sha256:29619efaa36ece13e4e5abf69fe03f49b4f27f64ef01fc4c3f20b4f2228f7418
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
