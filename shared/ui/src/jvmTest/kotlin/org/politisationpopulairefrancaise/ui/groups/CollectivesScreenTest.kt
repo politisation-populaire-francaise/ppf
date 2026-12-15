@@ -200,7 +200,8 @@ class CollectivesScreenTest {
         assertTrue(sent.verify())
         awaitTag(GroupsTags.MESSAGE + sent.id)
         onNode(hasText("Vous", substring = true) and hasAnyAncestor(hasTestTag(GroupsTags.MESSAGE + sent.id))).assertExists()
-        assertEquals(0, count(GroupsTags.MESSAGE_PENDING + sent.id, this, unmerged = true))
+        // The message is shown at once, marked as being sent; the mark goes when the server has answered.
+        waitUntil(timeoutMillis = 10_000) { count(GroupsTags.MESSAGE_PENDING + sent.id, this, unmerged = true) == 0 }
         // Leaving is local too.
         onNodeWithTag(GroupsTags.ROOM_LEAVE).performClick()
         waitForIdle()
