@@ -117,7 +117,8 @@ fun ComposeUiTest.showAllTools() {
     fun offered() = onAllNodesWithTag(AgirTags.ALL).fetchSemanticsNodes().isNotEmpty()
     var tries = 0
     while (folded() && offered() && tries++ < 3) {
-        onNodeWithTag(AgirTags.ALL).performScrollTo().performClick()
+        // By its action, not by a touch: scrolled to the bottom of a phone, the line lies under the floating AIDE button of some harnesses.
+        onNodeWithTag(AgirTags.ALL).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
 }
