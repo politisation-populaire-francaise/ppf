@@ -17,10 +17,24 @@ updated_at: 2026-11-08
 
 ## À quoi sert la caisse
 
-- Payer une partie des honoraires d'avocat quand l'aide juridictionnelle ne suffit pas.
-- Aider à régler une amende ou des frais de justice.
-- Rembourser des frais de transport pour aller à une audience.
+Dans cet exemple, la caisse aide les personnes poursuivies après une manifestation à payer ce que l'aide juridictionnelle ne couvre pas : une partie des frais d'avocat, les frais de déplacement au tribunal, parfois une amende.
 
-## Ce que la caisse ne fait pas
+## Qui peut demander une aide
 
-Elle ne publie jamais le nom des personnes aidées. Les demandes passent par la legal team, qui garde leur confidentialité.
+Toute personne poursuivie pour des faits liés à une manifestation dans le Nord, quelles que soient ses opinions. La caisse ne prend pas en charge les violences contre les personnes.
+
+## Où elle en est
+
+Au 6 novembre, dans cet exemple : 9 800 euros reçus, 6 150 euros versés pour 23 dossiers. Aide moyenne : 270 euros.
+
+## Qui décide
+
+Une commission de trois bénévoles de la legal team fictive et d'un avocat, qui ne voit que le numéro du dossier, jamais le nom.
+
+## Transparence
+
+Le total reçu, le total versé et le nombre de dossiers sont publiés chaque trimestre, sans aucun nom. Aucun parti ni candidat ne gère ou ne finance cette caisse.
+
+## Avant de demander
+
+Vérifiez d'abord vos droits à l'aide juridictionnelle : voyez la fiche « L'aide juridictionnelle ».
