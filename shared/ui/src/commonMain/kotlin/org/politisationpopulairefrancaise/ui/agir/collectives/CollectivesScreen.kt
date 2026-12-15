@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,22 +55,21 @@ import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaNames
 import org.politisationpopulairefrancaise.ui.agir.agenda.ProposeMobilizationScreen
 import org.politisationpopulairefrancaise.ui.agir.calls.CallComposerScreen
 import org.politisationpopulairefrancaise.ui.agir.calls.CallsLibrary
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.ExampleBadge
+import org.politisationpopulairefrancaise.ui.components.Avatar
 import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfChoiceWord
+import org.politisationpopulairefrancaise.ui.components.PpfPersonRow
+import org.politisationpopulairefrancaise.ui.components.PpfQuietLink
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
-import org.politisationpopulairefrancaise.ui.components.PpfToolbarButton
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.groups.GroupScreen
 import org.politisationpopulairefrancaise.ui.groups.GroupsStatus
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.badge_example
 import org.politisationpopulairefrancaise.ui.resources.collectifs_back
 import org.politisationpopulairefrancaise.ui.resources.collectifs_card_joined
 import org.politisationpopulairefrancaise.ui.resources.collectifs_card_near
@@ -82,7 +83,6 @@ import org.politisationpopulairefrancaise.ui.resources.collectifs_filter_scope
 import org.politisationpopulairefrancaise.ui.resources.collectifs_filter_theme
 import org.politisationpopulairefrancaise.ui.resources.collectifs_filters_toggle
 import org.politisationpopulairefrancaise.ui.resources.collectifs_filter_type
-import org.politisationpopulairefrancaise.ui.resources.collectifs_intro
 import org.politisationpopulairefrancaise.ui.resources.collectifs_language_ar
 import org.politisationpopulairefrancaise.ui.resources.collectifs_language_br
 import org.politisationpopulairefrancaise.ui.resources.collectifs_language_de
@@ -95,7 +95,6 @@ import org.politisationpopulairefrancaise.ui.resources.collectifs_language_oc
 import org.politisationpopulairefrancaise.ui.resources.collectifs_language_pt
 import org.politisationpopulairefrancaise.ui.resources.collectifs_missing_text
 import org.politisationpopulairefrancaise.ui.resources.collectifs_rooms_link
-import org.politisationpopulairefrancaise.ui.resources.collectifs_rooms_text
 import org.politisationpopulairefrancaise.ui.resources.collectifs_scope_departemental
 import org.politisationpopulairefrancaise.ui.resources.collectifs_scope_etablissement
 import org.politisationpopulairefrancaise.ui.resources.collectifs_scope_local
@@ -138,6 +137,7 @@ object CollectivesTags {
     // Page (AG-48)
     const val PAGE = "collectifs-page"
     const val PAGE_BACK = "collectifs-page-back"
+    const val PAGE_TAB = "collectifs-page-tab-" // followed by the id of the tab
     const val MISSING = "collectifs-missing"
     const val JOIN = "collectifs-join"
     const val LEAVE = "collectifs-leave"
@@ -215,7 +215,7 @@ fun CollectivesScreen(
         if (library.view == CollectivesView.Create) library.cancelCreation() else library.back()
     }
     val compact = windowClass.width == WindowWidthClass.COMPACT
-    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         when (val view = library.view) {
             CollectivesView.Directory -> CollectivesDirectory(library, compact, onBack, onOpenRooms) { library.beginCreation(session.signer, it) }
             is CollectivesView.Page -> {
@@ -332,20 +332,17 @@ private fun CollectivesDirectory(
     Box(Modifier.fillMaxSize().testTag(AgirTags.COLLECTIVES)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().testTag(CollectivesTags.LIST),
-            contentPadding = PaddingValues(padding),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = padding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item(key = "header") {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().testTag(CollectivesTags.DIRECTORY)) {
+                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 20.dp).testTag(CollectivesTags.DIRECTORY)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.collectifs_back), onBack, Modifier.testTag(AgirTags.BACK), tint = palette.ink)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(Res.string.collectifs_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(Res.string.collectifs_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                    Spacer(Modifier.height(12.dp))
                     PpfTextField(
                         value = query.text,
                         onValueChange = library::search,
@@ -363,8 +360,6 @@ private fun CollectivesDirectory(
                         )
                         PpfTextButton(onClick = onOpenRooms, text = stringResource(Res.string.collectifs_rooms_link), modifier = Modifier.heightIn(min = 48.dp).testTag(CollectivesTags.ROOMS))
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(Res.string.collectifs_rooms_text), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
                     statusText(library.groups.status)?.let {
                         Spacer(Modifier.height(8.dp))
                         Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.testTag(CollectivesTags.STATUS))
@@ -372,66 +367,63 @@ private fun CollectivesDirectory(
                 }
             }
             item(key = "filters") {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
                     // Folded by default (D-233): on a phone the list starts on the first screen; the count says what applies.
                     val active = listOf(query.theme, query.type, query.scope).count { it != null }
-                    PpfToolbarButton(
-                        icon = Lucide.SlidersHorizontal,
-                        text = stringResource(Res.string.collectifs_filters_toggle),
-                        onClick = { filtersOpen = !filtersOpen },
-                        count = active,
-                        modifier = Modifier.testTag(CollectivesTags.FILTERS_TOGGLE),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    if (home.isNotEmpty()) {
-                        PpfSelectableChip(
-                            label = stringResource(Res.string.collectifs_filter_near),
-                            selected = query.nearMe,
-                            onClick = library::toggleNearMe,
-                            leadingIcon = if (query.nearMe) null else Lucide.MapPin,
-                            modifier = Modifier.testTag(CollectivesTags.NEAR),
+                    val filtersLabel = stringResource(Res.string.collectifs_filters_toggle)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PpfQuietLink(
+                            text = if (active > 0) "$filtersLabel ($active)" else filtersLabel,
+                            onClick = { filtersOpen = !filtersOpen },
+                            icon = Lucide.SlidersHorizontal,
+                            modifier = Modifier.testTag(CollectivesTags.FILTERS_TOGGLE),
                         )
-                        Spacer(Modifier.height(8.dp))
+                        if (home.isNotEmpty()) {
+                            Spacer(Modifier.width(12.dp))
+                            PpfChoiceWord(
+                                label = stringResource(Res.string.collectifs_filter_near),
+                                selected = query.nearMe,
+                                onClick = library::toggleNearMe,
+                                icon = Lucide.MapPin,
+                                modifier = Modifier.testTag(CollectivesTags.NEAR),
+                            )
+                        }
                     }
                     if (filtersOpen && themes.isNotEmpty()) {
                         FilterTitle(Res.string.collectifs_filter_theme)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             themes.forEach { theme ->
-                                PpfSelectableChip(theme, query.theme == theme, { library.toggleTheme(theme) }, Modifier.testTag(CollectivesTags.THEME + theme))
+                                PpfChoiceWord(theme, query.theme == theme, { library.toggleTheme(theme) }, Modifier.testTag(CollectivesTags.THEME + theme))
                             }
                         }
                     }
                     if (filtersOpen) {
                         FilterTitle(Res.string.collectifs_filter_type)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CollectiveType.entries.forEach { type ->
-                                PpfSelectableChip(stringResource(typeLabel(type)), query.type == type, { library.toggleType(type) }, Modifier.testTag(CollectivesTags.TYPE + type.tagValue))
+                                PpfChoiceWord(stringResource(typeLabel(type)), query.type == type, { library.toggleType(type) }, Modifier.testTag(CollectivesTags.TYPE + type.tagValue))
                             }
                         }
                         FilterTitle(Res.string.collectifs_filter_scope)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CollectiveScope.entries.forEach { scope ->
-                                PpfSelectableChip(stringResource(scopeLabel(scope)), query.scope == scope, { library.toggleScope(scope) }, Modifier.testTag(CollectivesTags.SCOPE + scope.tagValue))
+                                PpfChoiceWord(stringResource(scopeLabel(scope)), query.scope == scope, { library.toggleScope(scope) }, Modifier.testTag(CollectivesTags.SCOPE + scope.tagValue))
                             }
                         }
                     }
                     if (query.isFiltered) {
-                        Spacer(Modifier.height(4.dp))
                         PpfTextButton(onClick = library::clearFilters, text = stringResource(Res.string.collectifs_filter_clear), modifier = Modifier.testTag(CollectivesTags.CLEAR))
                     }
                 }
             }
             if (shown.isEmpty()) {
                 item(key = "empty") {
-                    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().testTag(CollectivesTags.EMPTY)) {
-                        Spacer(Modifier.height(8.dp))
-                        InfoBox(Lucide.Search) {
-                            Text(
-                                stringResource(if (query.isFiltered) Res.string.collectifs_empty_filtered else Res.string.collectifs_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
+                    Text(
+                        text = stringResource(if (query.isFiltered) Res.string.collectifs_empty_filtered else Res.string.collectifs_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.inkMuted,
+                        modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp).testTag(CollectivesTags.EMPTY),
+                    )
                 }
             }
             items(shown, key = { it.id }) { collective ->
@@ -449,37 +441,29 @@ private fun CollectivesDirectory(
 
 @Composable
 private fun FilterTitle(title: StringResource) {
-    Spacer(Modifier.height(12.dp))
-    Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
     Spacer(Modifier.height(8.dp))
+    Text(stringResource(title), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted, modifier = Modifier.padding(start = 6.dp).semantics { heading() })
 }
 
-/** One collectif in the directory: name, [EXEMPLE], type, scope, territory, themes; the whole card opens its page. */
-@OptIn(ExperimentalLayoutApi::class)
+/** One collectif in the directory: a row with its initial, its name, what and where it is, then its first words; the whole row opens its page. */
 @Composable
 private fun CollectiveCard(collective: Collective, joined: Boolean, near: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(modifier.heightIn(min = 48.dp).testTag(CollectivesTags.CARD + collective.id), onClick = onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(collective.displayName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            if (collective.example) ExampleBadge()
-        }
-        Spacer(Modifier.height(6.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PpfBadge(stringResource(typeLabel(collective.type)), BadgeStyle.BRAND)
-            PpfBadge(stringResource(scopeLabel(collective.scope)))
-            collective.territory?.let { PpfBadge(it) }
-            if (near) PpfBadge(stringResource(Res.string.collectifs_card_near), BadgeStyle.SUCCESS)
-            if (joined) PpfBadge(stringResource(Res.string.collectifs_card_joined), BadgeStyle.SUCCESS)
-        }
-        collective.about?.let {
-            Spacer(Modifier.height(6.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 3)
-        }
-        if (collective.themes.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Text(collective.themes.joinToString(" · ") { "#$it" }, style = MaterialTheme.typography.bodySmall, color = palette.brand)
-        }
+    val meta = listOfNotNull(
+        stringResource(typeLabel(collective.type)),
+        collective.territory ?: stringResource(scopeLabel(collective.scope)),
+        stringResource(Res.string.collectifs_card_near).takeIf { near },
+        stringResource(Res.string.collectifs_card_joined).takeIf { joined },
+        stringResource(Res.string.badge_example).takeIf { collective.example },
+    ).joinToString(" · ")
+    PpfPersonRow(
+        title = collective.displayName,
+        detail = listOfNotNull(meta, collective.about).joinToString("\n"),
+        detailLines = 2,
+        onClick = onOpen,
+        modifier = modifier.testTag(CollectivesTags.CARD + collective.id),
+        trailing = { Icon(Lucide.ChevronRight, contentDescription = null, tint = PpfTheme.palette.borderStrong, modifier = Modifier.size(20.dp)) },
+    ) {
+        Avatar(seed = collective.id, letters = collective.displayName.trim().take(1).uppercase(), size = 44.dp, rounded = true)
     }
 }
 
@@ -490,7 +474,7 @@ private fun MissingCollective(compact: Boolean, onBack: () -> Unit) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.collectifs_back), onBack, Modifier.testTag(CollectivesTags.PAGE_BACK), tint = PpfTheme.palette.ink)
             Spacer(Modifier.height(8.dp))
-            InfoBox(Lucide.Info) { Text(stringResource(Res.string.collectifs_missing_text), style = MaterialTheme.typography.bodyMedium) }
+            Text(stringResource(Res.string.collectifs_missing_text), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
         }
     }
 }

@@ -18,12 +18,21 @@ updated_at: 2026-11-06
 
 ## Ce que fait l'association
 
-- Des ateliers du soir pour lire une loi, un arrêté municipal ou un budget communal.
-- Une permanence mensuelle pour préparer une réunion publique ou une assemblée générale.
-- Des fiches pratiques imprimées, prêtées gratuitement.
+Dans cet exemple, Les Ateliers de la Lanterne font de l'éducation populaire depuis 2014 : on y apprend ensemble, sans professeur ni élève.
+
+- Un atelier « Comprendre sa fiche de paie » le premier mardi du mois.
+- Un atelier « Prendre la parole en réunion » pour celles et ceux qui n'osent pas.
+- Des soirées « Qui décide de ça ? » : un sujet de la vie quotidienne, les textes, les élus concernés.
+- Un prêt de matériel aux collectifs : sono, vidéoprojecteur, barnum.
+
+## Pour qui
+
+Pour toute personne, sans condition de diplôme ni d'adhésion. Les ateliers sont gratuits ; chacun donne ce qu'il peut.
+
+## Comment elle fonctionne
+
+Quarante bénévoles, deux salariées, une assemblée générale par an où chaque adhérent a une voix. Les comptes sont affichés dans le local.
 
 ## Rejoindre ou aider
 
-Les ateliers sont ouverts sans inscription. L'association cherche des bénévoles pour animer les permanences.
-
-Cette organisation a un compte sur PPF : vous pouvez la suivre pour retrouver ses publications dans votre fil.
+On peut animer un atelier sur ce que l'on sait faire, tenir l'accueil ou prêter une salle. L'adhésion se fait auprès de l'association, jamais sur PPF.

@@ -14,10 +14,20 @@ updated_at: 2026-11-08
 ---
 **[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**
 
+## La mission
+
+Traduire la fiche « Vos droits en manifestation » en anglais, en arabe ou en espagnol, pour les personnes qui lisent mal le français.
+
+## Ce que vous ferez
+
+- Traduire le texte en gardant des phrases courtes et des mots simples.
+- Garder tels quels les numéros d'articles de loi et les noms des institutions, avec une explication entre parenthèses.
+- Faire relire votre traduction par une deuxième personne de la même langue.
+
+## Ce qu'il faut
+
+Bien connaître les deux langues. Aucune formation juridique n'est demandée : en cas de doute sur un terme, l'équipe répond.
+
 ## Ce que l'équipe attend
 
-- Traduire le texte de la fiche, sans rien ajouter.
-- Signaler les mots juridiques qui n'ont pas d'équivalent exact.
-- Relire la traduction d'une autre personne.
-
-Chaque traduction est relue par une deuxième personne avant d'être publiée.
+Une traduction fidèle, sans ajout ni commentaire. Compter trois à quatre heures en tout. Deux personnes par langue.

@@ -11,12 +11,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -66,8 +70,12 @@ fun PpfTextTabs(
         tabs.forEachIndexed { index, tab ->
             val active = index == selected
             val isSoon = tab.soon != null
+            // The chosen tab is brought on screen when the row scrolls (a view opened from the menu or a link).
+            val requester = remember { BringIntoViewRequester() }
+            LaunchedEffect(active) { if (active) requester.bringIntoView() }
             Box(
                 modifier = Modifier
+                    .bringIntoViewRequester(requester)
                     .width(IntrinsicSize.Max)
                     .heightIn(min = PpfTheme.dimens.touchTarget)
                     .then(

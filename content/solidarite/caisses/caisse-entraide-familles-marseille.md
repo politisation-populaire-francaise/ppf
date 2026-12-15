@@ -15,9 +15,24 @@ updated_at: 2026-11-08
 ---
 **[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**
 
-Ce collectif fictif n'est pas dans l'annuaire des organisations de PPF : l'application le dit sur la fiche. L'équipe a vérifié la caisse et sa page de dons, mais pas le collectif comme organisation.
-
 ## À quoi sert la caisse
 
-- Des paniers de courses chaque semaine.
-- Le paiement de la cantine des enfants pendant la grève.
+Dans cet exemple, quand une grève dure, c'est toute la famille qui compte ses euros. La caisse ne verse pas d'argent : elle achète et distribue.
+
+- Des paniers de courses chaque vendredi : légumes, pâtes, lait, produits d'hygiène.
+- La cantine des enfants, payée directement à l'école pour les familles qui le demandent.
+- Des fournitures scolaires et des couches.
+
+## Où elle en est
+
+Au 6 novembre, dans cet exemple : 7 300 euros reçus, 140 paniers distribués en quatre semaines, 38 enfants dont la cantine est prise en charge.
+
+## Qui s'en occupe
+
+Un collectif fictif d'habitants des quartiers, avec douze bénévoles. Les paniers sont remis sans justificatif : la parole suffit.
+
+## Transparence
+
+Les tickets de caisse sont affichés au local chaque semaine. Les dons en nature (légumes de jardins, invendus de commerçants) sont notés à part. Aucun parti ni candidat ne gère ou ne finance cette caisse.
+
+Cette fiche montre une caisse de type « autre », ni caisse de grève ni caisse juridique.

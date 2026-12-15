@@ -15,9 +15,25 @@ updated_at: 2026-11-06
 
 ## Ce que fait l'union locale
 
-- Une permanence juridique gratuite pour les salariés, chaque semaine.
-- La coordination des préavis et des caisses de grève des syndicats de la ville.
+Dans cet exemple, une union locale regroupe les syndicats d'une même ville, tous métiers confondus :
 
-## À savoir
+- une permanence juridique gratuite pour les salariés, le mardi et le jeudi soir, avec ou sans carte syndicale ;
+- un accompagnement aux entretiens préalables à un licenciement ;
+- la coordination des grèves locales et le prêt de matériel : sono, banderoles, barnums ;
+- des formations pour les élus du personnel.
 
-Cette organisation n'a pas encore de compte sur PPF : sa fiche est tenue à jour par l'équipe éditoriale.
+## Pour qui
+
+Pour tout salarié, apprenti, intérimaire ou privé d'emploi, y compris dans une entreprise sans syndicat.
+
+## Sa caisse de grève
+
+L'union locale gère la caisse de grève fictive des transports urbains, visible dans « Solidarité » : chaque mois, elle publie le total reçu et le total versé.
+
+## Bon à savoir
+
+Pour vos droits, voyez les fiches « Faire grève : vos droits » et « Licenciement et prud'hommes ».
+
+## Rejoindre ou aider
+
+L'adhésion se fait auprès d'un syndicat, jamais sur PPF.

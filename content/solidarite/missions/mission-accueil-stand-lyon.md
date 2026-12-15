@@ -14,8 +14,21 @@ updated_at: 2026-11-08
 ---
 **[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**
 
+## La mission
+
+Tenir, à deux, le stand de démonstration de PPF un samedi : répondre aux questions des passants, montrer l'application, aider à l'installer.
+
+## Ce que vous ferez
+
+- Expliquer en une minute à quoi sert PPF, avec vos mots.
+- Montrer trois choses : une fiche pratique, la carte, l'agenda.
+- Aider à installer l'application, sans jamais toucher au téléphone de la personne sans son accord.
+- Noter les questions auxquelles vous n'avez pas su répondre.
+
+## Ce qu'il faut
+
+Aimer parler aux gens. Aucune compétence technique : une formation d'une heure a lieu la veille, en visioconférence.
+
 ## Ce que l'équipe attend
 
-- Expliquer que tout se lit sans compte.
-- Aider à installer l'application, sans jamais toucher au téléphone de quelqu'un sans son accord.
-- Ne jamais noter le nom ni le numéro des personnes rencontrées.
+Ne jamais parler au nom d'un parti ou d'un candidat, et ne demander à personne ses opinions.

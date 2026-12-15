@@ -16,10 +16,22 @@ updated_at: 2026-11-06
 
 ## Ce que fait la legal team
 
-- Des observateurs juridiques, reconnaissables, présents dans les manifestations déclarées.
-- Un numéro de permanence à noter sur soi avant de partir manifester.
-- L'orientation des personnes interpellées vers des avocats.
+Dans cet exemple, une équipe de bénévoles, dont des juristes et des étudiants en droit :
 
-## Bon à savoir
+- des observateurs juridiques, reconnaissables, présents dans les manifestations déclarées ;
+- un numéro de permanence à noter sur soi avant de partir manifester ;
+- l'orientation des personnes interpellées et de leurs proches vers des avocats ;
+- des ateliers « Connaître ses droits » avant les grandes journées ;
+- le recueil de témoignages après une manifestation, avec l'accord des personnes.
 
-La legal team informe et oriente ; elle ne remplace ni un avocat ni les secours. En cas d'urgence vitale, appelez le 15 ou le 112.
+## Ce qu'elle ne fait pas
+
+Elle informe et oriente ; elle ne remplace ni un avocat ni les secours. Elle ne donne pas de consigne aux manifestants. En cas d'urgence vitale, appelez le 15 ou le 112.
+
+## Avant de manifester
+
+Lisez les fiches « Vos droits en manifestation », « Contrôle d'identité : vos droits » et « Garde à vue : vos droits ».
+
+## Rejoindre ou aider
+
+La legal team forme ses bénévoles en deux soirées. Elle gère aussi une caisse de solidarité juridique fictive, visible dans « Solidarité ».
