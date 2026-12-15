@@ -60,13 +60,14 @@ class SyncService(private val local: LocalEventStore, private val remote: Remote
      * arrive by other means (followed authors, bundled contents) never move it, so nothing published
      * in between is skipped. It is advanced only after a complete pass, never beyond the current
      * time (an event dated in the future would otherwise freeze the pull), and full pages are
-     * followed with `until` up to [maxPages] pages. A device from before the cursor existed starts
-     * from the newest event it holds. An event back-dated by its author below the cursor is still
+     * followed with `until` up to [maxPages] pages. Without a cursor (first pass of a device), everything
+     * is asked: starting from the newest event held would skip what the server published before the
+     * date of the bundled contents. An event back-dated by its author below the cursor is still
      * missed; a server-side cursor on the reception date would fix that.
      */
     suspend fun pull(kinds: List<Int>, limit: Int = 200, maxPages: Int = 5): SyncReport {
         val name = cursorName(kinds)
-        val since = local.cursor(name) ?: local.latestCreatedAt(kinds)
+        val since = local.cursor(name)
         var until: Long? = null
         var pulled = 0
         var newest: Long? = null
