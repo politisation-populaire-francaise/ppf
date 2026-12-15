@@ -130,7 +130,6 @@ class ActsViewsTest {
             Box(Modifier.requiredSize(420.dp, 900.dp)) { ActsPage(catalog, candidates[2], "referendum-citoyen", onBack = {}) }
         }
         waitForIdle()
-        bring("dominique-fictif")
         onNodeWithTag(ActsTags.verdict("dominique-fictif")).assert(has("Aucune position trouvée"))
         onNodeWithTag(ActsTags.EMPTY).assertExists()
     }
