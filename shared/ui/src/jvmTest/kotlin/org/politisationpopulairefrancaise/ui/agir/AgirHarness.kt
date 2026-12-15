@@ -117,7 +117,7 @@ fun ComposeUiTest.showAllTools() {
     fun offered() = onAllNodesWithTag(AgirTags.ALL).fetchSemanticsNodes().isNotEmpty()
     var tries = 0
     while (folded() && offered() && tries++ < 3) {
-        onNodeWithTag(AgirTags.ALL).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        onNodeWithTag(AgirTags.ALL).performScrollTo().performClick()
         waitForIdle()
     }
 }

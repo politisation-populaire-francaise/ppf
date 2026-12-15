@@ -64,7 +64,7 @@
     <!-- The page of a call -->
     <string name="appel_page_title">Appel</string>
     <string name="appel_euros">%1$s €</string>
-    <string name="appel_percent">%1$d %%</string>
+    <string name="appel_percent">%1$d %</string>
     <string name="appel_kitty_line">réunis sur %1$s</string>
     <string name="appel_kitty_give">Donner à la caisse</string>
     <string name="appel_summary_title">En bref</string>
