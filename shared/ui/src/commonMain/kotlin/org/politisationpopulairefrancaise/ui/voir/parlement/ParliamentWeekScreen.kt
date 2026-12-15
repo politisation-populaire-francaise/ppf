@@ -48,7 +48,7 @@ import org.politisationpopulairefrancaise.core.voir.parlement.SittingKind
 import org.politisationpopulairefrancaise.core.voir.parlement.WeekItem
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
+import org.politisationpopulairefrancaise.ui.voir.VoirWord
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
@@ -193,7 +193,7 @@ private fun WeekItemCard(item: WeekItem, week: ParliamentWeekState, leave: (Stri
             val badges = listOfNotNull(item.pointKind, item.status?.let { stringResource(it.label) })
             if (badges.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    badges.forEach { PpfBadge(it, BadgeStyle.NEUTRAL) }
+                    badges.forEach { VoirWord(it, BadgeStyle.NEUTRAL) }
                 }
             }
             item.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 8, overflow = TextOverflow.Ellipsis) }

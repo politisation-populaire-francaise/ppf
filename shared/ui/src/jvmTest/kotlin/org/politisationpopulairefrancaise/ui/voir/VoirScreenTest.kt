@@ -94,7 +94,7 @@ class VoirScreenTest {
         // Back to the home of the space.
         onNodeWithTag(VoirTags.BACK).performClick()
         waitForIdle()
-        onNodeWithTag(VoirTags.tab(0)).assertExists()
+        onNodeWithTag(VoirTags.page(0)).assertExists()
     }
 
     @Test
@@ -108,8 +108,9 @@ class VoirScreenTest {
         onNodeWithText("Citer ce contenu").assertExists()
         onNodeWithTag(VoirTags.BACK).performClick()
         waitForIdle()
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.CITE).performScrollTo().assertExists()
@@ -119,7 +120,7 @@ class VoirScreenTest {
     fun aCodeIsCheckedOnTheDeviceAndALinkElsewhereIsNeverPpf() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
         // The link sits at the end of the axes « Le pouvoir » and « Libertés »: the pager builds the shown page only.
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
         onAllNodesWithTag(VoirTags.VERIFY_OPEN).onFirst().performScrollTo().performClick()
         waitForIdle()
@@ -161,8 +162,9 @@ class VoirScreenTest {
     @Test
     fun everySheetHasTheSameSectionsAndCasesShowThePresumptionOfInnocence() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("dominique-fictif")).assertExists()
@@ -200,21 +202,22 @@ class VoirScreenTest {
         onNodeWithTag(VoirTags.BACK).performClick()
         waitForIdle()
 
-        onNodeWithTag(VoirTags.tab(2)).performClick()
+        openPillar("libertes")
         waitForIdle()
         // A measure without an occasion is named by its date, the French way.
         onNodeWithTag(VoirTags.card("recours-49-3")).assert(hasText("4 nov. 2026"))
         onNodeWithTag(VoirTags.seeAll("liberties")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.card("chrono-arrete-interdiction-exempleville")).performScrollTo().assertExists()
-        onNodeWithTag(VoirTags.card("chrono-arrete-interdiction-exempleville")).assert(hasText("Recours : Suspendu par le juge"))
+        onNodeWithTag(VoirTags.card("chrono-arrete-interdiction-exempleville")).assert(hasText("Recours : Suspendu par le juge", substring = true))
     }
 
     @Test
     fun billsShowTheirStageTheirNextVoteAndWhoGainsOrLoses() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("pjl-ordre-public-manifestations"))
         onNodeWithTag(VoirTags.card("pjl-ordre-public-manifestations")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("Prochain vote le 18 novembre 2026", substring = true).assertExists()
@@ -237,7 +240,7 @@ class VoirScreenTest {
         waitForIdle()
         onNodeWithTag(VoirTags.SEARCH_CLEAR, useUnmergedTree = true).performClick()
         waitForIdle()
-        onNodeWithTag(VoirTags.tab(0)).assertExists()
+        onNodeWithTag(VoirTags.page(0)).assertExists()
     }
 
     @Test
@@ -285,7 +288,7 @@ class VoirScreenTest {
         runOnIdle { input.backCompleted() }
         waitForIdle()
         onNodeWithTag(VoirTags.detail("manifestants-journees")).assertDoesNotExist()
-        onNodeWithTag(VoirTags.tab(0)).assertExists()
+        onNodeWithTag(VoirTags.page(0)).assertExists()
         // Second back: the feed, the default screen.
         runOnIdle { input.backCompleted() }
         waitForIdle()

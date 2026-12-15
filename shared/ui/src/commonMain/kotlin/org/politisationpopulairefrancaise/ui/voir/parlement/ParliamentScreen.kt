@@ -53,7 +53,7 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentOpening
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
+import org.politisationpopulairefrancaise.ui.voir.VoirWord
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
@@ -443,7 +443,7 @@ internal fun VoteDetail(vote: MemberVote, showPosition: Boolean = true) {
         if (showPosition) Text(stringResource(Res.string.parl_vote_position, stringResource(vote.position.label)), style = MaterialTheme.typography.labelLarge, color = palette.ink)
         if (vote.delegated) {
             if (showPosition) Spacer(Modifier.width(8.dp))
-            PpfBadge(stringResource(Res.string.parl_vote_delegated), BadgeStyle.NEUTRAL)
+            VoirWord(stringResource(Res.string.parl_vote_delegated), BadgeStyle.NEUTRAL)
         }
     }
     vote.notVotingCause?.let { Text(stringResource(Res.string.parl_vote_cause, causeLabel(it)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }

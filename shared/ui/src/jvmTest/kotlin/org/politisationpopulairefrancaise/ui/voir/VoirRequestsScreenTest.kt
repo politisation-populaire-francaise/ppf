@@ -86,8 +86,9 @@ class VoirRequestsScreenTest {
     }
 
     private fun ComposeUiTest.openPerson() {
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("dominique-fictif")).assertExists()

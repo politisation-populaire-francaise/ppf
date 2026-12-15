@@ -53,4 +53,6 @@
         <item quantity="other">Tout lire : encore %1$d sections (%2$d min)</item>
     </plurals>
     <string name="informer_fiche_read_less">Réduire</string>
+    <string name="informer_person_facts">Faits sourcés</string>
+    <string name="informer_explore">Explorer</string>
 </resources>

@@ -81,9 +81,10 @@ class VoirScreenshotTest {
         save("$prefix-voir-indicateur-et-maintenant")
         back()
 
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         settle()
         save("$prefix-voir-pouvoir")
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         settle()
         save("$prefix-voir-fiche-personne")
@@ -96,6 +97,7 @@ class VoirScreenshotTest {
         back()
         back()
 
+        findInPower(VoirTags.card("pjl-ordre-public-manifestations"))
         onNodeWithTag(VoirTags.card("pjl-ordre-public-manifestations")).performScrollTo().performClick()
         settle()
         save("$prefix-voir-texte")
@@ -104,7 +106,7 @@ class VoirScreenshotTest {
         save("$prefix-voir-texte-qui-gagne")
         back()
 
-        onNodeWithTag(VoirTags.tab(2)).performClick()
+        openPillar("libertes")
         settle()
         save("$prefix-voir-libertes")
         onNodeWithTag(VoirTags.GLOSSARY_OPEN).performScrollTo().performClick()

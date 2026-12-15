@@ -41,6 +41,9 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
+import org.politisationpopulairefrancaise.ui.components.ink
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.LeaveDialogTags
 import org.politisationpopulairefrancaise.ui.components.LeavePpfDialog
@@ -100,19 +103,12 @@ object ParliamentTags {
 @Composable
 fun OfficialParliamentCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(ParliamentTags.CARD), onClick = onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Landmark, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.parl_card_title), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.parl_card_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.parl_card_open), style = MaterialTheme.typography.labelLarge, color = palette.brand)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
+    PpfTintBlock(modifier = modifier.testTag(ParliamentTags.CARD), meaning = PpfMeaning.POLITICS, onClick = onOpen) {
+        Text(stringResource(Res.string.parl_card_title), style = MaterialTheme.typography.titleMedium, color = palette.ink)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(Res.string.parl_card_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(Res.string.parl_card_open), style = MaterialTheme.typography.labelLarge, color = PpfMeaning.POLITICS.ink())
     }
 }
 

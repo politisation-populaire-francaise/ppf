@@ -64,6 +64,10 @@ import org.politisationpopulairefrancaise.ui.components.Dot
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
+import org.politisationpopulairefrancaise.ui.components.PpfStatusWord
+import org.politisationpopulairefrancaise.ui.components.ink
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
@@ -152,7 +156,7 @@ internal fun SectionHeader(title: String, modifier: Modifier = Modifier, action:
 @Composable
 internal fun ExplainedBadge(text: String, style: BadgeStyle, onExplain: (() -> Unit)?, modifier: Modifier = Modifier) {
     if (onExplain == null) {
-        PpfBadge(text, style, modifier)
+        VoirWord(text, style, modifier)
         return
     }
     val explain = stringResource(Res.string.voir_explain)
@@ -162,7 +166,7 @@ internal fun ExplainedBadge(text: String, style: BadgeStyle, onExplain: (() -> U
         color = androidx.compose.ui.graphics.Color.Transparent,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PpfBadge(text, style)
+            VoirWord(text, style)
             Spacer(Modifier.width(4.dp))
             Icon(Lucide.Info, contentDescription = null, tint = PpfTheme.palette.inkSubtle, modifier = Modifier.size(14.dp))
         }
@@ -431,54 +435,49 @@ internal fun initials(name: String): String =
  */
 @Composable
 internal fun FactCard(fact: Fact, onOpen: () -> Unit, modifier: Modifier = Modifier, catalog: VoirCatalog? = null) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(fact.article.slug))) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "${stringResource(fact.kind.label)} · ${fact.date.toFrenchShort()}" + (fact.place?.let { " · $it" } ?: ""),
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.inkSubtle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        VoirTitle(fact.title, maxLines = 3)
-        Spacer(Modifier.height(8.dp))
-        // Inside a card the badges are plain: touching anywhere opens the fact, which explains them.
-        FactBadges(fact, onExplain = null)
-        fact.article.summary?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
-        val names = catalog?.let { c -> c.personsOf(fact).map { it.name } + fact.parties.mapNotNull(c::party).map { it.name } }.orEmpty()
-        if (names.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                names.joinToString(", ") { it.withoutExample() },
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.brand,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    val names = catalog?.let { c -> c.personsOf(fact).map { it.name } + fact.parties.mapNotNull(c::party).map { it.name } }.orEmpty()
+    val words = factWords(fact).joinToString(" · ") { it.first }
+    PpfRichRow(
+        title = fact.title.withoutExample(),
+        onClick = onOpen,
+        modifier = modifier.testTag(VoirTags.card(fact.article.slug)),
+        overline = "${stringResource(fact.kind.label)} · ${fact.date.toFrenchShort()}" + (fact.place?.let { " · $it" } ?: ""),
+        detail = listOfNotNull(words, names.joinToString(", ") { it.withoutExample() }.ifEmpty { null }).joinToString("\n"),
+        example = fact.title.isExample(),
+    )
+}
+
+/** The words that say where a fact stands (status, procedure, promise, vote, liberty, appeal), each with its style. */
+@Composable
+internal fun factWords(fact: Fact): List<Pair<String, BadgeStyle>> = buildList {
+    add(stringResource(fact.status.label) to fact.status.badgeStyle)
+    fact.procedure?.let { add(stringResource(it.label) to it.badgeStyle) }
+    fact.promise?.let { add(stringResource(it.label) to it.badgeStyle) }
+    if (fact.kind == FactKind.VOTE || fact.kind == FactKind.STATEMENT_VS_VOTE) {
+        fact.vote?.let { add(stringResource(Res.string.voir_vote_position, stringResource(it.label)) to BadgeStyle.NEUTRAL) }
     }
+    fact.liberty?.let { add(stringResource(it.label) to BadgeStyle.NEUTRAL) }
+    fact.recourse?.let { add(stringResource(Res.string.voir_recourse, stringResource(it.label)) to BadgeStyle.BRAND) }
+}
+
+/**
+ * A status said in words (D-245): no coloured pill. Only what contradicts (a broken promise, a final
+ * conviction) takes the red of urgency; everything else is written in the quiet ink.
+ */
+@Composable
+internal fun VoirWord(text: String, style: BadgeStyle = BadgeStyle.NEUTRAL, modifier: Modifier = Modifier) {
+    val palette = PpfTheme.palette
+    PpfStatusWord(text, modifier, color = if (style == BadgeStyle.ACCENT) PpfMeaning.URGENT.ink() else palette.inkMuted)
 }
 
 /** The status of a fact and the badge proper to its kind, side by side. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FactBadges(fact: Fact, onExplain: (() -> Unit)?, modifier: Modifier = Modifier) {
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         ExplainedBadge(stringResource(fact.status.label), fact.status.badgeStyle, onExplain)
         fact.procedure?.let { ExplainedBadge(stringResource(it.label), it.badgeStyle, onExplain) }
-        fact.promise?.let { PpfBadge(stringResource(it.label), it.badgeStyle) }
-        if (fact.kind == FactKind.VOTE || fact.kind == FactKind.STATEMENT_VS_VOTE) {
-            fact.vote?.let { PpfBadge(stringResource(Res.string.voir_vote_position, stringResource(it.label)), BadgeStyle.NEUTRAL) }
-        }
-        fact.liberty?.let { PpfBadge(stringResource(it.label), BadgeStyle.NEUTRAL) }
-        fact.recourse?.let { PpfBadge(stringResource(Res.string.voir_recourse, stringResource(it.label)), BadgeStyle.BRAND) }
+        factWords(fact).drop(1 + (if (fact.procedure != null) 1 else 0)).forEach { (text, style) -> VoirWord(text, style) }
     }
 }
 
@@ -560,7 +559,7 @@ private fun GlossaryBlock(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun GlossaryEntry(label: String, style: BadgeStyle, text: String) {
     Column(Modifier.padding(bottom = 8.dp)) {
-        PpfBadge(label, style)
+        VoirWord(label, style)
         Spacer(Modifier.height(2.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
     }
