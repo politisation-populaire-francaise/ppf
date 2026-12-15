@@ -247,7 +247,8 @@ fun AgirScreen(
     }
     // Back from a rubric: to « Kits d'action citoyenne » when it was opened from there (D-232), else to the home.
     val home: () -> Unit = {
-        route = if (returnTo == AgirRoute.KITS) AgirRoute.KITS else AgirRoute.HOME
+        // ...or to the call whose « Pour vous aider » opened it; never back to the rubric being left.
+        route = returnTo?.takeIf { (it == AgirRoute.KITS || it == AgirRoute.CALLS) && it != route } ?: AgirRoute.HOME
         returnTo = null
     }
     // The filters of the kits survive opening a kit and coming back (D-233).
@@ -359,8 +360,14 @@ fun AgirScreen(
     }
     // The shell's modifier carries its own test tag: the screens below carry theirs on inner boxes.
     // "Je témoigne" of the calls reads LocalTestify, provided here for every screen of Agir.
+    // « Pour vous aider » on the page of a call: the tool opens, and its way back returns to the call.
+    val callHelp: (AgirRubric) -> Unit = { rubric ->
+        returnTo = AgirRoute.CALLS
+        openRubric(rubric)
+    }
     ProvideTestify(testify) {
-        Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+        androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.agir.calls.LocalCallHelp provides callHelp) {
+        Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
             when (route) {
                 AgirRoute.HOME -> {
                     // « En ce moment » reads the agenda and the calls already on the device (loaded once, like their screens).
@@ -587,6 +594,7 @@ fun AgirScreen(
                     camera = camera,
                 )
             }
+        }
         }
     }
 }
