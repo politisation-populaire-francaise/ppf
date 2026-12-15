@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
 import org.politisationpopulairefrancaise.core.notifications.NotificationEntry
 import org.politisationpopulairefrancaise.core.notifications.Notifications
 import org.politisationpopulairefrancaise.ui.AppDependencies
@@ -75,6 +76,34 @@ class NotificationCenterState(private val notifications: Notifications) {
     companion object {
         /** How often the open application looks for what is new (contract, section 5). */
         const val ROUND_PERIOD_MILLIS: Long = 60_000
+    }
+}
+
+/**
+ * The groups of the notification centre (D-245): today, yesterday, the five days before, and
+ * everything older. The days are those of Paris, as everywhere in the application.
+ */
+enum class NotificationDay {
+    TODAY,
+    YESTERDAY,
+    THIS_WEEK,
+    OLDER,
+    ;
+
+    companion object {
+        fun of(createdAt: Long, now: Long): NotificationDay = when (ParisTime.epochDay(now) - ParisTime.epochDay(createdAt)) {
+            // A clock that went back leaves an entry « in the future »: it is of today.
+            in Long.MIN_VALUE..0L -> TODAY
+            1L -> YESTERDAY
+            in 2L..6L -> THIS_WEEK
+            else -> OLDER
+        }
+
+        /** [entries] by group, the groups in the order of the enum, the entries in their own order (newest first); no empty group. */
+        fun group(entries: List<NotificationEntry>, now: Long): List<Pair<NotificationDay, List<NotificationEntry>>> {
+            val byDay = entries.groupBy { of(it.createdAt, now) }
+            return NotificationDay.entries.mapNotNull { day -> byDay[day]?.let { day to it } }
+        }
     }
 }
 

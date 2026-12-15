@@ -60,7 +60,9 @@ import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.agir.AgirRoute
 import org.politisationpopulairefrancaise.ui.components.ButtonPair
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfLinkWord
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import org.politisationpopulairefrancaise.ui.shell.Rubric
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.icons.Lucide
@@ -84,6 +86,9 @@ object TutorialTags {
 
     /** « Revoir la présentation de l'application », in Mon espace and in the AIDE sheet. */
     const val REPLAY = "tutorial-replay"
+
+    /** One of the five rubrics on the second screen. */
+    fun rubric(rubric: Rubric): String = "tutorial-rubric-${rubric.id}"
 
     /** One of the buttons of the last screen (and « Régler ma confidentialité »). */
     fun start(choice: TutorialStart): String = "tutorial-start-${choice.id}"
@@ -111,21 +116,22 @@ enum class TutorialStep(
     WHY(Res.string.tutorial_why_title, Res.string.tutorial_why_text, illustration = TutorialIllustration.MARIANNE),
     FEATURES(Res.string.tutorial_features_title, null),
     ACT(Res.string.tutorial_act_title, Res.string.tutorial_act_text, icon = Lucide.MapPin, soon = Res.string.tutorial_act_soon),
-    UNITE(Res.string.tutorial_unite_title, Res.string.tutorial_unite_text, icon = Lucide.Users, soon = Res.string.tutorial_unite_soon),
+    UNITE(Res.string.tutorial_unite_title, Res.string.tutorial_unite_text, icon = Lucide.UsersRound, soon = Res.string.tutorial_unite_soon),
     VOICE(Res.string.tutorial_voice_title, Res.string.tutorial_voice_text, illustration = TutorialIllustration.BONNET),
     PRIVACY(Res.string.tutorial_privacy_title, Res.string.tutorial_privacy_text, icon = Lucide.ShieldCheck),
     START(Res.string.tutorial_start_title, null),
 }
 
-/** The seven rubrics of the menu (D-240), shown on the second screen: pictogram, name, three words. */
-private val tutorialFeatures: List<Triple<ImageVector, StringResource, StringResource>> = listOf(
-    Triple(Lucide.Newspaper, Res.string.tutorial_feature_informer, Res.string.tutorial_feature_informer_text),
-    Triple(Lucide.BookOpen, Res.string.tutorial_feature_comprendre, Res.string.tutorial_feature_comprendre_text),
-    Triple(Lucide.Camera, Res.string.tutorial_feature_temoigner, Res.string.tutorial_feature_temoigner_text),
-    Triple(Lucide.Megaphone, Res.string.tutorial_feature_revendiquer, Res.string.tutorial_feature_revendiquer_text),
-    Triple(Lucide.Users, Res.string.tutorial_feature_unir, Res.string.tutorial_feature_unir_text),
-    Triple(Lucide.Landmark, Res.string.tutorial_feature_politiser, Res.string.tutorial_feature_politiser_text),
-    Triple(Lucide.HandFist, Res.string.tutorial_feature_agir, Res.string.tutorial_feature_agir_text),
+/**
+ * The four rubrics and the map (D-242, 15 December 2026), shown on the second screen with the very
+ * names and pictograms of the navigation bar ([Rubric]): pictogram, name, a few words.
+ */
+internal val tutorialFeatures: List<Pair<Rubric, StringResource>> = listOf(
+    Rubric.INFORMER to Res.string.tutorial_rubric_informer_text,
+    Rubric.AGIR to Res.string.tutorial_rubric_agir_text,
+    Rubric.CARTE to Res.string.tutorial_rubric_carte_text,
+    Rubric.DECIDER to Res.string.tutorial_rubric_decider_text,
+    Rubric.ENSEMBLE to Res.string.tutorial_rubric_ensemble_text,
 )
 
 /**
@@ -139,17 +145,19 @@ enum class TutorialStart(
     val space: Space?,
     val agirRoute: AgirRoute? = null,
     val opensHelp: Boolean = false,
+    /** The pictogram of the row: the one of the rubric the choice leads to (D-242). */
+    val icon: ImageVector = Lucide.ChevronRight,
 ) {
-    HELP("aide", Res.string.tutorial_start_help, space = null, opensHelp = true),
-    INFORM("informer", Res.string.tutorial_start_inform, Space.EN_DIRECT),
-    UNDERSTAND("comprendre", Res.string.tutorial_start_understand, Space.COMPRENDRE),
-    TESTIFY("temoigner", Res.string.tutorial_start_testify, Space.AGIR, AgirRoute.TESTIFY),
-    DEMAND("revendiquer", Res.string.tutorial_start_demand, Space.REVENDICATIONS),
-    GATHER("collectif", Res.string.tutorial_start_gather, Space.AGIR, AgirRoute.GATHER),
-    POLITICS("politiser", Res.string.tutorial_start_politics, Space.AGIR, AgirRoute.ENGAGER),
-    ACT("agir", Res.string.tutorial_start_act, Space.AGIR),
-    SUPPORT("soutenir", Res.string.tutorial_start_support, Space.AGIR, AgirRoute.SOLIDARITY),
-    PRIVACY_SETTINGS("confidentialite", Res.string.tutorial_privacy_settings, Space.MON_ESPACE);
+    HELP("aide", Res.string.tutorial_start_help, space = null, opensHelp = true, icon = Lucide.LifeBuoy),
+    INFORM("informer", Res.string.tutorial_start_inform, Space.EN_DIRECT, icon = Lucide.Radio),
+    UNDERSTAND("comprendre", Res.string.tutorial_start_understand, Space.COMPRENDRE, icon = Lucide.BookOpen),
+    TESTIFY("temoigner", Res.string.tutorial_start_testify, Space.AGIR, AgirRoute.TESTIFY, icon = Lucide.Camera),
+    DEMAND("revendiquer", Res.string.tutorial_start_demand, Space.REVENDICATIONS, icon = Lucide.Landmark),
+    GATHER("collectif", Res.string.tutorial_start_gather, Space.AGIR, AgirRoute.GATHER, icon = Lucide.UsersRound),
+    POLITICS("politiser", Res.string.tutorial_start_politics, Space.AGIR, AgirRoute.ENGAGER, icon = Lucide.Vote),
+    ACT("agir", Res.string.tutorial_start_act, Space.AGIR, icon = Lucide.MegaphoneShout),
+    SUPPORT("soutenir", Res.string.tutorial_start_support, Space.AGIR, AgirRoute.SOLIDARITY, icon = Lucide.HandHelping),
+    PRIVACY_SETTINGS("confidentialite", Res.string.tutorial_privacy_settings, Space.MON_ESPACE, icon = Lucide.Settings);
 
     companion object {
         /** The two columns of the last screen, under « Recevoir de l'aide ». */
@@ -201,7 +209,7 @@ fun FirstLaunchTutorial(onFinish: (TutorialStart?) -> Unit, modifier: Modifier =
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                 val cardMax = maxHeight
                 Surface(
-                    color = palette.surface2,
+                    color = palette.surface0,
                     contentColor = palette.ink,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = cardMax),
@@ -218,7 +226,8 @@ fun FirstLaunchTutorial(onFinish: (TutorialStart?) -> Unit, modifier: Modifier =
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (index > 0) {
-                                PpfSecondaryButton(onClick = { index-- }, text = stringResource(Res.string.tutorial_previous), modifier = Modifier.testTag(TutorialTags.PREVIOUS))
+                                // D-245: one filled button per screen (« Suivant »); going back is a text link.
+                                PpfLinkWord(stringResource(Res.string.tutorial_previous), onClick = { index-- }, modifier = Modifier.testTag(TutorialTags.PREVIOUS), muted = true)
                             }
                             Spacer(Modifier.weight(1f))
                             if (index < steps.lastIndex) {
@@ -275,13 +284,13 @@ private fun ColumnScope.StepContent(step: TutorialStep, showIllustration: Boolea
     if (step == TutorialStep.FEATURES) {
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            tutorialFeatures.forEach { (icon, name, text) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            tutorialFeatures.forEach { (rubric, text) ->
+                Row(Modifier.testTag(TutorialTags.rubric(rubric)), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(36.dp).background(palette.brandTint, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
+                        Icon(rubric.icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(12.dp))
-                    val label = stringResource(name)
+                    val label = stringResource(rubric.title)
                     val words = stringResource(text)
                     Text(
                         buildAnnotatedString {
@@ -298,16 +307,25 @@ private fun ColumnScope.StepContent(step: TutorialStep, showIllustration: Boolea
     }
     step.soon?.let {
         Spacer(Modifier.height(8.dp))
-        Callout(CalloutType.CONSEIL, title = stringResource(Res.string.tutorial_soon), modifier = Modifier.testTag(TutorialTags.SOON)) {
-            Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
-        }
+        // D-245: what is not built yet is one quiet line, « Bientôt » in bold, not a coloured box.
+        val soon = stringResource(Res.string.tutorial_soon)
+        val what = stringResource(it)
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(soon) }
+                append(" : ")
+                append(what)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.inkMuted,
+            modifier = Modifier.testTag(TutorialTags.SOON),
+        )
     }
     if (step == TutorialStep.PRIVACY) {
         Spacer(Modifier.height(8.dp))
-        PpfSecondaryButton(
+        PpfLinkWord(
+            stringResource(TutorialStart.PRIVACY_SETTINGS.label),
             onClick = { onFinish(TutorialStart.PRIVACY_SETTINGS) },
-            text = stringResource(TutorialStart.PRIVACY_SETTINGS.label),
-            icon = Lucide.Settings,
             modifier = Modifier.testTag(TutorialTags.start(TutorialStart.PRIVACY_SETTINGS)),
         )
     }
@@ -364,7 +382,7 @@ private fun bold(line: String): AnnotatedString = buildAnnotatedString {
     }
 }
 
-/** « Recevoir de l'aide » in red on the whole width, then the eight others two by two. */
+/** « Recevoir de l'aide » in red on the whole width, then the eight others as rows. */
 @Composable
 private fun StartChoices(onFinish: (TutorialStart?) -> Unit) {
     val palette = PpfTheme.palette
@@ -377,26 +395,17 @@ private fun StartChoices(onFinish: (TutorialStart?) -> Unit) {
     ) {
         Text(stringResource(TutorialStart.HELP.label), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
     }
-    Spacer(Modifier.height(12.dp))
-    // Each pair one above the other when a label would not fit whole (360 dp, large font).
-    TutorialStart.grid.chunked(2).forEach { (first, second) ->
-        ButtonPair(
-            first = { StartButton(first, onFinish) },
-            second = { StartButton(second, onFinish) },
-            modifier = Modifier.fillMaxWidth(),
-            spacing = 12.dp,
+    Spacer(Modifier.height(8.dp))
+    // D-245: the eight other choices are simple rows, each with the pictogram of where it leads; the red button stays the only filled one.
+    TutorialStart.grid.forEachIndexed { i, choice ->
+        PpfListRow(
+            title = stringResource(choice.label),
+            icon = choice.icon,
+            onClick = { onFinish(choice) },
+            divider = i < TutorialStart.grid.lastIndex,
+            modifier = Modifier.testTag(TutorialTags.start(choice)),
         )
-        Spacer(Modifier.height(12.dp))
     }
-}
-
-@Composable
-private fun StartButton(choice: TutorialStart, onFinish: (TutorialStart?) -> Unit) {
-    PpfPrimaryButton(
-        onClick = { onFinish(choice) },
-        text = stringResource(choice.label),
-        modifier = Modifier.heightIn(min = 56.dp).testTag(TutorialTags.start(choice)),
-    )
 }
 
 /** Where the person is in the tutorial, for the eyes (the counter above says it in words). */

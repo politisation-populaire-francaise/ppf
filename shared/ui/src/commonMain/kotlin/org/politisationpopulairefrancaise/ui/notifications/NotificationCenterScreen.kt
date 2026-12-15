@@ -1,22 +1,26 @@
 package org.politisationpopulairefrancaise.ui.notifications
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,60 +28,42 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.notifications.AccountAlerts
-import org.politisationpopulairefrancaise.core.voir.parlement.VoteAlertCodes
 import org.politisationpopulairefrancaise.core.notifications.NotificationCategory
 import org.politisationpopulairefrancaise.core.notifications.NotificationEntry
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.core.voir.parlement.VoteAlertCodes
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
-import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfIconDisc
+import org.politisationpopulairefrancaise.ui.components.PpfLinkWord
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfStateMessage
+import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.components.shortNpub
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.messages.listTimeLabel
-import org.politisationpopulairefrancaise.ui.resources.Res
-import org.politisationpopulairefrancaise.ui.resources.notif_center_back
-import org.politisationpopulairefrancaise.ui.resources.notif_center_cancel
-import org.politisationpopulairefrancaise.ui.resources.notif_center_clear
-import org.politisationpopulairefrancaise.ui.resources.notif_center_clear_confirm
-import org.politisationpopulairefrancaise.ui.resources.notif_center_clear_text
-import org.politisationpopulairefrancaise.ui.resources.notif_center_clear_title
-import org.politisationpopulairefrancaise.ui.resources.notif_center_description
-import org.politisationpopulairefrancaise.ui.resources.notif_center_empty
-import org.politisationpopulairefrancaise.ui.resources.notif_center_mark_all
-import org.politisationpopulairefrancaise.ui.resources.notif_center_account_contact
-import org.politisationpopulairefrancaise.ui.resources.notif_center_account_contact_detail
-import org.politisationpopulairefrancaise.ui.resources.notif_center_account_own
-import org.politisationpopulairefrancaise.ui.resources.notif_center_account_own_detail
-import org.politisationpopulairefrancaise.ui.resources.notif_center_account_phrase
-import org.politisationpopulairefrancaise.ui.resources.notif_center_account_phrase_detail
-import org.politisationpopulairefrancaise.ui.resources.notif_center_message_from
-import org.politisationpopulairefrancaise.ui.resources.notif_center_message_generic
-import org.politisationpopulairefrancaise.ui.resources.notif_center_settings
-import org.politisationpopulairefrancaise.ui.resources.notif_center_title
-import org.politisationpopulairefrancaise.ui.resources.notif_center_unread
-import org.politisationpopulairefrancaise.ui.resources.voir_alert_my_officials
-import org.politisationpopulairefrancaise.ui.resources.voir_alert_title
-import org.politisationpopulairefrancaise.ui.resources.voir_alert_word
-import org.politisationpopulairefrancaise.ui.resources.voir_alert_word_generic
+import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /** Test tags of the notification centre. */
@@ -92,6 +78,9 @@ object NotificationCenterTags {
     const val CLEAR_CANCEL = "notification-center-clear-cancel"
     const val EMPTY = "notification-center-empty"
     const val SETTINGS = "notification-center-settings"
+    const val KIND = "notification-kind-" // followed by "all" or the name of the category in lowercase
+    const val DAY = "notification-day-" // followed by the name of the group in lowercase
+    const val KIND_EMPTY = "notification-kind-empty"
 }
 
 private fun NotificationCategory.icon(): ImageVector = when (this) {
@@ -103,13 +92,27 @@ private fun NotificationCategory.icon(): ImageVector = when (this) {
     NotificationCategory.ACCOUNT -> Lucide.KeyRound
 }
 
+/** Red for the mobilisations, blue for what is political or said to the person, neutral for the rest (D-245). */
+private fun NotificationCategory.meaning(): PpfMeaning? = when (this) {
+    NotificationCategory.MOBILISATIONS -> PpfMeaning.URGENT
+    NotificationCategory.MESSAGES, NotificationCategory.VOTES -> PpfMeaning.POLITICS
+    else -> null
+}
+
+private fun NotificationDay.label() = when (this) {
+    NotificationDay.TODAY -> Res.string.notif_day_today
+    NotificationDay.YESTERDAY -> Res.string.notif_day_yesterday
+    NotificationDay.THIS_WEEK -> Res.string.notif_day_week
+    NotificationDay.OLDER -> Res.string.notif_day_older
+}
+
 /**
- * The notification centre (S-24): what the device notified, newest first, kept on the device only.
- * Unread entries say so in words, not only by their look. Tapping an entry marks it read and
- * [onOpen] opens what it points to when the application knows the way. On phones it takes the whole
- * screen; the system's back closes it.
+ * The notification centre (S-24), decluttered (D-245): what the device notified, newest first, as
+ * simple rows grouped by day, with a dot (and the words « Non lu » for screen readers) on the
+ * unread ones. The kinds are text tabs; « Tout marquer comme lu » is a text link; the settings are
+ * behind the wheel. Tapping an entry marks it read and [onOpen] opens what it points to when the
+ * application knows the way. Kept on the device only. The system's back closes it.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NotificationCenterScreen(
     center: NotificationCenterState,
@@ -118,56 +121,93 @@ fun NotificationCenterScreen(
     onOpen: (NotificationEntry) -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The clock, for the groups by day; the tests give their own. */
+    now: Long = currentEpochSeconds(),
 ) {
     val palette = PpfTheme.palette
     val compact = windowClass.width == WindowWidthClass.COMPACT
     var confirmClear by rememberSaveable { mutableStateOf(false) }
+    var kindName by rememberSaveable { mutableStateOf<String?>(null) }
     SystemBack(enabled = true, onBack = onBack)
-    val now = currentEpochSeconds()
+    // The kinds that have something to show, in the order of the settings; « Toutes » first.
+    val kinds = remember(center.entries) { NotificationCategory.entries.filter { category -> center.entries.any { it.category == category } } }
+    val kind = kinds.firstOrNull { it.name == kindName }
+    val shown = remember(center.entries, kind) { if (kind == null) center.entries else center.entries.filter { it.category == kind } }
+    val groups = remember(shown, now) { NotificationDay.group(shown, now) }
 
     Column(
-        modifier = modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState())
-            .padding(if (compact) 16.dp else 24.dp),
+        modifier = modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState())
+            .padding(horizontal = if (compact) 20.dp else 24.dp, vertical = 8.dp),
     ) {
-        Column(Modifier.widthIn(max = 720.dp).testTag(NotificationCenterTags.SCREEN), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.widthIn(max = 720.dp).testTag(NotificationCenterTags.SCREEN)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.notif_center_back), onBack, Modifier.testTag(NotificationCenterTags.BACK), tint = palette.ink)
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(Res.string.notif_center_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-            }
-            Text(stringResource(Res.string.notif_center_description), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PpfSecondaryButton(
-                    onClick = center::markAllRead,
-                    text = stringResource(Res.string.notif_center_mark_all),
-                    enabled = center.unreadCount > 0,
-                    icon = Lucide.Check,
-                    modifier = Modifier.testTag(NotificationCenterTags.MARK_ALL),
+                Text(
+                    stringResource(Res.string.notif_center_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.ink,
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                PpfTextButton(
-                    onClick = { confirmClear = true },
-                    text = stringResource(Res.string.notif_center_clear),
-                    enabled = center.entries.isNotEmpty(),
-                    color = palette.accentInk,
-                    modifier = Modifier.testTag(NotificationCenterTags.CLEAR),
-                )
-                PpfTextButton(
-                    onClick = onSettings,
-                    text = stringResource(Res.string.notif_center_settings),
-                    modifier = Modifier.testTag(NotificationCenterTags.SETTINGS),
-                )
+                PpfIconButton(Lucide.Settings, stringResource(Res.string.notif_center_settings), onSettings, Modifier.testTag(NotificationCenterTags.SETTINGS), tint = palette.ink)
             }
             if (center.entries.isEmpty()) {
-                PpfCard(Modifier.fillMaxWidth()) {
-                    Text(
-                        stringResource(Res.string.notif_center_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.testTag(NotificationCenterTags.EMPTY),
+                // Nothing yet: one icon, one sentence, one action (everything is off at first, principle 10).
+                PpfStateMessage(
+                    icon = Lucide.Bell,
+                    title = stringResource(Res.string.notif_center_empty_title),
+                    sentence = stringResource(Res.string.notif_intro),
+                    actionLabel = stringResource(Res.string.notif_center_settings),
+                    onAction = onSettings,
+                    filled = true,
+                    modifier = Modifier.padding(top = 48.dp).testTag(NotificationCenterTags.EMPTY),
+                )
+                return@Column
+            }
+            if (kinds.size > 1) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                    PpfTabs(
+                        labels = listOf(stringResource(Res.string.notif_kind_all)) + kinds.map { stringResource(it.label()) },
+                        selected = if (kind == null) 0 else kinds.indexOf(kind) + 1,
+                        onSelect = { index -> kindName = kinds.getOrNull(index - 1)?.name },
+                        tagFor = { index -> NotificationCenterTags.KIND + (kinds.getOrNull(index - 1)?.name?.lowercase() ?: "all") },
                     )
                 }
+                HorizontalDivider(color = palette.border)
             }
-            center.entries.forEach { entry ->
-                EntryCard(entry, center.showDetails, now) { onOpen(entry) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Nothing left to mark: the link stays in its place, muted, and does nothing.
+                PpfLinkWord(
+                    stringResource(Res.string.notif_center_mark_all),
+                    onClick = center::markAllRead,
+                    modifier = Modifier.testTag(NotificationCenterTags.MARK_ALL),
+                    muted = center.unreadCount == 0L,
+                )
+                Spacer(Modifier.weight(1f))
+                PpfLinkWord(stringResource(Res.string.notif_center_clear), onClick = { confirmClear = true }, modifier = Modifier.testTag(NotificationCenterTags.CLEAR), muted = true)
+            }
+            if (shown.isEmpty()) {
+                PpfStateMessage(icon = Lucide.Bell, sentence = stringResource(Res.string.notif_kind_empty), modifier = Modifier.testTag(NotificationCenterTags.KIND_EMPTY))
+            }
+            groups.forEach { (day, entries) ->
+                val unread = entries.count { !it.read }
+                val dayLabel = stringResource(day.label())
+                Text(
+                    text = if (unread > 0) stringResource(Res.string.notif_day_with_unread, dayLabel, pluralStringResource(Res.plurals.notif_unread_count, unread, unread)) else dayLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.inkMuted,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 2.dp).semantics { heading() }.testTag(NotificationCenterTags.DAY + day.name.lowercase()),
+                )
+                entries.forEachIndexed { index, entry ->
+                    EntryRow(entry, center.showDetails, now, divider = index < entries.lastIndex) { onOpen(entry) }
+                }
+            }
+            Row(Modifier.padding(top = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.Top) {
+                Icon(Lucide.Lock, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.padding(top = 2.dp).size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.notif_center_kept), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
         }
     }
@@ -197,7 +237,7 @@ fun NotificationCenterScreen(
 }
 
 @Composable
-private fun EntryCard(entry: NotificationEntry, showDetails: Boolean, now: Long, onClick: () -> Unit) {
+private fun EntryRow(entry: NotificationEntry, showDetails: Boolean, now: Long, divider: Boolean, onClick: () -> Unit) {
     val palette = PpfTheme.palette
     // A private message names its sender and shows an excerpt only if the user allowed details.
     val (title, detail) = when (entry.category) {
@@ -228,35 +268,45 @@ private fun EntryCard(entry: NotificationEntry, showDetails: Boolean, now: Long,
         }
         else -> entry.title to entry.detail
     }
-    PpfCard(
-        modifier = Modifier.fillMaxWidth().testTag(NotificationCenterTags.ENTRY + entry.id),
-        onClick = onClick,
-        selected = !entry.read,
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Icon(entry.category.icon(), contentDescription = null, tint = if (entry.read) palette.inkMuted else palette.brand, modifier = Modifier.padding(top = 2.dp).size(20.dp))
-            Spacer(Modifier.width(12.dp))
+    // A simple row: the icon of its kind in a pale disc, the title (bold while unread), the detail, the hour and the dot.
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(NotificationCenterTags.ENTRY + entry.id)
+                .clickable(role = Role.Button, onClick = onClick)
+                .heightIn(min = 56.dp)
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            PpfIconDisc(entry.category.icon(), meaning = entry.category.meaning())
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                if (!entry.read) {
-                    PpfBadge(stringResource(Res.string.notif_center_unread), BadgeStyle.BRAND, Modifier.testTag(NotificationCenterTags.UNREAD + entry.id))
-                    Spacer(Modifier.height(4.dp))
-                }
                 Text(
                     title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (entry.read) FontWeight.Normal else FontWeight.Bold,
                     color = palette.ink,
                 )
                 if (!detail.isNullOrBlank()) {
-                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 3)
+                    Text(detail, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(entry.category.label()) + " · " + listTimeLabel(entry.createdAt, now),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.inkSubtle,
-                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(listTimeLabel(entry.createdAt, now), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                if (!entry.read) {
+                    val unread = stringResource(Res.string.notif_center_unread)
+                    Spacer(Modifier.height(6.dp))
+                    // The dot says « Non lu » in words to screen readers: never the colour alone.
+                    Box(
+                        Modifier.size(10.dp).clip(CircleShape).background(palette.brand)
+                            .semantics { contentDescription = unread }
+                            .testTag(NotificationCenterTags.UNREAD + entry.id),
+                    )
+                }
             }
         }
+        if (divider) HorizontalDivider(color = palette.border)
     }
 }

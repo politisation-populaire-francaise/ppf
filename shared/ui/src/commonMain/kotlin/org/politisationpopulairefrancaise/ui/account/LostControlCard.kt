@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.identity.AccountRecovery
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfFlatBlock
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfRadioRow
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
@@ -134,7 +134,7 @@ internal fun LostControlCard(session: AccountSession, windowClass: WindowClass) 
     val state = flow.state ?: return
     val palette = PpfTheme.palette
     val scope = rememberCoroutineScope()
-    PpfCard(Modifier.fillMaxWidth().testTag(LostControlTags.CARD)) {
+    PpfFlatBlock(Modifier.testTag(LostControlTags.CARD)) {
         Text(stringResource(Res.string.lost_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         when (state) {

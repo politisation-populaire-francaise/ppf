@@ -145,3 +145,12 @@ fun PpfSheetHandle(modifier: Modifier = Modifier) {
         Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(PpfTheme.palette.borderStrong))
     }
 }
+
+/**
+ * A block of a page without any border: what used to be one bordered card among others now sits
+ * flat on the white ground (D-245), inside the row that unfolds it.
+ */
+@Composable
+fun PpfFlatBlock(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp), content = content)
+}
