@@ -5,6 +5,7 @@ import app.cash.sqldelight.driver.jdbc.ConnectionManager
 import app.cash.sqldelight.driver.jdbc.JdbcDriver
 import java.sql.Connection
 import java.sql.DriverManager
+import java.util.Properties
 import java.util.concurrent.locks.ReentrantLock
 
 /**
@@ -20,11 +21,14 @@ import java.util.concurrent.locks.ReentrantLock
  *
  * Here the single connection is lent to one thread at a time (a reentrant lock, held from the
  * start of a transaction to its end), each thread has its own current transaction, and the
- * listeners are kept under a lock. The database of the applications (a file) already gives each
- * thread its own connection and is not concerned.
+ * listeners are kept under a lock.
+ *
+ * The file of the desktop application goes through it too since 16 December 2026: with one connection
+ * per thread, two libraries importing their bundled contents at startup failed with SQLITE_BUSY (a
+ * transaction that read first could not become a writer while another one was writing).
  */
-internal class SharedMemoryDriver : JdbcDriver() {
-    private val connection: Connection = DriverManager.getConnection("jdbc:sqlite:")
+internal class SharedMemoryDriver(url: String = "jdbc:sqlite:", settings: Properties = Properties()) : JdbcDriver() {
+    private val connection: Connection = DriverManager.getConnection(url, settings)
     private val lock = ReentrantLock()
     private val transactions = ThreadLocal<ConnectionManager.Transaction?>()
     private val listeners = linkedMapOf<String, MutableSet<Query.Listener>>()

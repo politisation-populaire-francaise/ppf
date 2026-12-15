@@ -29,12 +29,10 @@ class CallResponseStoreTest {
     fun answersSurviveTheClosingOfTheApplication() {
         val directory = Files.createTempDirectory("ppf-answers")
         val file = directory.resolve("ppf.db")
-        try {
-            CallResponseStore(JvmDatabase.open(file)).respond(first)
-            assertEquals(setOf(first), CallResponseStore(JvmDatabase.open(file)).all())
-        } finally {
-            Files.deleteIfExists(file)
-            Files.deleteIfExists(directory)
-        }
+        // The database keeps its file open as long as the application runs: the files go with the test process.
+        directory.toFile().deleteOnExit()
+        CallResponseStore(JvmDatabase.open(file)).respond(first)
+        assertEquals(setOf(first), CallResponseStore(JvmDatabase.open(file)).all())
+        directory.toFile().listFiles().orEmpty().forEach { it.deleteOnExit() }
     }
 }

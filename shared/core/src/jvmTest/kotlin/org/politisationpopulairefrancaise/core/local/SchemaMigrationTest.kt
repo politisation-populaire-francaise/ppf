@@ -64,8 +64,8 @@ class SchemaMigrationTest {
                 }
             }
         } finally {
-            Files.deleteIfExists(file)
-            Files.deleteIfExists(directory)
+            JvmDatabase.closeFiles()
+            Files.walk(directory).sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
         }
     }
 }
