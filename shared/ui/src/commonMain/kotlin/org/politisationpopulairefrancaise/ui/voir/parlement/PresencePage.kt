@@ -33,6 +33,7 @@ import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
 import org.politisationpopulairefrancaise.core.voir.parlement.GroupPresence
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
 import org.politisationpopulairefrancaise.core.voir.parlement.PresenceAndDelegations
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.icons.Lucide
@@ -53,17 +54,14 @@ object PresenceTags {
 @Composable
 internal fun PresenceEntry(state: ParliamentState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(PresenceTags.ENTRY), onClick = { state.show(ParliamentPage.Presence) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.UsersRound, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.presence_entry_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.presence_entry_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.presence_entry_title),
+        onClick = { state.show(ParliamentPage.Presence) },
+        modifier = modifier.testTag(PresenceTags.ENTRY),
+        icon = Lucide.UsersRound,
+        detail = stringResource(Res.string.presence_entry_text),
+        detailLines = 3,
+    )
 }
 
 /**

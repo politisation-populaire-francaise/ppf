@@ -42,6 +42,7 @@ import org.politisationpopulairefrancaise.core.voir.application.MeasureState
 import org.politisationpopulairefrancaise.core.voir.parlement.PackageOutcome
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
@@ -78,17 +79,14 @@ object ApplicationTags {
 @Composable
 internal fun ApplicationEntry(state: ParliamentState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(ApplicationTags.ENTRY), onClick = { state.show(ParliamentPage.Application) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.ListChecks, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.appl_entry_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.appl_entry_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.appl_entry_title),
+        onClick = { state.show(ParliamentPage.Application) },
+        modifier = modifier.testTag(ApplicationTags.ENTRY),
+        icon = Lucide.ListChecks,
+        detail = stringResource(Res.string.appl_entry_text),
+        detailLines = 3,
+    )
 }
 
 /**

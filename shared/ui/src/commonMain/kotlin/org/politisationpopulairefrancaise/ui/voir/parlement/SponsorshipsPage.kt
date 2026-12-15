@@ -34,6 +34,7 @@ import org.politisationpopulairefrancaise.core.voir.parrainages.MySponsors
 import org.politisationpopulairefrancaise.core.voir.parrainages.SponsorMandate
 import org.politisationpopulairefrancaise.core.voir.parrainages.Sponsorship
 import org.politisationpopulairefrancaise.core.voir.parrainages.SponsorshipsCatalog
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
@@ -62,17 +63,14 @@ object SponsorshipsTags {
 @Composable
 internal fun SponsorshipsEntry(state: ParliamentState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(SponsorshipsTags.ENTRY), onClick = { state.show(ParliamentPage.Sponsorships) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.ScrollText, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.spons_entry_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.spons_entry_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.spons_entry_title),
+        onClick = { state.show(ParliamentPage.Sponsorships) },
+        modifier = modifier.testTag(SponsorshipsTags.ENTRY),
+        icon = Lucide.ScrollText,
+        detail = stringResource(Res.string.spons_entry_text),
+        detailLines = 3,
+    )
 }
 
 /**

@@ -160,6 +160,37 @@ class VoirScreenTest {
     }
 
     @Test
+    fun aPersonSheetShowsKeyFiguresAndItsSectionsAsTextTabs() = runComposeUiTest {
+        openVoir(dependencies(), width = 400, height = 760)
+        openPillar("pouvoir")
+        waitForIdle()
+        // The home of the pillar lists nobody: the persons are one row away, in « Explorer ».
+        onNodeWithTag(VoirTags.card("dominique-fictif")).assertDoesNotExist()
+        onNodeWithTag(VoirTags.seeAll("people")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("figures")).performScrollTo().assert(hasAnyDescendant(hasText("Faits sourcés")))
+        // Everything first, the same sections for everyone; a tab keeps one section only.
+        onNodeWithTag(VoirTags.section("vote")).assertExists()
+        onNodeWithTag(VoirTags.filter("affaire")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("affaire")).assertExists()
+        onNodeWithTag(VoirTags.section("vote")).assertDoesNotExist()
+        // The status of a fact is written in words on its row, and the fact (with its sources) is one touch away.
+        onNodeWithTag(VoirTags.card("affaire-dominique-marche-public")).performScrollTo().assert(hasText("Enquête en cours", substring = true))
+        onNodeWithTag(VoirTags.PRESUMPTION).assertExists()
+        onNodeWithTag(VoirTags.card("affaire-dominique-marche-public")).performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("sources")).performScrollTo().assertExists()
+        onNodeWithTag(VoirTags.BACK).performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.filter("all")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("vote")).assertExists()
+    }
+
+    @Test
     fun everySheetHasTheSameSectionsAndCasesShowThePresumptionOfInnocence() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
         openPillar("pouvoir")

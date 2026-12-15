@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentFormat
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfRemovableChip
@@ -81,17 +82,14 @@ object MyVotesTags {
 @Composable
 internal fun MyVotesEntry(state: ParliamentState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(MyVotesTags.ENTRY), onClick = { state.show(ParliamentPage.MyVotes) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Vote, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.my_votes_entry_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.my_votes_entry_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.my_votes_entry_title),
+        onClick = { state.show(ParliamentPage.MyVotes) },
+        modifier = modifier.testTag(MyVotesTags.ENTRY),
+        icon = Lucide.Vote,
+        detail = stringResource(Res.string.my_votes_entry_text),
+        detailLines = 3,
+    )
 }
 
 /**

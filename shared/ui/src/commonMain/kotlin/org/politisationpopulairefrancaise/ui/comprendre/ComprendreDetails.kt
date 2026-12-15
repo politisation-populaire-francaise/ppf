@@ -498,7 +498,7 @@ private fun DetailColumn(
                 Spacer(Modifier.height(8.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PpfBadge(kind, BadgeStyle.BRAND)
+                Text(kind, style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
                 if (article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
                     Spacer(Modifier.width(8.dp))
                     ExampleBadge()

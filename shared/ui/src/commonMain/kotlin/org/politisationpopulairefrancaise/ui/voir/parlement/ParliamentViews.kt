@@ -41,7 +41,10 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
 import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
 import org.politisationpopulairefrancaise.ui.components.ink
 import org.politisationpopulairefrancaise.ui.components.InfoBox
@@ -163,38 +166,24 @@ fun BillOfficialVotes(text: LegislativeText, parliament: ParliamentState, modifi
 @Composable
 internal fun BallotRow(tag: String, title: String, number: Int, date: String, modifier: Modifier = Modifier, extra: @Composable () -> Unit = {}, onClick: () -> Unit) {
     val palette = PpfTheme.palette
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(tag),
-        shape = MaterialTheme.shapes.small,
-        color = palette.surface2,
-        contentColor = palette.ink,
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Vote, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(12.dp))
+    Column(modifier.fillMaxWidth().testTag(tag).clickable(role = Role.Button, onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 VoirTitle(title, style = MaterialTheme.typography.titleSmall, maxLines = 3)
-                Text(stringResource(Res.string.parl_ballot_line, number.toString(), frenchDate(date)), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
+                Text(stringResource(Res.string.parl_ballot_line, number.toString(), frenchDate(date)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
                 extra()
             }
+            Spacer(Modifier.width(8.dp))
             Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
         }
+        HorizontalDivider(color = palette.border)
     }
 }
 
 /** A tappable line with an icon, to a page of the screen or outside PPF. */
 @Composable
 internal fun LinkLine(title: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val palette = PpfTheme.palette
-    Surface(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.Button }, shape = MaterialTheme.shapes.small, color = palette.surface1, contentColor = palette.ink) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(title = title, onClick = onClick, modifier = modifier, icon = icon, titleLines = 2)
 }
 
 /**

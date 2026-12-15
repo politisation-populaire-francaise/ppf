@@ -140,7 +140,7 @@ internal fun GlossaryEntryContent(
                 Spacer(Modifier.height(4.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PpfBadge(stringResource(Res.string.glossaire_kind), BadgeStyle.BRAND)
+                Text(stringResource(Res.string.glossaire_kind), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
                 if (entry.example) {
                     Spacer(Modifier.width(8.dp))
                     ExampleBadge()
