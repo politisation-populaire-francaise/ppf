@@ -1,5 +1,40 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import org.politisationpopulairefrancaise.ui.resources.decider_thresholds_link
+import org.politisationpopulairefrancaise.ui.resources.decider_closed_link
+import org.politisationpopulairefrancaise.ui.resources.decider_petitions_none_open
+import org.politisationpopulairefrancaise.ui.resources.decider_section_none
+import org.politisationpopulairefrancaise.ui.resources.decider_row_documents_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_count
+import org.politisationpopulairefrancaise.ui.resources.decider_row_sheets_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_sheets
+import org.politisationpopulairefrancaise.ui.resources.decider_row_elections_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_letters_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_letters
+import org.politisationpopulairefrancaise.ui.resources.decider_row_engage_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_engage
+import org.politisationpopulairefrancaise.ui.resources.decider_row_deliberation_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_petitions_detail
+import org.politisationpopulairefrancaise.ui.resources.decider_row_petitions
+import org.politisationpopulairefrancaise.ui.resources.decider_tools_section
+import org.politisationpopulairefrancaise.ui.resources.decider_now_vote
+import org.politisationpopulairefrancaise.ui.resources.decider_now_demand
+import org.politisationpopulairefrancaise.ui.resources.decider_now_demands_none
+import org.politisationpopulairefrancaise.ui.resources.decider_now_section
+import org.politisationpopulairefrancaise.ui.resources.decider_frame_compare
+import org.politisationpopulairefrancaise.ui.resources.decider_frame_title
+import org.politisationpopulairefrancaise.ui.resources.decider_frame_when
+import org.politisationpopulairefrancaise.ui.resources.decider_frame_none
+import org.politisationpopulairefrancaise.ui.resources.candidat_constitution
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
+import org.politisationpopulairefrancaise.ui.components.PpfTextLink
+import org.politisationpopulairefrancaise.ui.components.PpfSectionHeader
+import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import org.politisationpopulairefrancaise.ui.components.PpfBackHeader
+import org.politisationpopulairefrancaise.core.decider.PetitionRules
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -105,6 +140,8 @@ fun DeciderScreen(
     reminders: DeciderRemindersState? = null,
     /** The account's signer, to propose and amend in a deliberation; null without an account. */
     signer: org.politisationpopulairefrancaise.core.signing.EventSigner? = null,
+    /** Opens « S'engager en politique » (rubric Agir); without it the row opens the home of « Agir ». */
+    onEngage: (() -> Unit)? = null,
 ) {
     val deliberationComposer = remember(dependencies) { dependencies?.let { DeliberationComposer(it.contentStore, it.remote) } }
     val pastVotes = dependencies?.let { rememberPastVotesState(it) }
@@ -132,9 +169,9 @@ fun DeciderScreen(
             }
         },
     )
-    SystemBack(enabled = state.stack.isNotEmpty()) { state.back() }
+    SystemBack(enabled = state.canGoBack) { state.back() }
 
-    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         val columns = when {
             maxWidth < 600.dp -> 1
             maxWidth < 960.dp -> 2
@@ -144,7 +181,7 @@ fun DeciderScreen(
         Box(Modifier.fillMaxSize().testTag(DeciderTags.SCREEN)) {
             val current = state.current
             if (current == null) {
-                DeciderHome(catalog, voir, library.status, state, today, compact, columns, onNavigate, territories = rememberDeviceTerritories(dependencies), demands = library.revendications.size, deliberations = library.deliberations, nowSeconds = now())
+                DeciderHome(catalog, voir, library.status, state, today, compact, columns, onNavigate, territories = rememberDeviceTerritories(dependencies), demands = library.revendications.map { it.title }, deliberations = library.deliberations, nowSeconds = now(), onEngage = onEngage ?: { onNavigate(Space.AGIR) })
             } else {
                 key(current) { DeciderDetail(current, catalog, voir, state, actions, today, compact, wide, columns, onOpenVoir, nowSeconds = now(), pastVotes = pastVotes, reports = reports, photos = photos, reminders = reminders, dependencies = dependencies, deliberations = library.deliberations, deliberationComposer = deliberationComposer, signer = signer) }
             }
@@ -152,6 +189,11 @@ fun DeciderScreen(
     }
 }
 
+/**
+ * The home of "Décider" (D-245): three short blocks on a white ground. The frame of the next election with the one
+ * filled button, what can be decided now, then one row per tool. Each row opens its section on its own page
+ * ([DeciderState.anchor]); nothing left the rubric, every section is one touch away.
+ */
 @Composable
 private fun DeciderHome(
     catalog: DeciderCatalog,
@@ -164,189 +206,219 @@ private fun DeciderHome(
     onNavigate: (Space) -> Unit,
     /** The commune chosen on the device and its department: the local elections, consultations and petitions. */
     territories: Set<String> = emptySet(),
-    /** The number of demands on the wall, for the highlight « Revendications ». */
-    demands: Int = 0,
+    /** The demands of the wall, the latest first: the first one is « la revendication du moment ». */
+    demands: List<String> = emptyList(),
     /** The citizen deliberations (DE-25), shown with the pact they prepare. */
     deliberations: List<org.politisationpopulairefrancaise.core.decider.DeliberationBoard> = emptyList(),
     nowSeconds: Long = 0,
+    onEngage: () -> Unit = {},
 ) {
     val palette = PpfTheme.palette
     val padding = if (compact) 16.dp else 24.dp
-    val scroll = rememberScrollState()
-    // Where the flagship sections start in the page, to bring one into view (highlights, "En direct").
-    val sectionTops = remember { mutableStateMapOf<DeciderSection, Int>() }
-    val requested = state.anchor
-    val requestedTop = requested?.let { sectionTops[it] }
-    LaunchedEffect(requested, requestedTop) {
-        if (requested != null && requestedTop != null) {
-            scroll.animateScrollTo(requestedTop)
-            state.anchor = null
-        }
-    }
-    // A section asked for that the page does not hold (no content for it) is forgotten once the page is laid out.
-    LaunchedEffect(requested) {
-        if (requested != null) {
-            kotlinx.coroutines.delay(1_000)
-            if (state.anchor == requested && sectionTops[requested] == null) state.anchor = null
-        }
+    val section = state.anchor
+    if (section != null) {
+        DeciderSectionPage(section, catalog, voir, state, today, columns, padding, territories, deliberations, nowSeconds)
+        return
     }
     val pacteToOpen = catalog.currentPacte() ?: catalog.pactes.firstOrNull()
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(padding)) {
-        PageHeader(stringResource(Res.string.space_decider), if (compact) null else stringResource(Res.string.desc_decider))
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.decider_intro), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-        // MVP 1 (jalon 3): the three flagship tools first, one touch each.
-        Spacer(Modifier.height(16.dp))
-        DeciderHighlights(
-            figures = DeciderHighlightFigures.of(demands, catalog, today),
-            onOpen = { highlight ->
-                when (highlight) {
-                    DeciderHighlight.REVENDICATIONS -> onNavigate(Space.REVENDICATIONS)
-                    DeciderHighlight.PETITIONS -> state.sectionToShow = DeciderHighlight.PETITIONS
-                    DeciderHighlight.PACTE -> pacteToOpen?.let { state.open(DeciderDestination.Pacte(it.address)) }
-                }
-            },
-            modifier = Modifier.widthIn(max = 760.dp),
-        )
-        FollowedStrip(catalog, state)
-        if (catalog.isEmpty && status != LibraryStatus.Loading) {
-            Spacer(Modifier.height(16.dp))
-            Text(stringResource(Res.string.decider_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
-        }
-        // MVP 1: the flagship tools first (petitions, then the Constitution and its deliberation), then the calendar.
-        Spacer(Modifier.height(24.dp))
-        val open = catalog.openPetitions(today)
-        val closed = catalog.closedPetitions(today)
-        Column(Modifier.anchor(sectionTops, DeciderSection.PETITIONS)) {
-            SectionHeader(
-                stringResource(Res.string.decider_petitions_section_count, open.size),
-                action = stringResource(Res.string.decider_thresholds_link),
-                actionTag = DeciderTags.THRESHOLDS_OPEN,
-                onAction = { state.open(DeciderDestination.Thresholds()) },
-            )
-            Text(stringResource(Res.string.decider_petitions_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
+    val open = catalog.openPetitions(today)
+    val elections = catalog.upcomingElections(today, territories)
+    val consultations = catalog.currentConsultations(today, territories)
+    val localPetitions = catalog.localPetitionsFor(territories)
+    Column(Modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(padding)) {
+        Column(Modifier.widthIn(max = 760.dp)) {
+            PageHeader(stringResource(Res.string.space_decider))
             Spacer(Modifier.height(12.dp))
-            if (open.isEmpty()) Text(stringResource(Res.string.decider_petitions_none_open), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
-            PetitionGrid(open, today, columns) { state.open(DeciderDestination.Petition(it.address)) }
-            if (closed.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                PpfTextButton(
-                    onClick = { state.open(DeciderDestination.ClosedPetitions) },
-                    text = stringResource(Res.string.decider_closed_link, closed.size),
-                    modifier = Modifier.testTag(DeciderTags.CLOSED_OPEN),
+            // Block 1: the frame of the next election, and the one filled button of the page.
+            val next = elections.firstOrNull()
+            PpfTintBlock(Modifier.testTag(DeciderTags.FRAME), meaning = PpfMeaning.POLITICS) {
+                val day = next?.firstDay?.toFrench()
+                Text(
+                    when {
+                        next == null -> stringResource(Res.string.decider_frame_none)
+                        day == null -> next.election.label
+                        else -> stringResource(Res.string.decider_frame_when, next.election.label, day)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.brand,
                 )
-            }
-        }
-        catalog.currentPacte()?.let { pacte ->
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.anchor(sectionTops, DeciderSection.PACTE)) {
-                SectionHeader(stringResource(Res.string.decider_pacte_section))
-                Text(stringResource(Res.string.decider_pacte_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-                Spacer(Modifier.height(12.dp))
-                PacteCard(catalog.board(pacte, voir, today), onOpen = { state.open(DeciderDestination.Pacte(pacte.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-                catalog.pactes.filter { it != pacte }.forEach { other ->
-                    Spacer(Modifier.height(8.dp))
-                    LinkRow(other.title.withoutExample(), Lucide.BadgeCheck, onClick = { state.open(DeciderDestination.Pacte(other.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-                }
-            }
-        }
-        // The citizen deliberation on the measures of the pact (DE-25, MVP 1): propose, amend, vote.
-        if (deliberations.isNotEmpty()) {
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.widthIn(max = 760.dp).anchor(sectionTops, DeciderSection.DELIBERATION)) {
-                SectionHeader(stringResource(Res.string.deliberation_section))
-                deliberations.forEach { board ->
-                    Spacer(Modifier.height(8.dp))
-                    DeliberationCard(board, nowSeconds, onOpen = { state.open(DeciderDestination.Deliberation(board.address)) })
-                }
-            }
-        }
-        val elections = catalog.upcomingElections(today, territories)
-        if (elections.isNotEmpty()) {
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.anchor(sectionTops, DeciderSection.ELECTIONS)) {
-                SectionHeader(stringResource(Res.string.decider_elections_section))
-                Text(stringResource(Res.string.decider_elections_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-                elections.forEach { election ->
-                    Spacer(Modifier.height(12.dp))
-                    ElectionCard(election, today, onOpen = { state.open(DeciderDestination.Election(election.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-                }
-            }
-        }
-        catalog.currentComparator()?.let { sheet ->
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.anchor(sectionTops, DeciderSection.COMPARATOR)) {
-                SectionHeader(stringResource(Res.string.decider_comparator_section))
-                Text(stringResource(Res.string.decider_comparator_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-                Spacer(Modifier.height(12.dp))
-                ComparatorCard(catalog.grid(sheet, voir), onOpen = { state.open(DeciderDestination.Comparator(sheet.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-            }
-        }
-        // The official consultations (DE-27): open ones first, then those to come; the local ones later, by the commune.
-        val consultations = catalog.currentConsultations(today, territories)
-        if (consultations.isNotEmpty()) {
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.anchor(sectionTops, DeciderSection.CONSULTATIONS)) {
-                SectionHeader(stringResource(Res.string.decider_consultations_section))
-                Text(stringResource(Res.string.decider_consultations_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-                consultations.forEach { consultation ->
-                    Spacer(Modifier.height(12.dp))
-                    ConsultationCard(consultation, today, onOpen = { state.open(DeciderDestination.Consultation(consultation.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-                }
-            }
-        }
-        // The local petitions (DE-26), for the commune chosen on the device and its department only.
-        val localPetitions = catalog.localPetitionsFor(territories)
-        if (localPetitions.isNotEmpty()) {
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.anchor(sectionTops, DeciderSection.LOCAL_PETITIONS)) {
-                SectionHeader(stringResource(Res.string.decider_local_section))
-                Text(stringResource(Res.string.decider_local_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-                localPetitions.forEach { petition ->
-                    Spacer(Modifier.height(12.dp))
-                    LocalPetitionCard(petition, onOpen = { state.open(DeciderDestination.LocalPetition(petition.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-                }
-            }
-        }
-        // The model letters to one's elected officials (DE-09): filled in on the device, sent by the person.
-        if (catalog.letters.isNotEmpty()) {
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.anchor(sectionTops, DeciderSection.LETTERS)) {
-                SectionHeader(stringResource(Res.string.decider_letters_section))
-                Text(stringResource(Res.string.decider_letters_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
-                catalog.letters.forEach { letter ->
-                    Spacer(Modifier.height(12.dp))
-                    LetterCard(letter, onOpen = { state.open(DeciderDestination.Letter(letter.address)) }, modifier = Modifier.widthIn(max = 760.dp))
-                }
-            }
-        }
-        // Asking for an administrative document (DE-31): written on the device, sent by the person, deadlines counted here.
-        Spacer(Modifier.height(24.dp))
-        Column(Modifier.widthIn(max = 760.dp).anchor(sectionTops, DeciderSection.DOCUMENTS)) {
-            SectionHeader(stringResource(Res.string.decider_documents_section))
-            Text(stringResource(Res.string.decider_documents_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            Spacer(Modifier.height(8.dp))
-            LinkRow(stringResource(Res.string.decider_documents_open), Lucide.ScrollText, onClick = { state.open(DeciderDestination.Documents) }, modifier = Modifier.testTag(DeciderTags.link("documents")))
-        }
-        Spacer(Modifier.height(24.dp))
-        Column(Modifier.widthIn(max = 760.dp).testTag(DeciderTags.section("more"))) {
-            SectionHeader(stringResource(Res.string.decider_more_section))
-            LinkRow(stringResource(Res.string.decider_more_demands), Lucide.Megaphone, onClick = { onNavigate(Space.REVENDICATIONS) }, modifier = Modifier.testTag(DeciderTags.link("revendications")))
-            Spacer(Modifier.height(8.dp))
-            LinkRow(stringResource(Res.string.decider_more_who_decides), Lucide.Landmark, onClick = { onNavigate(Space.COMPRENDRE) }, modifier = Modifier.testTag(DeciderTags.link("comprendre")))
-            Spacer(Modifier.height(12.dp))
-            InfoBox(Lucide.Vote, Modifier.testTag(DeciderTags.section("votations"))) {
-                Text(stringResource(Res.string.decider_votes_soon_title), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.decider_votes_soon_text), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.decider_frame_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
+                Spacer(Modifier.height(12.dp))
+                PpfPrimaryButton(onClick = { onNavigate(Space.ELECTIONS) }, text = stringResource(Res.string.decider_frame_compare), modifier = Modifier.testTag(DeciderTags.COMPARE))
+            }
+            FollowedStrip(catalog, state)
+            if (catalog.isEmpty && status != LibraryStatus.Loading) {
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(Res.string.decider_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
+            }
+            // Block 2: what can be decided now: the demand of the moment, the petition nearest to a legal threshold, the deliberation.
+            Spacer(Modifier.height(24.dp))
+            Column(Modifier.testTag(DeciderTags.section("maintenant"))) {
+                PpfSectionHeader(stringResource(Res.string.decider_now_section))
+                PpfListRow(
+                    demands.firstOrNull() ?: stringResource(Res.string.decider_more_demands),
+                    { onNavigate(Space.REVENDICATIONS) },
+                    Modifier.testTag(DeciderTags.link("revendications")),
+                    detail = if (demands.isEmpty()) stringResource(Res.string.decider_now_demands_none) else pluralStringResource(Res.plurals.decider_now_demand, demands.size, demands.size),
+                    trailing = { Text(stringResource(Res.string.decider_now_vote), style = MaterialTheme.typography.labelLarge, color = palette.brand) },
+                )
+                // The petition nearest to a legal threshold still to reach; when every threshold is reached, the most signed one.
+                (open.filter { PetitionRules.progress(it).next != null }.ifEmpty { open }).maxByOrNull { PetitionRules.progress(it).count?.count ?: 0L }?.let { petition ->
+                    PetitionRow(petition, today, onOpen = { state.open(DeciderDestination.Petition(petition.address)) })
+                }
+                deliberations.firstOrNull()?.let { board ->
+                    DeliberationRow(board, nowSeconds, onOpen = { state.open(DeciderDestination.Deliberation(board.address)) }, divider = false)
+                }
+            }
+            // Block 3: one row per tool; each opens its own page.
+            Spacer(Modifier.height(24.dp))
+            Column(Modifier.testTag(DeciderTags.section("outils"))) {
+                PpfSectionHeader(stringResource(Res.string.decider_tools_section))
+                pacteToOpen?.let { pacte ->
+                    PacteRow(catalog.board(pacte, voir, today), onOpen = { state.open(DeciderDestination.Pacte(pacte.address)) }, title = stringResource(Res.string.candidat_constitution))
+                }
+                SectionRow(DeciderSection.PETITIONS, state, stringResource(Res.string.decider_row_petitions), pluralStringResource(Res.plurals.decider_row_petitions_detail, open.size, open.size))
+                if (deliberations.isNotEmpty()) SectionRow(DeciderSection.DELIBERATION, state, stringResource(Res.string.deliberation_section), stringResource(Res.string.decider_row_deliberation_detail))
+                PpfListRow(stringResource(Res.string.decider_row_engage), onEngage, Modifier.testTag(DeciderTags.link("s-engager")), detail = stringResource(Res.string.decider_row_engage_detail))
+                if (catalog.letters.isNotEmpty()) SectionRow(DeciderSection.LETTERS, state, stringResource(Res.string.decider_row_letters), stringResource(Res.string.decider_row_letters_detail))
+                if (elections.isNotEmpty()) SectionRow(DeciderSection.ELECTIONS, state, stringResource(Res.string.decider_elections_section), stringResource(Res.string.decider_row_elections_detail))
+                if (catalog.currentComparator() != null) SectionRow(DeciderSection.COMPARATOR, state, stringResource(Res.string.decider_row_sheets), stringResource(Res.string.decider_row_sheets_detail))
+                if (consultations.isNotEmpty()) SectionRow(DeciderSection.CONSULTATIONS, state, stringResource(Res.string.decider_consultations_section), pluralStringResource(Res.plurals.decider_row_count, consultations.size, consultations.size))
+                if (localPetitions.isNotEmpty()) SectionRow(DeciderSection.LOCAL_PETITIONS, state, stringResource(Res.string.decider_local_section), pluralStringResource(Res.plurals.decider_row_count, localPetitions.size, localPetitions.size))
+                PpfListRow(stringResource(Res.string.decider_documents_section), { state.open(DeciderDestination.Documents) }, Modifier.testTag(DeciderTags.link("documents")), detail = stringResource(Res.string.decider_row_documents_detail))
+                PpfListRow(stringResource(Res.string.decider_more_who_decides), { onNavigate(Space.COMPRENDRE) }, Modifier.testTag(DeciderTags.link("comprendre")), divider = false)
+            }
+            Spacer(Modifier.height(16.dp))
+            Column(Modifier.testTag(DeciderTags.section("votations"))) {
+                Text(stringResource(Res.string.decider_votes_soon_title), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
+                Text(stringResource(Res.string.decider_votes_soon_text), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
         }
     }
 }
 
-/** Tags a section of the home and notes where it starts in the page, so that the shell can bring it into view. */
-private fun Modifier.anchor(tops: MutableMap<DeciderSection, Int>, section: DeciderSection): Modifier =
-    onGloballyPositioned { tops[section] = it.positionInParent().y.toInt() }.testTag(DeciderTags.section(section.id))
+/** A row of the home that opens a section on its own page. */
+@Composable
+private fun SectionRow(section: DeciderSection, state: DeciderState, title: String, detail: String?) {
+    PpfListRow(title, { state.anchor = section }, Modifier.testTag(DeciderTags.open(section.id)), detail = detail)
+}
+
+@Composable
+private fun sectionTitle(section: DeciderSection): String = stringResource(
+    when (section) {
+        DeciderSection.PETITIONS -> Res.string.decider_row_petitions
+        DeciderSection.PACTE -> Res.string.candidat_constitution
+        DeciderSection.DELIBERATION -> Res.string.deliberation_section
+        DeciderSection.ELECTIONS -> Res.string.decider_elections_section
+        DeciderSection.COMPARATOR -> Res.string.decider_row_sheets
+        DeciderSection.CONSULTATIONS -> Res.string.decider_consultations_section
+        DeciderSection.LOCAL_PETITIONS -> Res.string.decider_local_section
+        DeciderSection.LETTERS -> Res.string.decider_row_letters
+        DeciderSection.DOCUMENTS -> Res.string.decider_documents_section
+    },
+)
+
+/**
+ * One section of "Décider" on its own page: a short title, one sentence, then rows. The way back returns to the
+ * home. A section with nothing to show says so instead of staying blank.
+ */
+@Composable
+private fun DeciderSectionPage(
+    section: DeciderSection,
+    catalog: DeciderCatalog,
+    voir: VoirCatalog,
+    state: DeciderState,
+    today: CivilDate,
+    columns: Int,
+    padding: androidx.compose.ui.unit.Dp,
+    territories: Set<String>,
+    deliberations: List<org.politisationpopulairefrancaise.core.decider.DeliberationBoard>,
+    nowSeconds: Long,
+) {
+    val palette = PpfTheme.palette
+    Column(Modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(padding)) {
+        Column(Modifier.widthIn(max = 760.dp).testTag(DeciderTags.section(section.id))) {
+            PpfBackHeader(sectionTitle(section), stringResource(Res.string.content_back), onBack = { state.back() }, backTag = DeciderTags.BACK)
+            Spacer(Modifier.height(8.dp))
+            val intro: @Composable (String) -> Unit = {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+                Spacer(Modifier.height(8.dp))
+            }
+            val none: @Composable () -> Unit = { Text(stringResource(Res.string.decider_section_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle) }
+            when (section) {
+                DeciderSection.PETITIONS -> {
+                    val open = catalog.openPetitions(today)
+                    val closed = catalog.closedPetitions(today)
+                    intro(stringResource(Res.string.decider_petitions_section_intro))
+                    PpfTextLink(stringResource(Res.string.decider_thresholds_link), { state.open(DeciderDestination.Thresholds()) }, Modifier.testTag(DeciderTags.THRESHOLDS_OPEN))
+                    if (open.isEmpty()) Text(stringResource(Res.string.decider_petitions_none_open), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
+                    open.forEachIndexed { index, petition ->
+                        PetitionRow(petition, today, onOpen = { state.open(DeciderDestination.Petition(petition.address)) }, divider = index < open.lastIndex)
+                    }
+                    if (closed.isNotEmpty()) {
+                        PpfTextLink(stringResource(Res.string.decider_closed_link, closed.size), { state.open(DeciderDestination.ClosedPetitions) }, Modifier.testTag(DeciderTags.CLOSED_OPEN))
+                    }
+                }
+                DeciderSection.PACTE -> {
+                    intro(stringResource(Res.string.decider_pacte_section_intro))
+                    if (catalog.pactes.isEmpty()) none()
+                    val current = catalog.currentPacte()
+                    (listOfNotNull(current) + catalog.pactes.filter { it != current }).forEach { pacte ->
+                        PacteRow(catalog.board(pacte, voir, today), onOpen = { state.open(DeciderDestination.Pacte(pacte.address)) })
+                    }
+                }
+                DeciderSection.DELIBERATION -> {
+                    if (deliberations.isEmpty()) none()
+                    deliberations.forEach { board -> DeliberationRow(board, nowSeconds, onOpen = { state.open(DeciderDestination.Deliberation(board.address)) }) }
+                }
+                DeciderSection.ELECTIONS -> {
+                    val elections = catalog.upcomingElections(today, territories)
+                    intro(stringResource(Res.string.decider_elections_section_intro))
+                    if (elections.isEmpty()) none()
+                    elections.forEach { election ->
+                        ElectionCard(election, today, onOpen = { state.open(DeciderDestination.Election(election.address)) })
+                        Spacer(Modifier.height(12.dp))
+                    }
+                }
+                DeciderSection.COMPARATOR -> {
+                    intro(stringResource(Res.string.decider_comparator_section_intro))
+                    val sheet = catalog.currentComparator()
+                    if (sheet == null) none() else ComparatorCard(catalog.grid(sheet, voir), onOpen = { state.open(DeciderDestination.Comparator(sheet.address)) })
+                }
+                DeciderSection.CONSULTATIONS -> {
+                    val consultations = catalog.currentConsultations(today, territories)
+                    intro(stringResource(Res.string.decider_consultations_section_intro))
+                    if (consultations.isEmpty()) none()
+                    consultations.forEach { consultation ->
+                        ConsultationCard(consultation, today, onOpen = { state.open(DeciderDestination.Consultation(consultation.address)) })
+                        Spacer(Modifier.height(12.dp))
+                    }
+                }
+                DeciderSection.LOCAL_PETITIONS -> {
+                    val localPetitions = catalog.localPetitionsFor(territories)
+                    intro(stringResource(Res.string.decider_local_section_intro))
+                    if (localPetitions.isEmpty()) none()
+                    localPetitions.forEach { petition ->
+                        LocalPetitionCard(petition, onOpen = { state.open(DeciderDestination.LocalPetition(petition.address)) })
+                        Spacer(Modifier.height(12.dp))
+                    }
+                }
+                DeciderSection.LETTERS -> {
+                    intro(stringResource(Res.string.decider_letters_section_intro))
+                    if (catalog.letters.isEmpty()) none()
+                    catalog.letters.forEachIndexed { index, letter ->
+                        LetterRow(letter, onOpen = { state.open(DeciderDestination.Letter(letter.address)) }, divider = index < catalog.letters.lastIndex)
+                    }
+                }
+                DeciderSection.DOCUMENTS -> {
+                    intro(stringResource(Res.string.decider_documents_section_intro))
+                    PpfListRow(stringResource(Res.string.decider_documents_open), { state.open(DeciderDestination.Documents) }, Modifier.testTag(DeciderTags.link("documents")), divider = false)
+                }
+            }
+        }
+    }
+}
 
 /** The petitions and pacts the user follows, one touch away; the list never leaves the device. */
 @Composable

@@ -35,7 +35,7 @@
             ]
         ],
         "content": "Contenu de démonstration : ce communiqué est fictif.\n\nLa version d'essai de la plateforme est ouverte aux tests. Elle ne contient que des contenus marqués [EXEMPLE].\n\n## Contact presse\n\nPar le formulaire de contact de PPF, en choisissant « Journaliste ».\n",
-        "sig": "07556cce1ceee96d4837b3f5ef674a36c190dbbeecdf52a94bdf5b01c43a94be3462ffe3a64daa9cf34f58fb3a19eb78b55dcbd833aafa2c9fe5782febcd3f48"
+        "sig": "8907d6f3de956472216ab297ef5c4e588a9130f0a06a38033b33a2124a21dfbdccfb419f16d07963ffede43344ab8cf8d090634992a1489d9505522301ac2c7a"
     },
     {
         "id": "3ad6cb8635d0857b039334f18e9f7413a7bc7d6e2f0401b05bd63ebc3d3401ce",
@@ -81,7 +81,7 @@
             ]
         ],
         "content": "::: en-bref\n- Les juges du siège et les magistrats du parquet (les procureurs) forment ensemble l'autorité judiciaire.\n- Les procureurs sont nommés sur proposition du ministre de la Justice, après un avis simple du Conseil supérieur de la magistrature : le ministre n'est pas obligé de le suivre.\n- Une réforme pour rendre cet avis obligatoire est discutée depuis des années sans avoir abouti.\n:::\n\n**[EXEMPLE] Brouillon de démonstration, à faire relire avant toute publication.**\n\n## Ce que dit la Constitution\n\nLe président de la République est garant de l'indépendance de l'autorité judiciaire, assisté par le Conseil supérieur de la magistrature (Constitution, articles 64 et 65). Pour les magistrats du parquet, le Conseil donne un avis sur les nominations proposées par le ministre ; pour la plupart des juges du siège, son avis s'impose.\n\n## Pourquoi c'est débattu\n\nEn 2010, la Cour européenne des droits de l'homme a jugé que les procureurs français ne remplissaient pas les conditions d'indépendance à l'égard de l'exécutif pour être qualifiés d'« autorité judiciaire » au sens de la Convention (arrêt Moulin contre France).\n\n## Et maintenant ?\n\nLes réformes proposées et leur sort seront suivis dans le législomètre.\n",
-        "sig": "b97a193e8e659d0dbe61171db843cefa14705638500bd7624131595561dad77924d88733ad15f8e36349256b46084373b579c4c4acacb0780e9d5bdfa7bbe4a3"
+        "sig": "02daaa48ffdb1b6d80042e56ce5ec6aa0eacb61250344f9d50761ac96841d28c171e42daccd6094c7ab33c9c7242df2fb47e6b8393a87196807b580d4e495eb4"
     },
     {
         "id": "ed41e222a6fb8486cb2f3c5604a0e27481796d6a6c4f9cf613436370e42e3a98",
@@ -127,10 +127,10 @@
             ]
         ],
         "content": "::: en-bref\n- Une poignée de groupes possède la plupart des médias nationaux.\n- Leurs propriétaires ont souvent d'autres activités (industrie, banque, télécommunications) qui dépendent de décisions publiques.\n- PPF analyse les lignes éditoriales selon une méthode publique et chiffrée, jamais par simple appréciation.\n:::\n\n**[EXEMPLE] Brouillon de démonstration : les groupes cités sont fictifs.**\n\n## Les groupes (exemple)\n\n- **Groupe Exemple Médias** : un quotidien national, deux radios, une chaîne d'information ; son actionnaire principal est aussi présent dans la construction.\n- **Modèle Presse** : une vingtaine de titres régionaux ; il appartient à une banque.\n\n## La méthode\n\nPour chaque média : temps de parole par sujet, choix des sujets, invités. Les relevés sont publiés avec leurs données, pour que chacun puisse les refaire.\n",
-        "sig": "bcac1e793157911ae20adb864cf2f9b0f4b20def53cc2d5a514c01c16119008d11768bf4eb2d42f5c30a6307c5e00266dec43316b7b11bac65f15afca137cceb"
+        "sig": "d9a96d71da75135d85fae9ada00919083034230a1d95e0086b5b1291a37beb07b0e3edf80dfdcccfa353f7f10a146b89d5c25e6b99465d4d6bc0cb7e3dbe9b14"
     },
     {
-        "id": "76e6d1dcefa309144b03815ca5a090e8d26046509cab6e597fdc82871649b229",
+        "id": "6cfea4eaab31af80f58ae9d77f2de61c6f4487aa89bafa9658343e759efe7e04",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -180,6 +180,10 @@
                 "relaxe"
             ],
             [
+                "ppf-justice-domain",
+                "probite"
+            ],
+            [
                 "a",
                 "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
                 "",
@@ -194,10 +198,10 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe tribunal a jugé que l'élément intentionnel n'était pas établi. La relaxe est définitive.\n",
-        "sig": "05fc3760a4f65d4a10e84dbfdbe1bd8e592f1459bf880ccc90d11a8cb1abc243b3ca14d838c3466a52ab6ca2194dbafc78cd3ea85f4f757c8bed2d9a7a2f0544"
+        "sig": "3402cc74193ba26df3e2e4ef609242869bbf629b0231209a3c212c8c3e94e8cb474a7f94df15f969fefd5888f0e863b344828d7ebfedfba7963e1a3d6d91d128"
     },
     {
-        "id": "44adbfd0af99355a5ab7a45f1a08afaf0d2c8ac0df2f32576eff4b22d1ce15e7",
+        "id": "a9c65611d2dd83649e2936930c3c6e27b6a41adddb921fefad511f4dbc3ab483",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1780660800,
         "kind": 30023,
@@ -247,6 +251,10 @@
                 "enquete"
             ],
             [
+                "ppf-justice-domain",
+                "probite"
+            ],
+            [
                 "a",
                 "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
                 "",
@@ -273,7 +281,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nAucune poursuite n'a été engagée à ce stade. Dominique Fictif conteste les faits ; sa réponse est publiée ci-dessous.\n",
-        "sig": "40ff99067e973c82904a1e8e888cb185bc7b4e1fe6bed3aaa235702dfddc256a6b5e6b7493438553b09476383cb4d62f4c77da689367dd84e588f22b23a19357"
+        "sig": "28a137b1acdf6bdc3c380da839c457408ab70b4e40bffbdc1a8bbc0955d5d26446729939abcffc8fc8bdb9e66d6dc25b1be0ad69ca340753db71f10d869b79a0"
     },
     {
         "id": "90f2aad72aaf880959cd00c9767467cbd672db3445fd1957b7c614cdf95b45b4",
@@ -343,7 +351,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nL'enquête porte sur le parti lui-même et non sur une personne. Aucune poursuite n'a été engagée à ce stade ; le parti conteste les faits.\n",
-        "sig": "4b1558e4ef48f0089a35ff5132fea0553137d0edf9196ea8c49942ebacc8c1b1ef201e04ed4e557ac5d436762abe76640e8a716233731ced948d77b6219106c7"
+        "sig": "8d0b530317ff07f9845a0c90709804ffa57634fa2ec19a00a2f469984259968df2587ff50dba6aa4b55935f547373fef43798d7dd5cb1933f422c07637aa828a"
     },
     {
         "id": "afb061719e810393c8fee9d18e8df86330a6d41567336bd8d2b5a24840924e5d",
@@ -406,7 +414,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Suites données** : la commune indique avoir signé des conventions depuis 2023.\n",
-        "sig": "baa81d964f79756804fd82c4ff641e1f272f2d46ff7e5461510c56c247468475a3464f67797ff010ca5abc9dd25f0ce718665ff2ed6da379a1ead81cedd5d1d6"
+        "sig": "3d3b1c3c552abd14360395c666aadb41403c4259d4ab8f45b3ac529aefe676df460d7a6727a320426e4afbd0a857eac43a8fc5decce2e26384bba4feeff8e382"
     },
     {
         "id": "1f1dc7e7fc84e9d9fbcc7d45876c057bb23245839ef83ef6cebd70422227fb15",
@@ -474,7 +482,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa motion de censure a obtenu 241 voix, il en fallait 289.\n",
-        "sig": "5a0aa461d1a31fe246d3d4d8820194987fb6aee862ad63ada841232770ff7ced4e4c3fb4c9efdeec23e084c610073c5361a9104f90323d12ff5bdb6481adde47"
+        "sig": "acbfc628617a18ff9d184683440d8bb2308b5d8c0a0ca34424d7ccc73a654d62415e0484b38b4335b8d20169098d4dbd6fff48cd5e0a7b5062ffc63d54eda26d"
     },
     {
         "id": "79080b83ea192a8e133ac5b476453212e63d266685a5ffe0d0145d5aece03303",
@@ -546,7 +554,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nL'arrêté est contesté devant le tribunal administratif ; l'audience n'a pas encore eu lieu.\n",
-        "sig": "48262b252186708c4154d024c927fdb2ad635799c529385290ed397643713d115ffcc39511611f463545e4e263054fb37fe8c859e501fce783422ad940dca7b5"
+        "sig": "64394e5fda1902fe2ad52540d177d4f9ce1eebb15e68435528cfc98754e26e947cd18c3a17ba468e5176873957dc632d89e24514624ceabe4a725722a8777294"
     },
     {
         "id": "34875d7525e8f6a9036e50c8842b417783424c3b87437fca9cec44c4aa91aca3",
@@ -630,7 +638,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nSaisi en référé-liberté par deux associations, le tribunal a jugé l'interdiction disproportionnée et l'a suspendue.\n",
-        "sig": "e07736909db6a9ddad8e3edb6857e3e68144e5c6adcd3c62479121d16e5d81ebbc9f3cf7153e2258a514a0634a0f6f8c883c01dffcb5ab1431ae157c8c10a275"
+        "sig": "bf005ea444b79396a7b32d27290408929dfca66656ed3d3eadefcbe2b485f17b45d20fef7b2b3c8b245a61e2cca02ce8c1f0a68aaf58b22d081892e884354e97"
     },
     {
         "id": "1630d8ff16c2d5a190fe210f044f5233ab0f080de11689f4360d099d5b1ab77d",
@@ -694,7 +702,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLes deux communiqués sont publiés côte à côte.\n",
-        "sig": "b2b74a26b36bc6435cceae3c5c31c4cc2fc316f8712187f85967c19b3b9c4c5e2b804ec5e7d1a9e1bce7cf876b7e3a5ebde77c294978dd13135e7e2b7933d0d4"
+        "sig": "1640acd772bdf08053507e6aeb583161e649e46102d3d757f2f9c05be5dcabeac45368f5a8f857db16ff1b15564cd12672183d2d08782196ac4f654d42b6799e"
     },
     {
         "id": "17e863aa9a99a346b4026df5477bc7aa8df03f06cf26215328e3927cfaec8a7d",
@@ -762,7 +770,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa déclaration est archivée avec son empreinte et son horodatage.\n",
-        "sig": "d0644aa15d27317cced32a727ba45ea39201740525e70269559151280af077b8288dbb5f632bcbb45ee6749421d27649b6c8dccccea7184c8b4219f1b2510ad2"
+        "sig": "d207be08e253ae581eda3643e76611fd368408f211956072ef58956f183fbdef04e6d88c52387cf8b63c5ef9d1789b0615021a74b322bbbde4cd7a93c2cb73ff"
     },
     {
         "id": "d6f1dc03119964101e3da3a63fefc59b2bd2e32159b5415ce230efe7a93120a8",
@@ -831,7 +839,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLes chiffres de participation de chaque source sont dans l'observatoire.\n",
-        "sig": "b0d800d3c8924bc8b5e9c3174c9c8e992b7b353b4191d7a4ca44ff262b580c8caf17eb06863c42869d0bf099481cc6cedb2e922ca368ea84b3c1adb08dd2bd79"
+        "sig": "fdeb9be591d2e1efbed2a35a2d583dd3caee5b711f3a97bbf5bfb45983772300394b077f3e2774ae03a8dcb7ce4a2a4b89415882d77d05d479d28731f4c1df92"
     },
     {
         "id": "90807a88d4bcf35dd93994902833b207ee3af8d4c5ea1cd0b1d4cb778f5fdd01",
@@ -893,7 +901,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nProchaine journée annoncée par l'intersyndicale : le 19 novembre.\n",
-        "sig": "bb4eb6065c07ac8cce617359f547b0c295883758839342fe347aa621647148de0c0fdad495c244fb09351baea3d657f81bb288a9657d47b6b10e94542f247b41"
+        "sig": "ec8879180025895b5468e77b7bbaf798c34054ec54ab5d11cbcde1eea2d5bcf0084ca6d2dc7d4c2e70efdeb1897bd5f0152eb1373c821eb6acebafef4ec14d43"
     },
     {
         "id": "464fa36f83da24451105bb105d0df3704c252312cf5b887e52aca3a857c4e579",
@@ -963,7 +971,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Ce que disent les chiffres** : 18,2 % au deuxième trimestre 2025, 17,1 % au deuxième trimestre 2026 (exemple).\n",
-        "sig": "fc2463a3872fbf7e6a9213aa511f415a7d6430559639d006f659e22473eff2b407b841b47c1ab27ae4cd1fa2dbcacf08fca82696bb2b5dcc176c267b2c2ec5ef"
+        "sig": "75ed062afe28b33f9542729f556a0e255e35c40e3674428946e7727220b4bf915e62ef1ffc6bbad93b4d2f372e362a92a5b88acea72d11795e2f5794a87f1c3a"
     },
     {
         "id": "413844b488df10c7e1a05cae8a2cee337581542d74fbdfab139d5b65f817fc93",
@@ -1037,7 +1045,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe sénateur a expliqué son vote par le coût de la mesure, évalué à 2 milliards d'euros par an.\n",
-        "sig": "ca6e22d92b3ed77afcbad5705209ac2b5456a27da0be023ecacd84db1dfd943ae4960748513fe16fe637e3de60c655faf3e0da24caac87ae4418e7d29b935613"
+        "sig": "6e78932c19ea73a089df6e96e111d85ab7ee8246d1985d74fa1f75744a50971f1cc53dd28ef0de8fc045c120be2b039076ec1999762eb71e88156e0f8a00801d"
     },
     {
         "id": "2e2f1eb57104387ff1c35e319f86c7f93c423b8fe1153e6bad720ef2ad0b5a32",
@@ -1102,7 +1110,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa fédération déclare avoir demandé l'extension des périmètres de sécurité, reprise à l'article 3.\n",
-        "sig": "f0d4a310a1d6eaa961e89641d4b0af0070bc4e0bece79ae84624c7aa6d971272b48a1e28de78ee2b6850f559f8346f5e75350d0cb1c18cd654dbf9313bb8d536"
+        "sig": "d675103666e2191153606b8ebeb9f4833b07b0df82232ec0145f5da0ce28526cb1ca8e5d0f44e88855a54c4500e1a08a4f3a6ed18b8aeaf67d3e14043f4b9107"
     },
     {
         "id": "90be8fb22798778fcc1b0e3b17a427ea4a67623a4c797fd5edb7d1dfd0f30f11",
@@ -1161,7 +1169,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa déclaration est publique ; elle ne constitue en elle-même aucune infraction.\n",
-        "sig": "a8da9c91c520414abe01c08114f1951fd909f6870d2e233618cd0eabf1bec772a886f750ce61baf5abf6e5257eec698c6cfd2a39530e764980c8d16f8245a44c"
+        "sig": "f3f6681c6c7fe8415b8c10be9974d13ff956b05a53348defb85aa76ee8aa47cd73aa4c2fe33ace762469ecf44e0e800c3c5706c0c3c79f953b72eb744eea6153"
     },
     {
         "id": "9d0168a7c2cada5dcd01ebd0ced0d9927eb7aed07891ecb3f3c225b2ca9f9f73",
@@ -1240,7 +1248,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe collectif conteste les faits retenus par le décret ; le Conseil d'État a estimé la dissolution justifiée.\n",
-        "sig": "c1612f31b3a61e3e1fe484a2084c9d3e0bf7e1609da15c82a512647d4716cee134c0d079be811a2ae5ea32acd15f9f479f2ac96eef13137ccbb463965f1c358c"
+        "sig": "51e7e35825120c00258c9296f2fc05b28302cd5a39e9090057cc70b4e74c20435ad8d414ec79199ede6ae37dcded5de0653785e35b3e8e81f40335b8c0819717"
     },
     {
         "id": "2420625bcda58ea4b035d45b5416b65cd6ce70da98c7705b890cc5c4a5bc3c33",
@@ -1311,7 +1319,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nUn recours devant le Conseil constitutionnel sera possible après l'adoption définitive.\n",
-        "sig": "aa6bf3e2a01a25bf8bb3cd34762d35e2d0e8c9755e23563240df2a7cf43bf45792533debc00765e28e4cb0fb1d5f85d951a246c6319ec6d72d7b07007393d509"
+        "sig": "56f02c907810aa1c073b0baebe2b6d6ec58d4cff13b04766787dfb7b81bcd70cb1d0b1bbd151981cc78ce1814d7ba8d5b79a7206c27182032d068dc661e830ae"
     },
     {
         "id": "b30006e44554f3b33afa4346c94b9d8604eeeeb056eb540b527875a6259e1d9c",
@@ -1385,7 +1393,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : l'agence régionale de santé étudie une fermeture la nuit ; la décision est attendue en 2027.\n",
-        "sig": "82773d67f3acc4de56252fb86d2f2b1bfd3bc52c85a66859cece595b737e5b60c3c82ac57e22f4ca0377b5aadfaef6a8c53a2a893b24dc1d368ba73b9db9101c"
+        "sig": "dac94aadda1a01805d64edb1e1179b6de009232d5bc9971949993fef0a97966fe98e74735e8028bb818bda89d94210ee66dd403ba1d8da5ac640c39f2bbf2579"
     },
     {
         "id": "492d3248905f6d7427660e874a7abc9547b6e2c01a742cb5eaf72fb26bbc19fa",
@@ -1465,7 +1473,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Acte correspondant** : vote pour l'amendement n° 112 qui supprimait les périmètres de sécurité autour des cortèges.\n",
-        "sig": "51996655d8d8e657508607d84fb7ff9d5e657192efe2c96398929fb92a7e02ea43ba6e7f56c668a715969dbfaf2c90c41b00e9de2aea5696ebfc42491c7c3fdd"
+        "sig": "203a002b17675c967776ef6915a4bca8fbd90564e5f979cd0de30f9aeb64fed7579cd22cd6cff1686a0dae02fb7116753cd6d98b968b61369928fdb9767023fc"
     },
     {
         "id": "1fb0765f2d6926c1eae5e9efce71665a2ad13cd6c577023410fe9cbd378cbc25",
@@ -1545,7 +1553,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Acte correspondant** : le projet de loi a été déposé le 29 septembre 2026 sans réunion préalable avec les syndicats, selon la lettre de l'intersyndicale ; le ministère n'a pas contesté ce point.\n",
-        "sig": "80c6721be1c6a7e022eddc70f31c62ec5d1e85b46953cd0515942779cd80b2cf1c95f16d8668f8fa2d41e936accc2e8702f2fac5c434ce964bd4075a0382b3f8"
+        "sig": "c476fee4fa853bb545896f9d485c5d0a44ee7f23cc8fae96991f5118ad67b44854c630bff3a19037b861d56f7d8388deb5229aad3ac671e3802e305fbba6c8ce"
     },
     {
         "id": "087e83aa146fe1677c0814039927281f277a1015a1d7d0d5c931b8c975ad712c",
@@ -1625,7 +1633,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : une proposition de loi a été déposée ; elle n'a pas encore été examinée en séance.\n",
-        "sig": "2ab32ac7f94af7ffacd5c7c8de16120a95d9b609aa1fecefb56517a453a3940195c678104901171c7f365356f83cd1b0dc4ea2a8dd2bcd1e15bfd2aa77882082"
+        "sig": "54da095cc72a2b056d3dd9727cbf0a929062551f4e4d291cd0c0ca95d615ed26ec2efefe68aeb7c345cb889e7cae48d32378beee4abe43cce625ce4328739183"
     },
     {
         "id": "996731a2fb4d9ddfbca600fa0ca92af3152ce83eb89e47d27e51eadd278c964b",
@@ -1699,7 +1707,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : en février 2026, la direction du parti a déclaré renoncer à cette proposition.\n",
-        "sig": "2071d2d42eb99ab392f44af8450002aaee884244a50a1ee8e104f9b2fd725b82399885545d13bdb03e88ef0dcd3ea704896e814b7fd9504a03bfe9892896b3ef"
+        "sig": "5ee0e6f7807a556700d742b8019e7e1dfb0f143686cc88e2c2a0f8b4787ee3c190d81f41426bfbdb91b4749931471382a5d1957cf1b88471ba6e9daec9c15eb0"
     },
     {
         "id": "1351d1eb73566a1ab483020512ac4eaa5981c5059582590228ec1d1f2552fa12",
@@ -1766,7 +1774,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du scrutin : 104 pour, 221 contre.\n",
-        "sig": "2febe4657db49fac70a5bfbef0e4101a2c9566953ce6e23cedf78555d20e5662ccb8436bee4592277659fa660da4ed2dd45b35764d0dc66f2e6ca84e8a944d21"
+        "sig": "dbdfa7a060cb9ba2f72f649c19e3eccb87e8ee7172f3fdad72d464c53c6222d725a3dde70ece32a0e984399fc37cd43b89ebcda00ee007496de9f55752322350"
     },
     {
         "id": "1ca45110aeb63dba568cee433ace2f843ece65b48ab913249dd02ee86cede7a8",
@@ -1839,7 +1847,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du scrutin : 198 pour, 251 contre, 12 abstentions.\n",
-        "sig": "4918a4963c31db66a0de69bd007455a3ecde3f13cda1b0e7b0ae43bd36a0a049954ff9410dd976558b579d15ecf1f821b80ea278786852825f200b4478cf9209"
+        "sig": "bd9952a7c756cc2a6839c50cfb465ff3d83c1eb50576d952f268b7f0a917ec42ec8b7d8db00f718dd3b4e327e4d4fb5a3b8be0b224d31b0d0be2292022897902"
     },
     {
         "id": "15d5291f89b5d9e50ec73d8a2fefb20affa794af0bf100a015d4c3fefe83fbf5",
@@ -1906,7 +1914,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du vote : 374 pour, 235 contre, 19 abstentions.\n",
-        "sig": "ae147c5af76517ef47ea0226158cbaf6780fa8ff19a4aca1cb6a8c7563403610aa88d22f84d5532c15421a558a31e5e0f3051413336a44645fb9854839e3a2db"
+        "sig": "3340588392b0ff66672fbc57e834541df38d5f8c8683d64f778fa28cf57080ec219d2bdbe8b1c4c2d026dc1ff292fdc2cf0b0fcaa80fccf8d161cc8fc584279f"
     },
     {
         "id": "36f083e44a7dc8c9fc799e1b7cde3d425356ccae4355bd139101b1e3edf03e61",
@@ -1976,7 +1984,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe chiffre est cumulé depuis le 1er janvier. Chaque décret est lié à sa fiche dans l'observatoire des libertés publiques, avec les recours engagés.\n",
-        "sig": "8c179dc6dc8c4c95615e1ec1b2e0eb7fa9e7ad21c5bfadc3d8305d127bf2b60d4acebb111c76f1af7ff4e02a7881cb1456ba8852dbdabf6675ad1c600144c952"
+        "sig": "0103b53af65f168a25d8164162a2136d1004ca33b53afcbeb5003bb96e6855f7220fa8c258b89a4875efff876844f885ada72951e3090447a657f1d1c21de7df"
     },
     {
         "id": "98cd6485da257d54fc8546ff043683c40cc6ffcc399cfa2b13030cc80fe95095",
@@ -2091,7 +2099,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nLes manifestants pris en charge par des secours (pompiers, Samu, street medics) pour une blessure survenue pendant la manifestation. Les blessés parmi les forces de l'ordre font l'objet d'un indicateur distinct.\n\n## Gravité\n\nL'indice de gravité des violences policières prévu par le cahier fonctionnel attend la validation de sa grille : il n'est pas encore affiché.\n",
-        "sig": "ff93eb9fe4df899a5306656a12af1f759de243df3514efbb8e2834227ebf28c11d313dd30c9c4a9140d67cf76df31faa859de7fbae932d6526de87c7db7c89b7"
+        "sig": "87b99faa19d7590083288bf47296517d4348a17d83a2595381bbba56b28d6bb5a8cbf7a9027503c7e3e0bf5e9f8f9d4cab9607adb758664e0a7b99bf689f9237"
     },
     {
         "id": "4998cfbea94d7fec09e03c312136303037edab58aab826a397413d7483c2fdfa",
@@ -2193,7 +2201,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nCet indicateur est publié comme les autres : PPF montre tous les faits, y compris ceux qui ne servent pas le mouvement.\n",
-        "sig": "3d4f3ccbefa8766f4f1b5f6736639864e54b805155c0a82c4d10c4a98e44f7a3922fddbeb8e9c71d9c3c9a27162027ccaf5984e5ff86e352ff69beb71078ba35"
+        "sig": "f93dec7ec1c5db26fc6c243a03214920bc257bf47ec233daa48c2d0efd7352c8d6e0236694c1eec6d37c6ce5ae9325ccb1cbaea0bd8ffc1c484a5ab031fc7847"
     },
     {
         "id": "18a14f811a54b0276d571d23fd1556e0ad58b775de1cc4cf9ae2129acf564193",
@@ -2360,7 +2368,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nUn lycée ou une université est compté lorsqu'au moins une entrée principale est bloquée ou que l'établissement est fermé par sa direction à cause de la mobilisation, pendant au moins une demi-journée.\n\n## Comment\n\n- Les **rectorats** publient un relevé quotidien.\n- Les **signalements des utilisateurs** ne comptent qu'après vérification par l'équipe (photo datée, deux signalements concordants ou confirmation par un média) ; un compte ne peut signaler un établissement qu'une fois par jour.\n",
-        "sig": "b9a02aa33ceba45eb8724c6d7f999c44070668060563c34e986bab685cf57b9b9b62815f99a10f5d39c005a297879b1bc0025aa480efd6ccedd8da3eb88e5926"
+        "sig": "4ccf5d68e023a28b79d9814af385d538ca42488c63c17dd18346097e512ab34cf72ddcdf6240a25e36ada49e0b4971c625eef3a476ed730dbd9b9c7f5d79c06d"
     },
     {
         "id": "87defb99142cb1c28cd00e414d223d8fdd9996aa54f547d0521195c863075b2c",
@@ -2451,7 +2459,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nChaque arrêté est archivé avec son empreinte et sa date de publication ; ceux qui font l'objet d'un recours apparaissent aussi dans l'observatoire des libertés publiques.\n",
-        "sig": "132aee0d10c2d616cedc91fd6da8527c55355e7d8e28003c8169cf746d0a27b6704f49c5ce28647d389b45015111406d982a57b6e5f44e17697e2f157bfdae0b"
+        "sig": "efa1219d3718e6b1ff66fe2b4672878106d8d1e8f33b61bf3527774a30aec789bab4accea6cdb66cf00f76469d157eeb9ea400b2e38fb886a46f45bb95743b78"
     },
     {
         "id": "c9f7161821f6f78df77f86439e5139b9b65fbc8a21ffa1299873792712fde662",
@@ -2618,7 +2626,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nToute personne conduite au poste par les forces de l'ordre pendant la journée de mobilisation ou dans la soirée qui suit, qu'elle soit ensuite placée en garde à vue, verbalisée ou relâchée.\n\n## Pourquoi les chiffres diffèrent\n\nLa legal team compte les appels reçus et les personnes suivies par ses avocats, y compris les retenues pour vérification d'identité, que les chiffres officiels ne comptent pas toujours comme des interpellations.\n",
-        "sig": "96135b7d37b60d6846848c4b5f706d9018cdb748fa6dbcbcd592d928729fb9abc933cce111ce8a5648f10fabfd8ba3b31e5fe7b2b393ad98eeb9c90a3cef560d"
+        "sig": "c7bd7cd950648bc0cab77326611fb9f29d97c4e22bf392529996e14a123e51243324eba27dd58bf830b985a6efb5c9b63f81b1c9715380e4caa24bdf8c4eaf5b"
     },
     {
         "id": "d6f406142df2051a27aa0b8e9b2991f6fddb0e30eae221998965cbe777919b5f",
@@ -2835,7 +2843,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nLe nombre de personnes présentes dans les cortèges et les rassemblements déclarés, sur toute la France, pendant une journée nationale de mobilisation.\n\n## Pourquoi les chiffres diffèrent\n\n- **Les autorités** comptent à des points de passage fixes, à un moment donné : les personnes arrivées plus tard ou parties plus tôt ne sont pas toujours comptées.\n- **Les organisateurs** additionnent les estimations de chaque ville, souvent sur toute la durée de la journée.\n- **Le comptage indépendant** applique une méthode publique (comptage par images et par capteurs dans plusieurs villes, puis extrapolation) et publie sa marge d'erreur.\n\nLes trois chiffres sont toujours affichés côte à côte, jamais fusionnés en un seul.\n\n## Niveau de fiabilité\n\n- **Élevée** : la méthode est publique et vérifiable.\n- **Moyenne** : la source est connue, sa méthode n'est que partiellement publiée.\n",
-        "sig": "b48b90f132ef905d09e9d5a0ce0dcb6b4ef5bd172dcc7494b5bfd70418e3fc24ad1e0bb1e92f159fc26b0a9fd8beccc91d8d003c995f010a0f3ae97ff7eab038"
+        "sig": "a7b72015b59900848fb51ffc7a8c6bed71bd45056c1377a39bd76cb98aafab197a36bb4fb6fa1cdcb9437a18721013bbac74a8ab6846f2a8913463566c51b595"
     },
     {
         "id": "22462eb7865bb0c21be209d93e24c17c4c8a3b3cf7399a0b6b58a0e8eaabcb3a",
@@ -2942,7 +2950,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nUne nasse est comptée lorsqu'un groupe de manifestants est encerclé pendant au moins quinze minutes sans possibilité de sortie, et que l'encerclement est documenté par au moins deux sources (photo ou vidéo datée et localisée, signalement concordant, article de presse).\n",
-        "sig": "9672f410e8863941631536645a942d7125244f440b0ca7e931f94d46bed9fc63017b6a5e20545eeb2ed89ba81d6d1d286a295f5cde83eb38f76cf9966d3505ca"
+        "sig": "fddac268405b7ae0b1396e2340049fd730854d57cf022d34b907e1635f6d7663575a046209c52104b8dc8e55596b45be8c321fd67c2f89868231edf2c46fe587"
     },
     {
         "id": "e6018295038aef5889d452eec70bd19e7c16663609756b50d4f4bdfd6991bee0",
@@ -3022,7 +3030,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nChaque organisation est comptée une fois, à la date de sa signature. La liste complète des signataires est publiée par les organisateurs.\n",
-        "sig": "6f1fb8ac7f5925234847bbde5bb38724479e1f7e7ab9f6076d02bbe0e0a0ba6afe4bbcba9c676e832c80a66b9cbe01c5e0fd494d7b332a53df9bcdb75065058b"
+        "sig": "fe84f08d7d2f57f421f6198008bac4ece29e4937f57e299d1aad95b2914591cc6f4d6dfddfd21ecd60621a7c02f40dbf7974b36bfbda0b8e98119b5d660133f6"
     },
     {
         "id": "5de75c761f09d72ffdedb46928f787b8b6b1eaa491dcf23551efbd05a0e51934",
@@ -3094,7 +3102,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe calcul reprend, autorité par autorité, les suites que chacune déclare dans son rapport annuel.\n",
-        "sig": "a35c4ce25ce8e4ada20fd1f0d803a5ffff812638e581cf4fb772d49663b233829965c4c3a27902685e845074180d446439a2beecbe69e0db433f53e13394bc8b"
+        "sig": "44475362c6bf51f8278ef9029c5aff15369ee6302c4893d6e698bf4c3eb84f5e313c864205270f7fd026e6681ed1b08523dce07cffe71d3e28fdd6d25822fe74"
     },
     {
         "id": "ccdb227d669beeadd9f2d862abc3c30a89cb5732c48bf6a3ce5ee36fe2a4ab1b",
@@ -3194,7 +3202,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que dit la Constitution\n\nL'article 49, alinéa 3, de la Constitution permet au Premier ministre d'engager la responsabilité du gouvernement sur le vote d'un projet de loi de finances ou de financement de la sécurité sociale, et sur un autre texte par session. Le texte est considéré comme adopté, sauf si une motion de censure est déposée dans les vingt-quatre heures et votée.\n\nLe chiffre compte chaque engagement de responsabilité, texte par texte et lecture par lecture.\n",
-        "sig": "4712cb97fa3b849bd0b4567b4e4f0820bdc17e42c93b4371f48a21e56e8634e369d0d2217e33addde2dc30df83bbabb11b103eda80b5d2ca4c550b7dfa1b84d8"
+        "sig": "eff9d3f46da93a74db9890173405b0932ff8e62549735ad33aaea23c93613433466102bd852f240ba9ea309b603d75129e3c7cb3e54f4a8f1f0cb409844ba7d5"
     },
     {
         "id": "ebf7ca203256bac265e03b1752967461f40e8b11bdf2d763820657b283926223",
@@ -3268,7 +3276,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Un indicateur déclaratif\n\nCe chiffre additionne des déclarations : PPF ne peut pas vérifier ce que font les algorithmes des réseaux sociaux. Il est publié comme tel, avec une fiabilité faible, pour mesurer un ressenti largement partagé, pas pour prouver une censure.\n",
-        "sig": "fd53fe3575c3c1f61ca06bb91cba6525b455a01ad01a11388a82f6767154405b5a907afbef4545cfd3efb78b98debaa22e9b2ee9fc205303d0af35f17169c46b"
+        "sig": "ee3385e73e999c3d821460e0d14ab5482272c3f666ad473ed084cf39d952ce4dfb99bd4f2ce7d52efc99e59a4c95105f04b06fb35dca7b16e69837c1bd8337a1"
     },
     {
         "id": "a81f851ab92afedfc447ebe61bec83aec5ea2e71050e795333df6274132db738",
@@ -3338,7 +3346,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nParti de grèves dans les transports, le mouvement s'est étendu aux enseignants puis aux agriculteurs. Les assemblées locales ont rédigé une liste commune de revendications.\n",
-        "sig": "ff89fb28109eba4624739bfd7105397bd9508fc8c4d9e1b48b912bfe75b3e306baa6a619e62aeba277f697da8ffbd797e358ac884281df46317f5d969a27860f"
+        "sig": "6d91440b823bf53b24a5d6eebfc4e792f8865b87e4e76ec609802091cdbaa1738da7d706c28eb1559ad77746762e514ffb748f50099072513875ee029fc719a5"
     },
     {
         "id": "8300e940c8ff79286e67ec9eca1f61546b3dab36556ced5452b8d63b6aeaab33",
@@ -3404,7 +3412,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe mouvement a combiné une pétition nationale, des rassemblements hebdomadaires et une campagne auprès des élus locaux.\n",
-        "sig": "26f37cb805685ce5972bdff644a0c4317a7474010f0a0e5ebd19a6782437816acfc17ed8c58ebf3b73e331cdfd82d9fb3b4511999984f577e8164bce2672c601"
+        "sig": "b2ef29f55c6a457367c4755f6d6d0b682746713e609d4f36d3ffc50c7fc79a8f83d00798030debe09ae5f9c86c29c9c6deb51d0976a4059d58a21c3b80cc822e"
     },
     {
         "id": "e799b6ae93e820571af07bcc2f7d59b56e7abac8b3282e0fecf079409fd1fd5b",
@@ -3466,7 +3474,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLes caisses de grève, alimentées par des dons, ont permis de tenir plusieurs semaines.\n",
-        "sig": "048010011700530aa992243e91a38d84810bf93e8b22dd75d30b80f96a19cbe916b161b7b1555dbe257b0d7ab0285fab8ec9301d6e4ca04e5120524edab9553f"
+        "sig": "bd4a261c3e45fe6e4c99421e1d7f32fefa9eba6d1652de5a83fbaa57cc1f01c01ba602079723bc617eac69e43de3039f16268a2b9f7eebafe70b372b2034dd29"
     },
     {
         "id": "9076425e7acc511f1dba02202db9e5ace50973a2b3e9c748af7b076ea595e726",
@@ -3598,7 +3606,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple A a été fondé en 2009. Ses statuts prévoient un congrès tous les trois ans, qui élit la direction et adopte le programme.\n",
-        "sig": "f5f5a4cd44c85d5db346138bd55fcfb563f5b0385d31f5412867cbb02d9601ba0126343fdfc9c1b308d65676347103914cafb7e6f499170170608e6511775be9"
+        "sig": "746e15b16d766c205c61fe841499ecfdd4acecb0bc2499574454d236fe7bed01993cd80b5a4ac84aabb523412305b9d85dba0773439ba743361635375e353c69"
     },
     {
         "id": "f55b31fc0c63f226324a1919ca971b5bf448b903af476344b0c9e68d2bcaa1dd",
@@ -3713,7 +3721,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple B a été fondé en 2016. Plusieurs de ses membres font partie du gouvernement d'exemple.\n",
-        "sig": "35d125efe260dc2160191251a1b25f314b83945dad364789dfbadbcb55976daa8155be0f421800c09adaac3ce4a108a41415bb5b9fa98f9f18ab9524fe474efd"
+        "sig": "4a2fc811cee1294dad9af40c3d7865a010c34746fc785a53d75916a57f1701bfcdaa86aec6bd9ced9e59bf22f5718fc6f6b5e35e93747c643d10b7c640461911"
     },
     {
         "id": "2b3fca511bcc181c7a60cf9eba61c239a568a125272e0dfa093da33f50f3a5ec",
@@ -3821,7 +3829,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple C a été fondé en 1998. Il compte de nombreux maires et conseillers départementaux.\n",
-        "sig": "441d48e7dfb0ea7c3657b9ebc475af898e83ba8b0f8c89cf39f49c7df21da37a36acf4770fb63f647ce80f0a9b79e55c49ddaef27a389661fbf388e898b5d792"
+        "sig": "93ab0864adad4b0e918ac005c8166cee84af34d33f2b46e94bb1dba2c60cb9c37498ba0f38dce1f7673bafc8ef1ac40f54c3c715468f4bc0fdef6fb795a0b732"
     },
     {
         "id": "119af711298b4a781cb25205568ef83700cdf4cbdd5bc2d7b51836cb377b6f49",
@@ -3916,7 +3924,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple D a été fondé en 2019, quelques mois avant des élections européennes.\n",
-        "sig": "0f8509a9ff9a2ffa6cd1f5103b98c62e2272f082704f739dfb9194cff3319a7af8960f6b38ab44c82f63003e34f62f248d4fe10800189c81d6ee031879b1921a"
+        "sig": "27087c55a0ffb2c70c5d928326ea746667dd2752373d5fbb15716a67cc977d8b7a89c19b9887b7d4fbf0ed577e8e269cd0c94f7586a876aa4bc1f95606736fe6"
     },
     {
         "id": "9313ed77ba3e291e9698f9e0f8d256f62a1904619f65a43f677e26b75351249c",
@@ -3993,7 +4001,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nAlex Modèle a été maire d'Exempleville pendant neuf ans avant d'être élu au Sénat.\n",
-        "sig": "018ab2d1ab84a127cb1bc9eaa8d3695c68eff9a3fd0f7cbbab36a4fe00135d8e918e2f0ab424d63b707da6174637e8ac209a76cea7a7f299a702552465938187"
+        "sig": "d58f80b7c108bce1bbbe72416ae2967ff7be6c9928dcddae3e7d1e411683ba814ad048679ce6d3c357511ea902155b6c4cd033d52c5345519819d158d29c481e"
     },
     {
         "id": "1de4883ccf7e5c49312149b499e8e29d6a9c6857fdfc8a3d48049ad26e86f8e0",
@@ -4066,7 +4074,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nCamille Exemple siège à la commission des affaires sociales. Avant son élection, elle était infirmière à l'hôpital d'Exempleville.\n",
-        "sig": "bc473033c24187c163990f9e74993424d8cc89dcce3816bd12d7d671519adac2ff0445988f486b251f95e26af6290eefc95d7363eb3c7c8f418a130d86a19d06"
+        "sig": "5636644c5fbf648dcca0150bf8f06ea515cbcdfeb6127f2ec797c240e7191ba91324f084ed3e98bf6ddddb41300cf3aad84769b866e8928685c7b22e529b9dda"
     },
     {
         "id": "1cd47c6c32deebb8ec5fcbc7c4fcb7a931c213cd27a0e67dec49d5743163ba8c",
@@ -4135,7 +4143,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nDominique Fictif porte le projet de loi relatif à l'ordre public lors des manifestations.\n",
-        "sig": "41b3d9c12c56f9cc6dcbef77f8a188287c7964a1561b48e7d4bb32fcdde4d7b84a6431f30ea26f73b4f92ad24a35875caac3b72db76b3fd14d9da9427d2a03e9"
+        "sig": "35c212d22caa29ad70b34740c41a1cf76c74d3f68251b1fbe5e2822a9164795972988dd5e3f42c55b859edcfaf4f84b23b7eed6e29d32cab45d5924e26d9f0aa"
     },
     {
         "id": "d075b0d32bae1578e85959b6124f46e0666e22b079bad9cc63a595a9b9b611d4",
@@ -4201,7 +4209,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nSacha Témoin siège à la commission de l'emploi et des affaires sociales du Parlement européen.\n",
-        "sig": "e8fefe2e3ae8abc6d8dcabc10bfcbfe18778c7f7d7722a89840a9a0fc5a7df7f4b91d114cb4262e02728ea37dd0a25af4c56f6b82d2643d5f2ebe8b6cb62e66a"
+        "sig": "6dc7625474901c19f98d7fd32642ec2d236ef808bebde33e6bdf947198f17f81d7e3acf88a6594f7b38abe9e8c264aecd9245f82161626a980b1fd46cef14e02"
     },
     {
         "id": "93916a6415595e595fd4ac129df31dc948800680fdbf838685bccd7fc2b20cb4",
@@ -4241,7 +4249,7 @@
             ]
         ],
         "content": "[EXEMPLE] Je conteste fermement avoir favorisé quiconque dans l'attribution de ce marché, passé selon les règles en vigueur et contrôlé à l'époque par la préfecture. Je me tiens à la disposition de la justice.\n",
-        "sig": "190fc523844073d493445641e981d1bb42b57366faf9d6a60d68f2ed5e07cfcdaf2eab4988eb55bf456fdf84b51b368d32dfda121f9274c91721abd4c4c61c47"
+        "sig": "3104400be613d6472015341d3d400cf6e17b31b3386e9589bb455078fc008ab1f482a7976881b98599beda3804959f191bbdb6ae65ddb57aee4408f1c5ef3332"
     },
     {
         "id": "68c6422f054401709136ae24e8cb5644ca071cf823dc57895de2d903a24e95b6",
@@ -4321,7 +4329,7 @@
             ]
         ],
         "content": "Contenu de démonstration : le texte, les dates et les chiffres sont fictifs.\n\n## Ce que prévoit la loi\n\n- Article 1er : un plafond de loyer pour les logements abordables.\n- Article 5 : les communes volontaires contrôlent les loyers.\n\n## Son application\n\nPlusieurs décrets d'application sont attendus : l'Applicomètre de « Voir » montre lesquels sont publiés.\n",
-        "sig": "bd2c0457f07ac1c239a67fedbacac42baaea779842e2fa5dd69bfb707fb590072fd9c8706e038643c127e050de07b07a0036febcc12cec2f9b5544aed56e48ee"
+        "sig": "0735abcfcadcf8f51035aa8ad414a51250816ffb6ba7337684d9a40df83675d673c3c66b7de5591bfaa6ada35a70b01dc2e83c032a89095eaa41399af00b34bd"
     },
     {
         "id": "c9dd495245b5fee58dcafd0e462cb15243d75cbaf83e5a0b167834e53af81f9f",
@@ -4433,7 +4441,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que prévoit le texte\n\n- Article 1 : les interdictions de paraître dans une manifestation peuvent durer jusqu'à trente jours.\n- Article 3 : le préfet peut créer un périmètre de sécurité autour d'un cortège, avec fouille à l'entrée.\n- Article 5 : les drones peuvent filmer les manifestations sur simple autorisation du préfet.\n\n## Où il en est\n\nAdopté par l'Assemblée nationale après le recours à l'article 49.3, il est examiné par le Sénat.\n",
-        "sig": "4068a2242098d57dbf7cf6d4764309fa5e8f0c27a4c849e2a0a0bf673e775f836e1c8133b41ac7611878baa35f0a026c93614437c699571deb91fd8ff9a29af7"
+        "sig": "b96a17df80a5f28891a82f5824ef4493016b62fcbf38e44238cf83ec35ae217e0c457676975b31e831e182a3e227c8eb5eec8de93226b7df180071d16d533d8c"
     },
     {
         "id": "1b064f7311d09f3d260f891635a6aaa955181a6e691cc1c2ad9f62a8625b8bb9",
@@ -4539,7 +4547,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe gouvernement a engagé deux fois sa responsabilité sur ce texte. Une motion de censure sera votée le 12 novembre.\n",
-        "sig": "a1c9f45ac20fea06f4782716a38900a9fd612c9daa1d32a95f060ceba5d19ca7508b96758db00ab8a7499611922ca476d77f6f7b7c5e59d26c9282dbe3c139b0"
+        "sig": "084edde5572d4ab6ce26ee4b5dd6bc430986f239542eb3e0d3ceb7709d5cfbb6c6111097104b88e03ffd939374b3db26431c6772bf81b689aeab5b1f0ff2c16e"
     },
     {
         "id": "efc31beafb82c7eead6504fb1ccb5a174db3779601a27e4b8616a7aad12ba9e6",
@@ -4624,7 +4632,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nDéposée par des députés de plusieurs groupes, la proposition est examinée en commission.\n",
-        "sig": "66b75dfd2ce5fe2df6a12547b8762a24d33fe2187f91efab2b22f218693b89d4c2543dd4495b82c09b3287f34650fb6827023262034fddcabd13b592a76226f9"
+        "sig": "2f092e60af5e4d46729a5aafc1877ee6f40b73174b4abacf8d5303dd40bc9dfc13bacd0ab51f509bde7ba423d7513178ecd138653477c7107cff0145d07f7cb1"
     },
     {
         "id": "c359ca5abe12086c905001bc3d320163f5936203cf76e2cf52ba8517325c90c2",
@@ -4697,7 +4705,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les montants sont fictifs.\n\nLes comptes ne sont pas encore approuvés par l'assemblée générale. Le résultat est calculé à partir des lignes ci-dessus.\n",
-        "sig": "a261c0fa6a9f1c245d3f7bedd5a608cf523e5c623b841b3109fbf8a3b8984d0a60b999b791c755a581d8e832350fd57c63b92e5ee9868cc89a59d4227e7d01b2"
+        "sig": "5c28cbc7fb48a73a01ead2b01b3c3d0958d94fddf5edfa739c458ca9278a295762e000a754e4337e4b2aac3dc3354008b54bb1f17b7d6c2b1127607949bc1f74"
     },
     {
         "id": "f8a22f917c82504d50490ce2e6754da097f61a6829391529add0ba313fddc901",
@@ -4756,7 +4764,7 @@
             ]
         ],
         "content": "Contenu de démonstration : la décision, le vote et le procès-verbal sont fictifs.\n\n## Ce qui a été décidé\n\nLa charte de contenu s'applique à tout ce qui est publié sur la plateforme. Elle peut être modifiée par une nouvelle assemblée générale.\n",
-        "sig": "15fd661161dc8f95f451a7fbee7c2328146cd05d0a3f52a800afd80e8b5310938be912f5910a9d83d094eb7e5b572f973f1d15fa260b32dc79f561efcad670f3"
+        "sig": "2129e144614bba116063a3bab0ef1eff235939a7e366ed5446291348d56ee16a9d1e6b25899534466fca3a69f888636db065d46170b636284f45d3f045c684d2"
     },
     {
         "id": "365a75b85c3e231b59f40d62458a875d33cc99f5a480cc9fd30df41f98948a1e",
@@ -4812,7 +4820,7 @@
             ]
         ],
         "content": "Contenu de démonstration : l'association n'existe pas encore, les règles ci-dessous sont fictives.\n\n## Fonctionnement\n\n- Elle se réunit au moins une fois par an, en présentiel et en ligne.\n- Elle approuve les comptes de l'exercice, élit le conseil d'administration et vote les changements de statuts et de charte.\n- Le procès-verbal de chaque réunion est publié dans « Les décisions importantes ».\n",
-        "sig": "eceb136fd5bd514553df4bfa64d9c20607d1e2f917289d4570adcd13eee7f2d106a111115246a6f80fe98b60251b15d091d5af4381c37ae83d7e3519871e4491"
+        "sig": "6eaba63c26ded85ee96b3f6b8f1738dc327488fafc49a4e68d99ba6c2fef70e006abe6eab7f8fc1d9dd1d546ce8d2ae9a666ad4b3764639bc58db3d6c82b2b7d"
     },
     {
         "id": "fc0910b3630a805c33338a73a9056253f343242df386d1baa17215cde7368ca1",
@@ -4875,7 +4883,7 @@
             ]
         ],
         "content": "Contenu de démonstration : l'association n'existe pas encore, les noms sont fictifs.\n\nLes membres du bureau sont nommés, avec leur fonction seulement, comme dans la déclaration de l'association en préfecture ; chacun en est informé avant la publication. Le bureau prépare les réunions du conseil d'administration et tient la trésorerie ; chaque mouvement d'argent est validé par deux personnes.\n",
-        "sig": "a89513e36ce89eb345cf9fafb007e1e3266683524bd8dd0cb61080ab101cf0ebd7fefe50c11ee642bc96d2fb66fef40ae2810044a535ae9de8060c72d65004e9"
+        "sig": "48da2567080371ed5995ef9c70f1f17aa5e40d2866776f1090036a00ff430a20b8f965e0b15aa0135a59cc99c2f514e9f28219db7a59e1396449a7d459fb7163"
     },
     {
         "id": "f64896901ed35fe9052e6bf899957a93f645f146d726f69fb470614400be36ce",
@@ -4968,7 +4976,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les nombres sont fictifs.\n\n## Méthode\n\nLes nombres viennent du journal du back-office. Un nombre absent n'a pas été mesuré pendant la période ; il n'est jamais remplacé par zéro.\n",
-        "sig": "13601e2f9fe1126a40c3ac89eed441eedfafb78c7d12e18e0740abe78198220e3423c43791d1aa40cafb284582ce49408e1e0ab621730f67159ec5d40aa6c042"
+        "sig": "8cfd696569d200b8b2d386f7695e52a8912e9d57d9bc2747066225a06c4c341786db7326d50019dc45387034d5bcd21aeba8a411e9ee5f74fe0f9865487ba7f8"
     },
     {
         "id": "b99739185e9d410eba88dfa6fe3855ed848a1c70375cadef0d92f60aedd3d34d",
@@ -5034,7 +5042,7 @@
             ]
         ],
         "content": "Contenu de démonstration : la victoire, les personnes et les dates sont fictives.\n\n## Ce qui a été obtenu\n\nL'engagement pris pendant la campagne a été tenu au moment du vote. Le texte poursuit son chemin au Sénat. Cette victoire est celle de toutes les personnes qui ont demandé cet engagement : PPF n'en revendique aucune part à elle seule.\n",
-        "sig": "e4ac0a47d37765fc56bcc7140de7003c0834c70fd100be11926184aeea89e974b96abd1bedfe5d320f0273a63e5b50c3b99f8575b632879c8245c9b678244d10"
+        "sig": "38cf2d08cad9e7cb2cfd043a605c813f23e0165e310df1e464cbc4dc8c5bfcde55213a1821c439e92ebea6fca9d097fbd1090cd7f31e6738a0947a1e2bcd1227"
     },
     {
         "id": "137598349f1ac31e034527a332c26585805aac09e4de2834dcaf3c78420688d0",
@@ -5094,6 +5102,6 @@
             ]
         ],
         "content": "Contenu de démonstration : la victoire et les dates sont fictives.\n\n## Ce qui a été obtenu\n\nLa proposition de loi sera examinée en séance. Ce n'est pas encore une revendication satisfaite : la page le dira quand la loi sera publiée.\n",
-        "sig": "72880e1cf4b1408cf2de365d5cdf9e3fe43795cf2555567fd648ec7bbaa50c7ad98bf564f9ac7fb709bd4006edcc7ff362b6936f8f59bbd782c9c97c867368e6"
+        "sig": "29defdf5e9589ec4eacfe79e58a201062970813cb0e1c17f895cd86a9ce77acbc0f4227e2bd80cab6f843594f36a24e257ac7de4267616ee9adbc520c23dab99"
     }
 ]

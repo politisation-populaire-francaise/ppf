@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import org.politisationpopulairefrancaise.ui.voir.withoutExample
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -125,6 +127,18 @@ internal fun rememberDeviceElus(dependencies: AppDependencies?): MyElus? {
         mine = withContext(Dispatchers.Default) { runCatching { ElusDirectory(deps.remote, ElusStore(database)).mine() }.getOrNull() }
     }
     return mine
+}
+
+/** A model letter as a row (D-245): its title and who it is for. The same tag as the card it replaces. */
+@Composable
+internal fun LetterRow(letter: LetterTemplate, onOpen: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = true) {
+    PpfListRow(
+        letter.title,
+        onOpen,
+        modifier.testTag(DeciderTags.card(letter.article.slug)),
+        detail = recipientsText(letter),
+        divider = divider,
+    )
 }
 
 /** The card of the home: the title of the model letter and who it is for. */

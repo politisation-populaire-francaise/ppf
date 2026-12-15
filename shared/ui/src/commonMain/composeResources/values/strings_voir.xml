@@ -195,6 +195,10 @@
     <string name="voir_procedure_relaxe">Relaxe ou acquittement</string>
     <string name="voir_procedure_non_lieu">Non-lieu</string>
     <string name="voir_procedure_classement">Classement sans suite</string>
+    <string name="voir_procedure_sanction_disciplinaire">Sanction disciplinaire</string>
+    <string name="voir_procedure_decision_juge_election">Décision du juge de l’élection</string>
+    <string name="voir_non_penal_sanction">Il s’agit d’une sanction disciplinaire, non d’une condamnation pénale.</string>
+    <string name="voir_non_penal_election">Il s’agit d’une décision du juge de l’élection, non d’une condamnation pénale.</string>
 
     <!-- Promises and votes -->
     <string name="voir_promise_kept">Tenue</string>
@@ -268,6 +272,8 @@
     <string name="voir_glossary_relaxe">Relaxe ou acquittement : la justice a jugé que la personne n’était pas coupable.</string>
     <string name="voir_glossary_non_lieu">Non-lieu : le juge d’instruction met fin à l’affaire sans procès, faute de charges suffisantes.</string>
     <string name="voir_glossary_classement">Classement sans suite : le procureur décide de ne pas poursuivre.</string>
+    <string name="voir_glossary_sanction_disciplinaire">Sanction disciplinaire : sanction prononcée par le Bureau d’une assemblée ou par une instance professionnelle, comme le conseil de discipline d’un barreau. Il s’agit d’une sanction disciplinaire, non d’une condamnation pénale.</string>
+    <string name="voir_glossary_decision_juge_election">Décision du juge de l’élection : le Conseil d’État, le Conseil constitutionnel ou un tribunal administratif prononce une inéligibilité ou annule une élection. Il s’agit d’une décision du juge de l’élection, non d’une condamnation pénale.</string>
     <string name="voir_glossary_presumption">Toute personne est présumée innocente tant que sa culpabilité n’a pas été établie par une condamnation définitive (Déclaration des droits de l’homme et du citoyen, article 9 ; code civil, article 9-1).</string>
     <string name="voir_glossary_sources">Les sources côte à côte</string>
     <string name="voir_glossary_sources_text">Autorités, organisateurs, comptages indépendants, médias : quand ils ne donnent pas le même chiffre, PPF les affiche tous, chacun avec sa méthode. L’écart entre les sources est lui-même une information.</string>

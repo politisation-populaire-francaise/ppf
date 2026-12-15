@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -461,9 +462,18 @@ fun SettingRow(label: String, divider: Boolean = true, trailing: @Composable Row
 fun PageHeader(title: String, description: String? = null, modifier: Modifier = Modifier) {
     Column(modifier) {
         val dimens = PpfTheme.dimens
+        // A page title grows with the text size, but no more than one and a half times: beyond, a long word
+        // (« présidentielles ») would be wider than a phone and cut in the middle. Measured on the size really drawn,
+        // so that the non-linear text scaling of recent Android versions is left untouched.
+        val density = LocalDensity.current
+        val cap = (dimens.pageTitleSize.value * 1.5f).dp
+        val drawn = with(density) { dimens.pageTitleSize.toDp() }
+        val capped = drawn > cap
+        val titleSize = if (capped) with(density) { cap.toSp() } else dimens.pageTitleSize
+        val titleLine = if (capped) with(density) { (cap * (dimens.pageTitleLineHeight.value / dimens.pageTitleSize.value)).toSp() } else dimens.pageTitleLineHeight
         Text(
             title,
-            style = MaterialTheme.typography.headlineMedium.copy(fontSize = dimens.pageTitleSize, lineHeight = dimens.pageTitleLineHeight),
+            style = MaterialTheme.typography.headlineMedium.copy(fontSize = titleSize, lineHeight = titleLine),
             modifier = Modifier.semantics { heading() },
         )
         if (description != null) {

@@ -1,5 +1,10 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.remember
@@ -60,6 +65,9 @@ class ConsultationViewsTest {
                 DeciderScreen(library, state, WindowClass.of(420f, 900f), now = { now }, dependencies = dependencies, reminders = reminders)
             }
         }
+        waitFor(DeciderTags.open("consultations"))
+        // The window of the test is shorter than the screen it draws: the row is touched through its action.
+        onNode(hasClickAction() and hasAnyAncestor(hasTestTag(DeciderTags.open("consultations"))), useUnmergedTree = true).performSemanticsAction(SemanticsActions.OnClick)
         waitFor(DeciderTags.card(OPEN))
     }
 

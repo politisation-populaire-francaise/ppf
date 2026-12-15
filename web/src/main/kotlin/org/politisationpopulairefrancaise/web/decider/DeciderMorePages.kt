@@ -156,7 +156,13 @@ fun HTML.comparatorDocument(grid: ComparatorGrid) {
                                         +"Aucune position publiée"
                                     } else {
                                         p { +position.summary }
-                                        p(classes = "muted") { +"« ${position.quote.text} » (" ; externalLink(position.quote.url, "source") ; +", " ; date(position.quote.date) ; +")" }
+                                        p(classes = "muted") {
+                                            +"« ${position.quote.text} » (" ; externalLink(position.quote.url, "source")
+                                            // The date as the document gives it (a day, a month, a year), or none.
+                                            val day = position.quote.date
+                                            if (day != null) { +", " ; date(day) } else position.quote.givenDate?.let { +", ${it.toFrench()}" }
+                                            +")"
+                                        }
                                     }
                                 }
                             }

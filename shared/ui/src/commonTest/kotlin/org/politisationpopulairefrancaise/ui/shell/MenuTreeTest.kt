@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.voir.VoirAxis
 import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
@@ -34,7 +35,10 @@ class MenuTreeTest {
         assertEquals(listOf("fil", "videos", "messages", "collectifs"), Rubric.ENSEMBLE.views.map { it.id })
         // The application arrives on « S'informer », « En direct »; the video feed is announced, not built.
         assertEquals(MenuTarget.OpenSpace(Space.default), Rubric.landing.home)
-        assertEquals(listOf("videos"), Rubric.entries.flatMap { it.views }.filter { it.isSoon }.map { it.id })
+        // « Vidéos » opens its screen, which says « Bientôt » itself: no view is announced without a screen any more.
+        assertEquals(emptyList(), Rubric.entries.flatMap { it.views }.filter { it.isSoon }.map { it.id })
+        assertEquals("videos", Rubric.viewOf(ShellPlace(Space.FIL, videos = true))?.id)
+        assertEquals("fil", Rubric.viewOf(ShellPlace(Space.FIL))?.id)
         assertEquals(MenuTarget.OpenSpace(Space.CARTE), Rubric.CARTE.home)
     }
 
@@ -100,7 +104,7 @@ class MenuTreeTest {
         // The AIDE sheet is not a page of the menu: it has its button in the top bar.
         assertFalse(FullMenu.entries.any { it.target == MenuTarget.HelpSheet })
         // What is announced but not built, and what still opens the page that holds it: known, and no more.
-        assertEquals(setOf("appels-temoins", "mes-temoignages", "videos"), FullMenu.entries.filter { it.target == MenuTarget.Soon }.map { it.id }.toSet())
+        assertEquals(setOf("appels-temoins", "mes-temoignages"), FullMenu.entries.filter { it.target == MenuTarget.Soon }.map { it.id }.toSet())
         assertEquals(setOf("dossiers", "preparer-telephone"), FullMenu.entries.filter { it.approximate }.map { it.id }.toSet())
     }
 
@@ -108,7 +112,8 @@ class MenuTreeTest {
     fun theLinesThatWereMistargetedOpenTheirRealPage() {
         assertEquals(MenuTarget.AgirLink(AgirDeepLink.CAMERA), target("camera"))
         assertEquals(MenuTarget.Decider(DeciderSection.ELECTIONS), target("elections"))
-        assertEquals(MenuTarget.DeciderComparator, target("comparer"))
+        assertEquals(MenuTarget.Elections(ElectionsDestination.Comparator), target("comparer"))
+        assertEquals(MenuTarget.DeciderComparator, target("fiches-comparaison"))
         assertEquals(MenuTarget.Decider(DeciderSection.LETTERS), target("interpeller"))
         assertEquals(MenuTarget.Decider(DeciderSection.LOCAL_PETITIONS), target("petitions-locales"))
         assertEquals(MenuTarget.Decider(DeciderSection.CONSULTATIONS), target("consultations"))
@@ -159,8 +164,9 @@ class MenuTreeTest {
         assertEquals("en-direct", FullMenu.entryFor(ShellPlace(Space.EN_DIRECT))?.id)
         assertEquals("carte", FullMenu.entryFor(ShellPlace(Space.CARTE))?.id)
         assertEquals("mon-espace", FullMenu.entryFor(ShellPlace(Space.MON_ESPACE))?.id)
-        // « Élections » repeats a line of « Décider »: the line of the rubric is the one marked.
-        assertEquals("elections", FullMenu.entryFor(ShellPlace(Space.DECIDER, deciderTopic = DeciderTopic.ELECTIONS))?.id)
+        // « Élections » is the space of the elections since the merge of its branch: its first line of the menu is the one marked.
+        assertEquals("elections-une", FullMenu.entryFor(ShellPlace(Space.ELECTIONS))?.id)
+        assertEquals("elections-une", FullMenu.entryFor(ShellPlace(Space.DECIDER, deciderTopic = DeciderTopic.ELECTIONS))?.id)
         assertEquals("collectifs", FullMenu.entryFor(ShellPlace(Space.AGIR, agirRoute = AgirRoute.COLLECTIVES))?.id)
         assertEquals("messages", FullMenu.entryFor(ShellPlace(Space.MESSAGES))?.id)
     }

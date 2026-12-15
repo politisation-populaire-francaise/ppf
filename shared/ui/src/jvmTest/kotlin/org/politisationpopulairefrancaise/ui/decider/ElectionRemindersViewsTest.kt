@@ -63,6 +63,8 @@ class ElectionRemindersViewsTest {
                 DeciderScreen(library, state, WindowClass.of(420f, 760f), now = { now }, dependencies = dependencies, reminders = reminders)
             }
         }
+        waitFor(DeciderTags.open("elections"))
+        onNodeWithTag(DeciderTags.open("elections")).performScrollTo().performClick()
         waitFor(DeciderTags.card("election-exemple"))
         onNodeWithTag(DeciderTags.card("election-exemple")).performScrollTo().performClick()
 

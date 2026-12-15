@@ -8,6 +8,7 @@ date: 2025-12-10
 place: Exempleville
 fact-status: etabli
 procedure: relaxe
+justice-domain: probite
 person: alex-modele
 source: justice | Jugement du tribunal correctionnel (exemple) | https://example.org/exemple/jugement-relaxe | 2025-12-10
 origin: human

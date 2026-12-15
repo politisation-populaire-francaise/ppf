@@ -88,18 +88,29 @@ class DeciderState(private val follows: ContentFollowStore?, private val scope: 
         if (stack.lastOrNull() != destination) stack.add(destination)
     }
 
+    /** Closes the open page, then the section shown; false when the home itself is in view. */
     fun back(): Boolean {
-        if (stack.isEmpty()) return false
+        if (stack.isEmpty()) {
+            if (anchor == null) return false
+            anchor = null
+            return true
+        }
         stack.removeAt(stack.lastIndex)
         return true
     }
 
-    fun home() = stack.clear()
+    /** True while the way back has something to close inside "Décider". */
+    val canGoBack: Boolean get() = stack.isNotEmpty() || anchor != null
+
+    fun home() {
+        stack.clear()
+        anchor = null
+    }
 
     /**
-     * A section of the home of "Décider" to bring into view (the highlights at the top, "En direct",
-     * the tabs of the rubric and the full menu, D-244); the home scrolls to it, then clears it. A
-     * section that is not on the page (nothing to show in it) leaves the home at its top.
+     * The section of "Décider" shown in place of the home ("En direct", the tabs of the rubric, the
+     * full menu and the rows of the home, D-244 and D-245): the home is three short blocks, each
+     * section has its own page of rows. Null on the home; the way back clears it.
      */
     var anchor: DeciderSection? by mutableStateOf(null)
 

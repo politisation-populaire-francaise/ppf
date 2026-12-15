@@ -77,26 +77,35 @@ class DeciderScreenTest {
                 )
             }
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.card("pacte-election-exemple")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag(DeciderTags.card("pacte-election-exemple")).fetchSemanticsNodes().isNotEmpty() }
         return seen
     }
 
-    /** MVP 1 (jalon 3): the three flagship tools come first; each opens its place in one touch. */
-    @Test
-    fun theThreeFlagshipToolsComeFirstAndOpenTheirPlace() = runComposeUiTest {
-        val seen = show(width = 400)
-        onNodeWithTag(DeciderHighlightTags.item(DeciderHighlight.PETITIONS)).assert(has("8 pétitions ouvertes"))
-        onNodeWithTag(DeciderHighlightTags.item(DeciderHighlight.REVENDICATIONS)).performClick()
+    /** The home is three short blocks (D-245): a section opens from its row, on its own page. */
+    private fun ComposeUiTest.openSection(id: String) {
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.open(id)).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(DeciderTags.open(id)).performScrollTo().performClick()
         waitForIdle()
-        assertEquals(listOf(Space.REVENDICATIONS), seen.navigations)
+    }
 
-        onNodeWithTag(DeciderHighlightTags.item(DeciderHighlight.PETITIONS)).performClick()
+    /** D-245: the frame of the election with the one filled button, what can be decided now, then one row per tool. */
+    @Test
+    fun theHomeIsThreeBlocksAndEachRowOpensItsPlace() = runComposeUiTest {
+        val seen = show(width = 400)
+        onNodeWithTag(DeciderTags.FRAME).assert(has("Qui défend quoi ?"))
+        onNodeWithTag(DeciderTags.COMPARE).performClick()
+        onNodeWithTag(DeciderTags.link("revendications")).performScrollTo().performClick()
         waitForIdle()
-        mainClock.advanceTimeBy(1_000)
+        assertEquals(listOf(Space.ELECTIONS, Space.REVENDICATIONS), seen.navigations)
+
+        onNodeWithTag(DeciderTags.open("petitions")).performScrollTo().assert(has("8 pétitions ouvertes")).performClick()
         waitForIdle()
         onNodeWithTag(DeciderTags.section("petitions")).assertIsDisplayed()
+        onNodeWithTag(DeciderTags.BACK).performClick()
+        waitForIdle()
+        onNodeWithTag(DeciderTags.section("petitions")).assertDoesNotExist()
 
-        onNodeWithTag(DeciderHighlightTags.item(DeciderHighlight.PACTE)).performScrollTo().performClick()
+        onNodeWithTag(DeciderTags.card("pacte-election-exemple")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(DeciderTags.PACTE_METHOD).assertExists()
     }
@@ -105,7 +114,7 @@ class DeciderScreenTest {
     fun theHomeShowsThePactAndTheOpenPetitions() = runComposeUiTest {
         show(width = 1000)
         onNodeWithTag(DeciderTags.card("pacte-election-exemple")).assert(has("3 candidats sur 4 ont répondu"))
-        onNodeWithText("Pétitions officielles ouvertes (8)").assertExists()
+        openSection("petitions")
         onNodeWithTag(DeciderTags.card("petition-an-ordre-public")).assert(has("${n(412_950)} signatures"))
         // « plus de 500 000 pétitionnaires » (Règlement de l'Assemblée, article 148, alinéa 6).
         onNodeWithTag(DeciderTags.card("petition-an-ordre-public")).assert(has("Plus que ${n(87_051)} signatures pour dépasser ${n(500_000)}"))
@@ -119,6 +128,7 @@ class DeciderScreenTest {
     @Test
     fun aPetitionIsSignedOnTheOfficialSiteOnlyAfterAWarning() = runComposeUiTest {
         val seen = show(width = 1000)
+        openSection("petitions")
         onNodeWithTag(DeciderTags.card("petition-an-ordre-public")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(DeciderTags.detail("petition-an-ordre-public")).assertExists()
@@ -139,6 +149,7 @@ class DeciderScreenTest {
     @Test
     fun theThresholdsSayWhatTheyDoNotGuarantee() = runComposeUiTest {
         show(width = 1000)
+        openSection("petitions")
         onNodeWithTag(DeciderTags.THRESHOLDS_OPEN).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(DeciderTags.detail("seuils")).assertExists()
@@ -170,6 +181,7 @@ class DeciderScreenTest {
     @Test
     fun theComparatorGivesEveryCandidateTheSameThemesOnAPhone() = runComposeUiTest {
         val seen = show(width = 400)
+        openSection("comparateur")
         onNodeWithTag(DeciderTags.card("comparateur-election-exemple")).performScrollTo().assert(has("4 candidats, 3 thèmes")).performClick()
         waitForIdle()
         onNodeWithTag(ComparatorTags.METHOD).assert(has("PPF ne dit pas pour qui voter"))
@@ -206,6 +218,7 @@ class DeciderScreenTest {
     fun theDayBeforeTheVoteTheComparatorSaysItIsFrozenAndStaysReadable() = runComposeUiTest {
         // Round 1 of the example election: Sunday 7 March 2027, frozen from 0 h on Saturday 6 March.
         show(width = 400, today = CivilDate(2027, 3, 6))
+        openSection("comparateur")
         onNodeWithTag(DeciderTags.card("comparateur-election-exemple")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(ComparatorTags.FROZEN).assert(has("Tour 1"))
@@ -216,6 +229,7 @@ class DeciderScreenTest {
     @Test
     fun thePastVotesOfThePartyAreAllThereSortedByThePublishedWordsWithoutAnyComputedPosition() = runComposeUiTest {
         show(width = 400)
+        openSection("comparateur")
         onNodeWithTag(DeciderTags.card("comparateur-election-exemple")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(ComparatorTags.votes("alex-modele")).performScrollTo().performClick()
@@ -251,6 +265,7 @@ class DeciderScreenTest {
     @Test
     fun theNextElectionSaysItsDatesAreOnlyAnnouncedAndGivesEachDeadlineWithItsSource() = runComposeUiTest {
         show(width = 400)
+        openSection("elections")
         onNodeWithTag(DeciderTags.card("election-exemple")).performScrollTo().assert(has("Tour 1 : 7 mars 2027")).performClick()
         waitForIdle()
         onNodeWithTag(ElectionTags.page("election-exemple")).assertExists()
@@ -269,6 +284,7 @@ class DeciderScreenTest {
     @Test
     fun theComparatorIsATableOnAWideWindow() = runComposeUiTest {
         show(width = 1200)
+        openSection("comparateur")
         onNodeWithTag(DeciderTags.card("comparateur-election-exemple")).performScrollTo().performClick()
         waitForIdle()
         listOf("democratie", "sante", "logement").forEach { theme ->

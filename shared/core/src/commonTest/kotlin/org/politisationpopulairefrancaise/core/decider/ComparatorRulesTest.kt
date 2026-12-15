@@ -83,7 +83,7 @@ class ComparatorRulesTest {
         assertEquals(7L, ok.requestOf(address("camille"))?.delayDays)
 
         val missing = assertNotNull(sheet(round("1", "2027-04-11"), delay, request("alex", "2026-10-01", "2026-10-03")))
-        assertEquals(listOf("no request for camille before the official list"), missing.ruleProblems())
+        assertEquals(listOf("no published declared candidacy and no request for camille before the official list"), missing.ruleProblems())
 
         val late = assertNotNull(sheet(round("1", "2027-04-11"), delay, request("alex", "2026-10-01", "2026-10-03"), request("camille", "2026-10-01", "2026-10-20")))
         assertEquals(listOf("camille added after 19 days, more than 7"), late.ruleProblems())
@@ -95,6 +95,22 @@ class ComparatorRulesTest {
 
         val noRound = assertNotNull(sheet(delay, request("alex", "2026-10-01", "2026-10-01"), request("camille", "2026-10-01", "2026-10-01")))
         assertEquals(listOf("no round (ppf-round): the comparator could not be frozen"), noRound.ruleProblems())
+    }
+
+    @Test
+    fun beforeTheOfficialListAPublishedDeclaredCandidacyIsEnoughWithoutARequest() {
+        // D-264: « tous les candidats déclarés publiquement jusqu'à la liste officielle ».
+        val sheet = assertNotNull(sheet(round("1", "2027-04-11")))
+        assertEquals(emptyList(), sheet.ruleProblems(declared = setOf(address("alex"), address("camille"))), "no request and no delay of addition are needed")
+        assertEquals(
+            listOf("no published declared candidacy and no request for camille before the official list"),
+            sheet.ruleProblems(declared = setOf(address("alex"))),
+        )
+        // Both rules side by side: a request still lets a candidate in, and a request still needs the delay.
+        val mixed = assertNotNull(sheet(round("1", "2027-04-11"), delay, request("camille", "2026-10-01", "2026-10-02")))
+        assertEquals(emptyList(), mixed.ruleProblems(declared = setOf(address("alex"))))
+        val noDelay = assertNotNull(sheet(round("1", "2027-04-11"), request("camille", "2026-10-01", "2026-10-02")))
+        assertEquals(listOf("requests without the delay of addition (ppf-addition-delay)"), noDelay.ruleProblems(declared = setOf(address("alex"))))
     }
 
     @Test

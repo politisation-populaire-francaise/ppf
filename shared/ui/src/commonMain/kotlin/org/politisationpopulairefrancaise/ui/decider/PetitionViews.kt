@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -104,6 +106,41 @@ internal fun PetitionCard(petition: Petition, today: CivilDate, onOpen: () -> Un
                 }
             }
         }
+    }
+}
+
+/**
+ * A petition as a row (D-245): the official platform in words, the title, the counter, the gauge towards the next
+ * legal threshold and what is left to reach it. The same tag as the card it replaces.
+ */
+@Composable
+internal fun PetitionRow(petition: Petition, today: CivilDate, onOpen: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = true) {
+    val palette = PpfTheme.palette
+    val progress = PetitionRules.progress(petition)
+    Column(modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).testTag(DeciderTags.card(petition.article.slug)).padding(vertical = 12.dp),
+        ) {
+            val platform = stringResource(petition.platform.shortLabel)
+            Text(
+                if (petition.isOpen(today)) platform else platform + " · " + stringResource(Res.string.decider_petition_closed),
+                style = MaterialTheme.typography.labelMedium,
+                color = palette.brand,
+            )
+            VoirTitle(petition.title, style = MaterialTheme.typography.titleSmall, maxLines = 3)
+            Spacer(Modifier.height(6.dp))
+            progress.count?.let {
+                Text(stringResource(Res.string.decider_petition_count, signatures(it.count)), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                Spacer(Modifier.height(4.dp))
+            }
+            ProgressBar(progress)
+            Spacer(Modifier.height(4.dp))
+            Text(nextThresholdLine(progress), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+            if (petition.isOpen(today)) {
+                petition.daysLeft(today)?.let { days -> Text(daysLeftText(days), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
+            }
+        }
+        if (divider) HorizontalDivider(color = palette.border)
     }
 }
 

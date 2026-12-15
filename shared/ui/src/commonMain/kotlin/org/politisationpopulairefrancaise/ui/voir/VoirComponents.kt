@@ -443,7 +443,7 @@ internal fun FactCard(fact: Fact, onOpen: () -> Unit, modifier: Modifier = Modif
         title = fact.title.withoutExample(),
         onClick = onOpen,
         modifier = modifier.testTag(VoirTags.card(fact.article.slug)),
-        overline = "${stringResource(fact.kind.label)} · ${fact.date.toFrenchShort()}" + (fact.place?.let { " · $it" } ?: ""),
+        overline = "${stringResource(fact.kind.label)} · ${fact.dateTextShort}" + (fact.place?.let { " · $it" } ?: ""),
         detail = listOfNotNull(words, names.joinToString(", ") { it.withoutExample() }.ifEmpty { null }).joinToString("\n"),
         example = fact.title.isExample(),
     )

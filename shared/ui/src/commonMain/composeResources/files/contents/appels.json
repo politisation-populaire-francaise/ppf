@@ -1,6 +1,6 @@
 [
     {
-        "id": "943df19bcc77d31a79d0b4ea3c4628fbcc246577424a1221c6ac7cf3cf4c31e5",
+        "id": "e3f3323f5a80ce63977596905cc9702af9a341a1b08e0ef7249f3777052a19cc",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793779200,
         "kind": 30023,
@@ -43,7 +43,7 @@
             ],
             [
                 "summary",
-                "Une soirée pour faire le point sur les hausses de loyer et décider ensemble de la suite."
+                "Plusieurs familles du quartier fictif des Tilleuls ont reçu une forte hausse de loyer. Assemblée ouverte à tous le 14 novembre à 18 h 30 pour comparer les situations et décider d'une lettre commune aux bailleurs."
             ],
             [
                 "start",
@@ -70,11 +70,11 @@
                 "Salle de plain-pied, accessible en fauteuil roulant, toilettes adaptées"
             ]
         ],
-        "content": "Plusieurs familles du quartier ont reçu cet automne une hausse de loyer importante.\n\nNous proposons une assemblée ouverte à toutes et à tous, locataires ou non : chacun peut venir avec sa quittance (en cachant son nom), raconter ce qui lui arrive et proposer des idées.\n\nÀ la fin de la soirée, nous déciderons ensemble d'une lettre commune et des prochaines étapes.\n\nCet appel d'exemple sert uniquement à montrer un appel « se réunir ».",
-        "sig": "8da6d58befbdd90e1527e493d17d6750f746f17097be01d35b593938e81131770d87efef6d59cbafc8e0250e9d9c52813265bd1a41edf2404e9609e7c4f1abc4"
+        "content": "Dans cet exemple fictif, une quarantaine de familles du quartier des Tilleuls ont reçu cet automne un courrier annonçant une hausse de loyer. Pour certaines, elle dépasse 60 euros par mois. Beaucoup ne savent pas si cette hausse est permise, ni comment la contester.\n\nPourquoi se réunir\n\nSeul face à son bailleur, on hésite à poser des questions. À plusieurs, on compare les courriers, on repère ce qui revient, et on parle d'une seule voix. Cette assemblée n'est ni une réunion de parti ni une réunion de syndicat : c'est une réunion de voisins.\n\nLe déroulé de la soirée\n\n- 18 h 30 : accueil, café, chacun note sur une feuille sa hausse et la date de son bail, sans son nom.\n- 19 heures : tour de table. Chacun a deux minutes pour dire ce qui lui arrive.\n- 19 h 30 : une juriste bénévole d'une association fictive de locataires explique ce que dit la loi sur la révision des loyers et répond aux questions.\n- 20 h 15 : nous décidons ensemble. Faut-il une lettre commune ? Qui la signe ? Qui la porte ?\n- 21 heures : fin. Ceux qui le veulent restent pour ranger la salle.\n\nCe qu'il faut apporter\n\nVotre dernière quittance et le courrier du bailleur. Cachez votre nom et votre numéro de logement si vous préférez : seuls les chiffres et les dates nous intéressent. Rien n'est photographié sans votre accord.\n\nComment nous décidons\n\nÀ main levée, une personne par logement. Si une décision ne réunit pas une large majorité, on la reporte à la réunion suivante plutôt que de diviser le quartier.\n\nPratique\n\nLa salle est de plain-pied et accessible en fauteuil roulant. Un coin est prévu pour les enfants, avec deux adultes pour les garder. Des voisins traduiront en arabe, en turc et en portugais.\n\nDernières nouvelles\n\n- 10 novembre : 38 personnes ont annoncé leur venue.\n- 6 novembre : les affiches sont posées dans les douze halls du quartier.\n\nCet appel d'exemple sert uniquement à montrer un appel « se réunir » complet. Le quartier, le collectif et les chiffres sont inventés.",
+        "sig": "b995dcf4fc998c4c060d77d319753d60d81ffe2f7bcd34dca274e313da0ddad2155355daee547a716f611497c8129c96bcf3234295f3473c76238b21b831e967"
     },
     {
-        "id": "69e5e0e952c8882ab82d22462374f993fe180e4e2604ce6c745d936a54d74ccd",
+        "id": "544635081d514b0cf0649cf4f86787c15e532b33daff8dd75d94328e33e91974",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793541600,
         "kind": 30023,
@@ -117,7 +117,7 @@
             ],
             [
                 "summary",
-                "Une heure et demie par semaine pour aider des collégiens à faire leurs devoirs."
+                "La maison de quartier fictive des Glycines cherche six adultes pour accompagner des collégiens dans leurs devoirs, le mercredi de 14 h à 15 h 30, de janvier à juin. Aucun diplôme demandé : de la patience et de la régularité."
             ],
             [
                 "ppf-deadline",
@@ -144,8 +144,8 @@
                 "De janvier à juin 2027"
             ]
         ],
-        "content": "La maison de quartier accueille chaque mercredi une vingtaine de collégiens pour leurs devoirs. Il manque des adultes pour les accompagner.\n\nPas besoin d'être enseignant : il suffit d'aimer transmettre et de pouvoir venir régulièrement. Une courte rencontre de présentation aura lieu début janvier.\n\nCet appel d'exemple sert uniquement à montrer un appel « chercher des bénévoles ».",
-        "sig": "eff3b3baae636b1607809d40820cb12219eb31ef4958c2199a27e2f1474dbdc3d515cdba3b2add478e4ac3def5a867ae2843ac0fe9280bbb3c6ec13c362d5938"
+        "content": "Dans cet exemple fictif, la maison de quartier des Glycines accueille chaque mercredi après-midi une vingtaine de collégiens qui n'ont ni bureau au calme ni adulte disponible pour les aider. Depuis la rentrée, deux bénévoles ont déménagé, et il a fallu refuser huit enfants.\n\nCe que vous ferez\n\nVous accompagnez deux ou trois collégiens, toujours les mêmes, pendant une heure et demie. Vous les aidez à comprendre une consigne, à s'organiser, à relire une leçon. Vous ne faites pas les devoirs à leur place et personne ne vous demande de tout savoir : quand vous ne savez pas, vous cherchez ensemble, et c'est souvent le meilleur moment de la séance.\n\nQui peut venir\n\nToute personne majeure, quel que soit son métier ou son parcours. Il y a parmi les bénévoles une retraitée de la poste, un étudiant, un chauffeur de bus et une ancienne comptable. Ce qui compte : la patience, la bienveillance et la régularité. Un enfant qui attend « son » adulte chaque mercredi ne comprend pas qu'il ne vienne plus.\n\nComment cela se passe\n\n- Une rencontre de présentation a lieu début janvier, avec l'animatrice et les bénévoles actuels.\n- Les deux premières séances se font en binôme avec un bénévole expérimenté.\n- Un point d'équipe a lieu à chaque veille de vacances, autour d'un goûter.\n- La maison de quartier vous demandera un extrait de casier judiciaire, comme à tous ses bénévoles.\n\nL'engagement demandé\n\nUn mercredi sur deux au minimum, de 14 heures à 15 h 30, de janvier à juin 2027, hors vacances scolaires. Si vous ne pouvez venir qu'un trimestre, dites-le : c'est possible, à condition de le savoir à l'avance.\n\nCe que vous y trouverez\n\nDes bénévoles restent depuis six ans. Ils parlent des progrès d'un enfant qui n'osait pas lire à voix haute, du quartier qu'ils connaissent mieux, et des goûters.\n\nDernières nouvelles\n\n- 1er décembre : quatre personnes se sont déjà proposées ; il en manque encore deux.\n- 20 novembre : la mairie prête une deuxième salle, ce qui permet d'accueillir les huit enfants en attente.\n\nCet appel d'exemple sert uniquement à montrer un appel « chercher des bénévoles » complet. La maison de quartier et les personnes sont inventées.",
+        "sig": "1cd559d71a90e8dc96e032f4589164fc54c968c51589933cd148462b4681856acdef26d084f2b692fa26d7425ede5d1137868ec4c6179580a6bbab441703b1e4"
     },
     {
         "id": "f0348be76781f3ac7583eabae021ebddf66fcf1ac2d3ccf7f72d39469c7306bd",
@@ -215,10 +215,10 @@
             ]
         ],
         "content": "Dans cet exemple fictif, les services de six hôpitaux de l'agglomération ferment des lits depuis trois ans faute de personnel. Les équipes de nuit tournent à deux pour trente patients, et les départs ne sont plus remplacés.\n\nRéunis en assemblée générale le 4 novembre, les soignants ont voté la grève à une large majorité. Elle commence le lundi 7 décembre à 6 heures et sera reconduite chaque matin, service par service, par un vote à main levée.\n\nCe que nous demandons\n\nNous demandons l'embauche de 240 personnes sur deux ans, dont 150 infirmières et infirmiers, la réouverture des 85 lits fermés depuis 2024 et une hausse de salaire de 300 euros nets pour toutes les catégories. Nous demandons aussi que les heures supplémentaires soient payées dans le mois, et non plus stockées sur un compte que personne ne peut solder.\n\nCe qui reste assuré\n\nLes urgences, la réanimation, la maternité et les soins qui ne peuvent pas attendre restent assurés. Les grévistes peuvent être assignés pour tenir ces services : une personne assignée travaille, mais elle est comptée comme gréviste et porte un brassard. Aucun patient ne sera laissé sans soin.\n\nComment participer si vous travaillez à l'hôpital\n\nLe préavis couvre tous les personnels, soignants ou non, titulaires ou contractuels. Vous pouvez faire grève une heure, une demi-journée ou la journée entière. Prévenez votre cadre selon les règles de votre service, puis venez à l'assemblée générale de 7 heures devant l'hôpital fictif des Deux-Rives : c'est là que tout se décide.\n\nComment soutenir si vous n'y travaillez pas\n\nVous pouvez donner à la caisse de grève, qui compense une partie des journées perdues, en commençant par les plus bas salaires. Vous pouvez aussi préparer des repas, garder des enfants pendant les assemblées, proposer un covoiturage ou simplement venir sur le piquet entre midi et deux heures. Un message de soutien affiché dans un service compte aussi.\n\nPourquoi maintenant\n\nLe budget des hôpitaux se vote en décembre. Après, les effectifs de l'année suivante sont fixés et il faudra attendre douze mois de plus. Les soignants ont alerté par des courriers, des pétitions et deux journées d'action sans obtenir de réponse écrite.\n\nLa suite\n\nUn point est fait chaque soir à 18 heures et publié ici. La grève s'arrête dès qu'un accord écrit est signé et approuvé par l'assemblée générale.\n\nCet appel d'exemple sert uniquement à montrer un appel « faire grève » complet, avec un texte long, une caisse de grève et de nombreux soutiens. Les lieux, les chiffres et le syndicat sont inventés.",
-        "sig": "ef7d2e1eb1345484544aa4cc197f69e5fd1053a65988638388f7e8ad93bd872efc473e1dac0cda32af924f0b45d834dcc574d6a5c48bf6c9b012201e61af4529"
+        "sig": "e9c3735b82a9af3ac6055890f7334f6c02b27669a989625e4f497dcaaf809a75eb0328c0554010b254e5d67a801e2f70d0a74b690459b88eb17ad34f515ad3cd"
     },
     {
-        "id": "876137066954fff913a82a0676567fbf7b16d94c37ad9e47c90d532d848bb85c",
+        "id": "f11e71deb059e141ebb5f36936da5ee2bcfe01afcf088c96cdb84013c9e6b3e0",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793872800,
         "kind": 30023,
@@ -261,18 +261,18 @@
             ],
             [
                 "summary",
-                "Le rapport annuel sur l'eau potable est public mais peu lu : partageons-le avec ses chiffres clés."
+                "Chaque année, un rapport public donne la qualité de l'eau du robinet, commune par commune. Peu de gens le connaissent. Dans cet exemple fictif, nous proposons de le lire ensemble et de le faire circuler, sans déformer ses chiffres."
             ],
             [
                 "ppf-source",
                 "https://example.org/rapport-qualite-eau-2026"
             ]
         ],
-        "content": "Chaque année, un rapport public présente la qualité de l'eau du robinet commune par commune. Il est consultable par tous, mais peu de gens savent qu'il existe.\n\nPartagez-le autour de vous, en citant toujours la source et sans déformer les chiffres. Si un chiffre vous étonne, posez la question à votre mairie plutôt que de tirer des conclusions hâtives.\n\nLe lien mène à une page d'exemple (example.org), réservée à la documentation.\n\nCet appel d'exemple sert uniquement à montrer un appel « faire circuler une information ».",
-        "sig": "8cebc8d85f56b9a7fa3a8695993b6b3da93d81296164e5d8185b8da52b42d0abb1bf4839e46121dc3ba03036bbd2b68b28784b166eac5888350fc2c81598e2ec"
+        "content": "Dans cet exemple fictif, le rapport annuel sur la qualité de l'eau du robinet vient d'être publié pour la région. Il fait 48 pages, il est gratuit et public, mais presque personne ne le lit : il est rangé au fond d'un site, et écrit pour des spécialistes.\n\nCe qu'on y trouve\n\nPour chaque commune : d'où vient l'eau, combien de contrôles ont été faits dans l'année, et combien ont dépassé une limite. Dans cet exemple, 96 contrôles sur 100 sont conformes dans la région, et onze communes ont connu au moins un dépassement pour les pesticides.\n\nComment le lire sans se tromper\n\n- Regardez d'abord votre commune, pas la moyenne de la région.\n- Un dépassement n'est pas forcément un danger : le rapport distingue une limite de qualité, qui déclenche une surveillance, et une limite sanitaire, qui déclenche une restriction.\n- Regardez la durée : un dépassement d'une semaine et un dépassement de huit mois ne racontent pas la même histoire.\n- Comparez avec l'année précédente : la situation s'améliore-t-elle ?\n\nComment le partager\n\nDonnez toujours le lien vers le rapport complet, pas une capture d'écran coupée. Citez le chiffre exact et la page. N'ajoutez pas de titre alarmant : « l'eau est empoisonnée » est faux si le rapport dit « un dépassement de la limite de qualité pendant trois semaines ».\n\nSi un chiffre vous inquiète\n\nPosez la question à votre mairie ou au service des eaux : ils doivent vous répondre. Vous pouvez aussi demander que le sujet soit mis à l'ordre du jour d'un conseil municipal.\n\nPourquoi cet appel\n\nUne information publique que personne ne lit ne sert à rien. La faire circuler, exactement, c'est déjà agir.\n\nLe lien mène à une page d'exemple (example.org), réservée à la documentation.\n\nCet appel d'exemple sert uniquement à montrer un appel « faire circuler une information ». Le rapport et ses chiffres sont inventés. Pour les vraies règles, voyez « Qui décide de ça ? », page « L'eau du robinet ».",
+        "sig": "9c51ed67986abdc4739378e49bf1ad59c69d32718969779441085be4118e3f0b9b7d627f10310afbf4fe7397bb1fb9bbde0c628974eecb244f58d282a1f7686d"
     },
     {
-        "id": "2b46390b490cb3b20305afb50ced83e0323ddfd6006ee2600af2fa1c637ed568",
+        "id": "b52567204ef16a3eef183957226ae93a6b22cd2a12f2e910b1bcf30e8247f3f3",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793894400,
         "kind": 30023,
@@ -315,7 +315,7 @@
             ],
             [
                 "summary",
-                "Demander le maintien des cars scolaires des petites communes dans le budget 2027."
+                "Dans cet exemple fictif, le budget 2027 du département regroupe des lignes de cars scolaires : plus d'une heure de trajet pour des dizaines d'enfants. Écrivons à nos conseillers départementaux avant le vote du 10 décembre."
             ],
             [
                 "ppf-deadline",
@@ -330,11 +330,11 @@
                 "Maintenir dans le budget 2027 les lignes de cars scolaires des communes de moins de 500 habitants"
             ]
         ],
-        "content": "Dans cet exemple fictif, le projet de budget prévoit de regrouper plusieurs lignes de cars scolaires. Pour des dizaines d'enfants, le trajet du matin passerait à plus d'une heure.\n\nAvant le vote, écrivons poliment à nos conseillers départementaux, par le formulaire de contact du département ou par courrier : une lettre courte, avec le nom de votre commune et la durée du trajet de vos enfants.\n\nRestez courtois : une lettre respectueuse est toujours plus efficace.\n\nCet appel d'exemple sert uniquement à montrer un appel « interpeller des élus ».",
-        "sig": "e777b79acbdbbb09aebebb0ca2135897c71bba6beadaf1bf9aac613517a51dee7af9670bce294c10ecdf6c0c2510b8689aabfa4a81fd530157041e2a7643548b"
+        "content": "Dans cet exemple fictif, le projet de budget 2027 du département prévoit de regrouper sept lignes de cars scolaires en trois. Les communes de moins de 500 habitants perdraient leur arrêt : les enfants devraient rejoindre un point de ramassage à plusieurs kilomètres, et le trajet du matin passerait pour beaucoup à plus d'une heure.\n\nQui décide\n\nDans cet exemple, c'est l'assemblée départementale qui vote ce budget, le 10 décembre à 9 heures. Avant le vote, chaque conseiller peut déposer un amendement. Ce sont donc les conseillers de notre canton qu'il faut convaincre, et il reste peu de temps.\n\nCe que nous leur demandons\n\nUne seule chose, précise : maintenir dans le budget 2027 les lignes qui desservent les communes de moins de 500 habitants. L'économie attendue du regroupement est de 180 000 euros par an, sur un budget des transports de 41 millions.\n\nComment écrire\n\n- Passez par le formulaire de contact du département, ou envoyez une lettre à l'hôtel du département, à l'attention de vos deux conseillers.\n- Dites qui vous êtes : parent, grand-parent, enseignant, habitant. Donnez le nom de votre commune.\n- Donnez un fait : l'heure à laquelle votre enfant se lèverait, la distance jusqu'au nouvel arrêt, la route qu'il devrait longer à pied.\n- Posez une question claire : « Voterez-vous le maintien de notre ligne ? »\n- Dix lignes suffisent. Une lettre courte est lue ; une lettre longue est classée.\n\nLe ton\n\nRestez courtois. Les conseillers ne sont pas nos adversaires : plusieurs n'ont pas encore pris position. Une lettre respectueuse, signée, qui raconte une situation réelle, pèse plus que cent messages copiés et collés. Aucune insulte, aucune menace : elles desservent les enfants que nous défendons.\n\nEt après le vote\n\nNous publierons ici la position de chaque conseiller, telle qu'il l'aura lui-même écrite ou votée, avec la source. Rien d'autre.\n\nDernières nouvelles\n\n- 4 décembre : 86 lettres envoyées, deux réponses reçues.\n- 28 novembre : une conseillère du canton annonce qu'elle déposera un amendement.\n\nCet appel d'exemple sert uniquement à montrer un appel « interpeller des élus ». Le département, les chiffres et les élus sont inventés.",
+        "sig": "8170d0cddec985528bd5f2d8136f08848dc42a28429dcadcffd0d54df7efd6ecaac5222530f70a063dc6770dce9991160cc152eb0074b5c4243fb51dfde9047d"
     },
     {
-        "id": "32e4ba640adc28619c136b49ea9234ac849d590a310d91e50267f6a0c7820f54",
+        "id": "42589dc0feaba23d74af61f49446643db37c1189c01d30e9ae557822102c2168",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793862000,
         "kind": 30023,
@@ -377,7 +377,7 @@
             ],
             [
                 "summary",
-                "Une marche familiale et pacifique pour le maintien des urgences ouvertes la nuit."
+                "Les urgences de nuit de l'hôpital fictif de Villeneuve-sur-Fictive doivent fermer au printemps. Marche familiale et déclarée le samedi 21 novembre à 14 h, de la gare à l'hôpital, pour demander leur maintien."
             ],
             [
                 "start",
@@ -400,11 +400,57 @@
                 "faite"
             ]
         ],
-        "content": "Dans cet exemple fictif, les urgences de nuit de l'hôpital de Villeneuve-sur-Fictive doivent fermer au printemps. Pour beaucoup d'habitants, l'hôpital suivant est à plus de quarante minutes.\n\nParcours prévu : départ du parvis de la gare, passage par le centre-ville, arrivée devant l'hôpital vers 16 h. Le parcours a été déclaré en préfecture.\n\nMarche familiale et pacifique : venez avec vos proches, vos pancartes et de bonnes chaussures.\n\nCet appel d'exemple sert uniquement à montrer un appel « manifester ».",
-        "sig": "f0f02b49adec8cae9b63900857536bb1ad1cfd57c84bf8df4daac81eadf623a560a561c80367f24c2944becb836337c35809fb74394321494e9c97f31e119f11"
+        "content": "Dans cet exemple fictif, l'agence de santé a annoncé en octobre la fermeture des urgences de nuit de l'hôpital de Villeneuve-sur-Fictive, de 20 heures à 8 heures, à partir du 1er avril. Pour les 62 000 habitants du secteur, l'hôpital suivant est à plus de quarante minutes de route, et à plus d'une heure pour les villages du plateau.\n\nPourquoi nous marchons\n\nLes urgences de nuit reçoivent en moyenne 31 personnes par nuit : des enfants fiévreux, des personnes âgées qui sont tombées, des accidents de la route. La raison donnée est le manque de médecins. Nous répondons qu'on ne trouve pas de médecins en fermant des services : on les fait partir. Depuis l'annonce, trois infirmières de nuit ont déjà demandé leur mutation.\n\nCe que nous demandons\n\n- Le maintien des urgences ouvertes 24 heures sur 24.\n- Un plan de recrutement écrit, avec un calendrier, présenté au conseil de surveillance avant la fin janvier.\n- Une réunion publique avec l'agence de santé, les élus et les soignants, ouverte aux habitants.\n\nLe parcours\n\nRendez-vous à 14 heures sur le parvis de la gare (lieu fictif). Départ à 14 h 30, passage par la rue principale et la place du marché, arrivée devant l'hôpital vers 16 heures. Prises de parole courtes à l'arrivée : une soignante, un médecin de ville, une habitante du plateau, un maire. Fin prévue à 17 heures.\n\nLe parcours fait 2,4 kilomètres, à plat. Il a été déclaré en préfecture le 12 novembre et le récépissé a été remis aux organisateurs.\n\nPratique\n\n- Marche familiale et pacifique : venez avec vos enfants, vos voisins et vos pancartes.\n- Une voiture ferme la marche pour les personnes qui fatiguent. Les poussettes et les fauteuils roulants passent partout.\n- Des bénévoles en gilet jaune encadrent le cortège ; des secouristes sont présents à l'avant et à l'arrière.\n- Un car part du plateau à 13 heures, retour à 17 h 30 : dites-le à votre mairie pour réserver une place.\n- Pas de drapeau de parti : c'est la marche des habitants.\n\nSi vous ne pouvez pas venir\n\nAccrochez un drap blanc à votre fenêtre le samedi, signez la pétition déposée chez les commerçants, ou écrivez à l'agence de santé pour raconter la nuit où les urgences vous ont aidé.\n\nDernières nouvelles\n\n- 19 novembre : 14 conseils municipaux du secteur ont voté une motion de soutien.\n- 16 novembre : les commerçants du centre baisseront leur rideau de 14 heures à 15 heures.\n- 12 novembre : la marche est déclarée, le parcours est validé.\n\nCet appel d'exemple sert uniquement à montrer un appel « manifester » complet. La ville, l'hôpital, les chiffres et l'intersyndicale sont inventés.",
+        "sig": "832d3057590e81afc5bf1ea930ad49498e6811174d69e63e750491c3652e2f072d044dd7110f3e17620d52043bce62720cf829e116c452f27518304cd1276ab9"
     },
     {
-        "id": "5b48da4b3f97ecd7a3487651421d0707cc8a928030f9f795c0665a30ccd43e77",
+        "id": "f03b871b45e4fbb4392fafa5725c3a6ef860a3783f779572139a6b8e63cafeed",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797194400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "nettoyage-berges-dimanche"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Un coup de main pour nettoyer les berges dimanche ?"
+            ],
+            [
+                "ppf-type",
+                "appel"
+            ],
+            [
+                "ppf-call-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "Angers"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "published_at",
+                "1797194400"
+            ],
+            [
+                "ppf-call-status",
+                "ouvert"
+            ]
+        ],
+        "content": "Rendez-vous dimanche à 10 h au petit pont (lieu fictif). On apporte des gants et des sacs.",
+        "sig": "e345f2dba99e63519ad15f5e6069e759c3df2ca634abefceda246abfd13b6e9398c913ce077ef1444047cd95ed96543d7feca05513a60b644786d61041e23575"
+    },
+    {
+        "id": "adfb73df4edaa1bc8bdc3cb32f825cbc151ef9c78da2a2fdc730756944fa5837",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793610000,
         "kind": 30023,
@@ -447,7 +493,7 @@
             ],
             [
                 "summary",
-                "Le bureau de poste doit fermer en janvier : la pétition demande son maintien au moins trois matinées par semaine."
+                "Dans cet exemple fictif, le dernier bureau de poste d'un village de la Creuse doit fermer. La pétition demande qu'il reste ouvert au moins trois matinées par semaine. Objectif : 1 000 signatures avant le 15 décembre."
             ],
             [
                 "ppf-goal",
@@ -466,11 +512,85 @@
                 "autre"
             ]
         ],
-        "content": "Dans cet exemple fictif, le bureau de poste du village est le dernier service public ouvert en semaine. Les personnes âgées et celles qui n'ont pas de voiture y retirent leurs colis, leur argent et leurs recommandés.\n\nLa pétition demande son maintien au moins trois matinées par semaine. Elle sera remise à la direction régionale à la mi-décembre.\n\nLe lien mène à une page d'exemple (example.org), réservée à la documentation.\n\nCet appel d'exemple sert uniquement à montrer un appel « signer une pétition ».",
-        "sig": "d50181e2f9f6e0d38d246b04c9f1f87bc30ae3c9d614768dcb169e104c5414c18cfee153a3d1d0b8aaf995494831eb6d0ea25fbafadf4dbe2b2583be9dbec1b7"
+        "content": "Dans cet exemple fictif, le bureau de poste de Saint-Exemple-le-Haut est le dernier service public ouvert en semaine dans un rayon de dix-huit kilomètres. La direction a annoncé son remplacement par un simple point de retrait chez un commerçant, sans opération bancaire possible.\n\nCe que la fermeture changerait\n\nAu village, une personne sur trois a plus de 65 ans. Beaucoup n'ont pas de voiture et pas de compte en ligne : c'est au guichet qu'elles retirent leur pension, envoient un recommandé ou demandent de l'aide pour un formulaire. Le prochain bureau est à vingt-cinq minutes de route, et le car ne passe que le mardi et le vendredi.\n\nCe que demande la pétition\n\nLe maintien du bureau au moins trois matinées par semaine, avec un agent, et le maintien des opérations bancaires de base. Elle ne demande pas le retour aux horaires d'il y a dix ans : elle demande le minimum pour que les habitants ne soient pas coupés de tout.\n\nÀ qui elle sera remise\n\nÀ la direction régionale, à la mi-décembre, par une délégation de cinq habitants tirés au sort parmi les volontaires, accompagnés du maire. Une copie sera envoyée à la commission départementale qui donne son avis sur la présence postale.\n\nComment signer\n\nSur la page de la pétition, ou sur papier à la boulangerie, à la mairie et au café. Une seule signature par personne. Les mineurs de plus de 16 ans peuvent signer.\n\nDernières nouvelles\n\n- 2 décembre : 742 signatures, dont 310 sur papier.\n- 25 novembre : le conseil municipal a voté son soutien à l'unanimité.\n- 18 novembre : trois communes voisines font circuler la pétition.\n\nLe lien mène à une page d'exemple (example.org), réservée à la documentation.\n\nCet appel d'exemple sert uniquement à montrer un appel « signer une pétition » avec son objectif. Le village, les chiffres et les habitants sont inventés.",
+        "sig": "ec12dc020bce7962c3a59d530f86493416ea66effc485cf14c411ad5e3ebe3d24897e86a556ce1a6489271da8ce52caa155d864450d4b4e6e3c6c98784ed93c5"
     },
     {
-        "id": "6099bb520f7c5310501b4f599e93ff2a9fc6031c7f1caabdceb0b725adbc2f37",
+        "id": "7dbdaa56dfc25abf6f821eb77e18f186ea405e058c35ab6e847cfe1a4ab798ce",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797273000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "porte-a-porte-inscription-listes"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Porte-à-porte : aider nos voisins à s'inscrire sur les listes électorales"
+            ],
+            [
+                "ppf-type",
+                "appel"
+            ],
+            [
+                "ppf-call-type",
+                "s-organiser"
+            ],
+            [
+                "ppf-territory",
+                "Saint-Denis"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "published_at",
+                "1797062400"
+            ],
+            [
+                "ppf-call-status",
+                "ouvert"
+            ],
+            [
+                "summary",
+                "Pour voter à la présidentielle, il faut être inscrit au plus tard le 12 mars 2027. Dans cet exemple fictif, des habitants se forment le 16 janvier puis font du porte-à-porte, sans parler d'aucun candidat."
+            ],
+            [
+                "start",
+                "1800090000"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Maison des associations (adresse fictive), Saint-Denis"
+            ],
+            [
+                "ppf-object",
+                "Se former puis faire du porte-à-porte pour aider les habitants à s'inscrire sur les listes électorales avant le 12 mars 2027"
+            ],
+            [
+                "ppf-organizer",
+                "[EXEMPLE] Collectif fictif Voisins électeurs"
+            ],
+            [
+                "ppf-accessibility",
+                "Salle au rez-de-chaussée, accessible en fauteuil roulant ; garde d'enfants sur place"
+            ]
+        ],
+        "content": "Dans cet exemple fictif, près d'un adulte sur cinq du quartier n'est pas inscrit sur les listes électorales, ou l'est encore à une ancienne adresse. Beaucoup le découvrent le jour du vote, devant le bureau, quand il est trop tard.\n\nLa date qui compte\n\nCelle-ci est réelle : pour voter à l'élection présidentielle des 18 avril et 2 mai 2027, la demande d'inscription doit être faite au plus tard le vendredi 12 mars 2027, en ligne, à la mairie ou par courrier (source : service-public.gouv.fr, consulté le 15 décembre 2026). Voyez le parcours « S'inscrire et voter » dans l'application.\n\nCe que nous faisons\n\nNous frappons aux portes, par deux, et nous posons une seule question : « Êtes-vous sûr d'être inscrit ici ? » Si la personne ne sait pas, nous vérifions avec elle. Si elle n'est pas inscrite, nous l'aidons à faire sa demande, sur son téléphone ou sur papier.\n\nCe que nous ne faisons pas\n\nNous ne parlons d'aucun candidat, d'aucun parti, d'aucun programme. Nous ne demandons à personne pour qui il vote. Nous ne notons aucun nom et nous ne gardons aucune copie de papiers d'identité. Si quelqu'un ne veut pas ouvrir ou ne veut pas s'inscrire, nous disons merci et nous partons.\n\nLa matinée de formation\n\nLe samedi 16 janvier, de 10 heures à 12 h 30 :\n- qui peut s'inscrire, avec quels justificatifs ;\n- comment vérifier une inscription et faire la demande en ligne ;\n- les cas particuliers : jeunes de 18 ans, déménagement, personne hébergée ;\n- comment se présenter à une porte, et comment partir poliment ;\n- la sécurité : toujours par deux, jamais à l'intérieur des logements, jamais après 19 h 30.\n\nLes tournées\n\nTous les samedis de 14 heures à 17 heures et les mercredis de 17 h 30 à 19 h 30, du 23 janvier au 10 mars. Chacun choisit ses créneaux, deux par mois au minimum. Un stand se tient aussi au marché le dimanche matin.\n\nCe qu'il faut\n\nAucune connaissance particulière : la formation suffit. Il faut aimer parler aux gens et accepter qu'une porte sur deux ne s'ouvre pas.\n\nDernières nouvelles\n\n- 14 décembre : 27 personnes inscrites à la formation ; la salle peut en accueillir 40.\n- 13 décembre : trois gardiens d'immeuble acceptent d'afficher l'annonce dans les halls.\n- 12 décembre : ouverture de l'appel.\n\nCet appel d'exemple sert à montrer une action de politisation. Le collectif, le quartier et les chiffres sont inventés ; seule la date limite d'inscription est réelle.",
+        "sig": "cb6dd94238fb88a5dc6054b3c56f223ce828fa1e60d972b702008dba11b9da744aedea683d5ccf1312ae9c31281d825f3ab53b1ae4007c33b7d2092b3534bf47"
+    },
+    {
+        "id": "6e4ea39b05df650861985339a9d93187676f8bb528e3c7c62f8a2a9367276baa",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793638800,
         "kind": 30023,
@@ -509,7 +629,7 @@
             ],
             [
                 "summary",
-                "Écrire à la direction pour que les postes de la cantine centrale soient maintenus."
+                "Appel terminé. Dans cet exemple fictif, douze postes de la cantine centrale qui prépare les repas des écoles devaient être supprimés. 320 personnes ont écrit à la direction ; les postes sont maintenus jusqu'en juin 2027."
             ],
             [
                 "ppf-deadline",
@@ -529,14 +649,14 @@
             ],
             [
                 "ppf-report",
-                "[EXEMPLE] 320 personnes ont écrit à la direction. Les douze postes sont maintenus au moins jusqu'en juin 2027 ; une réunion de suivi est prévue au printemps."
+                "[EXEMPLE] 320 personnes ont écrit à la direction avant la réunion du 30 octobre. Résultat : les douze postes sont maintenus au moins jusqu'en juin 2027 et le projet de faire venir les repas de l'extérieur est suspendu. Ce qui n'est pas obtenu : aucun engagement au-delà de juin. Une réunion de suivi avec les parents d'élèves et les salariés est prévue en mars ; un nouvel appel sera lancé si le projet revient."
             ]
         ],
-        "content": "Dans cet exemple fictif, la cantine centrale de Villeneuve-sur-Fictive prépare chaque jour les repas des écoles de la ville. Un projet prévoyait de supprimer douze postes et de faire venir les repas de loin.\n\nPour soutenir les salariés, écrivez un message court et poli à la direction avant la réunion du 30 octobre : dites ce que la cantine représente pour vos enfants.\n\nCet appel d'exemple sert uniquement à montrer un appel clos et son bilan.",
-        "sig": "a7db4de6e27dc022e2c8d3ba0affa00d9faf33c51b485502234aa08ebab6f2102f8fb9ee082690be3fda25a1ef01d2aaef95e56c864f62bbccb7c5652180819e"
+        "content": "Dans cet exemple fictif, la cantine centrale de Villeneuve-sur-Fictive prépare chaque jour 2 400 repas pour les quatorze écoles de la ville. En septembre, un projet a été présenté : supprimer douze postes sur trente et faire venir les repas d'une cuisine industrielle située à quatre-vingts kilomètres.\n\nCe qui était en jeu\n\nDouze emplois, d'abord : des cuisinières, des chauffeurs, des agents qui travaillent là depuis quinze ou vingt ans. Et l'assiette des enfants : aujourd'hui, la moitié des légumes vient de maraîchers à moins de trente kilomètres, et les repas sont cuisinés le matin même.\n\nCe que nous avons demandé\n\nLe maintien des douze postes et une étude comparant le coût réel des deux solutions, transport et gaspillage compris, présentée aux parents avant toute décision.\n\nCe que chacun pouvait faire\n\nÉcrire un message court et poli à la direction avant la réunion du 30 octobre. Pas de modèle à recopier : nous avons demandé à chacun de dire, avec ses mots, ce que la cantine représente pour ses enfants. Les salariés, eux, ont continué à servir tous les repas : aucun enfant n'a été privé de déjeuner.\n\nCe qui s'est passé\n\n- 5 octobre : ouverture de l'appel.\n- 12 octobre : les parents d'élèves de neuf écoles sur quatorze relaient l'appel.\n- 21 octobre : 200 messages envoyés ; la direction accepte de recevoir une délégation.\n- 30 octobre : réunion. La direction annonce le maintien des postes jusqu'en juin 2027 et suspend le projet.\n- 2 novembre : clôture de l'appel et publication du bilan.\n\nCe que nous retenons\n\nDes messages personnels, polis et nombreux ont compté plus qu'une pétition. La victoire est partielle : rien n'est garanti après juin. C'est pourquoi le bilan le dit clairement, et pourquoi une réunion de suivi est prévue.\n\nCet appel d'exemple sert uniquement à montrer un appel terminé et son bilan. La ville, la cantine et les chiffres sont inventés.",
+        "sig": "939bd41bf3f792635afeb8a7eac804022517503ffd0c20844bd753e7f49adec0a48cf6d65d3105cfc50bbf9b725ea661da92cffd25ef721eda5840103aa7d817"
     },
     {
-        "id": "c3166c7dd84caef8facfd7f651ed86c5fa72ba86e451f1598572ccf4d2b434fb",
+        "id": "4490721bb9018cd5817147775bc15d1ae7015d7f633c3e67dfa3be4d6e4055c3",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793689200,
         "kind": 30023,
@@ -579,7 +699,7 @@
             ],
             [
                 "summary",
-                "Nous cherchons des images et des récits pour reconstituer le déroulé de la dispersion."
+                "Dans cet exemple fictif, plusieurs personnes ont été bousculées lors de la dispersion d'un rassemblement déclaré, le 31 octobre. Nous cherchons des images et des récits pour reconstituer les faits, minute par minute."
             ],
             [
                 "start",
@@ -606,7 +726,7 @@
                 "[EXEMPLE] Legal team fictive du collectif"
             ]
         ],
-        "content": "Dans cet exemple fictif, le samedi 31 octobre, entre 17 h et 19 h, un rassemblement déclaré s'est tenu devant la mairie. Au moment de la dispersion, plusieurs personnes ont été bousculées et deux ont dû être soignées sur place.\n\nNous cherchons des images et des récits pour reconstituer précisément le déroulé : l'heure, l'endroit, ce que vous avez vu. Nous ne cherchons pas de coupables : seulement des faits.\n\nLes témoignages seront reçus par le canal sécurisé de la plateforme, vérifiés et anonymisés avant toute publication.\n\nCet appel d'exemple sert uniquement à montrer un appel à témoins.",
-        "sig": "5884876afd133c5609311e9e6d69bc608e132d1e573d87753ea128dccea439976d8d805abc913b797136444c511a65b373c256fe9f7d2e8e7f8bfb0a42aa5bce"
+        "content": "Dans cet exemple fictif, le samedi 31 octobre, entre 17 heures et 19 heures, un rassemblement déclaré s'est tenu sur le parvis de la mairie de Villeneuve-sur-Fictive. Vers 18 h 20, au moment de la dispersion, plusieurs personnes ont été bousculées. Deux ont été soignées sur place et une a été conduite à l'hôpital.\n\nCe que nous cherchons\n\nDes faits, pas des opinions. Nous voulons reconstituer le déroulé, minute par minute : qui était où, ce qui a été dit au mégaphone, à quel moment la dispersion a commencé.\n\n- Des photos et des vidéos, même courtes, même floues, avec leur heure si vous l'avez.\n- Des récits écrits : ce que vous avez vu vous-même, à quel endroit, à quelle heure.\n- Le témoignage de riverains ou de commerçants qui ont vu la scène depuis une fenêtre.\n\nCe que nous ne cherchons pas\n\nNous ne cherchons pas de coupables et nous ne publions le visage de personne. Ne nous envoyez pas ce qu'on vous a raconté : seulement ce que vous avez vu ou filmé vous-même. N'accusez personne par son nom.\n\nComment vos témoignages sont protégés\n\n- Ils passent par le canal sécurisé de la plateforme et arrivent chiffrés à l'équipe qui les reçoit.\n- Les informations cachées dans vos photos (lieu, modèle du téléphone) sont retirées sur votre appareil avant l'envoi.\n- Rien n'est publié sans relecture, et jamais sans avoir flouté les visages.\n- Vous pouvez témoigner sans donner votre nom.\n\nÀ quoi cela servira\n\nÀ établir une chronologie vérifiée, remise aux personnes blessées et à leur avocat, qui décideront seuls de la suite : une saisine du Défenseur des droits ou une plainte. Voyez la fiche « Après une blessure en manifestation ».\n\nGardez vos originaux\n\nNe supprimez pas vos fichiers d'origine et ne les modifiez pas : un original non retouché a plus de valeur comme preuve.\n\nDernières nouvelles\n\n- 9 novembre : 23 témoignages reçus, dont 9 vidéos.\n- 3 novembre : ouverture de l'appel.\n\nCet appel d'exemple sert uniquement à montrer un appel à témoins. Le lieu, les faits et l'équipe sont inventés.",
+        "sig": "59c307dd599ddacb7c3e553fb8837fb609cdcc042b61ec7c6c5b7586d72c3758b39d4efadd0743ad7893dc84b61b9e15934b14803308bc1ad07c847c3ef3fb16"
     }
 ]

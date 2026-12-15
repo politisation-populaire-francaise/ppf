@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.feed.VideosScreen
 import org.politisationpopulairefrancaise.ui.agir.MyTerritory
 import org.politisationpopulairefrancaise.core.text.FrenchText
 import org.politisationpopulairefrancaise.ui.comprendre.elus.CommuneChooserDialog
@@ -70,6 +71,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -199,6 +201,12 @@ import org.politisationpopulairefrancaise.ui.decider.DeciderState
 import org.politisationpopulairefrancaise.ui.decider.DeciderRemindersState
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderReminders
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderState
+import org.politisationpopulairefrancaise.core.signing.ContentAddress
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScreen
+import org.politisationpopulairefrancaise.ui.elections.ElectionsState
+import org.politisationpopulairefrancaise.ui.elections.ballotOfElection
+import org.politisationpopulairefrancaise.ui.elections.rememberElectionsState
 import org.politisationpopulairefrancaise.ui.theme.LocalPpfDimens
 import org.politisationpopulairefrancaise.ui.theme.LocalPpfSpacing
 import org.politisationpopulairefrancaise.ui.theme.PpfDimens
@@ -329,6 +337,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     var scanRequested by remember { mutableStateOf(false) }
     // The section the home of "Décider" was brought to (« Élections », « Pétitions »): its tab stays marked.
     var deciderTopic by remember { mutableStateOf<DeciderTopic?>(null) }
+    // « Vidéos » of « Ensemble »: a view of the space of the feed, left with it.
+    var videosOpen by remember { mutableStateOf(false) }
     // Where each rubric was left, to come back to it from the bars (in memory, for the run).
     val lastPlaces = remember { mutableMapOf<Rubric, ShellPlace>() }
     // A section of "Comprendre" asked by the menu (D-240), forgotten once shown.
@@ -397,6 +407,34 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     }
     // "Décider": the open page and the follows survive a visit to another space.
     val deciderState = rememberDeciderState(dependencies)
+    // « Élections »: the open page (comparator, ballot, candidate) and the comparison survive a visit to another
+    // space; nothing of it is stored, and the quick erase (S-44) forgets it, since it can reveal an opinion.
+    val electionsState = rememberElectionsState()
+    RegisterErasable(dependencies, ElectionsState.ERASABLE_ID) { electionsState.forget() }
+    // A link to another space (a party touched in « Élections », a candidate touched in "Décider") opens its page
+    // there; closing that page (the back button, the arrow of the page) comes back to the space of the link. Any
+    // other way elsewhere (bars, menu, a link of the screen) forgets it ([navigate] below).
+    var crossLink by remember { mutableStateOf<CrossLink?>(null) }
+    // Watched outside the composition: a page opened or closed does not recompose the whole shell.
+    LaunchedEffect(voirState, electionsState) {
+        snapshotFlow { Triple(selected, voirState.stack.size, electionsState.stack.size) }.collect { now ->
+            val link = crossLink
+            val size = when (link?.to) {
+                Space.VOIR -> now.second
+                Space.ELECTIONS -> now.third
+                else -> null
+            }
+            if (link != null && size != null) {
+                if (now.first != link.to) {
+                    crossLink = null
+                } else if (size < link.depth) {
+                    crossLink = null
+                    selected = link.from
+                    centerOpen = false
+                }
+            }
+        }
+    }
     // The form to propose a demand: its draft survives a visit to another space (to create an account, for example).
     val proposalComposer = remember(dependencies) { ProposalComposer(dependencies.contentStore, dependencies.remote) }
     val accountKey = (accountSession.state as? AccountUiState.Ready)?.publicKey?.hex
@@ -441,7 +479,9 @@ fun AdaptiveShell(dependencies: AppDependencies) {
         space = selected,
         agirRoute = agirCurrent,
         voirAxis = if (parliamentState.isOpen) VoirAxis.POUVOIR else voirState.axis,
-        deciderTopic = DeciderTopic.of(deciderState.current) ?: deciderTopic.takeIf { deciderState.current == null },
+        // A section of « Décider » is a page of its own (D-245): its tab stays lit while it is shown, and goes out with it.
+        deciderTopic = DeciderTopic.of(deciderState.current) ?: deciderTopic.takeIf { deciderState.current == null && deciderState.anchor != null },
+        videos = videosOpen,
     )
     SideEffect { Rubric.of(place)?.let { lastPlaces[it] = place } }
 
@@ -461,8 +501,29 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                 // "Agir" composes again on its home when it comes back on screen.
                 if (it == Space.AGIR && selected != Space.AGIR && agirRequest == null) agirCurrent = AgirRoute.HOME
                 if (it != Space.DECIDER) deciderTopic = null
+                if (it != Space.FIL) videosOpen = false
                 selected = it
                 centerOpen = false
+                crossLink = null
+            }
+            // A party touched in « Élections »: its sheet in "Voir", where it has one; closing it comes back to « Élections ».
+            val openPartyFromElections: (ContentAddress) -> Unit = { address ->
+                voirState.open(address)
+                navigate(Space.VOIR)
+                crossLink = CrossLink(from = Space.ELECTIONS, to = Space.VOIR, depth = voirState.stack.size)
+            }
+            // A person touched in "Décider": a candidate of a sheet of the comparator opens her sheet in « Élections »
+            // (one sheet per candidate), and closing it comes back to "Décider"; the other persons, the texts and the
+            // facts open in "Voir", where each has one.
+            val openFromDecider: (ContentAddress) -> Unit = { address ->
+                if (contentLibrary.decider.comparators.any { address in it.candidates }) {
+                    electionsState.openCandidate(address)
+                    navigate(Space.ELECTIONS)
+                    crossLink = CrossLink(from = Space.DECIDER, to = Space.ELECTIONS, depth = electionsState.stack.size)
+                } else {
+                    voirState.open(address)
+                    navigate(Space.VOIR)
+                }
             }
             val askAgir: (AgirRoute, AgirDeepLink?) -> Unit = { route, link ->
                 agirRequest = AgirRequest(route, link)
@@ -474,6 +535,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
             val applyTarget: (MenuTarget, Boolean) -> Unit = { target, reset ->
                 when (target) {
                     is MenuTarget.OpenSpace -> {
+                        if (target.space == Space.FIL) videosOpen = false
                         // Like a tab: from elsewhere the space opens where it was left; from inside it, its home.
                         if (reset || selected == target.space) when (target.space) {
                             Space.VOIR -> {
@@ -481,6 +543,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                                 parliamentState.close()
                             }
                             Space.DECIDER -> deciderState.home()
+                            Space.ELECTIONS -> electionsState.home()
                             else -> Unit
                         }
                         // "Agir" opens on its home from the navigation: its rubrics have their own entries.
@@ -545,6 +608,11 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                         }
                         navigate(Space.DECIDER)
                     }
+                    // « Élections »: the comparator (its home), or the page of a ballot above it.
+                    is MenuTarget.Elections -> {
+                        electionsState.show(target.destination)
+                        navigate(Space.ELECTIONS)
+                    }
                     is MenuTarget.Revendications -> {
                         proposalComposer.open = false
                         revendicationViews.select(target.viewId)
@@ -560,6 +628,10 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     }
                     MenuTarget.HelpSheet -> help.open()
                     MenuTarget.HarassmentKit -> help.openHarassmentKit()
+                    MenuTarget.Videos -> {
+                        videosOpen = true
+                        navigate(Space.FIL)
+                    }
                     MenuTarget.Soon -> Unit
                 }
             }
@@ -589,8 +661,18 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     navigate(Space.VOIR)
                 } else if (target?.startsWith(DeciderRemindersState.ELECTION_TARGET) == true) {
                     val id = target.orEmpty().removePrefix(DeciderRemindersState.ELECTION_TARGET)
-                    contentLibrary.decider.elections.firstOrNull { it.election.id == id }?.let { deciderState.open(DeciderDestination.Election(it.address)) }
-                    navigate(Space.DECIDER)
+                    // The reminder of a ballot of « Élections » opens the page of that ballot, where it can be set; any
+                    // other election (a by-election, a past one) keeps its page in "Décider", whose dates are its own.
+                    shellScope.launch {
+                        val kind = ballotOfElection(dependencies, id)
+                        if (kind != null) {
+                            electionsState.show(ElectionsDestination.Scrutin(kind.id))
+                            navigate(Space.ELECTIONS)
+                        } else {
+                            contentLibrary.decider.elections.firstOrNull { it.election.id == id }?.let { deciderState.open(DeciderDestination.Election(it.address)) }
+                            navigate(Space.DECIDER)
+                        }
+                    }
                 } else if (target == DeciderRemindersState.DOCUMENT_TARGET) {
                     deciderState.open(DeciderDestination.Documents)
                     navigate(Space.DECIDER)
@@ -629,6 +711,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     dependencies = dependencies,
                     selected = selected,
                     onNavigate = navigate,
+                    videosOpen = videosOpen,
                     accountSession = accountSession,
                     contentLibrary = contentLibrary,
                     messaging = messaging,
@@ -638,6 +721,9 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     parliamentState = parliamentState,
                     voirRequests = voirRequests,
                     deciderState = deciderState,
+                    electionsState = electionsState,
+                    onOpenPartyFromElections = openPartyFromElections,
+                    onOpenFromDecider = openFromDecider,
                     deciderReminders = deciderReminders,
                     groupsLibrary = groupsLibrary,
                     organisationsLibrary = organisationsLibrary,
@@ -718,6 +804,8 @@ private fun SpaceContent(
     dependencies: AppDependencies,
     selected: Space,
     onNavigate: (Space) -> Unit,
+    /** « Vidéos » shown in the space of the feed. */
+    videosOpen: Boolean,
     accountSession: AccountSession,
     contentLibrary: ContentLibrary,
     messaging: MessagingSession,
@@ -727,6 +815,11 @@ private fun SpaceContent(
     parliamentState: ParliamentState,
     voirRequests: VoirRequestSession,
     deciderState: DeciderState,
+    electionsState: ElectionsState,
+    /** A party touched in « Élections » (its sheet is in "Voir"). */
+    onOpenPartyFromElections: (ContentAddress) -> Unit,
+    /** A person, a bill or a fact touched in "Décider". */
+    onOpenFromDecider: (ContentAddress) -> Unit,
     deciderReminders: DeciderRemindersState?,
     groupsLibrary: GroupsLibrary,
     organisationsLibrary: OrganisationsLibrary,
@@ -756,7 +849,7 @@ private fun SpaceContent(
     // The organisers of the agenda are named after the directory when they are verified organisations.
     val organisationName: (String) -> String? = { key -> organisationsLibrary.verified.organisationFor(key)?.name }
     when (selected) {
-        Space.FIL -> FeedScreen(contentLibrary, accountSession, windowClass, onNavigate, modifier)
+        Space.FIL -> if (videosOpen) VideosScreen(windowClass, modifier) else FeedScreen(contentLibrary, accountSession, windowClass, onNavigate, modifier)
         Space.EN_DIRECT -> {
           // « Mon territoire »: the commune of « Mes élus » (on the device), chosen here with the same dialog.
           val elusLibrary = comprendreLibrary.elus
@@ -905,14 +998,17 @@ private fun SpaceContent(
         }
         Space.DECIDER -> DeciderScreen(
             contentLibrary, deciderState, windowClass, modifier, onNavigate,
-            // A candidate, a bill or a fact opens in "Voir", where each has one sheet.
-            onOpenVoir = { address ->
-                voirState.open(address)
-                onNavigate(Space.VOIR)
-            },
+            // A bill, a fact or a person opens in "Voir", where each has one sheet; a candidate of the comparator in « Élections ».
+            onOpenVoir = onOpenFromDecider,
             dependencies = dependencies,
             reminders = deciderReminders,
             signer = accountSession.signer,
+        )
+        // « Élections »: the comparator, the ballots and the candidates; a party opens in "Voir", where it has its sheet.
+        Space.ELECTIONS -> ElectionsScreen(
+            dependencies, electionsState, windowClass, modifier,
+            onOpenParty = onOpenPartyFromElections,
+            onNavigate = onNavigate,
         )
         Space.MON_ESPACE -> MySpaceScreen(accountSession, windowClass, modifier, mailbox = mailboxSetting, notifications = notificationsSettings, dashboard = true)
         Space.MESSAGES -> MessagesScreen(
@@ -1220,6 +1316,12 @@ private fun Disclaimer() {
 
 /** The target of a notification that opens a private conversation: `ppf:messages/<conversation id>`. */
 private const val MESSAGES_TARGET = "ppf:messages/"
+
+/**
+ * A page opened in the space [to] by a link of the space [from]: when the stack of [to] falls under [depth]
+ * (its size right after the page opened), the page is closed and the shell comes back to [from].
+ */
+private class CrossLink(val from: Space, val to: Space, val depth: Int)
 
 /** The bell of the top bars: how many entries of the centre are unread, and how to open it. */
 private class Bell(val unread: Long, val onOpen: () -> Unit)

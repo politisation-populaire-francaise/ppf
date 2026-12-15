@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.account
 
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -250,7 +252,7 @@ private fun Shortcuts(onOpen: (MenuTarget) -> Unit) {
             )
         }
         if (days >= 0) {
-            widget("presidentielle", Lucide.Vote, stringResource(Res.string.dashboard_election_label), stringResource(Res.string.dashboard_election_days, days), MenuTarget.Decider(DeciderSection.ELECTIONS))
+            widget("presidentielle", Lucide.Vote, stringResource(Res.string.dashboard_election_label), stringResource(Res.string.dashboard_election_days, days), MenuTarget.Elections(ElectionsDestination.Scrutin(ElectionsScrutins.PRESIDENTIELLE)))
         }
         widget("pres-de-chez-moi", Lucide.MapPin, stringResource(Res.string.dashboard_shortcut_nearby), null, MenuTarget.OpenSpace(Space.CARTE))
         widget("elus", Lucide.Landmark, stringResource(Res.string.dashboard_shortcut_elus), null, MenuTarget.Comprendre(ComprendreSection.ELUS))

@@ -8,6 +8,7 @@ date: 2026-06-03
 place: Modèle-sur-Mer
 fact-status: enquete
 procedure: enquete
+justice-domain: probite
 person: dominique-fictif
 source: justice | Communiqué du parquet (exemple) | https://example.org/exemple/parquet-communique | 2026-06-03
 source: enquete-presse | Enquête d'un hebdomadaire (exemple) | https://example.org/exemple/hebdomadaire-enquete | 2026-05-28

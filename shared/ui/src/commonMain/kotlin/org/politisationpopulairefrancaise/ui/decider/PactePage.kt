@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +94,19 @@ internal fun PacteCard(board: PacteBoard, onOpen: () -> Unit, modifier: Modifier
             Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
         }
     }
+}
+
+/** A pact as a row of the home (D-245): its title, where it stands and how many candidates answered. */
+@Composable
+internal fun PacteRow(board: PacteBoard, onOpen: () -> Unit, modifier: Modifier = Modifier, title: String? = null, divider: Boolean = true) {
+    val pacte = board.pacte
+    PpfListRow(
+        title ?: pacte.title,
+        onOpen,
+        modifier.testTag(DeciderTags.card(pacte.article.slug)),
+        detail = listOfNotNull(pacte.election.label.takeIf { title != null }, stringResource(pacte.status.label), pacteProgressLine(board)).joinToString(" · "),
+        divider = divider,
+    )
 }
 
 @Composable

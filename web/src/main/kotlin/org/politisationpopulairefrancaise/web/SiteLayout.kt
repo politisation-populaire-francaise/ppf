@@ -50,6 +50,7 @@ val spaceLabels: Map<Space, String> = mapOf(
     Space.DECIDER to "Décider",
     Space.MON_ESPACE to "Mon espace",
     Space.APPELS to "Appels",
+    Space.ELECTIONS to "Élections",
 )
 
 /** The preview of a shared link: the description, the image (absolute, on the main domain) and its alternative text. */

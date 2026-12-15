@@ -97,7 +97,7 @@ internal fun FactPage(fact: Fact, catalog: VoirCatalog, state: VoirState, action
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().testTag(VoirTags.detail(fact.article.slug))) {
         Text(
-            listOfNotNull(stringResource(fact.kind.label), fact.date.toFrench(), fact.place).joinToString(" · "),
+            listOfNotNull(stringResource(fact.kind.label), fact.dateText, fact.place).joinToString(" · "),
             style = MaterialTheme.typography.labelLarge,
             color = palette.inkSubtle,
         )
@@ -110,6 +110,13 @@ internal fun FactPage(fact: Fact, catalog: VoirCatalog, state: VoirState, action
             Spacer(Modifier.height(12.dp))
             InfoBox(Lucide.Info, Modifier.testTag(VoirTags.PRESUMPTION)) {
                 Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        val nonPenal = procedure?.nonPenalNotice
+        if (fact.kind == FactKind.CASE && nonPenal != null) {
+            Spacer(Modifier.height(12.dp))
+            InfoBox(Lucide.Info) {
+                Text(stringResource(nonPenal), style = MaterialTheme.typography.bodyMedium)
             }
         }
         fact.quote?.let { quote ->

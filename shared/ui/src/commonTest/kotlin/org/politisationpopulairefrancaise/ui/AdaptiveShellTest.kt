@@ -1,5 +1,8 @@
 package org.politisationpopulairefrancaise.ui
 
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
@@ -90,6 +93,8 @@ class AdaptiveShellTest {
             val case = "${rubric.id}, ${view.id}"
             onNodeWithTag(ShellTags.rubric(rubric)).assertIsSelected()
             val tab = onNodeWithTag(ShellTags.view(rubric, view)).assertIsSelected()
+            // A row of tabs wider than a phone scrolls: the tab is measured once on screen, not clipped by the edge.
+            tab.performScrollTo()
             assertTrue(tab.fetchSemanticsNode().touchBoundsInRoot.height >= 48 * density.density - 0.5f, "$case: a 48 dp tab")
             // One tab only is marked.
             val selected = rubric.views.count { other ->
@@ -123,11 +128,15 @@ class AdaptiveShellTest {
     }
 
     @Test
-    fun theVideosAreAnnouncedButCannotBeOpened() = runComposeUiTest {
+    fun theVideosOpenTheirScreenWhichSaysSoonItself() = runComposeUiTest {
         setContent { Box(Modifier.requiredSize(360.dp, 700.dp)) { PpfApp() } }
-        openRubric(Rubric.ENSEMBLE)
-        val videos = ShellTags.view(Rubric.ENSEMBLE, Rubric.ENSEMBLE.view("videos"))
-        onNodeWithTag(videos).assertExists().assertIsNotEnabled().assert(hasText("Vidéos")).assert(hasText("Bientôt"))
+        openView(Rubric.ENSEMBLE, "videos")
+        onNodeWithTag(ShellTags.view(Rubric.ENSEMBLE, Rubric.ENSEMBLE.view("videos"))).assertIsSelected()
+        onNodeWithTag(ShellTags.view(Rubric.ENSEMBLE, Rubric.ENSEMBLE.view("fil"))).assertIsNotSelected()
+        onNodeWithTag("videos-pager").assertExists()
+        // Back to the feed by its tab.
+        openView(Rubric.ENSEMBLE, "fil")
+        onNodeWithTag("videos-pager").assertDoesNotExist()
     }
 
     @Test

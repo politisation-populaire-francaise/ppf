@@ -846,6 +846,14 @@ main > article {
 .tint > :last-child { margin-bottom: 0; }
 .tint-red { background: var(--red-tint); }
 .tint-blue { background: var(--blue-tint); }
+
+/* The blocks of the pages of the ballots (« Élections »): a blue tint, never white on white. */
+main > section.info-card {
+  background: var(--blue-tint);
+  border: 0;
+  border-radius: 12px;
+  padding: 1rem;
+}
 .tint-green { background: var(--green-tint); }
 
 /* Étiquettes : un mot en gras, sans cadre ni fond ; la couleur ne fait que répéter le mot. */

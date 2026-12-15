@@ -62,6 +62,7 @@ object SiteNavigation {
         Space.REVENDICATIONS to "scroll-text",
         Space.MESSAGES to "message-square",
         Space.MON_ESPACE to "circle-user-round",
+        Space.ELECTIONS to "vote",
     )
 
     fun iconOf(space: Space): String = icons.getValue(space)
@@ -151,7 +152,7 @@ object SiteNavigation {
             groups = listOf(NavGroup("Carte", "/${Space.CARTE.id}")),
         ),
         NavRubric(
-            "decider", "Décider", "landmark", "/decider", setOf(Space.DECIDER, Space.REVENDICATIONS),
+            "decider", "Décider", "landmark", "/decider", setOf(Space.DECIDER, Space.REVENDICATIONS, Space.ELECTIONS),
             views = listOf(
                 NavView("a-la-une", "À la une", "/decider"),
                 NavView("revendications", "Revendications", "/revendications"),
@@ -166,6 +167,7 @@ object SiteNavigation {
                 NavGroup("Élections", ELECTIONS_PATH, listOf(
                     NavLink("Comparer les candidats", COMPARE_PATH),
                     NavLink("Constitution Citoyenne et Démocratique", "/decider#pacte"),
+                    NavLink("Les scrutins", "/elections"),
                     NavLink("Prochaines élections", "/decider#calendrier"),
                     NavLink("S’engager en politique", "/agir/s-engager"),
                 )),
@@ -209,6 +211,7 @@ object SiteNavigation {
             Space.APPELS -> "appels"
             Space.DECIDER -> "a-la-une"
             Space.REVENDICATIONS -> "revendications"
+            Space.ELECTIONS -> "elections"
             Space.FIL -> "fil"
             Space.MESSAGES -> "messages"
             else -> null
