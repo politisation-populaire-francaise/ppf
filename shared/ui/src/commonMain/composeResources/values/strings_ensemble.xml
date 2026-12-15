@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Ensemble », the social network rubric (D-247): feed image first, videos, collectives, messages. -->
+<resources>
+    <string name="ensemble_soon">Bientôt</string>
+    <string name="ensemble_save">Enregistrer</string>
+    <string name="ensemble_post_more">Plus d’actions</string>
+    <string name="ensemble_caption_more">plus</string>
+    <string name="ensemble_caption_less">moins</string>
+    <string name="ensemble_slide_position">Image %1$d sur %2$d</string>
+    <string name="ensemble_slide_previous">Image précédente</string>
+    <string name="ensemble_slide_next">Image suivante</string>
+    <string name="ensemble_meta_verified">Compte vérifié · %1$s</string>
+    <string name="ensemble_meta_public">%1$s · Public</string>
+    <string name="ensemble_feed_about">À propos de ce fil</string>
+
+    <!-- Images of the bundled example publications: tinted grounds with a headline, no picture is sent or fetched. -->
+    <string name="ensemble_example_live_headline">En direct, place de la République</string>
+    <string name="ensemble_example_live_detail">Rassemblement fictif · cortège parti à 14 h</string>
+    <string name="ensemble_example_rally_1_headline">Samedi 14 h, on se rassemble.</string>
+    <string name="ensemble_example_rally_1_detail">Place de la République, Paris · ouvert à tous</string>
+    <string name="ensemble_example_rally_2_headline">Venez avec vos voisins.</string>
+    <string name="ensemble_example_rally_2_detail">Un trajet à plusieurs, un retour à plusieurs.</string>
+    <string name="ensemble_example_rally_3_headline">Avant de partir : vos droits.</string>
+    <string name="ensemble_example_rally_3_detail">La fiche pratique se lit hors ligne.</string>
+    <string name="ensemble_example_rights_headline">Vos droits en manifestation</string>
+    <string name="ensemble_example_rights_detail">Fiche pratique · à lire hors ligne</string>
+
+    <!-- Vidéos -->
+    <string name="ensemble_videos_title">Vidéos</string>
+    <string name="ensemble_videos_soon_detail">La lecture des vidéos arrive bientôt. Voici à quoi ressemblera cette vue.</string>
+    <string name="ensemble_videos_position">vidéo %1$d sur %2$d</string>
+    <string name="ensemble_videos_subtitles">Sous-titres activés</string>
+    <string name="ensemble_videos_previous">Vidéo précédente</string>
+    <string name="ensemble_videos_next">Vidéo suivante</string>
+    <string name="ensemble_videos_keep">Garder</string>
+    <string name="ensemble_videos_end">Fin de la série. Rien d’autre ne se lance tout seul.</string>
+    <string name="ensemble_video_1_author">Syndicat des soignants</string>
+    <string name="ensemble_video_1_title">Faire grève, mode d’emploi</string>
+    <string name="ensemble_video_1_caption">Vos droits en 60 secondes : préavis, salaire, sanctions.</string>
+    <string name="ensemble_video_2_author">Collectif du 11e</string>
+    <string name="ensemble_video_2_title">Notre réunion de jeudi, en une minute</string>
+    <string name="ensemble_video_2_caption">Ce qui a été décidé, qui fait quoi, et la date de la prochaine réunion. Un compte rendu long, écrit pour les personnes qui n’ont pas pu venir, avec les trois votes de la soirée.</string>
+    <string name="ensemble_video_3_author">Association d’entraide du quartier</string>
+    <string name="ensemble_video_3_title">Tenir une caisse de grève</string>
+    <string name="ensemble_video_3_caption">Qui garde l’argent, comment on rend des comptes.</string>
+</resources>
