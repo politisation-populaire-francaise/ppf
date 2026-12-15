@@ -103,6 +103,9 @@ internal val checklist: List<StringResource> = listOf(
     Res.string.manif_check_6, Res.string.manif_check_7, Res.string.manif_check_8, Res.string.manif_check_9, Res.string.manif_check_10,
 )
 
+/** The screens that open over the protest mode, each with a way back to it. */
+enum class ManifestationPage { TIMER, CAMERA }
+
 /**
  * The protest mode (AG-13), a rubric of "Agir": everything to prepare a protest before leaving,
  * readable offline and without an account. The checklist is ticked in memory only; the guides are
@@ -121,6 +124,9 @@ fun ManifestationScreen(
     modifier: Modifier = Modifier,
     camera: ProtectedCameraState? = null,
     onTestifyWithPhoto: ((bytes: ByteArray, takenAt: Long) -> Unit)? = null,
+    /** A page to open over the protest mode at once (the full menu, D-244); applied once, then [onPageRequestHandled]. */
+    requestedPage: ManifestationPage? = null,
+    onPageRequestHandled: () -> Unit = {},
 ) {
     val palette = PpfTheme.palette
     val compact = windowClass.width == WindowWidthClass.COMPACT
@@ -131,6 +137,15 @@ fun ManifestationScreen(
     // « Sans nouvelles de moi » (AG-55): its screen opens over the protest mode, with a way back.
     val timer = help.timer
     var timerOpen by rememberSaveable { mutableStateOf(false) }
+    var cameraOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(requestedPage) {
+        when (requestedPage) {
+            ManifestationPage.TIMER -> timerOpen = timer != null
+            ManifestationPage.CAMERA -> cameraOpen = true
+            null -> return@LaunchedEffect
+        }
+        onPageRequestHandled()
+    }
     LaunchedEffect(timer?.screenRequested) {
         if (timer != null && timer.screenRequested) {
             timerOpen = true
@@ -144,7 +159,6 @@ fun ManifestationScreen(
     }
     // « Caméra protégée » (AG-58): its screen opens over the protest mode too, with a way back.
     val protectedCamera = camera ?: help.camera ?: rememberProtectedCameraState()
-    var cameraOpen by rememberSaveable { mutableStateOf(false) }
     if (cameraOpen) {
         SystemBack(enabled = true) { cameraOpen = false }
         ProtectedCameraScreen(

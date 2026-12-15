@@ -218,6 +218,11 @@ fun AgendaScreen(
     onOpenCall: ((String) -> Unit)? = null,
     /** Shown inside « Agir », under its own title: the agenda does not repeat one. */
     embedded: Boolean = false,
+    /** The view shown at first: the list (inside « Agir »), or the map for the rubric « Carte » (D-242). */
+    initialView: AgendaView = AgendaView.LIST,
+    /** « Scanner une affiche » asked from outside (the full menu, D-244): the scan opens once, then [onScanRequestHandled]. */
+    requestScan: Boolean = false,
+    onScanRequestHandled: () -> Unit = {},
 ) {
     val account = session.state as? AccountUiState.Ready
     val accountKey = account?.publicKey?.hex
@@ -232,10 +237,17 @@ fun AgendaScreen(
     val compact = windowClass.width == WindowWidthClass.COMPACT
     val composer = agenda.composer
     // The choice "Liste" / "Carte" and the camera survive a visit to the detail (docs/integration/agir-carte.md).
-    val map = rememberAgendaMapState()
+    val map = rememberAgendaMapState(initialView = initialView)
     // AG-61: the mobilization whose poster is being made, and whether a poster is being scanned (memory only).
     var posterOf by remember { mutableStateOf<Mobilization?>(null) }
     var scanning by remember { mutableStateOf(false) }
+    LaunchedEffect(requestScan) {
+        if (requestScan) {
+            // Reading a code needs a camera: where there is none, the agenda itself is shown.
+            scanning = canScanQr
+            onScanRequestHandled()
+        }
+    }
 
     // The caller's modifier may carry its own test tag (the first one wins): the screen's goes on an inner box.
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {

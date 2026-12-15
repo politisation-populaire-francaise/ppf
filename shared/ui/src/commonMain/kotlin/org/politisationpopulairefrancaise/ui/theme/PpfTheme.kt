@@ -247,6 +247,10 @@ object PpfTheme {
     /** The sizes of the bars, touch targets and margins. */
     val dimens: PpfDimens
         @Composable get() = LocalPpfDimens.current
+
+    /** The page margin and the gaps of the redesign (D-245). */
+    val spacing: PpfSpacing
+        @Composable get() = LocalPpfSpacing.current
 }
 
 @Composable

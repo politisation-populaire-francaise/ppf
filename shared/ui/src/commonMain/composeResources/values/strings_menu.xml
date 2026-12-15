@@ -71,4 +71,58 @@
     <string name="menu_kits">Kits d’action citoyenne</string>
     <string name="menu_simulateur">Simulateur du gréviste</string>
     <string name="menu_manifestation">Mode manifestation</string>
+
+    <!-- Navigation en quatre rubriques et la carte (D-242) : les mêmes mots dans la barre du bas, le rail, la barre latérale et le menu. -->
+    <string name="rubric_informer">S’informer</string>
+    <string name="rubric_agir">Agir</string>
+    <string name="rubric_carte">Carte</string>
+    <string name="rubric_decider">Décider</string>
+    <string name="rubric_ensemble">Ensemble</string>
+    <string name="rubric_views">Vues de la rubrique %1$s</string>
+    <string name="rubric_bar">Rubriques</string>
+
+    <!-- Vues d’une rubrique : onglets de texte sous la barre du haut. -->
+    <string name="view_en_direct">En direct</string>
+    <string name="view_comprendre">Comprendre</string>
+    <string name="view_pouvoir">Le pouvoir</string>
+    <string name="view_mouvement">Le mouvement</string>
+    <string name="view_libertes">Libertés</string>
+    <string name="view_pour_moi">Pour moi</string>
+    <string name="view_appels">Appels</string>
+    <string name="view_agenda">Agenda</string>
+    <string name="view_kits">Kits</string>
+    <string name="view_a_la_une">À la une</string>
+    <string name="view_revendications">Revendications</string>
+    <string name="view_elections">Élections</string>
+    <string name="view_petitions">Pétitions</string>
+    <string name="view_fil">Fil</string>
+    <string name="view_videos">Vidéos</string>
+    <string name="view_messages">Messages</string>
+    <string name="view_collectifs">Collectifs</string>
+
+    <!-- Menu complet (D-244) : toutes les fonctions, chaque ligne ouvre sa vraie page. -->
+    <string name="menu_title">Menu complet</string>
+    <string name="menu_chronologie">Chronologie</string>
+    <string name="menu_chiffres">Chiffres clés</string>
+    <string name="menu_monde">Dans le monde</string>
+    <string name="menu_victoires">Nos victoires</string>
+    <string name="menu_parlement">Parlementaires et scrutins</string>
+    <string name="menu_parlement_semaine">Cette semaine au Parlement</string>
+    <string name="menu_mes_elus_ont_vote">Mes élus ont voté</string>
+    <string name="menu_presence">Présence et délégations</string>
+    <string name="menu_parrainages">Parrainages 2027</string>
+    <string name="menu_applicometre">Applicomètre</string>
+    <string name="menu_dossiers">Dossiers</string>
+    <string name="menu_presse">Espace presse</string>
+    <string name="menu_corrections">Journal des corrections</string>
+    <string name="menu_proposer_evenement">Proposer un événement</string>
+    <string name="menu_entraide">Entraide</string>
+    <string name="menu_minuteur">Sans nouvelles de moi</string>
+    <string name="menu_preparer_telephone">Préparer son téléphone</string>
+    <string name="menu_scanner">Scanner une affiche</string>
+    <string name="menu_deliberation">Délibération citoyenne</string>
+    <string name="menu_seuils">Seuils des pétitions</string>
+    <string name="menu_petitions_closes">Pétitions closes</string>
+    <string name="menu_salons">Salons</string>
+    <string name="menu_flux">Flux suivis</string>
 </resources>
