@@ -58,7 +58,7 @@ class FlowsTest {
     }
 
     private fun ComposeUiTest.openFlows() {
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         onNodeWithTag(MessagesTags.TAB + MessagesView.FLOWS.id).performClick()
         waitForIdle()
@@ -78,7 +78,7 @@ class FlowsTest {
         assertTrue(sees("reste sur votre appareil"))
 
         // Follow the example account from a card of the feed, without any account.
-        onNodeWithTag(ShellTags.navItem(Space.FIL)).performClick()
+        openSpace(Space.FIL)
         waitForIdle()
         val suffix = posts.first().id.take(8)
         onAllNodesWithTag(FeedTags.FOLLOW + suffix).onFirst().performScrollTo().assert(hasText("Suivre")).performClick()

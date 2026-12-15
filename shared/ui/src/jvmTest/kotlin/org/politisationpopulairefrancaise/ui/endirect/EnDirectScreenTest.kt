@@ -46,6 +46,7 @@ import org.politisationpopulairefrancaise.core.endirect.LiveBlock
 import org.politisationpopulairefrancaise.core.endirect.LiveBoard
 import org.politisationpopulairefrancaise.core.endirect.LivePreset
 import kotlin.test.assertNotNull
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /** "En direct", from the contents bundled with the application, on a fixed day (7 November 2026). */
 @OptIn(ExperimentalTestApi::class)
@@ -165,7 +166,7 @@ class EnDirectScreenTest {
     @Test
     fun theShellOpensEnDirectFromItsEntry() = runComposeUiTest {
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies()) } }
-        onNodeWithTag(ShellTags.navItem(Space.EN_DIRECT)).performClick()
+        openSpace(Space.EN_DIRECT)
         waitForIdle()
         onNodeWithTag(EnDirectTags.SCREEN).assertExists()
     }

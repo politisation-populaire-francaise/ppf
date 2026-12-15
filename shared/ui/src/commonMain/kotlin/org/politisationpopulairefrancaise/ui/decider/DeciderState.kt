@@ -44,6 +44,22 @@ sealed interface DeciderDestination {
 }
 
 /**
+ * The sections of the home of "Décider", in the order of the page: what the shell can bring into
+ * view from outside (tabs of the rubric, full menu). [id] is the suffix of the section's test tag.
+ */
+enum class DeciderSection(val id: String, val highlight: DeciderHighlight? = null) {
+    PETITIONS("petitions", DeciderHighlight.PETITIONS),
+    PACTE("pacte", DeciderHighlight.PACTE),
+    DELIBERATION("deliberation"),
+    ELECTIONS("elections"),
+    COMPARATOR("comparateur"),
+    CONSULTATIONS("consultations"),
+    LOCAL_PETITIONS("petitions-locales"),
+    LETTERS("courriers"),
+    DOCUMENTS("documents"),
+}
+
+/**
  * The state of "Décider", kept by the shell for the whole run so that a visit elsewhere does not
  * lose the open page: the stack of open pages (the back button pops it) and the contents the user
  * follows.
@@ -81,15 +97,29 @@ class DeciderState(private val follows: ContentFollowStore?, private val scope: 
     fun home() = stack.clear()
 
     /**
-     * A section of the home of "Décider" to bring into view (MVP 1: the official petitions, from the
-     * highlights at the top or from "En direct"); the home scrolls to it, then clears it.
+     * A section of the home of "Décider" to bring into view (the highlights at the top, "En direct",
+     * the tabs of the rubric and the full menu, D-244); the home scrolls to it, then clears it. A
+     * section that is not on the page (nothing to show in it) leaves the home at its top.
      */
-    var sectionToShow: DeciderHighlight? by mutableStateOf(null)
+    var anchor: DeciderSection? by mutableStateOf(null)
+
+    /** The flagship section asked for, among the three highlights; kept for the callers written before [anchor]. */
+    var sectionToShow: DeciderHighlight?
+        get() = anchor?.highlight
+        set(value) {
+            anchor = value?.let { highlight -> DeciderSection.entries.firstOrNull { it.highlight == highlight } }
+        }
 
     /** Opens the home of "Décider" on one of its flagship sections. */
     fun showSection(section: DeciderHighlight) {
         stack.clear()
         sectionToShow = section
+    }
+
+    /** Opens the home of "Décider" on one of its sections. */
+    fun showSection(section: DeciderSection) {
+        stack.clear()
+        anchor = section
     }
 
     fun isFollowed(address: ContentAddress): Boolean = address in followed

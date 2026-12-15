@@ -294,7 +294,7 @@ class OrganisationsScreenTest {
     fun comprendreNeverListsTheOrganisations() = runComposeUiTest {
         val dependencies = AgirFixtures.dependencies()
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
-        onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+        openSpace(Space.AGIR)
         waitForIdle()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id).performScrollTo().performClick()
         waitForIdle()

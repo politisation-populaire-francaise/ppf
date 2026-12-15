@@ -30,6 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The actions of a private conversation (M14): checking the contact in person with the safety
@@ -52,7 +53,7 @@ class ConversationActionsTest {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(StoredIdentity.of(aliceKeys, null)), database)
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
         waitForIdle()
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { has(PrivateTags.row(withBob, alice)) }
         onNodeWithTag(PrivateTags.row(withBob, alice)).performClick()

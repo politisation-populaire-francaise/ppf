@@ -43,10 +43,6 @@ class PartyScreenTest {
     /** Opens "Voir" on the axis of power. */
     private fun ComposeUiTest.openPower(width: Int = 1000, height: Int = 740) {
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies()) } }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.VOIR)
         waitForIdle()
         if (width < 600) {

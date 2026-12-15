@@ -174,13 +174,20 @@ private fun DeciderHome(
     val padding = if (compact) 16.dp else 24.dp
     val scroll = rememberScrollState()
     // Where the flagship sections start in the page, to bring one into view (highlights, "En direct").
-    val sectionTops = remember { mutableStateMapOf<DeciderHighlight, Int>() }
-    val requested = state.sectionToShow
+    val sectionTops = remember { mutableStateMapOf<DeciderSection, Int>() }
+    val requested = state.anchor
     val requestedTop = requested?.let { sectionTops[it] }
     LaunchedEffect(requested, requestedTop) {
         if (requested != null && requestedTop != null) {
             scroll.animateScrollTo(requestedTop)
-            state.sectionToShow = null
+            state.anchor = null
+        }
+    }
+    // A section asked for that the page does not hold (no content for it) is forgotten once the page is laid out.
+    LaunchedEffect(requested) {
+        if (requested != null) {
+            kotlinx.coroutines.delay(1_000)
+            if (state.anchor == requested && sectionTops[requested] == null) state.anchor = null
         }
     }
     val pacteToOpen = catalog.currentPacte() ?: catalog.pactes.firstOrNull()
@@ -210,7 +217,7 @@ private fun DeciderHome(
         Spacer(Modifier.height(24.dp))
         val open = catalog.openPetitions(today)
         val closed = catalog.closedPetitions(today)
-        Column(Modifier.onGloballyPositioned { sectionTops[DeciderHighlight.PETITIONS] = it.positionInParent().y.toInt() }.testTag(DeciderTags.section("petitions"))) {
+        Column(Modifier.anchor(sectionTops, DeciderSection.PETITIONS)) {
             SectionHeader(
                 stringResource(Res.string.decider_petitions_section_count, open.size),
                 action = stringResource(Res.string.decider_thresholds_link),
@@ -232,7 +239,7 @@ private fun DeciderHome(
         }
         catalog.currentPacte()?.let { pacte ->
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.testTag(DeciderTags.section("pacte"))) {
+            Column(Modifier.anchor(sectionTops, DeciderSection.PACTE)) {
                 SectionHeader(stringResource(Res.string.decider_pacte_section))
                 Text(stringResource(Res.string.decider_pacte_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
                 Spacer(Modifier.height(12.dp))
@@ -246,7 +253,7 @@ private fun DeciderHome(
         // The citizen deliberation on the measures of the pact (DE-25, MVP 1): propose, amend, vote.
         if (deliberations.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.widthIn(max = 760.dp).testTag(DeciderTags.section("deliberation"))) {
+            Column(Modifier.widthIn(max = 760.dp).anchor(sectionTops, DeciderSection.DELIBERATION)) {
                 SectionHeader(stringResource(Res.string.deliberation_section))
                 deliberations.forEach { board ->
                     Spacer(Modifier.height(8.dp))
@@ -257,7 +264,7 @@ private fun DeciderHome(
         val elections = catalog.upcomingElections(today, territories)
         if (elections.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.testTag(DeciderTags.section("elections"))) {
+            Column(Modifier.anchor(sectionTops, DeciderSection.ELECTIONS)) {
                 SectionHeader(stringResource(Res.string.decider_elections_section))
                 Text(stringResource(Res.string.decider_elections_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
                 elections.forEach { election ->
@@ -268,7 +275,7 @@ private fun DeciderHome(
         }
         catalog.currentComparator()?.let { sheet ->
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.testTag(DeciderTags.section("comparateur"))) {
+            Column(Modifier.anchor(sectionTops, DeciderSection.COMPARATOR)) {
                 SectionHeader(stringResource(Res.string.decider_comparator_section))
                 Text(stringResource(Res.string.decider_comparator_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
                 Spacer(Modifier.height(12.dp))
@@ -279,7 +286,7 @@ private fun DeciderHome(
         val consultations = catalog.currentConsultations(today, territories)
         if (consultations.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.testTag(DeciderTags.section("consultations"))) {
+            Column(Modifier.anchor(sectionTops, DeciderSection.CONSULTATIONS)) {
                 SectionHeader(stringResource(Res.string.decider_consultations_section))
                 Text(stringResource(Res.string.decider_consultations_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
                 consultations.forEach { consultation ->
@@ -292,7 +299,7 @@ private fun DeciderHome(
         val localPetitions = catalog.localPetitionsFor(territories)
         if (localPetitions.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.testTag(DeciderTags.section("petitions-locales"))) {
+            Column(Modifier.anchor(sectionTops, DeciderSection.LOCAL_PETITIONS)) {
                 SectionHeader(stringResource(Res.string.decider_local_section))
                 Text(stringResource(Res.string.decider_local_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
                 localPetitions.forEach { petition ->
@@ -304,7 +311,7 @@ private fun DeciderHome(
         // The model letters to one's elected officials (DE-09): filled in on the device, sent by the person.
         if (catalog.letters.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.testTag(DeciderTags.section("courriers"))) {
+            Column(Modifier.anchor(sectionTops, DeciderSection.LETTERS)) {
                 SectionHeader(stringResource(Res.string.decider_letters_section))
                 Text(stringResource(Res.string.decider_letters_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.widthIn(max = 760.dp))
                 catalog.letters.forEach { letter ->
@@ -315,7 +322,7 @@ private fun DeciderHome(
         }
         // Asking for an administrative document (DE-31): written on the device, sent by the person, deadlines counted here.
         Spacer(Modifier.height(24.dp))
-        Column(Modifier.widthIn(max = 760.dp).testTag(DeciderTags.section("documents"))) {
+        Column(Modifier.widthIn(max = 760.dp).anchor(sectionTops, DeciderSection.DOCUMENTS)) {
             SectionHeader(stringResource(Res.string.decider_documents_section))
             Text(stringResource(Res.string.decider_documents_section_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
             Spacer(Modifier.height(8.dp))
@@ -336,6 +343,10 @@ private fun DeciderHome(
         }
     }
 }
+
+/** Tags a section of the home and notes where it starts in the page, so that the shell can bring it into view. */
+private fun Modifier.anchor(tops: MutableMap<DeciderSection, Int>, section: DeciderSection): Modifier =
+    onGloballyPositioned { tops[section] = it.positionInParent().y.toInt() }.testTag(DeciderTags.section(section.id))
 
 /** The petitions and pacts the user follows, one touch away; the list never leaves the device. */
 @Composable

@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.ui.components.NavRow
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.icons.Lucide
@@ -53,60 +52,52 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 /** What the shell does with an entry of the menu; provided by [AdaptiveShell], nothing in previews. */
 val LocalMenuTargetHandler = staticCompositionLocalOf<(MenuTarget) -> Unit> { {} }
 
-/** Test tag of the head of a rubric. */
-fun rubricTag(rubric: MenuRubric): String = "nav-rubric-${rubric.id}"
-
-/** The spaces kept out of the bottom bar: their entry in the menu keeps the tag of the space (tests, deep links). */
-private val menuOnlySpaces = setOf(Space.VOIR, Space.COMPRENDRE, Space.DECIDER, Space.REVENDICATIONS)
-
-/** The entry that carries the tag of a menu-only space: the first one of its own rubric leading to its home. */
-private val spaceTagHolders: Map<Space, String> = menuOnlySpaces.mapNotNull { space ->
-    val leadsHome: (MenuEntry) -> Boolean = { entry ->
-        when (val target = entry.target) {
-            is MenuTarget.OpenSpace -> target.space == space
-            is MenuTarget.Decider -> target.highlight == null && space == Space.DECIDER
-            is MenuTarget.Revendications -> target.viewId == "tout" && space == Space.REVENDICATIONS
-            else -> false
-        }
-    }
-    val entry = rubricFor(space)?.entries?.firstOrNull(leadsHome) ?: MenuRubric.entries.flatMap { it.entries }.firstOrNull(leadsHome)
-    entry?.let { space to it.id }
-}.toMap()
+/** Test tag of the head of a rubric in the full menu (the entries of the bars have [ShellTags.rubric]). */
+fun rubricTag(rubric: Rubric): String = "nav-menu-rubric-${rubric.id}"
 
 /**
- * The seven rubrics of the menu (D-240), each with its sub-rubrics as an accordion: touching a
- * rubric unfolds it (a chevron says it can), one rubric open at a time, the rubric of the current
- * screen open at first. Used by the menu of phones and by the side bar of wide windows.
+ * The full menu (D-244): the rubrics of D-242, each with its lines as an accordion (touching a
+ * rubric unfolds it, a chevron says it can; one rubric open at a time, the rubric of the current
+ * screen open at first), and the single lines between them (« Élections », « Carte », « Mon
+ * espace »). Used by the menu of phones and tablets and by the side bar of wide windows.
  */
 @Composable
-fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
+fun RubricMenu(place: ShellPlace, onPicked: () -> Unit = {}) {
     val onTarget = LocalMenuTargetHandler.current
-    var open by rememberSaveable { mutableStateOf(rubricFor(selected)?.id) }
     var current by rememberSaveable { mutableStateOf<String?>(null) }
-    val all = remember { MenuRubric.entries.flatMap { it.entries } }
-    // Another way in (bottom bar, tutorial, a link): the rubric of the new space unfolds, unless the open one already leads there.
-    LaunchedEffect(selected) {
-        val openRubric = MenuRubric.entries.firstOrNull { it.id == open }
-        if (openRubric?.entries?.any { it.space == selected } != true) rubricFor(selected)?.let { open = it.id }
+    // The current line: the one last touched when it still matches the screen, else the one of the screen.
+    val chosen = FullMenu.entries.firstOrNull { it.id == current }?.takeIf { it.space == place.space }
+    val shown = chosen ?: FullMenu.entryFor(place)
+    val rubricOfScreen = shown?.let(FullMenu::groupOf)?.rubric ?: Rubric.of(place)
+    var open by rememberSaveable { mutableStateOf(rubricOfScreen?.id) }
+    // Another way in (bottom bar, tab, tutorial, a link): the rubric of the new screen unfolds.
+    LaunchedEffect(rubricOfScreen) { rubricOfScreen?.let { open = it.id } }
+    val pick: (MenuEntry) -> Unit = { entry ->
+        current = entry.id
+        onTarget(entry.target)
+        onPicked()
     }
-    // The current entry: the one last touched when it still matches the screen, else the first leading to the space.
-    val chosen = all.firstOrNull { it.id == current }?.takeIf { it.space == selected }
-    val shown = chosen ?: all.firstOrNull { it.space == selected }
     Column {
-        MenuRubric.entries.forEach { rubric ->
-            val expanded = open == rubric.id
-            val holdsCurrent = rubric.entries.any { it.space == selected }
-            RubricHead(rubric, expanded, holdsCurrent) { open = if (expanded) null else rubric.id }
-            AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
-                Column(Modifier.padding(bottom = 6.dp)) {
-                    rubric.entries.forEach { entry ->
-                        val soon = entry.target == MenuTarget.Soon
-                        val isCurrent = entry == shown
-                        val tag = spaceTagHolders.entries.firstOrNull { it.value == entry.id }?.key?.let(ShellTags::navItem) ?: ShellTags.subItem(entry.id)
-                        SubRubricRow(stringResource(entry.label), isCurrent, soon, Modifier.testTag(tag)) {
-                            current = entry.id
-                            onTarget(entry.target)
-                            onPicked()
+        FullMenu.items.forEach { item ->
+            when (item) {
+                is MenuItem.Line -> NavRow(
+                    item.icon,
+                    stringResource(item.entry.label),
+                    // « Élections » repeats a line of « Décider »: the line of the rubric is the one marked.
+                    selected = item.entry == shown,
+                    onClick = { pick(item.entry) },
+                    modifier = Modifier.testTag(ShellTags.subItem(item.entry.id)),
+                    iconTint = PpfTheme.palette.ink.takeIf { item.entry != shown },
+                    labelColor = PpfTheme.palette.ink.takeIf { item.entry != shown },
+                )
+                is MenuItem.Group -> {
+                    val expanded = open == item.rubric.id
+                    RubricHead(item.rubric, expanded, holdsCurrent = shown in item.entries) { open = if (expanded) null else item.rubric.id }
+                    AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
+                        Column(Modifier.padding(bottom = 6.dp)) {
+                            item.entries.forEach { entry ->
+                                SubRubricRow(stringResource(entry.label), entry == shown, entry.target == MenuTarget.Soon, Modifier.testTag(ShellTags.subItem(entry.id))) { pick(entry) }
+                            }
                         }
                     }
                 }
@@ -117,7 +108,7 @@ fun RubricMenu(selected: Space, onPicked: () -> Unit = {}) {
 }
 
 @Composable
-private fun RubricHead(rubric: MenuRubric, expanded: Boolean, holdsCurrent: Boolean, onToggle: () -> Unit) {
+private fun RubricHead(rubric: Rubric, expanded: Boolean, holdsCurrent: Boolean, onToggle: () -> Unit) {
     val palette = PpfTheme.palette
     val title = stringResource(rubric.title)
     val action = stringResource(if (expanded) Res.string.menu_collapse else Res.string.menu_expand, title)
@@ -157,7 +148,7 @@ private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, modifie
             .padding(start = 32.dp)
             .clip(MaterialTheme.shapes.extraSmall)
             .then(if (soon) Modifier.semantics { contentDescription = "$label, $soonLabel" } else Modifier.selectable(selected = current, role = Role.Tab, onClick = onClick))
-            .heightIn(min = 44.dp),
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).height(22.dp).background(if (current) palette.brand else Color.Transparent))

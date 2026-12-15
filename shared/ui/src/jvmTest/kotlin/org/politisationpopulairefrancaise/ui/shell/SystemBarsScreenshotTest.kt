@@ -28,6 +28,8 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openMenuLine
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a camera for the safe area (D-180), like ScreenshotTest. With PPF_SCREENSHOTS_DIR
@@ -86,7 +88,7 @@ class SystemBarsScreenshotTest {
         show(device, dark, safeArea)
         save(folder, "$prefix-fil")
 
-        onNodeWithTag(ShellTags.navItem(Space.EN_DIRECT)).performClick()
+        openSpace(Space.EN_DIRECT)
         await(EnDirectTags.SCREEN)
         save(folder, "$prefix-en-direct")
 
@@ -102,15 +104,15 @@ class SystemBarsScreenshotTest {
         onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
         settle()
         save(folder, "$prefix-menu")
-        // The menu closes on its scrim; Agir is in the bottom bar (D-215).
-        openSpace(Space.DECIDER)
+        // A line of the menu closes it (D-244).
+        openMenuLine("a-la-une")
         settle()
-        onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+        openSpace(Space.AGIR)
         settle()
         await(AgirTags.HOME)
         save(folder, "$prefix-agir")
 
-        onNodeWithTag(ShellTags.navItem(Space.APPELS)).performClick()
+        openSpace(Space.APPELS)
         settle()
         save(folder, "$prefix-appels")
 

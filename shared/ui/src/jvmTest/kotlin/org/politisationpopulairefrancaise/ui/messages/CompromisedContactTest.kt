@@ -36,6 +36,7 @@ import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * A contact declared compromised (S-146, D-134): the conversation says so with the dates, marks the
@@ -66,7 +67,7 @@ class CompromisedContactTest {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(StoredIdentity.of(aliceKeys, null)), database, remote = server)
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
         waitForIdle()
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { has(PrivateTags.row(withBob, alice)) }
         onNodeWithTag(PrivateTags.row(withBob, alice)).performClick()

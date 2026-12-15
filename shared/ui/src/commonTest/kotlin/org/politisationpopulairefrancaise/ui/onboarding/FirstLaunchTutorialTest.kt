@@ -28,6 +28,9 @@ import org.politisationpopulairefrancaise.ui.account.AccountTags
 import org.politisationpopulairefrancaise.ui.agir.gather.GatherTags
 import org.politisationpopulairefrancaise.ui.agir.manifestation.ManifestationTags
 import org.politisationpopulairefrancaise.ui.endirect.EnDirectTags
+import org.politisationpopulairefrancaise.ui.agir.AgirRoute
+import org.politisationpopulairefrancaise.ui.shell.Rubric
+import org.politisationpopulairefrancaise.ui.shell.ShellPlace
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -114,8 +117,9 @@ class FirstLaunchTutorialTest {
         onNodeWithTag(TutorialTags.start(TutorialStart.GATHER)).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(TutorialTags.SCREEN).assertDoesNotExist()
-        onNodeWithTag(ShellTags.navItem(Space.AGIR)).assertIsSelected()
         waitUntil(timeoutMillis = 10_000) { has(GatherTags.SCREEN) }
+        // « Se réunir » belongs to the rubric « Ensemble » (D-242).
+        onNodeWithTag(ShellTags.rubric(Rubric.ENSEMBLE)).assertIsSelected()
         assertTrue(store.seen())
     }
 
@@ -125,13 +129,14 @@ class FirstLaunchTutorialTest {
             listOf("informer", "comprendre", "temoigner", "revendiquer", "collectif", "politiser", "agir", "soutenir"),
             TutorialStart.grid.map { it.id },
         )
-        // On a computer every space is in the side bar: the chosen one is selected.
+        // Whatever the button, the rubric of its screen is the one marked in the side bar (D-242).
         for (choice in TutorialStart.grid) runComposeUiTest {
             show(InMemoryTutorialStore(), width = 1000, height = 740)
             toLastScreen()
             onNodeWithTag(TutorialTags.start(choice)).performScrollTo().performClick()
             waitForIdle()
-            onNodeWithTag(ShellTags.navItem(choice.space!!)).assertIsSelected()
+            val rubric = Rubric.of(ShellPlace(choice.space!!, agirRoute = choice.agirRoute ?: AgirRoute.HOME))!!
+            onNodeWithTag(ShellTags.rubric(rubric)).assertIsSelected()
         }
     }
 

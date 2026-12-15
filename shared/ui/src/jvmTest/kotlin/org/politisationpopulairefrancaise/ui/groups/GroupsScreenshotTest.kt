@@ -28,6 +28,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a camera for the rooms, like ScreenshotTest. With PPF_SCREENSHOTS_DIR set, renders
@@ -56,7 +57,7 @@ class GroupsScreenshotTest {
         val server = RoomsFixtures.server()
         val dependencies = RoomsFixtures.withAccount(server)
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) } } }
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         settle()
         onNodeWithTag(MessagesTags.TAB + "collectifs").performClick()
         settle()

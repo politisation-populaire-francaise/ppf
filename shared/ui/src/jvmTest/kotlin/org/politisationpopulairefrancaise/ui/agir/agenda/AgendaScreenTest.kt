@@ -30,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The agenda screen on the bundled examples, on Friday 13 November 2026 at 10 h: the list by day,
@@ -315,7 +316,7 @@ class AgendaScreenTest {
     fun theMapEntryOfTheShellOpensTheAgenda() = runComposeUiTest {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(), JvmDatabase.inMemory())
         setContent { PpfTheme(darkTheme = false) { Box(Modifier.requiredSize(360.dp, 740.dp)) { AdaptiveShell(dependencies) } } }
-        onNodeWithTag(ShellTags.navItem(Space.CARTE)).performClick()
+        openSpace(Space.CARTE)
         waitForIdle()
         onNodeWithTag(AgendaTags.TITLE).assertTextContains("Carte et agenda")
         onNodeWithTag(AgendaTags.MAP_SOON).assertExists()

@@ -90,12 +90,27 @@ fun MessagesScreen(
     onNavigate: (Space) -> Unit = {},
     /** The rooms of collectives, kept by the shell for the whole run; a local one otherwise. */
     groups: GroupsLibrary? = null,
+    /** A tab asked from outside (the full menu, D-244); shown once, then [onViewRequestHandled]. */
+    requestedView: MessagesView? = null,
+    onViewRequestHandled: () -> Unit = {},
 ) {
     val palette = PpfTheme.palette
     val compact = windowClass.width == WindowWidthClass.COMPACT
     val views = MessagesView.entries
-    val pagerState = rememberPagerState(initialPage = if (messaging.openFlow != null) views.indexOf(MessagesView.FLOWS) else 0, pageCount = { views.size })
+    val pagerState = rememberPagerState(
+        initialPage = if (requestedView != null) views.indexOf(requestedView) else if (messaging.openFlow != null) views.indexOf(MessagesView.FLOWS) else 0,
+        pageCount = { views.size },
+    )
     val scope = rememberCoroutineScope()
+    LaunchedEffect(requestedView) {
+        if (requestedView != null) {
+            // What was open (a conversation, a flow) would hide the tab asked for on phones.
+            messaging.close()
+            messaging.closeFlow()
+            pagerState.scrollToPage(views.indexOf(requestedView))
+            onViewRequestHandled()
+        }
+    }
     val trust = dependencies.editorialTrust
     var composing by remember { mutableStateOf(false) }
 
