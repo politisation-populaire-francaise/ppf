@@ -84,3 +84,12 @@ Statuts possibles : Idée, Question, À étudier, À valider, Intégré le [date
 - Option C : garder les sept rubriques et la barre actuelle, corriger seulement les liens et la densité.
 - Réseau social : déjà codés le fil avec « J'aime », le suivi de comptes (sur l'appareil), les messages privés chiffrés, les salons, les collectifs ; restent commentaires, relais, profils, cercles. Le poids est surtout dans la modération (contenus publics), le harcèlement, les faux comptes et les médias (serveur). Proposition par paliers : 1, communautaire (publications dans les collectifs et des organisations vérifiées, commentaires) pendant la bêta sur invitation ; 2, fil public ouvert à tous quand l'équipe de modération existe ; 3, cercles, relais, suggestions.
 - Coût : gratuit.
+
+### [2026-12-15] E-09 Option A retenue pour les maquettes, règles d'épuration et fil en images
+- Statut : À valider sur maquettes (la propriétaire, le 15 décembre 2026 : « j'aime bien l'option a oui » ; planche de seize maquettes à taille réelle : https://claude.ai/artifact/2CgrC9Tk6BzMA2egECdU8g)
+- Icônes demandées par elle : Agir = mégaphone « qui crie » ; Carte = repère de carte (map-pin) ; Décider = à choisir parmi quatre pistes (urne, balance, marteau, institution), l'urne est recommandée.
+- Ses constats : les boutons « font trop étiquettes », les pages surchargent ; le fil d'Ensemble doit faire réseau social épuré et moderne, à la manière d'Instagram (images, affiches, carrousels) et de TikTok (fil vidéo vertical).
+- Règles d'épuration proposées : fond blanc, plus de cartes à bordure ni de puces ; vues en onglets de texte soulignés ; listes en lignes simples ; un seul bouton plein par écran ; actions secondaires en icônes ; grand titre court, aucune introduction ; images en pleine largeur.
+- Fil : deux vues, « Fil » (image ou carrousel d'abord, légende courte, quatre actions en icônes) et « Vidéos » (plein écran vertical, sous-titres activés, série finie de dix vidéos puis « Vous êtes à jour », pas de lecture automatique en économie de données).
+- Points à trancher avant de coder : poids des images et des vidéos sur le serveur (PeerTube prévu pour les vidéos, limites de taille), modération des médias, métadonnées retirées sur l'appareil (déjà la règle), fil fini et sans compteur mis en compétition (S-145).
+- Sources de la recherche du jour (charge cognitive, onglets ou puces, défilement infini, publics peu à l'aise) : notées dans la réponse à la propriétaire.
