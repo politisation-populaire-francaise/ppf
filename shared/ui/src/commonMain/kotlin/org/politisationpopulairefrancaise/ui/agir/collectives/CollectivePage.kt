@@ -166,13 +166,14 @@ internal fun CollectivePage(
 
             // Joining stays on the device: nothing is published, the server knows no member.
             Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The one filled button takes the width; the other way in is a quiet word under it.
+            Column {
                 if (joined) {
                     PpfPrimaryButton(
                         onClick = { library.openRoom(collective) },
                         text = stringResource(Res.string.collectifs_page_open_room),
                         icon = Lucide.MessagesSquare,
-                        modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag(CollectivesTags.OPEN_ROOM),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag(CollectivesTags.OPEN_ROOM),
                     )
                     PpfQuietLink(
                         text = stringResource(Res.string.collectifs_page_leave),
@@ -184,7 +185,7 @@ internal fun CollectivePage(
                     PpfPrimaryButton(
                         onClick = { library.join(collective) },
                         text = stringResource(Res.string.collectifs_page_join),
-                        modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag(CollectivesTags.JOIN),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag(CollectivesTags.JOIN),
                     )
                     PpfQuietLink(
                         text = stringResource(Res.string.collectifs_page_open_room),
