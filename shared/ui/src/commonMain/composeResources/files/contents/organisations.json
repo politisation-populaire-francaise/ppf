@@ -1,6 +1,6 @@
 [
     {
-        "id": "0d443e6827b2725be0b3f1cd62e97cd6e1f3f434a4c23e5be54dde8450ac57ea",
+        "id": "16ce6fbe6885f8c185cb601fbfbcab8be58dc99cdcc0091641e857d68a364e9f",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -62,11 +62,11 @@
                 "Adresse fictive de démonstration, Lyon"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait l'association\n\n- Des ateliers du soir pour lire une loi, un arrêté municipal ou un budget communal.\n- Une permanence mensuelle pour préparer une réunion publique ou une assemblée générale.\n- Des fiches pratiques imprimées, prêtées gratuitement.\n\n## Rejoindre ou aider\n\nLes ateliers sont ouverts sans inscription. L'association cherche des bénévoles pour animer les permanences.\n\nCette organisation a un compte sur PPF : vous pouvez la suivre pour retrouver ses publications dans votre fil.\n",
-        "sig": "a7869868d3c3375358da0e736ef430bc8536bfa6f70d48a334d6551415c03a4e49be4eb4edcf15515c25e7569c2a1a9c93485f7d9410a50486c2c9572605773c"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait l'association\n\nDans cet exemple, Les Ateliers de la Lanterne font de l'éducation populaire depuis 2014 : on y apprend ensemble, sans professeur ni élève.\n\n- Un atelier « Comprendre sa fiche de paie » le premier mardi du mois.\n- Un atelier « Prendre la parole en réunion » pour celles et ceux qui n'osent pas.\n- Des soirées « Qui décide de ça ? » : un sujet de la vie quotidienne, les textes, les élus concernés.\n- Un prêt de matériel aux collectifs : sono, vidéoprojecteur, barnum.\n\n## Pour qui\n\nPour toute personne, sans condition de diplôme ni d'adhésion. Les ateliers sont gratuits ; chacun donne ce qu'il peut.\n\n## Comment elle fonctionne\n\nQuarante bénévoles, deux salariées, une assemblée générale par an où chaque adhérent a une voix. Les comptes sont affichés dans le local.\n\n## Rejoindre ou aider\n\nOn peut animer un atelier sur ce que l'on sait faire, tenir l'accueil ou prêter une salle. L'adhésion se fait auprès de l'association, jamais sur PPF.\n",
+        "sig": "032ec4e2467324a152db348c3ade5849075128736c16a4f1fb895d0ad81a7013665bde2bb6dbbf6507f801cf277cc48894575aeb36b701b0a085375bc8002d86"
     },
     {
-        "id": "2f39b2746c530dab5599f5e2378653e2a0f1893eac66b54d811d4d2e0ec51a58",
+        "id": "c947c83f485d7c71f7f9d9565eb4a6ca5bd598c539e22182509ee1a43a0739ba",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -120,11 +120,11 @@
                 "Adresse fictive de démonstration, Paris"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait la bibliothèque\n\n- Le prêt gratuit de livres sur l'histoire des mouvements sociaux.\n- La conservation des tracts et des affiches des mobilisations.\n- Une lecture publique par mois.\n\n## À savoir\n\nCette fiche montre une organisation de type « autre » : ni association de défense, ni syndicat, ni collectif.\n",
-        "sig": "87881d3663288cef014a39b1f22d6af48e3d916e48d1c0e2add877f3c30f0e5ec55b80f25aff58c4c647a9914d08b5d6810c2057d660ee6bbee096ac732633dd"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que propose la bibliothèque\n\nDans cet exemple, une bibliothèque associative tenue par des bénévoles :\n\n- 6 000 livres sur l'histoire sociale, le droit du travail, les institutions, à lire sur place ou à emprunter ;\n- des archives de tracts, d'affiches et de journaux de grève, de 1936 à aujourd'hui, consultables sur rendez-vous ;\n- une lecture publique le dernier jeudi du mois ;\n- un atelier pour apprendre à archiver les documents de son propre collectif.\n\n## Horaires\n\nLe mercredi et le samedi après-midi. L'inscription est gratuite, sans justificatif.\n\n## Bon à savoir\n\nLa bibliothèque n'appartient à aucun parti et n'en soutient aucun. Elle accepte les dons de livres et de documents, après tri.\n\n## Rejoindre ou aider\n\nOn peut tenir une permanence, numériser des affiches ou réparer des livres. Cette fiche montre aussi un type d'organisation « autre » dans l'annuaire.\n",
+        "sig": "0726362fb49af87853aece9d898c7f2e404b3aa9145f0b8279134469199245484c8b1dbf4de14c52effb6015081a261a8b0c987219eb0f3d0e5f8cb18ad04354"
     },
     {
-        "id": "52ada5254dcddad50dd6acd0f31a8a9388a32b6fe15d2b0695bcd6964e412e2b",
+        "id": "78340c1573889ffe71e660a49c467525f355a8fd30e95d0f4214b90ade9225a7",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -174,11 +174,73 @@
                 "collectif-tilleuls@example.org"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le collectif\n\n- Des jardins partagés et une fête de quartier chaque printemps.\n- Une réunion publique par mois sur les transports et le logement.\n- Un réseau d'entraide pour les courses et les petits travaux.\n\n## Rejoindre ou aider\n\nTout le monde peut venir aux réunions publiques. Le collectif n'a pas de numéro de téléphone : écrivez-lui.\n",
-        "sig": "d72682fc76cea9b3bc6edd5d3a0133868c22a90ba6b5812ff6c1811eb24c47d7f5c2ebc38e1effcb47ee21e290fbefb89e117203f5b7355c80dd4ce0c6e94716"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le collectif\n\nDans cet exemple, des habitants du quartier des Tilleuls s'organisent depuis 2021, sans statut d'association :\n\n- un jardin partagé derrière la résidence, ouvert à tous le dimanche ;\n- une entraide entre voisins : courses pour les personnes âgées, garde d'enfants, prêt d'outils ;\n- une assemblée de quartier par mois, où tout se décide à main levée ;\n- un suivi commun des hausses de loyer et des pannes de chauffage, pour écrire au bailleur d'une seule voix.\n\n## Comment il fonctionne\n\nPas de président : trois personnes tirées au sort animent les réunions pendant trois mois, puis passent la main. La caisse commune est comptée à voix haute à chaque assemblée.\n\n## Bon à savoir\n\nUn collectif n'a pas besoin d'être déclaré pour exister. S'il veut ouvrir un compte ou louer une salle, il peut créer une association : voyez la fiche « Créer une association ».\n\n## Rejoindre ou aider\n\nIl suffit de venir à une assemblée. Suivre ce collectif sur PPF reste une information privée, gardée sur votre appareil.\n",
+        "sig": "4b4ea025f2dd258d5d9983dbbfe044459528cfdddffc6fed228caa8e48a879e3829c31104ef30012c3abdde5788e55ca2860d81679a7ebcb131361acee1e08ec"
     },
     {
-        "id": "8526c5c38b0813bf15238008a16dae5d6cb0e72fc7f692f7311a1355d2a3f67a",
+        "id": "9012c59897d06d602d7dc6b8c2ee28dbf5925661381abaf1ddf47af20e50bd36",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "defenseur-des-droits"
+            ],
+            [
+                "title",
+                "Défenseur des droits"
+            ],
+            [
+                "summary",
+                "Institution publique indépendante, inscrite dans la Constitution. Elle étudie gratuitement les réclamations des personnes dont les droits ne sont pas respectés."
+            ],
+            [
+                "published_at",
+                "1797336000"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-15"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.defenseurdesdroits.fr"
+            ],
+            [
+                "r",
+                "https://formulaire.defenseurdesdroits.fr/formulaire_saisine/"
+            ],
+            [
+                "ppf-contact-phone",
+                "09 69 39 00 00"
+            ],
+            [
+                "ppf-contact-address",
+                "Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel defenseurdesdroits.fr, consulté le 15 décembre 2026. Cette fiche décrit une institution publique réelle ; PPF n'a aucun lien avec elle.\n\n## Ce que fait le Défenseur des droits\n\nC'est une autorité administrative indépendante, créée en 2011 et inscrite dans la Constitution (article 71-1 : « Le Défenseur des droits veille au respect des droits et libertés »). La loi lui donne cinq missions :\n\n- défendre les droits des usagers des services publics ;\n- défendre et promouvoir les droits de l'enfant ;\n- lutter contre les discriminations et promouvoir l'égalité ;\n- contrôler le respect de la déontologie par les professionnels de la sécurité (un policier ou un vigile, par exemple) ;\n- orienter et protéger les lanceurs d'alerte.\n\n## Comment le saisir\n\nC'est gratuit.\n\n- En ligne, par le formulaire du site.\n- Par courrier, sans timbre, à l'adresse indiquée sur cette fiche.\n- Par téléphone, du lundi au vendredi de 8 h 30 à 19 h 30 (prix d'un appel local).\n- Auprès d'un délégué près de chez vous : ils reçoivent gratuitement, sur rendez-vous. La carte des délégués est sur le site.\n- Les personnes sourdes ou malentendantes peuvent passer par le service Acceo, indiqué sur le site.\n\n## Bon à savoir\n\nAprès un contrôle d'identité que vous estimez discriminatoire, ou un comportement fautif d'un policier ou d'un gendarme, vous pouvez saisir le Défenseur des droits. Voyez les fiches « Saisir le Défenseur des droits » et « Contrôle d'identité : vos droits ».\n\n## Sources\n\n- Défenseur des droits, page d'accueil : https://www.defenseurdesdroits.fr/\n- Défenseur des droits, « Nous contacter » (page datée du 4 août 2023) : https://www.defenseurdesdroits.fr/nous-contacter-355\n\nPages consultées le 15 décembre 2026.\n",
+        "sig": "292ba584528136bbf4a3d9ad27eef58919dd1c7b4752977fe31c8206f455affb3f20cf556fda67e36970124b229d16f94adcfc0b17b3c2afca9a7d45b44838d3"
+    },
+    {
+        "id": "f140f1c2f4b642a7812d7480557b29642e6ac37c318f819cbf313c06869b2da2",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -232,11 +294,65 @@
                 "legal-team-nord@example.org"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait la legal team\n\n- Des observateurs juridiques, reconnaissables, présents dans les manifestations déclarées.\n- Un numéro de permanence à noter sur soi avant de partir manifester.\n- L'orientation des personnes interpellées vers des avocats.\n\n## Bon à savoir\n\nLa legal team informe et oriente ; elle ne remplace ni un avocat ni les secours. En cas d'urgence vitale, appelez le 15 ou le 112.\n",
-        "sig": "ca9825e4f9ced11e3a1f4debf305617ba961f54a211ca058d6b8e27a7b71172bd0d768f74563fd6ee811d0b56759036a23acea89d6caadf882fedf3dec9cab27"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait la legal team\n\nDans cet exemple, une équipe de bénévoles, dont des juristes et des étudiants en droit :\n\n- des observateurs juridiques, reconnaissables, présents dans les manifestations déclarées ;\n- un numéro de permanence à noter sur soi avant de partir manifester ;\n- l'orientation des personnes interpellées et de leurs proches vers des avocats ;\n- des ateliers « Connaître ses droits » avant les grandes journées ;\n- le recueil de témoignages après une manifestation, avec l'accord des personnes.\n\n## Ce qu'elle ne fait pas\n\nElle informe et oriente ; elle ne remplace ni un avocat ni les secours. Elle ne donne pas de consigne aux manifestants. En cas d'urgence vitale, appelez le 15 ou le 112.\n\n## Avant de manifester\n\nLisez les fiches « Vos droits en manifestation », « Contrôle d'identité : vos droits » et « Garde à vue : vos droits ».\n\n## Rejoindre ou aider\n\nLa legal team forme ses bénévoles en deux soirées. Elle gère aussi une caisse de solidarité juridique fictive, visible dans « Solidarité ».\n",
+        "sig": "95abc8f66338ba9d1dc3a6cd44c89cbd38c72723e7cf53a3591a218e23232a26adcbd6670e7df6ea012b82b8745ea2211342a46c09a79a519ec824699d53ab38"
     },
     {
-        "id": "e6bebc1a0c18ded29abd0a9e6178d00266e9ca31fb8dc25551b610db6f0d6fd0",
+        "id": "2bebcce4e300e4fe4b99cf109e84569edb4d2504efd4653a538c067c8319e728",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "points-justice"
+            ],
+            [
+                "title",
+                "Points-justice (permanences juridiques gratuites)"
+            ],
+            [
+                "summary",
+                "Lieux publics d'accès au droit, partout en France, où l'on peut rencontrer gratuitement un professionnel du droit, par exemple un avocat pour une première consultation."
+            ],
+            [
+                "published_at",
+                "1797336000"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-15"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://lannuaire.service-public.gouv.fr/navigation/permanence_juridique"
+            ],
+            [
+                "r",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F20706"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir de la page officielle service-public.gouv.fr « Comment consulter gratuitement un avocat ? » (fiche F20706, vérifiée le 22 juillet 2026), consultée le 15 décembre 2026. Cette fiche décrit un service public réel ; PPF n'a aucun lien avec lui.\n\n## Ce que c'est\n\n« Point-justice » est le nom commun de plusieurs lieux publics (points d'accès au droit, maisons de justice et du droit, par exemple) qui organisent des permanences juridiques gratuites.\n\n## Qui on y rencontre\n\nSelon les lieux : des avocats, des notaires, des conciliateurs de justice, des délégués du Défenseur des droits.\n\n## Bon à savoir\n\n- Avec un avocat, seule la première consultation est gratuite.\n- Pour trouver le point-justice le plus proche et ses horaires, utilisez l'annuaire officiel indiqué sur cette fiche.\n- Pour la suite d'une procédure, voyez la fiche « L'aide juridictionnelle ».\n\n## Sources\n\n- Service-public.gouv.fr, « Comment consulter gratuitement un avocat ? » (F20706, vérifiée le 22 juillet 2026) : https://www.service-public.gouv.fr/particuliers/vosdroits/F20706\n- Annuaire de l'administration, permanences juridiques : https://lannuaire.service-public.gouv.fr/navigation/permanence_juridique\n\nPages consultées le 15 décembre 2026.\n",
+        "sig": "0e362511e06b7367ab7fcec9e2d8fd8cd9a991a7a35c4233e1641ec8ff3ebcce7d437ca618190dc4f71ceb5b0a8450e56035ea837bd628854bb956fc5a297536"
+    },
+    {
+        "id": "91a383eebef064f54f76d1d9007f55f8ad276c49b301b69cc749026e62b929f2",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -290,11 +406,11 @@
                 "avocats-benevoles@example.org"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le réseau\n\n- Une première consultation gratuite, par téléphone, pour les personnes convoquées ou poursuivies.\n- La mise en relation avec un avocat proche de chez vous.\n\n## Bon à savoir\n\nPour une garde à vue, vous pouvez aussi demander un avocat commis d'office : c'est un droit, dès le début de la mesure.\n",
-        "sig": "3e1756370f3799e078700a2ca444ddbe9683eaa17b590e37168a615de180adb48601c1c23726cf2b1aee0204db1e88625229456491908a834e2f56ae6cd206fa"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le réseau\n\nDans cet exemple, une soixantaine d'avocats répartis dans toute la France donnent de leur temps :\n\n- une première consultation gratuite, par téléphone, pour les personnes convoquées ou poursuivies après une manifestation ;\n- la mise en relation avec un avocat proche de chez vous ;\n- une aide pour remplir une demande d'aide juridictionnelle ;\n- des fiches d'information relues chaque année.\n\n## Ce qu'il faut savoir\n\nLa première consultation est gratuite. La suite ne l'est pas toujours : selon vos revenus, l'aide juridictionnelle peut prendre en charge tout ou partie des frais. Voyez la fiche « L'aide juridictionnelle ».\n\nLe réseau ne choisit pas les dossiers selon les opinions des personnes : il défend le droit de chacun à être défendu.\n\n## Dans la vraie vie\n\nPour une consultation gratuite près de chez vous, voyez la fiche réelle « Points-justice » de l'annuaire.\n\n## Rejoindre ou aider\n\nLe réseau accueille des avocats inscrits à un barreau et des étudiants en droit pour la permanence téléphonique.\n",
+        "sig": "1c43c88c7eeda86fa231c0f9d714dc1e16ff9aee1307c4f220c644d445b03c608acb711dc4bfe56fa9cd227fc4b7a74ff441744a73aeb6655f8e748d36fd7dc9"
     },
     {
-        "id": "c9165360407ea3ae1ebda240785690a61648b9b57a4ba9b2c2354cd81d771780",
+        "id": "fa95a826c9bc530523a1627fb8e787c0997c9df3afd61f0dc07616b515257340",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -348,11 +464,11 @@
                 "street-medics-marseille@example.org"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que font les street medics\n\n- Des premiers soins pendant les manifestations, pour toutes les personnes qui en ont besoin.\n- Des formations aux gestes de premiers secours, ouvertes à tous.\n\n## Bon à savoir\n\nLes street medics ne remplacent jamais les secours publics : en cas d'urgence vitale, appelez d'abord le 15 ou le 112.\n",
-        "sig": "e2f735c75cc8f84e29c12c3106960005ee455ea470ab3052bf772993e08a3caa74f00fe08468a1ab5438f00d6dd4674fcec5619d0f99e8111acc553d885d289f"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que font les street medics\n\nDans cet exemple, une trentaine de bénévoles formés aux premiers secours, présents dans les manifestations :\n\n- soigner les petites blessures et les malaises, rassurer, mettre à l'abri ;\n- orienter vers les secours et les guider jusqu'à la personne blessée ;\n- distribuer de l'eau et du sérum physiologique ;\n- former les collectifs aux gestes qui sauvent, deux fois par an.\n\n## Ce qu'ils ne font pas\n\nIls ne remplacent pas les secours : pour une urgence vitale, appelez le 15 ou le 112. Ils soignent toute personne blessée, sans demander qui elle est ni de quel côté elle se trouve. Ils ne participent à aucune action.\n\n## Les reconnaître\n\nDans cet exemple, ils portent un brassard et un sac marqués d'une croix, et se déplacent par équipes de trois.\n\n## Après une blessure\n\nFaites constater vos blessures par un médecin et gardez les certificats : voyez la fiche « Après une blessure en manifestation ».\n\n## Rejoindre ou aider\n\nUne formation aux premiers secours est demandée. On peut aussi donner du matériel : compresses, couvertures de survie, sérum physiologique.\n",
+        "sig": "a2c699a58278f48969bdac6e43577b84489ddd0bf3f192e074d2dc64147e8d013c3fd2db7a794ed3a11d45f0f6cbd33b4445f2514e7c5b5d6318da6a37b88593"
     },
     {
-        "id": "df2b1cb11f2cf8a425ed29b555031b69057fed4249e1a9895277cc40538745f7",
+        "id": "cc77db6fb75647a7005ea047613c3a0ba8ff1704ff857c1ecd26105d923ac8ba",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -410,11 +526,11 @@
                 "livreurs-velo@example.org"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le syndicat\n\n- Informer les livreurs de leurs droits, qu'ils soient salariés ou indépendants.\n- Accompagner les démarches devant le conseil de prud'hommes.\n- Organiser des assemblées générales dans les grandes villes.\n\n## Rejoindre ou aider\n\nL'adhésion se fait auprès du syndicat, jamais sur PPF. Suivre ce syndicat sur PPF reste une information privée, gardée sur votre appareil.\n",
-        "sig": "18c87826747d2cbcf1a82b9377726b3406d1f385e495b57e3ac3a782cd3e348e3f3735d8c944623175025e86cf3b80e3a21ad48731115362de055248f2601fec"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le syndicat\n\nDans cet exemple, un syndicat né en 2022 dans trois grandes villes, présent aujourd'hui dans dix-sept :\n\n- informer les livreurs de leurs droits, qu'ils soient salariés ou indépendants ;\n- accompagner les démarches devant le conseil de prud'hommes ;\n- négocier avec les plateformes une rémunération minimale par course ;\n- organiser des assemblées générales dans les grandes villes ;\n- tenir une permanence « accident » : que faire après une chute, comment déclarer.\n\n## Ce qu'il demande\n\nDans cet exemple : un revenu minimum par heure connectée, une assurance en cas d'accident, et la fin des désactivations de compte sans explication.\n\n## Sa caisse de grève\n\nLes livreurs ne touchent rien les jours où ils ne roulent pas. Le syndicat gère une caisse de grève fictive, visible dans « Solidarité ».\n\n## Rejoindre ou aider\n\nL'adhésion se fait auprès du syndicat, jamais sur PPF. Suivre ce syndicat sur PPF reste une information privée, gardée sur votre appareil. Pour comprendre le rôle des syndicats, voyez le parcours « Syndicats et négociation ».\n",
+        "sig": "94d6feb4d4d4d3e3a5e9ac1ee9e05d9cf527a2109f40cffa1c3f3f72fcdef71800b453f7db160578d8275cd9a1d19008467e2c399953b35033ab6bba21853fc7"
     },
     {
-        "id": "6d2f6f301e854e4cd89381d4ea91dce10fe5a017550f3c045a561c52eef1efaa",
+        "id": "c79da049a54bd80f7328a21d9b93d7d1620b5cf624bafcb7f2eccf25ceccb499",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793966400,
         "kind": 30023,
@@ -464,7 +580,7 @@
                 "union-lille@example.org"
             ]
         ],
-        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait l'union locale\n\n- Une permanence juridique gratuite pour les salariés, chaque semaine.\n- La coordination des préavis et des caisses de grève des syndicats de la ville.\n\n## À savoir\n\nCette organisation n'a pas encore de compte sur PPF : sa fiche est tenue à jour par l'équipe éditoriale.\n",
-        "sig": "b63a4c20a698e4c5462362f1dfc884a0e776ad24a3ffc40d81b9ff37e9042dbce3387ef01e32d8f4e16794a5797624f688e00b33e7c6e3266704aff1874873a1"
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait l'union locale\n\nDans cet exemple, une union locale regroupe les syndicats d'une même ville, tous métiers confondus :\n\n- une permanence juridique gratuite pour les salariés, le mardi et le jeudi soir, avec ou sans carte syndicale ;\n- un accompagnement aux entretiens préalables à un licenciement ;\n- la coordination des grèves locales et le prêt de matériel : sono, banderoles, barnums ;\n- des formations pour les élus du personnel.\n\n## Pour qui\n\nPour tout salarié, apprenti, intérimaire ou privé d'emploi, y compris dans une entreprise sans syndicat.\n\n## Sa caisse de grève\n\nL'union locale gère la caisse de grève fictive des transports urbains, visible dans « Solidarité » : chaque mois, elle publie le total reçu et le total versé.\n\n## Bon à savoir\n\nPour vos droits, voyez les fiches « Faire grève : vos droits » et « Licenciement et prud'hommes ».\n\n## Rejoindre ou aider\n\nL'adhésion se fait auprès d'un syndicat, jamais sur PPF.\n",
+        "sig": "353af06c8f6a2839f05ac4e1418422455b72ffcbb7bae3e6b7809c5cbb47ddfb1ad906ad7f855ab402ceb83502219f1ea5d5ad31a7f309aaf3ba4ab5cd483954"
     }
 ]

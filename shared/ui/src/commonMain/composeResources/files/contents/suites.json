@@ -62,7 +62,7 @@
             ]
         ],
         "content": "[EXEMPLE] Suite fictive de démonstration : ni le débat ni l'article n'existent, et aucune organisation réelle n'est concernée.\n\nElle montre une suite « alléguée » : une seule source, un article de presse, rapporte l'annonce, que les organisateurs n'ont pas confirmée. Elle deviendra « établie » quand une source primaire, leur communiqué, sera publiée.\n",
-        "sig": "b27b9033130ea1c4613bacddb419bf6dddb234fd52d446c3ad454d3265b10b9fbc28a1a968390861e378e0339a18994cea735fd27dbc60a69ded4a4b935c7ce0"
+        "sig": "cce136cde3e00bbf76a0dd64d01023a58f1058a6f5697f54daf7d1ed08ca247c5db5ea7d25213fd36a65448d6d7aaeaf9530acc9e255a25fa9adb5b7aa363b87"
     },
     {
         "id": "9caf7469921f83ceac882008044f011b89fb5765e178f4564827422d81fd255e",
@@ -133,7 +133,7 @@
             ]
         ],
         "content": "[EXEMPLE] Suite fictive de démonstration : la députée, la lettre et le débat sont fictifs.\n\nElle montre la réponse d'un élu : sa fiche dans « Voir » est liée, pour que le droit de réponse s'applique, de même que la revendication dont parle la lettre.\n",
-        "sig": "b9f4c35e33a2f817ef73cb4cf78fbdf6e6eece2642fbb0b622729bec7cd880153a8e43ad3d6cb6dea54359af9dd1c19a0354205fb1f03f2b02159653af3efd93"
+        "sig": "2be2963792df44eb54a35d27c2a006c5f3283883c1f0a6d113b24abcc04af04fdb963b139205450df70e5c210ee0d0db9b73a2c6427af64421ea4f9bedc67050"
     },
     {
         "id": "d83dca16220c30c9d3889e4462c9e2bbcfab5b6818ba5681e6af9b81d18f6bc3",
@@ -204,6 +204,6 @@
             ]
         ],
         "content": "[EXEMPLE] Suite fictive de démonstration : la proposition de loi n'existe pas.\n\nElle montre un texte déposé, relié à la revendication qu'il reprend. Son parcours au Parlement se suivra dans « Voir », avec les autres textes en discussion.\n",
-        "sig": "a22a9dc3cb946dddeaf6abb9cde84757076b8c6b1f4aa97ffb354c14b758e6759f2aa7dcac10647d9c677b1c4d69000e9ef1e659789df719be98d7376c1db91b"
+        "sig": "1463e3a4f7e6e2027d50911500c76a0500f3c7a9557567000866cbf30f41bc24ce69363ddf29bcb0ab62a700ef673cf9ac8fa9f4a006fd474186cff119939e5b"
     }
 ]

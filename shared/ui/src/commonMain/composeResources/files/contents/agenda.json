@@ -1,6 +1,6 @@
 [
     {
-        "id": "2de61be17c2915e1922ad77a3ddbaf7d5e88473085c144fd40ff2decccdd880c",
+        "id": "f64d9c9c10b7228543d6a78b505f902409615af52796ed2895da41c625ba1f08",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793188800,
         "kind": 31923,
@@ -47,14 +47,14 @@
             ],
             [
                 "summary",
-                "Un film documentaire suivi d'une discussion ouverte à toutes et à tous."
+                "Projection d'un documentaire fictif sur un siècle de mouvements sociaux, puis discussion ouverte à tous. Entrée libre, salle accessible."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'a pas eu lieu et ne correspond à aucune organisation réelle.\n\nIl montre à quoi ressemble une mobilisation passée dans l'agenda : elle reste consultable dans l'onglet « Passés ».",
-        "sig": "ceb4b6544cbb7795a71c645c2f1fbc7defdc3f0e03d16eea05e6751dade62267d055ea604d519863e4fb3dc4ea61f92e1ca4c22e81d43c6a8772bfcf75dfa454"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nAu programme\n\n18 h 30 : accueil et soupe partagée. 19 heures : projection d'un documentaire fictif de 52 minutes, de 1936 aux années 2000, fait d'archives et de témoignages. 20 heures : discussion avec une historienne et deux anciens grévistes (personnages inventés). 21 heures : fin.\n\nPour qui\n\nPour tout le monde, à partir de 12 ans. Aucune connaissance n'est demandée : on vient pour apprendre, poser des questions et comparer avec aujourd'hui.\n\nPratique\n\nEntrée libre, sans inscription, dans la limite de 120 places. Salle de plain-pied, boucle magnétique pour les personnes malentendantes, film sous-titré. Garde d'enfants sur place jusqu'à 21 heures.\n\nPour préparer la soirée, lisez dans l'application les pages « Histoire des luttes », en particulier celle sur le Front populaire de 1936.\n\nCet événement est passé : il sert aussi à montrer l'onglet « Passés » et la rubrique « Et après ? ».",
+        "sig": "f486d25d3e20f39e11394a39d88eba85c94772eb6347b3eb9814ab710365550ff080d10d5d9c049618a6cd78b2031024cf481222eee9c4a59eb4dec396f4bd47"
     },
     {
-        "id": "192ba686e61f7e72c7c5f1920de29d8b0efc2790c60aee1b05bd686757a3981f",
+        "id": "22ee5852f4b8017c8026b9687f50d372d26934a9f18970a97eebf65352f27a23",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793880000,
         "kind": 31923,
@@ -107,14 +107,14 @@
             ],
             [
                 "summary",
-                "Un rassemblement fictif de démonstration, annoncé aussi dans le fil."
+                "Rassemblement fictif de trois heures pour les services publics : prises de parole d'agents et d'usagers, stands d'information, coin enfants."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nIl montre à quoi ressemblera une mobilisation dans l'agenda : la date, l'heure, le lieu, le territoire et la description.\n\nAvant toute mobilisation, relisez la fiche pratique « Vos droits en manifestation », lisible sans réseau.",
-        "sig": "dbde82cfa49f85ab2f6533215ec5340531fbadf490548faca85920662ff550a73cd231091fb7ccd578b3fbe3779a1b94dae49ce880ac27b8c85f8b8a03184a5c"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nPourquoi ce rassemblement\n\nDans cet exemple, des agents et des usagers des écoles, des hôpitaux, des transports et de la poste se retrouvent pour dire ce que la fermeture d'un guichet, d'une classe ou d'une ligne change dans une vie.\n\nLe déroulé\n\n14 heures : installation, stands d'information. 14 h 30 : prises de parole de trois minutes chacune, une agente puis un usager, en alternance. 16 heures : atelier « écrire à son élu » et mur de témoignages. 17 heures : fin et rangement de la place.\n\nPratique\n\nRassemblement statique, sans cortège. Venez avec de l'eau et des vêtements chauds. Un coin calme est prévu pour les enfants et les personnes fatiguées. Des secouristes bénévoles sont sur place.\n\nAvant de venir, lisez la fiche « Vos droits en manifestation ».\n\nIl est annoncé par un syndicat fictif de l'annuaire : sa page liste ce rassemblement avec la mention « Annoncée, non confirmée ».",
+        "sig": "2d47dfcd21b5a570e04996baa8b956361ba027cb6c5b72bec0ea08bbb8d96c844ef3d4e5e824bf55ee9d21c5de1fe4dbbaba550a8dceb9a5f927484edbcf586e"
     },
     {
-        "id": "66d70bd3521af7184afb143980f7ee6944cdbfdff3ad51827bc36a22b3a60496",
+        "id": "6a3efe6c299779834a5430a04810d6c1f22aaa0d242faca98e5d511b66ed7b9b",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793880000,
         "kind": 31923,
@@ -167,14 +167,14 @@
             ],
             [
                 "summary",
-                "Décider ensemble des prochaines actions du quartier."
+                "Assemblée fictive ouverte à tous les habitants : bilan du mois, propositions, vote à main levée des prochaines actions du quartier."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nOrdre du jour fictif :\n- tour de parole sur la situation du quartier ;\n- propositions d'actions ;\n- vote à main levée et désignation de deux personnes chargées du compte rendu.",
-        "sig": "b24a5419619c41d5c666aae7e56df3bd0ef2d77981445215ac13b628fbfcaed6fd8a0f948956da1ef697b3e0e8ba663aa425d0a93c91ae9b9504da6206d25022"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nOrdre du jour\n\n18 heures : accueil, émargement libre (un prénom suffit). 18 h 15 : bilan du mois, en dix minutes, avec les comptes de la caisse commune. 18 h 30 : trois propositions à discuter : une permanence d'aide aux démarches, une lettre au bailleur sur le chauffage, une fête de quartier. 19 h 45 : votes. 20 h 15 : qui fait quoi, et date de la prochaine assemblée.\n\nComment on décide\n\nChacun peut prendre la parole, deux minutes au plus, et une personne ne reparle pas tant que d'autres attendent. Les votes se font à main levée. Une proposition qui divise l'assemblée en deux est retravaillée et représentée la fois suivante.\n\nPratique\n\nSalle accessible, traduction chuchotée possible, coin enfants. On peut venir sans avoir jamais participé : les dix premières minutes servent à expliquer les règles.\n\nPour animer une réunion de ce genre, lisez la fiche « Organiser une réunion publique ».",
+        "sig": "4d725373e4aa8fe08b58f7a18b254b967d6df945cb522e01da813e428c3d8a75651df31b1a846558842bc77bfc95a27e787b04a0f7810956db624e9fa6a2c4b3"
     },
     {
-        "id": "397a584ce2e364e54c6332d05f87a40dd1fb98059f34c64670b5abdef9d5e79d",
+        "id": "e060754dc3ae11ed73933f2b707384800e3bfd6dfd9dacb0ba74b2d6c1924525",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793880000,
         "kind": 31923,
@@ -229,14 +229,14 @@
             ],
             [
                 "summary",
-                "Une marche fictive, déclarée en préfecture, pour montrer la mention de la déclaration."
+                "Marche fictive et déclarée pour l'hôpital public : départ de la gare à 10 h 30, arrivée devant l'hôpital vers 12 h 30, prises de parole de soignants."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nLe lien de cette fiche mène à une adresse réservée aux exemples, qui ne s'ouvre pas : il sert à montrer l'avertissement « Vous quittez PPF ».",
-        "sig": "5f5086e3179f688966d0a2c5c93b3278b53b79dffb6b6246f93b0dc158432c29501ac9aca6c3c1d0124d594954b0a5888d4bcf1a5ed121072109e5fa36c4ffed"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nLe parcours\n\nRendez-vous à 10 heures devant la gare (lieu fictif), départ à 10 h 30. Le cortège fait trois kilomètres et arrive devant l'hôpital vers 12 h 30. Prises de parole de soignants et d'usagers, fin à 13 heures.\n\nLa déclaration\n\nDans cet exemple, la marche a été déclarée en préfecture et les organisateurs ont reçu leur récépissé : c'est ce que signale la mention « Déclarée ». Pour savoir qui doit déclarer une manifestation, à qui et dans quel délai, lisez la fiche « Déclarer une manifestation ».\n\nPratique\n\nMarche familiale. Une voiture ferme le cortège pour les personnes qui fatiguent. Prévoyez de l'eau, de bonnes chaussures et une pièce d'identité. Des bénévoles reconnaissables encadrent le cortège et des secouristes sont présents.\n\nLe lien de cette fiche mène à une adresse réservée aux exemples, qui ne s'ouvre pas : il sert à montrer l'avertissement « Vous quittez PPF ».",
+        "sig": "1927762f1e109318515b275dca9f1194638f455671024f9882a807dd9a7d29596195fe019c5b011d93f2072f7917e40f78bff565bd72bc7d664b8f82e91f3c2b"
     },
     {
-        "id": "bcb92d927dc75cbb5848fb36e20a6260acd519abf9a0ef7f80160d1e4b14aa49",
+        "id": "e63606d6f6cb249017e1f03f51a325eba3a7c023d789e8fae1602b33f0e789f8",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793880000,
         "kind": 31923,
@@ -283,14 +283,14 @@
             ],
             [
                 "summary",
-                "Une grève fictive sur deux jours, pour montrer un événement national et un événement de plusieurs jours."
+                "Grève fictive de 48 heures dans les transports, partout en France : piquets devant les dépôts, assemblées générales chaque matin, caisse de grève."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : cette grève n'est appelée par aucune organisation réelle.\n\nUn événement de plusieurs jours apparaît à sa date de début, avec sa date de fin.",
-        "sig": "eaa23cbadd727cc3e46b8e617bec9883a036002e554d48ec8105625fc075942d5a5561afed94faa7b55f9e6725871c1c3ad05ac1df78999ca7a6c4bfa0e647d3"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nQui fait grève\n\nDans cet exemple, les conducteurs, les agents de maintenance et les agents des gares cessent le travail du jeudi 5 heures au vendredi 23 heures, pour leurs salaires et contre la suppression de postes de nuit.\n\nComment cela se passe\n\nChaque matin à 6 heures, une assemblée générale se tient devant chaque dépôt : on y fait le point et on vote la suite. Le piquet de grève fictif du dépôt central de Lille est ouvert aux soutiens de 6 heures à 20 heures : café, discussions, collecte pour la caisse de grève.\n\nSi vous êtes usager\n\nLe trafic sera très réduit les deux jours. Prévoyez un covoiturage ou le télétravail si vous le pouvez. Venir dire un mot sur un piquet, ou donner à la caisse de grève, sont deux façons de soutenir sans faire grève.\n\nSi vous êtes salarié\n\nLisez la fiche « Faire grève : vos droits » et utilisez le simulateur de retenue sur salaire de l'espace « Agir ».\n\nCet exemple montre un événement national et un événement de plusieurs jours.",
+        "sig": "e230b8fb468f6283648766d12de890b831367c23b986bb95f987758d68cb329732a562772347795163888f30a19eccf8dd48c99abb72aac9b823721558d2ca37"
     },
     {
-        "id": "caaddc809ea42b42d2977755483479b98da874aa58b6886ab0c8098e42e255e9",
+        "id": "9dd428ddbcfe7f0b3ca9df4645d33f31a97ff6f1b088785be9fdafa7311f191c",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793880000,
         "kind": 31923,
@@ -341,14 +341,14 @@
             ],
             [
                 "summary",
-                "Un blocage fictif, reporté : la nouvelle date sera annoncée."
+                "Blocage fictif voté en assemblée générale, puis reporté : l'assemblée a préféré attendre la fin des examens. La nouvelle date sera annoncée."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nIl montre la mention « Reporté ». Toute action annoncée sur PPF respecte la charte : aucune violence, ni contre les personnes, ni contre les biens.",
-        "sig": "0edce7a6cc452a6c4abcfc6d29574a1dc0e17a37e682d83fb55f1e9eeed6fb3ec6b8a15929714bcc3caf3d0ab93b2818a67b44d229b1198c00e17367b9e478b3"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nCe qui était prévu\n\nDans cet exemple, une assemblée générale de 600 étudiants et personnels avait voté, à main levée, le blocage pacifique de l'entrée principale du campus, de 8 heures à 18 heures, contre la hausse des frais d'inscription.\n\nPourquoi il est reporté\n\nUne seconde assemblée, le 27 novembre, a voté le report : des partiels étaient prévus ce jour-là et beaucoup d'étudiants craignaient pour leur année. La nouvelle date sera choisie à la rentrée de janvier. C'est ce que signale la mention « Reporté ».\n\nCe qui était convenu\n\nAucune dégradation, aucune violence, aucun contrôle d'identité entre étudiants. Les accès des secours, de la bibliothèque et du restaurant universitaire restent libres. Les personnes en situation de handicap et les personnels de sécurité passent toujours.\n\nAttention\n\nBloquer un lieu peut être puni par la loi, même sans violence. Avant de participer, lisez la fiche « Vos droits en manifestation ».",
+        "sig": "5681ba9aaca887477beb015fb4b831cfd469de53089874dc5d659a2d72a6f5203bf8fbf168c9a6bf49e0e228dd4857eb797a80101c6420112c0517a5f4a1c0a9"
     },
     {
-        "id": "cbdaadf91b6b51da34fc71ef6f84d59f55eedb841c8747767f86f696fabb729c",
+        "id": "152428fa3f859ee76ad006aa079a4842434cfcd7cdf2ed7f406b6e1286cbbb70",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793955600,
         "kind": 31923,
@@ -399,14 +399,14 @@
             ],
             [
                 "summary",
-                "Un rassemblement fictif, annulé, pour montrer la mention « Annulé »."
+                "Rassemblement fictif annulé : la direction a reçu les familles et suspendu la fermeture de la maternité. Une réunion publique le remplace."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nUn événement annulé reste visible avec la mention « Annulé » bien en évidence, pour que personne ne se déplace pour rien.",
-        "sig": "efa5bd85e69d623671dfbe48c8e691436f6cae36b15ea83ed36ed50d42dfa8e07c471896f4418cc371a0c505b69e74e0af7f544c5fb66d723e99f25f1f62e961"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nCe qui était prévu\n\nDans cet exemple, des parents, des sages-femmes et des élus devaient se rassembler devant la maternité de proximité, menacée de fermeture, avec poussettes et banderoles.\n\nPourquoi il est annulé\n\nLe 2 décembre, la direction a reçu une délégation de familles et de soignantes et a suspendu le projet pour six mois, le temps d'une étude. Les organisateurs ont donc annulé le rassemblement : c'est ce que signale la mention « Annulé ». Ils préviennent qu'ils en convoqueront un autre si l'étude n'est pas publique.\n\nÀ la place\n\nUne réunion publique de compte rendu se tiendra à la mairie dans les jours qui suivent. Sa date sera annoncée dans l'agenda.\n\nCet exemple montre qu'un événement annulé reste visible, avec sa raison, au lieu de disparaître : personne ne se déplace pour rien.",
+        "sig": "4fc4807053cea63f35bf1b55970d264c35b7138d3a5ac3895792faaadcf501c17eaa863735897b25edbf2983033af454b120ccf01581b131b58f5da4014e7fde"
     },
     {
-        "id": "68f6faa01e9b0a36b1fca20a1a1727f85efc645e643564930615b69c44381ab5",
+        "id": "4f6a341abc638bf184a7e116c285721f141a90bb3d38ec0c4391879ad9477f62",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1793880000,
         "kind": 31923,
@@ -453,11 +453,11 @@
             ],
             [
                 "summary",
-                "Une réunion fictive ouverte à toutes et à tous, sans inscription."
+                "Réunion fictive ouverte à tous, sans inscription : calendrier de l'hiver, besoins des collectifs, entraide entre quartiers."
             ]
         ],
-        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nSalle accessible en fauteuil roulant (exemple de précision utile à donner dans la description).\n\nL'équipe éditoriale de PPF y annonce sa participation (réponse publique fictive, signée de sa clé) : elle sert à montrer la rubrique « Organisations participantes ».",
-        "sig": "955476d0128d52242013d1ee93d0a1a018dad6db23233284d7ea28ac64e6f359d02e6c9512a2d5f970833fbacc6f94a418bd5bf6d272d167062188e4aee6ceeb"
+        "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nAu programme\n\n19 heures : tour des collectifs présents, une minute chacun. 19 h 20 : le calendrier de l'hiver, ce qui est déjà annoncé et ce qui manque. 19 h 50 : travail en petits groupes : covoiturage, garde d'enfants, repas, information des habitants. 20 h 40 : chaque groupe dit ce qu'il fera, et qui s'en charge. 21 heures : fin.\n\nPour qui\n\nPour toute personne qui veut aider, même une heure par mois, même sans appartenir à un collectif.\n\nPratique\n\nSalle accessible en fauteuil roulant (exemple de précision utile à donner dans la description). Sans inscription. Un coin enfants est tenu par deux adultes.\n\nL'équipe éditoriale de PPF y annonce sa participation (réponse publique fictive, signée de sa clé) : elle sert à montrer la rubrique « Organisations participantes ».",
+        "sig": "e9a5ff2bec7963f1020000b460f82007f942b097a94db7d9dd940b8777051726b204350c57cb43987552633fb84220ff6263e1b2edf0bea9b487b158b9b1db62"
     },
     {
         "id": "a07974a1e0f7ddc8a76c5a5e233c903a4e4fd390a5b01520ecec675f69ef5dbf",
@@ -487,6 +487,168 @@
             ]
         ],
         "content": "[EXEMPLE] Participation fictive de démonstration.",
-        "sig": "9a691113d742b742c277c7e63b3c35036ff4950bff0ed49a82eb03fd3d8b092092bfefc742238ee6fbf57ad0537692800136300e176286af6c0cd4274b1ebf8b"
+        "sig": "d51a07b227d70bd68c1a01325457e37f02f390b8aa3394ca662a5c4ce5679b9f5379c695a4f213a5cb376daf1746de058188c6c1f04b9e1a11ee25d90fa2ff28"
+    },
+    {
+        "id": "baa2a637a15dd6c98b52eff889ced85357c6cf9ea6ed0422ea983c21876069b1",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "date-limite-inscription-listes-electorales-2027-03-12"
+            ],
+            [
+                "title",
+                "Dernier jour pour s'inscrire sur les listes électorales (présidentielle 2027)"
+            ],
+            [
+                "start",
+                "1804806000"
+            ],
+            [
+                "end",
+                "1804892340"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "En ligne sur service-public.gouv.fr, à la mairie ou par courrier"
+            ],
+            [
+                "ppf-event-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240"
+            ],
+            [
+                "summary",
+                "Date officielle. Pour voter à l'élection présidentielle des 18 avril et 2 mai 2027, la demande d'inscription doit être faite au plus tard le vendredi 12 mars 2027."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir de la page officielle service-public.gouv.fr (fiche F34240, vérifiée le 20 novembre 2026), consultée le 15 décembre 2026. Ce n'est pas une mobilisation : c'est une échéance officielle.\n\nPour voter à l'élection présidentielle de 2027, il faut être inscrit sur les listes électorales. La demande doit être faite au plus tard le 12 mars 2027 :\n- en ligne, si vous avez déjà 18 ans, avec un justificatif d'identité et un justificatif de domicile de moins de 3 mois ;\n- à la mairie, avec les mêmes justificatifs et le formulaire cerfa n° 12669 (disponible sur place) ;\n- par courrier : la mairie doit avoir reçu votre demande le 12 mars 2027 au plus tard.\n\nLa date est repoussée au 8 avril 2027 dans quelques cas : vous avez 18 ans entre le 13 mars et le 1er mai 2027, vous venez d'obtenir la nationalité française, ou vous déménagez après le 12 mars pour une raison professionnelle prévue par la loi (militaires, agents publics, retraités).\n\nEn Nouvelle-Calédonie, d'autres règles s'appliquent.\n\nVoyez aussi le parcours « S'inscrire et voter » dans l'application.",
+        "sig": "884bc0a557ff49075e237833a60527b2662ea15eeb9828a0c856892c901fee09ecf99b4ea37d6e45b074d41cdffe2577d65157a199275c099d16d1f685c4b60a"
+    },
+    {
+        "id": "69d74c5c22b2afee8bafe00e29b3724a84939fa4fa84b35c8ace4de55192c97f",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "presidentielle-premier-tour-2027-04-18"
+            ],
+            [
+                "title",
+                "Élection présidentielle 2027 : premier tour"
+            ],
+            [
+                "start",
+                "1807999200"
+            ],
+            [
+                "end",
+                "1808085540"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Dans votre bureau de vote"
+            ],
+            [
+                "ppf-event-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.service-public.gouv.fr/particuliers/actualites/A15053"
+            ],
+            [
+                "summary",
+                "Date officielle annoncée par le Gouvernement le 1er juillet 2026. Les heures d'ouverture des bureaux de vote seront fixées par le décret de convocation des électeurs."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir des pages officielles de service-public.gouv.fr (actualité A15053, mise à jour le 10 décembre 2026 ; fiche F1939, vérifiée le 9 novembre 2026), consultées le 15 décembre 2026. Ce n'est pas une mobilisation : c'est une date officielle.\n\nLe premier tour de l'élection présidentielle a lieu le dimanche 18 avril 2027.\n\nEn Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, le vote a lieu la veille, le samedi 17 avril 2027, pour tenir compte du décalage horaire.\n\nCes dates ont été annoncées par le Gouvernement le 1er juillet 2026. Elles sont fixées officiellement par le décret de convocation des électeurs, qui doit être publié au plus tard dix semaines avant le scrutin. À la date de consultation, les pages officielles n'indiquaient pas encore le numéro de ce décret ni les heures d'ouverture des bureaux de vote : les heures affichées ici (toute la journée) sont donc provisoires.\n\nPour voter, il faut être inscrit sur les listes électorales au plus tard le 12 mars 2027. Si vous ne pouvez pas vous déplacer, voyez la fiche « Voter par procuration ».",
+        "sig": "3ee4e63e20d995e8d05f7722001b7b260eace9433e39e292a9036d7205c2bd2f104fa125c85024aa7aadad039ea6bd2345ad74b17c3272a5e9c039ed8bf44d77"
+    },
+    {
+        "id": "786cb12ec235933f930c2c35a6a7918e2df5d8d1276f92586de568b0d19dca10",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "presidentielle-second-tour-2027-05-02"
+            ],
+            [
+                "title",
+                "Élection présidentielle 2027 : second tour"
+            ],
+            [
+                "start",
+                "1809208800"
+            ],
+            [
+                "end",
+                "1809295140"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Dans votre bureau de vote"
+            ],
+            [
+                "ppf-event-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.service-public.gouv.fr/particuliers/actualites/A15053"
+            ],
+            [
+                "summary",
+                "Date officielle annoncée par le Gouvernement le 1er juillet 2026. Les heures d'ouverture des bureaux de vote seront fixées par le décret de convocation des électeurs."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir des pages officielles de service-public.gouv.fr (actualité A15053, mise à jour le 10 décembre 2026 ; fiche F1939, vérifiée le 9 novembre 2026), consultées le 15 décembre 2026. Ce n'est pas une mobilisation : c'est une date officielle.\n\nLe second tour de l'élection présidentielle a lieu le dimanche 2 mai 2027.\n\nEn Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, le vote a lieu la veille, le samedi 1er mai 2027, pour tenir compte du décalage horaire.\n\nCes dates ont été annoncées par le Gouvernement le 1er juillet 2026. Elles sont fixées officiellement par le décret de convocation des électeurs, qui doit être publié au plus tard dix semaines avant le scrutin. À la date de consultation, les pages officielles n'indiquaient pas encore le numéro de ce décret ni les heures d'ouverture des bureaux de vote : les heures affichées ici (toute la journée) sont donc provisoires.\n\nUne personne qui a 18 ans entre le 18 avril et le 1er mai 2027 peut voter au second tour si elle s'est inscrite au plus tard le 8 avril 2027.",
+        "sig": "fc3c1af97c6bfbb1683d637a02680006904a73093e6079d213f62336948c8c279a8383f217510951f6b08176e503177cb1beaa0d7fc42bde273886e5685a2fda"
     }
 ]
