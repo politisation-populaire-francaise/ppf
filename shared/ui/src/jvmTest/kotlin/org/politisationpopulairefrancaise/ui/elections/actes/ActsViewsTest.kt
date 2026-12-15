@@ -8,7 +8,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -45,6 +47,12 @@ class ActsViewsTest {
         waitForIdle()
     }
 
+    /** The cards are items of a list: one below the window is composed once brought into view. */
+    private fun ComposeUiTest.bring(candidate: String) {
+        onNodeWithTag(ActsTags.RESULT).performScrollToNode(hasTestTag(ActsTags.card(candidate)))
+        waitForIdle()
+    }
+
     @Test
     fun theBundledFileHoldsTheComplexCases() {
         assertEquals(true, catalog.isExample)
@@ -58,6 +66,7 @@ class ActsViewsTest {
         result("referendum-citoyen")
         onNodeWithTag(ActsTags.verdict("alex-modele")).assert(has("Pour"))
         onNodeWithTag(ActsTags.verdict("camille-exemple")).assert(has("S’est contredit"))
+        bring("dominique-fictif")
         onNodeWithTag(ActsTags.verdict("dominique-fictif")).assert(has("Aucune position trouvée"))
         // No score, no ranking, and never the word.
         onAllNodes(hasText("mensonge", substring = true, ignoreCase = true)).assertCountEquals(0)
@@ -70,6 +79,7 @@ class ActsViewsTest {
             candidates.firstOrNull { catalog.record(it.id, measure).verdict == MeasureVerdict.AGAINST }?.let { measure to it }
         }
         result(measure.id)
+        bring(candidate.id)
         onNodeWithTag(ActsTags.verdict(candidate.id)).assert(has("Contre"))
     }
 
@@ -120,6 +130,7 @@ class ActsViewsTest {
             Box(Modifier.requiredSize(420.dp, 900.dp)) { ActsPage(catalog, candidates[2], "referendum-citoyen", onBack = {}) }
         }
         waitForIdle()
+        bring("dominique-fictif")
         onNodeWithTag(ActsTags.verdict("dominique-fictif")).assert(has("Aucune position trouvée"))
         onNodeWithTag(ActsTags.EMPTY).assertExists()
     }

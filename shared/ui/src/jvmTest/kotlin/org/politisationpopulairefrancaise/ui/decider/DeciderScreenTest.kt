@@ -217,8 +217,8 @@ class DeciderScreenTest {
     @Test
     fun theDayBeforeTheVoteTheComparatorSaysItIsFrozenAndStaysReadable() = runComposeUiTest {
         // Round 1 of the example election: Sunday 7 March 2027, frozen from 0 h on Saturday 6 March.
-        openSection("comparateur")
         show(width = 400, today = CivilDate(2027, 3, 6))
+        openSection("comparateur")
         onNodeWithTag(DeciderTags.card("comparateur-election-exemple")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(ComparatorTags.FROZEN).assert(has("Tour 1"))
