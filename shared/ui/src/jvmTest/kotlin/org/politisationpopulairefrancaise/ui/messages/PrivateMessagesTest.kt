@@ -370,6 +370,9 @@ class PrivateMessagesTest {
 
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
         waitForIdle()
+        // D-245: signing out is behind the row « Mon compte » of « Mon espace ».
+        onNodeWithTag(org.politisationpopulairefrancaise.ui.account.MySpaceTags.section(org.politisationpopulairefrancaise.ui.account.MySpaceSection.ACCOUNT)).performScrollTo().performClick()
+        waitForIdle()
         onNodeWithTag(AccountTags.SIGN_OUT).performScrollTo().performClick()
         waitForIdle()
         assertTrue(sees("vos conversations privées enregistrées sur l’appareil"))

@@ -13,8 +13,20 @@ updated_at: 2026-11-08
 ---
 **[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**
 
+## La mission
+
+Après chaque journée de mobilisation, comparer les chiffres publiés par les organisateurs, par les autorités et par la presse, et les noter avec leur source.
+
+## Ce que vous ferez
+
+- Relever chaque chiffre, ville par ville, avec qui le donne, où et à quelle heure.
+- Garder l'adresse de la page et la date de consultation.
+- Signaler un chiffre repris partout sans source d'origine.
+
+## Ce qu'il faut
+
+De la rigueur et deux heures par semaine. Savoir utiliser un tableur. Une courte formation à la méthode de vérification est proposée.
+
 ## Ce que l'équipe attend
 
-- Relever les chiffres d'une journée de mobilisation dans les sources publiques.
-- Noter pour chacun sa source, sa date et l'heure du relevé.
-- Signaler les écarts sans jamais trancher seul : l'équipe éditoriale décide.
+Ne jamais choisir « le bon chiffre » : PPF publie les chiffres côte à côte, chacun avec sa source. Voyez la page « Notre méthode ».

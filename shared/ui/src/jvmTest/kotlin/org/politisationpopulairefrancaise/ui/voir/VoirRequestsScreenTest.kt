@@ -1,8 +1,8 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.shell.Rubric
 import org.politisationpopulairefrancaise.ui.shell.openRubric
-import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -124,7 +124,7 @@ class VoirRequestsScreenTest {
         onNodeWithTag(VoirRequestTags.REPLY_TEXT).performScrollTo().performTextInput("[EXEMPLE] Brouillon")
         click(VoirRequestTags.CREATE_ACCOUNT)
         waitUntil(timeoutMillis = 5_000) { has(AccountTags.CREATE) }
-        // The rubric comes back where it was left (the pillar « Le pouvoir », its page still open).
+        // The rubric comes back where it was left (D-242); its tab would bring the view back to its home.
         openRubric(Rubric.INFORMER)
         waitForIdle()
         onNodeWithTag(VoirRequestTags.REPLY_TEXT).assert(hasText("[EXEMPLE] Brouillon"))

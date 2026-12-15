@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -43,12 +42,12 @@ import org.politisationpopulairefrancaise.core.messaging.Conversation
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.ui.account.AccountSession
 import org.politisationpopulairefrancaise.ui.account.AccountUiState
-import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.Inset
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfTextButton
-import org.politisationpopulairefrancaise.ui.components.ThreadRow
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
+import org.politisationpopulairefrancaise.ui.components.PpfQuietNote
+import org.politisationpopulairefrancaise.ui.components.PpfQuietLink
+import org.politisationpopulairefrancaise.ui.components.PpfPersonRow
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.content_status_loading
@@ -180,8 +179,8 @@ private fun Invitation(compact: Boolean, onCreate: (() -> Unit)?) {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.messages_private_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
             Spacer(Modifier.height(12.dp))
-            InfoBox(Lucide.KeyRound) {
-                Text(stringResource(Res.string.messages_need_account), style = MaterialTheme.typography.bodyMedium)
+            PpfTintBlock {
+                Text(stringResource(Res.string.messages_need_account), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
                 if (onCreate != null) {
                     Spacer(Modifier.height(12.dp))
                     PpfPrimaryButton(onClick = onCreate, text = stringResource(Res.string.feed_create_account), modifier = Modifier.testTag(PrivateTags.CREATE_ACCOUNT))
@@ -207,10 +206,11 @@ private fun ConversationList(messaging: MessagingSession, trust: EditorialTrust,
     var explaining by remember { mutableStateOf(false) }
     LazyColumn(modifier.background(palette.surface0).testTag(PrivateTags.LIST)) {
         item(key = "heading") {
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(Res.string.messages_conversations_heading),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.inkMuted,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (messaging.hasServer) {
@@ -230,8 +230,8 @@ private fun ConversationList(messaging: MessagingSession, trust: EditorialTrust,
                 Text(
                     text = status,
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.inkSubtle,
-                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp).testTag(PrivateTags.STATUS),
+                    color = palette.inkMuted,
+                    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 4.dp).testTag(PrivateTags.STATUS),
                 )
             } else {
                 Spacer(Modifier.height(8.dp))
@@ -240,12 +240,10 @@ private fun ConversationList(messaging: MessagingSession, trust: EditorialTrust,
         if (messaging.conversations.isEmpty()) {
             if (messaging.status != MessagingStatus.Loading) {
                 item(key = "empty") {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag(PrivateTags.EMPTY)) {
-                        InfoBox(Lucide.MessageSquare) {
-                            Text(stringResource(Res.string.messages_empty), style = MaterialTheme.typography.bodyMedium)
-                            Spacer(Modifier.height(8.dp))
-                            Text(stringResource(Res.string.messages_retention_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-                        }
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 20.dp).testTag(PrivateTags.EMPTY)) {
+                        Text(stringResource(Res.string.messages_empty), style = MaterialTheme.typography.bodyLarge, color = palette.ink)
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(Res.string.messages_retention_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
                     }
                 }
             }
@@ -254,13 +252,13 @@ private fun ConversationList(messaging: MessagingSession, trust: EditorialTrust,
                 val conversation = summary.conversation
                 val others = conversation.participants.filter { it != me }
                 val last = summary.lastMessage
-                ThreadRow(
+                PpfPersonRow(
                     title = conversationTitle(others, conversation.subject, trust),
-                    preview = last?.let { val text = org.politisationpopulairefrancaise.ui.voir.voirRequestText(it.text); if (it.author == me) stringResource(Res.string.messages_preview_mine, text) else text },
+                    detail = last?.let { val text = org.politisationpopulairefrancaise.ui.voir.voirRequestText(it.text); if (it.author == me) stringResource(Res.string.messages_preview_mine, text) else text },
                     time = listTimeLabel(conversation.lastMessageAt, now),
                     onClick = { messaging.open(conversation) },
                     onClickLabel = openLabel,
-                    unread = conversation.unreadCount,
+                    unread = conversation.unreadCount > 0,
                     unreadDescription = pluralStringResource(Res.plurals.messages_unread_count, conversation.unreadCount.toInt(), conversation.unreadCount.toInt()),
                     pending = summary.pending,
                     pendingDescription = pendingLabel,
@@ -269,33 +267,28 @@ private fun ConversationList(messaging: MessagingSession, trust: EditorialTrust,
                     unreadTag = PrivateTags.unread(conversation.id, me),
                     avatar = { ConversationAvatar(others, conversation.id, trust) },
                 )
-                HorizontalDivider(color = palette.border, modifier = Modifier.padding(start = 68.dp))
             }
         }
         if (me != null) {
             item(key = "my-key") {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Inset(Modifier.fillMaxWidth()) {
-                        Text(stringResource(Res.string.messages_my_key_label), style = MaterialTheme.typography.labelLarge)
-                        Spacer(Modifier.height(4.dp))
-                        SelectionContainer {
-                            Text(
-                                text = remember(me) { PublicKey.fromHex(me).npub },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.ink,
-                                modifier = Modifier.testTag(PrivateTags.MY_KEY),
-                            )
-                        }
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
+                    Text(stringResource(Res.string.messages_my_key_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                    Spacer(Modifier.height(2.dp))
+                    SelectionContainer {
+                        Text(
+                            text = remember(me) { PublicKey.fromHex(me).npub },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.ink,
+                            modifier = Modifier.testTag(PrivateTags.MY_KEY),
+                        )
                     }
                 }
             }
         }
         item(key = "encryption") {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag(PrivateTags.ENCRYPTION)) {
-                InfoBox(Lucide.ShieldCheck) {
-                    Text(stringResource(Res.string.messages_encryption_limit), style = MaterialTheme.typography.bodySmall)
-                    PpfTextButton(onClick = { explaining = true }, text = stringResource(Res.string.messages_encryption_open))
-                }
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp).testTag(PrivateTags.ENCRYPTION)) {
+                PpfQuietNote(stringResource(Res.string.messages_encryption_limit), icon = Lucide.Lock)
+                PpfQuietLink(text = stringResource(Res.string.messages_encryption_open), onClick = { explaining = true })
             }
         }
     }

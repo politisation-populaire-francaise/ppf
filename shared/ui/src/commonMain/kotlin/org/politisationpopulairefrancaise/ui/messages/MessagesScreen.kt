@@ -1,25 +1,18 @@
 package org.politisationpopulairefrancaise.ui.messages
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -46,14 +41,10 @@ import org.politisationpopulairefrancaise.ui.groups.rememberGroupsLibrary
 import org.politisationpopulairefrancaise.ui.account.AccountSession
 import org.politisationpopulairefrancaise.ui.content.ContentLibrary
 import org.politisationpopulairefrancaise.core.WindowWidthClass
-import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PageHeader
-import org.politisationpopulairefrancaise.ui.components.PpfCard
-import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfIconAction
 import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
-import org.politisationpopulairefrancaise.ui.resources.desc_messages
 import org.politisationpopulairefrancaise.ui.resources.messages_collectives_text
 import org.politisationpopulairefrancaise.ui.resources.messages_collectives_title
 import org.politisationpopulairefrancaise.ui.resources.messages_flows_text
@@ -154,7 +145,7 @@ fun MessagesScreen(
     }
     // On phones the open conversation or flow replaces the header, the tabs and the list.
     if (compact && (messaging.open != null || messaging.openFlow != null)) {
-        Box(modifier.fillMaxSize().background(palette.surface1)) {
+        Box(modifier.fillMaxSize().background(palette.surface0)) {
             if (messaging.open != null) {
                 ConversationScreen(messaging, trust, onBack = messaging::close)
             } else {
@@ -172,26 +163,28 @@ fun MessagesScreen(
             tagFor = { MessagesTags.TAB + views[it].id },
         )
     }
-    Column(modifier.fillMaxSize().background(palette.surface1)) {
+    Column(modifier.fillMaxSize().background(palette.surface0)) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = if (compact) 16.dp else 24.dp, vertical = 16.dp)) {
-                PageHeader(stringResource(Res.string.space_messages), stringResource(Res.string.desc_messages))
-                Spacer(Modifier.size(12.dp))
-                PpfPrimaryButton(
-                    onClick = { composing = true },
-                    text = stringResource(Res.string.messages_new),
-                    enabled = messaging.canWrite,
-                    small = true,
+            // The title, the text tabs and, at the end of their row, the new conversation as a plain icon.
+            if (!compact) {
+                Text(
+                    text = stringResource(Res.string.space_messages),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = palette.ink,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp).semantics { heading() },
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(start = if (compact) 16.dp else 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                tabs(Modifier.weight(1f))
+                PpfIconAction(
                     icon = Lucide.Plus,
+                    description = stringResource(Res.string.messages_new),
+                    onClick = { composing = true },
+                    enabled = messaging.canWrite,
                     modifier = Modifier.testTag(MessagesTags.NEW),
                 )
             }
-            Surface(color = palette.surface0, contentColor = palette.ink, modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    tabs(Modifier.padding(horizontal = if (compact) 16.dp else 24.dp))
-                    HorizontalDivider(color = palette.border)
-                }
-            }
+            HorizontalDivider(color = palette.border)
         }
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), key = { views[it].id }) { page ->
             when (views[page]) {

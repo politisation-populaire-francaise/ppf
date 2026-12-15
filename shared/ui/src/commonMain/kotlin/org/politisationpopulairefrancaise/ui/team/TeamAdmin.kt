@@ -42,7 +42,7 @@ import org.politisationpopulairefrancaise.core.team.TeamAccess
 import org.politisationpopulairefrancaise.core.team.TeamLinkAnswer
 import org.politisationpopulairefrancaise.ui.account.AccountSession
 import org.politisationpopulairefrancaise.ui.account.AccountUiState
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfFlatBlock
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -135,7 +135,7 @@ fun TeamAccessCard(session: AccountSession) {
         PpfTextButton(onClick = { open = true }, text = stringResource(Res.string.team_access_open), modifier = Modifier.testTag(TeamAdminTags.OPEN_CARD), color = palette.inkMuted)
         return
     }
-    PpfCard(Modifier.fillMaxWidth()) {
+    PpfFlatBlock {
         Text(stringResource(Res.string.team_access_title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         val current = url

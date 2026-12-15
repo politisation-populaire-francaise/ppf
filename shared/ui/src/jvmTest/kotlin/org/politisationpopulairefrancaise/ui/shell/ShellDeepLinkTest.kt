@@ -63,9 +63,7 @@ class ShellDeepLinkTest {
     fun theMapRubricOpensOnTheMap() = runComposeUiTest {
         show()
         openRubric(Rubric.CARTE)
-        await(AgendaMapTags.VIEW_CHOICE)
-        onNodeWithTag(AgendaMapTags.VIEW + "map").assertIsSelected()
-        await(AgendaMapTags.MAP)
+        await(AgendaMapTags.SWITCH)
         // The agenda of « Agir » is the same screen, on its list.
         openView(Rubric.AGIR, "agenda")
         await(AgendaMapTags.VIEW_CHOICE)

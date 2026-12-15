@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import org.politisationpopulairefrancaise.core.voir.VoirAxis
 import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
 import org.politisationpopulairefrancaise.ui.agir.map.AgendaView
+import org.politisationpopulairefrancaise.ui.agir.map.CarteScreen
 import org.politisationpopulairefrancaise.ui.components.PpfTextTab
 import org.politisationpopulairefrancaise.ui.components.PpfTextTabs
 import org.politisationpopulairefrancaise.ui.components.WordmarkTags
@@ -915,15 +916,13 @@ private fun SpaceContent(
         Space.CARTE -> {
             // The directory names the verified organisers of the agenda.
             LaunchedEffect(organisationsLibrary) { organisationsLibrary.ensureStarted() }
-            AgendaScreen(
+            CarteScreen(
                 dependencies, accountSession, windowClass, modifier, onNavigate, agenda = agendaLibrary, organisationName = organisationName,
                 // A call read on a poster (AG-61, D-190) opens on the wall of calls (D-215).
                 onOpenCall = { address ->
                     callsLibrary.openAddress(address)
                     onNavigate(Space.APPELS)
                 },
-                // The rubric « Carte » opens on the map (D-242); the agenda of "Agir" keeps the list first.
-                initialView = AgendaView.MAP,
                 requestScan = scanRequested,
                 onScanRequestHandled = onScanHandled,
             )

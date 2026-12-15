@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.groups.MailboxRetention
 import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfFlatBlock
 import org.politisationpopulairefrancaise.ui.components.PpfRadioRow
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
@@ -82,7 +82,7 @@ internal fun MailboxCard(setting: MailboxSetting, session: AccountSession) {
     }
     val enabled = setting.status != MailboxStatus.UNAVAILABLE && !setting.saving
 
-    PpfCard(Modifier.fillMaxWidth().testTag(MailboxTags.CARD)) {
+    PpfFlatBlock(Modifier.testTag(MailboxTags.CARD)) {
         Text(stringResource(Res.string.account_mailbox_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         Text(stringResource(Res.string.account_mailbox_explanation), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)

@@ -69,6 +69,17 @@ class FirstLaunchTutorialTest {
     }
 
     @Test
+    fun theSecondScreenNamesTheFiveRubricsOfTheNavigation() = runComposeUiTest {
+        show(InMemoryTutorialStore())
+        onNodeWithTag(TutorialTags.NEXT).performClick()
+        waitForIdle()
+        org.politisationpopulairefrancaise.ui.shell.Rubric.entries.forEach { rubric ->
+            assertTrue(onAllNodesWithTag(TutorialTags.rubric(rubric), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(), rubric.name)
+        }
+        assertEquals(5, org.politisationpopulairefrancaise.ui.shell.Rubric.entries.size)
+    }
+
+    @Test
     fun theFirstLaunchShowsTheElevenScreensOfTheOwnerInHerOrder() = runComposeUiTest {
         val store = InMemoryTutorialStore()
         show(store)
@@ -184,6 +195,9 @@ class FirstLaunchTutorialTest {
         onNodeWithTag(TutorialTags.SCREEN).assertDoesNotExist()
         onNodeWithTag(EnDirectTags.SCREEN).assertExists()
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
+        waitForIdle()
+        // D-245: the presentation to see again is behind the row « Aide » of « Mon espace ».
+        onNodeWithTag(org.politisationpopulairefrancaise.ui.account.MySpaceTags.section(org.politisationpopulairefrancaise.ui.account.MySpaceSection.HELP)).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(TutorialTags.REPLAY).performScrollTo().performClick()
         waitForIdle()

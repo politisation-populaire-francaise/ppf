@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,7 +36,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.identity.AccountRecovery
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfFlatBlock
+import org.politisationpopulairefrancaise.ui.components.PpfStateMessage
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfRadioRow
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
@@ -134,7 +134,7 @@ internal fun LostControlCard(session: AccountSession, windowClass: WindowClass) 
     val state = flow.state ?: return
     val palette = PpfTheme.palette
     val scope = rememberCoroutineScope()
-    PpfCard(Modifier.fillMaxWidth().testTag(LostControlTags.CARD)) {
+    PpfFlatBlock(Modifier.testTag(LostControlTags.CARD)) {
         Text(stringResource(Res.string.lost_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         when (state) {
@@ -144,10 +144,11 @@ internal fun LostControlCard(session: AccountSession, windowClass: WindowClass) 
                 LostControlForm(flow, LostControlState.Form(input = state.input))
                 ConfirmDialog(state, onConfirm = { scope.launch { flow.confirm() } }, onBack = flow::back)
             }
-            LostControlState.Sending -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                CircularProgressIndicator(color = palette.brand)
-                Text(stringResource(Res.string.lost_sending), modifier = Modifier.padding(start = 16.dp))
-            }
+            LostControlState.Sending -> PpfStateMessage(
+                sentence = stringResource(Res.string.lost_sending),
+                loading = true,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
             is LostControlState.Done -> {
                 Column(Modifier.testTag(LostControlTags.DONE).semantics { liveRegion = LiveRegionMode.Polite }) {
                     Text(stringResource(Res.string.lost_done_title), style = MaterialTheme.typography.titleSmall, color = palette.success)
