@@ -92,8 +92,10 @@ class CandidateRoutesTest {
         val (menu, body) = client.response("/menu")
         assertNull(menu.headers["X-Robots-Tag"], "an ordinary page stays indexable")
         assertTrue(body.contains("<h1>Menu complet</h1>"))
-        for (path in listOf("/", "/en-direct", "/agir", "/agenda", "/appels", "/fil", "/carte", "/messages", "/mon-espace", "/aide", "/decider", "/decider/petitions", "/mentions-legales")) {
-            client.response(path)
-        }
+        // Without a database the agenda has no page; every other address of the shell answers.
+        val paths = listOf("/", "/en-direct", "/agir", "/appels", "/fil", "/carte", "/messages", "/mon-espace", "/aide", "/decider", "/revendications", "/comprendre", "/voir", "/mentions-legales")
+        val missing = paths.filter { client.get(it).status != HttpStatusCode.OK }
+        assertTrue(missing.isEmpty(), "addresses that no longer answer: $missing")
+        paths.forEach { client.response(it) }
     }
 }
