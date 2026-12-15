@@ -289,7 +289,16 @@ class EnDirectScreenTest {
         directory.mkdirs()
         listOf(Triple(360, false, "telephone-clair"), Triple(360, true, "telephone-sombre"), Triple(1000, false, "ordinateur-clair")).forEach { (width, dark, prefix) ->
             runComposeUiTest {
-                show(width, dark = dark, board = false)
+                show(
+                    width,
+                    dark = dark,
+                    board = false,
+                    happening = listOf(
+                        "[EXEMPLE] Manifestation en cours, place de la République à Marseille",
+                        "[EXEMPLE] Grève reconductible dans les transports de la métropole",
+                        "[EXEMPLE] Vote solennel du projet de loi de finances à l'Assemblée nationale",
+                    ).mapIndexed { index, title -> LiveNowEntry(item(index, LiveNowKind.entries[index]).copy(title = title)) {} },
+                )
                 waitForIdle()
                 ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(directory, "$prefix-en-direct.png"))
                 if (width < 600) {

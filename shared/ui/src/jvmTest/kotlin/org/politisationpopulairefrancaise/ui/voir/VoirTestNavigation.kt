@@ -24,6 +24,13 @@ fun ComposeUiTest.openPillar(view: String) {
 fun ComposeUiTest.findInPower(tag: String) {
     fun there() = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     if (there()) return
+    // From a list or a sheet opened earlier: back to the home of the pillar first.
+    repeat(4) {
+        if (onAllNodesWithTag(VoirTags.seeAll("people")).fetchSemanticsNodes().isEmpty() && onAllNodesWithTag(VoirTags.BACK).fetchSemanticsNodes().isNotEmpty()) {
+            onNodeWithTag(VoirTags.BACK).performClick()
+            waitForIdle()
+        }
+    }
     for (list in listOf("people", "parties", "bills")) {
         if (onAllNodesWithTag(VoirTags.seeAll(list)).fetchSemanticsNodes().isEmpty()) continue
         onNodeWithTag(VoirTags.seeAll(list)).performScrollTo().performClick()
