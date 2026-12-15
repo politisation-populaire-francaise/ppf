@@ -1,26 +1,37 @@
-# Preproduction: https://preprod.<domain>, for the devices of the team only.
+# Preproduction: https://preprod.<domain>.
 #
 # - The name is public (DNS record towards the server, so that Let's Encrypt can issue a real
 #   certificate, trusted by the Android app and the browsers without installing anything).
-# - Only connections coming through the WireGuard tunnel (10.8.0.0/24) are answered; any other
-#   connection is closed without a word. The WireGuard profiles route the server's address
-#   through the tunnel (infra/scripts/wg-add-peer.sh).
-# - Web pages also ask for a password. The API of the applications (/api/, /health) relies on
-#   the tunnel alone: the test builds of the apps are public files and can carry no password
-#   (decision D-072).
-# - Never indexed by search engines.
+# - Two positions, chosen on the server by PREPROD_ALLOWED_RANGES in /srv/ppf/proxy/.env and switched by
+#   infra/scripts/preprod-access.sh (D-249):
+#   closed (default, 10.8.0.0/24): only connections coming through the WireGuard tunnel are answered; any
+#   other connection is closed without a word;
+#   open (0.0.0.0/0 ::/0, demonstration to the collectives and the lawyers): the web site answers anyone
+#   who gives the password. The back-office, the signing pages and the push service below never open.
+# - Web pages always ask for a password. The API of the applications (/api/, /health) goes without one
+#   only through the tunnel: the test builds of the apps are public files and can carry no password
+#   (decision D-072). From outside the tunnel, the API asks for the password too.
+# - Never indexed by search engines: header on every answer, and a robots.txt that refuses everything,
+#   served without the password so that a crawler can read it.
 
 preprod.{$PPF_DOMAIN} {
 	import security_headers
 	header X-Robots-Tag "noindex, nofollow"
 
-	@outside not remote_ip 10.8.0.0/24
-	@pages not path /api/* /health
+	@outside not remote_ip {$PREPROD_ALLOWED_RANGES:10.8.0.0/24}
+	# Everything asks for the password, except the API of the applications reached through the tunnel.
+	@password not {
+		remote_ip 10.8.0.0/24
+		path /api/* /health
+	}
 
-	# Written in this order on purpose: route keeps it (the tunnel first, then the password).
+	# Written in this order on purpose: route keeps it (the allowed addresses first, then the password).
 	route {
 		abort @outside
-		basic_auth @pages {
+		respond /robots.txt "User-agent: *
+Disallow: /
+"
+		basic_auth @password {
 			{$PREPROD_BASIC_AUTH_USER} {$PREPROD_BASIC_AUTH_HASH}
 		}
 		reverse_proxy ppf-preprod-server-1:8080 {

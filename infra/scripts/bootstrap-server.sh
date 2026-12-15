@@ -407,6 +407,7 @@ install -m 0755 "$script_dir/deploy.sh" /usr/local/sbin/ppf-deploy
 install -m 0755 "$script_dir/wg-add-peer.sh" /usr/local/sbin/ppf-wg-add-peer
 install -m 0755 "$script_dir/backoffice.sh" /usr/local/sbin/ppf-backoffice
 install -m 0755 "$script_dir/wg-remove-peer.sh" /usr/local/sbin/ppf-wg-remove-peer
+install -m 0755 "$script_dir/preprod-access.sh" /usr/local/sbin/ppf-preprod-access
 install -m 0644 "$script_dir/../systemd/ppf-preprod-update.service" /etc/systemd/system/
 install -m 0644 "$script_dir/../systemd/ppf-preprod-update.timer" /etc/systemd/system/
 install -m 0755 "$script_dir/open-data-import.sh" /usr/local/sbin/ppf-open-data-import

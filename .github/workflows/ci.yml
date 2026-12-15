@@ -202,6 +202,12 @@ jobs:
             -e PPF_DOMAIN=politisation-populaire-francaise.org \
             -e PREPROD_BASIC_AUTH_USER=equipe -e PREPROD_BASIC_AUTH_HASH="$hash" \
             "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          # The same with the preproduction site opened to the demonstration (D-249).
+          docker run --rm -v "$RUNNER_TEMP/caddy:/etc/caddy:ro" \
+            -e PPF_DOMAIN=politisation-populaire-francaise.org \
+            -e PREPROD_BASIC_AUTH_USER=equipe -e PREPROD_BASIC_AUTH_HASH="$hash" \
+            -e PREPROD_ALLOWED_RANGES="0.0.0.0/0 ::/0" \
+            "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
   # The server image as the server will run it, on every change: built from the jar of the Linux
   # build, started with the real preproduction Compose project (PostgreSQL/PostGIS, secrets owned
