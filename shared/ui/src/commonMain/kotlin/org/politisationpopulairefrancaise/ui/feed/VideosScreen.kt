@@ -66,6 +66,7 @@ import org.politisationpopulairefrancaise.ui.resources.feed_comment
 import org.politisationpopulairefrancaise.ui.resources.feed_like
 import org.politisationpopulairefrancaise.ui.resources.feed_relay
 import org.politisationpopulairefrancaise.ui.theme.DarkPalette
+import org.politisationpopulairefrancaise.ui.theme.LightPalette
 
 object VideosTags {
     const val PAGER = "videos-pager"
@@ -152,9 +153,10 @@ private fun VideoPage(video: ExampleVideo, index: Int, total: Int, soon: String)
     val dark = DarkPalette
     val position = stringResource(Res.string.ensemble_videos_position, index + 1, total)
     BoxWithConstraints(Modifier.fillMaxSize().background(dark.surface0)) {
-        // The poster standing in for the video: two discs of the identity and the title in very large type.
-        Box(Modifier.offset(x = maxWidth * 0.35f, y = maxHeight * 0.12f).size(maxWidth * 0.9f).clip(CircleShape).background(dark.brand).clearAndSetSemantics { })
-        Box(Modifier.offset(x = -maxWidth * 0.2f, y = maxHeight * 0.42f).size(maxWidth * 0.65f).clip(CircleShape).background(dark.accent).clearAndSetSemantics { })
+        // The poster standing in for the video: two discs in the deep colours of the identity (white text stays
+        // readable on them) and the title in very large type.
+        Box(Modifier.offset(x = maxWidth * 0.35f, y = maxHeight * 0.12f).size(maxWidth * 0.9f).clip(CircleShape).background(LightPalette.brand).clearAndSetSemantics { })
+        Box(Modifier.offset(x = -maxWidth * 0.2f, y = maxHeight * 0.42f).size(maxWidth * 0.65f).clip(CircleShape).background(LightPalette.accent).clearAndSetSemantics { })
         Text(
             text = video.title,
             style = MaterialTheme.typography.displaySmall,
@@ -173,7 +175,7 @@ private fun VideoPage(video: ExampleVideo, index: Int, total: Int, soon: String)
 
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 76.dp, bottom = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(seed = video.author, letters = video.author.take(1), size = 34.dp, color = dark.ink, modifier = Modifier.clearAndSetSemantics { })
+                Avatar(seed = video.author, letters = video.author.take(1), size = 34.dp, color = LightPalette.brand, modifier = Modifier.clearAndSetSemantics { })
                 Spacer(Modifier.width(8.dp))
                 Text(video.author, style = MaterialTheme.typography.titleSmall, color = dark.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

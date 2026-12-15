@@ -47,18 +47,16 @@ import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.agir.organisations.Organisation
 import org.politisationpopulairefrancaise.core.text.FrenchText
 import org.politisationpopulairefrancaise.ui.components.Avatar
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.ExampleBadge
-import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PageHeader
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
-import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
+import org.politisationpopulairefrancaise.ui.components.PpfChoiceWord
+import org.politisationpopulairefrancaise.ui.components.PpfPersonRow
+import org.politisationpopulairefrancaise.ui.components.PpfQuietNote
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.badge_example
 import org.politisationpopulairefrancaise.ui.resources.agir_back
 import org.politisationpopulairefrancaise.ui.resources.organisation_national
 import org.politisationpopulairefrancaise.ui.resources.organisation_revoked
@@ -67,11 +65,9 @@ import org.politisationpopulairefrancaise.ui.resources.organisations_include_rev
 import org.politisationpopulairefrancaise.ui.resources.organisations_about_directory
 import org.politisationpopulairefrancaise.ui.resources.organisations_clear_filters
 import org.politisationpopulairefrancaise.ui.resources.organisations_count
-import org.politisationpopulairefrancaise.ui.resources.organisations_description
 import org.politisationpopulairefrancaise.ui.resources.organisations_empty
 import org.politisationpopulairefrancaise.ui.resources.organisations_national_section
 import org.politisationpopulairefrancaise.ui.resources.organisations_near_hint
-import org.politisationpopulairefrancaise.ui.resources.organisations_near_label
 import org.politisationpopulairefrancaise.ui.resources.organisations_near_private
 import org.politisationpopulairefrancaise.ui.resources.organisations_near_section
 import org.politisationpopulairefrancaise.ui.resources.organisations_none
@@ -143,7 +139,7 @@ fun OrganisationsScreen(
     val selected = library.selected
     LaunchedEffect(selected?.address, notesKey) { if (selected != null) library.reloadPublications() }
     val compact = windowClass.width == WindowWidthClass.COMPACT
-    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(OrganisationsTags.SCREEN)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface0).testTag(OrganisationsTags.SCREEN)) {
         val sideBySide = windowClass.width == WindowWidthClass.EXPANDED && maxWidth >= SIDE_BY_SIDE_MIN
         val listWidth = (maxWidth * 0.42f).coerceIn(320.dp, 420.dp)
         val page: @Composable (Organisation, (() -> Unit)?, Modifier) -> Unit = { organisation, back, pageModifier ->
@@ -202,23 +198,23 @@ private fun DirectoryList(library: OrganisationsLibrary, onBack: (() -> Unit)?, 
     val results = library.results
     val nearSet = !query.near.isNullOrBlank()
     val selectedAddress = library.selected?.address
+    // Rows carry their own 20 dp; everything else is set on the same line.
+    val inset = Modifier.padding(horizontal = 20.dp)
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag(OrganisationsTags.LIST),
-        contentPadding = PaddingValues(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = contentPadding),
     ) {
         item(key = "header") {
-            Column(Modifier.widthIn(max = 720.dp)) {
+            Column(inset.widthIn(max = 720.dp)) {
                 if (onBack != null) {
                     PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.agir_back), onBack, Modifier.testTag(OrganisationsTags.BACK), tint = palette.ink)
                     Spacer(Modifier.height(8.dp))
                 }
-                PageHeader(stringResource(Res.string.organisations_title), stringResource(Res.string.organisations_description))
+                PageHeader(stringResource(Res.string.organisations_title))
             }
         }
         item(key = "search") {
-            // On a card, so that the fields (page-coloured) stand out from the page.
-            PpfCard(Modifier.widthIn(max = 720.dp).fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+            Column(inset.widthIn(max = 720.dp).fillMaxWidth().padding(top = 12.dp)) {
                 PpfTextField(
                     value = query.text,
                     onValueChange = library::search,
@@ -226,9 +222,7 @@ private fun DirectoryList(library: OrganisationsLibrary, onBack: (() -> Unit)?, 
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag(OrganisationsTags.SEARCH),
                 )
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(Res.string.organisations_near_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(8.dp))
                 PpfTextField(
                     value = query.near.orEmpty(),
                     onValueChange = library::setNear,
@@ -238,34 +232,34 @@ private fun DirectoryList(library: OrganisationsLibrary, onBack: (() -> Unit)?, 
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Top, modifier = Modifier.testTag(OrganisationsTags.NEAR_PRIVATE)) {
-                    Icon(Lucide.Lock, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.padding(top = 2.dp).size(14.dp))
+                    Icon(Lucide.Lock, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.padding(top = 2.dp).size(14.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.organisations_near_private), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
+                    Text(stringResource(Res.string.organisations_near_private), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
                 }
             }
         }
-        item(key = "types") { TypeChips(library) }
+        item(key = "types") { Box(Modifier.padding(horizontal = 14.dp)) { TypeChips(library) } }
         if (library.hasRevoked) {
             item(key = "include-revoked") {
-                PpfSelectableChip(
+                PpfChoiceWord(
                     label = stringResource(Res.string.organisations_include_revoked),
                     selected = query.includeRevoked,
                     onClick = library::toggleIncludeRevoked,
-                    modifier = Modifier.testTag(OrganisationsTags.INCLUDE_REVOKED),
+                    modifier = Modifier.padding(horizontal = 14.dp).testTag(OrganisationsTags.INCLUDE_REVOKED),
                 )
             }
         }
         val territories = library.territories
         if (territories.isNotEmpty()) {
-            item(key = "territories") { TerritoryChips(territories, query.territory, library::selectTerritory) }
+            item(key = "territories") { Box(Modifier.padding(horizontal = 14.dp)) { TerritoryChips(territories, query.territory, library::selectTerritory) } }
         }
         item(key = "status") {
-            Row(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(inset.widthIn(max = 720.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     StatusLine(library.status)
                     Text(
                         pluralStringResource(Res.plurals.organisations_count, results.size, results.size),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.bodySmall,
                         color = palette.inkMuted,
                         modifier = Modifier.testTag(OrganisationsTags.COUNT),
                     )
@@ -291,7 +285,7 @@ private fun DirectoryList(library: OrganisationsLibrary, onBack: (() -> Unit)?, 
         }
         if (results.isEmpty() && library.status != OrganisationsStatus.Loading && library.status != OrganisationsStatus.Idle) {
             item(key = "none") {
-                Column(Modifier.widthIn(max = 720.dp)) {
+                Column(inset.widthIn(max = 720.dp).padding(top = 16.dp)) {
                     Text(
                         stringResource(if (query.isUnconstrained) Res.string.organisations_empty else Res.string.organisations_none),
                         style = MaterialTheme.typography.bodyMedium,
@@ -299,16 +293,17 @@ private fun DirectoryList(library: OrganisationsLibrary, onBack: (() -> Unit)?, 
                         modifier = Modifier.testTag(OrganisationsTags.NONE),
                     )
                     if (!query.isUnconstrained) {
-                        Spacer(Modifier.height(8.dp))
-                        PpfSecondaryButton(onClick = library::clearFilters, text = stringResource(Res.string.organisations_clear_filters), modifier = Modifier.testTag(OrganisationsTags.CLEAR))
+                        PpfTextButton(onClick = library::clearFilters, text = stringResource(Res.string.organisations_clear_filters), modifier = Modifier.testTag(OrganisationsTags.CLEAR))
                     }
                 }
             }
         }
         item(key = "about") {
-            InfoBox(Lucide.ShieldCheck, Modifier.widthIn(max = 720.dp).padding(top = 8.dp).testTag(OrganisationsTags.ABOUT)) {
-                Text(stringResource(Res.string.organisations_about_directory), style = MaterialTheme.typography.bodyMedium)
-            }
+            PpfQuietNote(
+                text = stringResource(Res.string.organisations_about_directory),
+                modifier = inset.widthIn(max = 720.dp).padding(top = 16.dp).testTag(OrganisationsTags.ABOUT),
+                icon = Lucide.ShieldCheck,
+            )
         }
     }
 }
@@ -321,7 +316,7 @@ private fun LazyListScope.cards(organisations: List<Organisation>, selected: Any
 
 @Composable
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() })
+    Text(text, style = MaterialTheme.typography.titleMedium, color = PpfTheme.palette.ink, modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 2.dp).semantics { heading() })
 }
 
 @Composable
@@ -329,17 +324,16 @@ private fun TypeChips(library: OrganisationsLibrary) {
     val palette = PpfTheme.palette
     val types = library.query.types
     Column {
-        Text(stringResource(Res.string.organisations_types_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-        Spacer(Modifier.height(4.dp))
+        Text(stringResource(Res.string.organisations_types_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(start = 6.dp, top = 8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSelectableChip(
+            PpfChoiceWord(
                 label = stringResource(Res.string.organisations_type_all),
                 selected = types.isEmpty(),
                 onClick = library::clearTypes,
                 modifier = Modifier.testTag(OrganisationsTags.TYPE + "all"),
             )
             OrganisationLabels.types.forEach { type ->
-                PpfSelectableChip(
+                PpfChoiceWord(
                     label = stringResource(OrganisationLabels.filter(type)),
                     selected = type in types,
                     onClick = { library.toggleType(type) },
@@ -354,10 +348,9 @@ private fun TypeChips(library: OrganisationsLibrary) {
 private fun TerritoryChips(territories: List<String>, selected: String?, onSelect: (String?) -> Unit) {
     val palette = PpfTheme.palette
     Column {
-        Text(stringResource(Res.string.organisations_territories_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-        Spacer(Modifier.height(4.dp))
+        Text(stringResource(Res.string.organisations_territories_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(start = 6.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSelectableChip(
+            PpfChoiceWord(
                 label = stringResource(Res.string.organisations_territory_all),
                 selected = selected == null,
                 onClick = { onSelect(null) },
@@ -365,11 +358,11 @@ private fun TerritoryChips(territories: List<String>, selected: String?, onSelec
             )
             territories.forEach { territory ->
                 val active = selected != null && FrenchText.fold(selected) == FrenchText.fold(territory)
-                PpfSelectableChip(
+                PpfChoiceWord(
                     label = territory,
                     selected = active,
                     onClick = { onSelect(if (active) null else territory) },
-                    leadingIcon = if (active) null else Lucide.MapPin,
+                    icon = Lucide.MapPin,
                     modifier = Modifier.testTag(OrganisationsTags.territory(territory)),
                 )
             }
@@ -392,50 +385,40 @@ private fun StatusLine(status: OrganisationsStatus) {
             CircularProgressIndicator(Modifier.size(14.dp), color = PpfTheme.palette.brand, strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
         }
-        Text(stringResource(text), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle)
+        Text(stringResource(text), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
     }
 }
 
-/** One organisation of the list: the whole card is one button that opens its page. */
-@OptIn(ExperimentalLayoutApi::class)
+/** One organisation of the list, as a simple row: the whole row is one button that opens its page. */
 @Composable
 private fun OrganisationCard(organisation: Organisation, selected: Boolean, onOpen: () -> Unit) {
     val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().testTag(OrganisationsTags.CARD + organisation.slug)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Avatar(
-                seed = organisation.slug,
-                letters = OrganisationLabels.initials(organisation.displayName),
-                size = 40.dp,
-                rounded = true,
-                modifier = Modifier.clearAndSetSemantics { },
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(organisation.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    PpfBadge(stringResource(OrganisationLabels.type(organisation.type)), BadgeStyle.NEUTRAL)
-                    if (organisation.revoked) {
-                        PpfBadge(stringResource(Res.string.organisation_revoked), BadgeStyle.WARNING, Modifier.testTag(OrganisationsTags.REVOKED_BADGE + organisation.slug))
-                    } else {
-                        PpfBadge(stringResource(Res.string.organisation_verified), BadgeStyle.SUCCESS)
-                    }
-                    if (organisation.example) ExampleBadge()
-                }
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Lucide.MapPin, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        if (organisation.isNational) stringResource(Res.string.organisation_national) else organisation.territory,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.inkSubtle,
-                    )
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(organisation.summary, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    val meta = listOfNotNull(
+        stringResource(OrganisationLabels.type(organisation.type)),
+        if (organisation.isNational) stringResource(Res.string.organisation_national) else organisation.territory,
+        stringResource(Res.string.badge_example).takeIf { organisation.example },
+    ).joinToString(" · ")
+    PpfPersonRow(
+        title = organisation.displayName,
+        detail = meta + "\n" + organisation.summary,
+        detailLines = 3,
+        onClick = onOpen,
+        selected = selected,
+        modifier = Modifier.widthIn(max = 720.dp).testTag(OrganisationsTags.CARD + organisation.slug),
+        titleMark = {
+            if (organisation.revoked) {
+                Text(
+                    text = stringResource(Res.string.organisation_revoked),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = palette.inkMuted,
+                    modifier = Modifier.testTag(OrganisationsTags.REVOKED_BADGE + organisation.slug),
+                )
+            } else {
+                Icon(Lucide.BadgeCheck, contentDescription = stringResource(Res.string.organisation_verified), tint = palette.brand, modifier = Modifier.size(16.dp))
             }
-        }
+        },
+        trailing = { Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.borderStrong, modifier = Modifier.size(20.dp)) },
+    ) {
+        Avatar(seed = organisation.slug, letters = OrganisationLabels.initials(organisation.displayName), size = 44.dp, rounded = true)
     }
 }

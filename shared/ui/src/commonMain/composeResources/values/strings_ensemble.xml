@@ -9,7 +9,7 @@
     <string name="ensemble_slide_position">Image %1$d sur %2$d</string>
     <string name="ensemble_slide_previous">Image précédente</string>
     <string name="ensemble_slide_next">Image suivante</string>
-    <string name="ensemble_meta_verified">Compte vérifié · %1$s</string>
+    <string name="ensemble_meta_verified">Vérifié · %1$s</string>
     <string name="ensemble_meta_public">%1$s · Public</string>
     <string name="ensemble_feed_about">À propos de ce fil</string>
 

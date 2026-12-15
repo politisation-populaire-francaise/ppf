@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -152,11 +153,22 @@ fun PpfPersonRow(
     avatar: @Composable () -> Unit,
 ) {
     val palette = PpfTheme.palette
-    Column(modifier.fillMaxWidth().background(if (selected) palette.brandTint else Color.Transparent)) {
-        val base = Modifier.fillMaxWidth()
-        val row = if (onClick != null) base.clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick) else base
+    // The row itself carries the caller's modifier (its test tag sits on the clickable node); the
+    // hairline is drawn at its foot, so nothing wraps it.
+    val base = modifier.fillMaxWidth().background(if (selected) palette.brandTint else Color.Transparent)
+    val row = if (onClick != null) base.clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick) else base
+    val hairline = palette.border
+    run {
         Row(
-            modifier = row.heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+            modifier = row
+                .drawBehind {
+                    if (divider) {
+                        val inset = 20.dp.toPx()
+                        drawLine(hairline, Offset(inset, size.height), Offset(size.width - inset, size.height), 1.dp.toPx())
+                    }
+                }
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.clearAndSetSemantics { }) { avatar() }
@@ -214,7 +226,6 @@ fun PpfPersonRow(
                 }
             }
         }
-        if (divider) HorizontalDivider(color = palette.border, modifier = Modifier.padding(horizontal = 20.dp))
     }
 }
 
