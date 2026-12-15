@@ -1,6 +1,9 @@
 package org.politisationpopulairefrancaise.ui.agir.gather
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +41,6 @@ import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.ui.agir.manifestation.GuideReader
 import org.politisationpopulairefrancaise.ui.components.PageHeader
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.content.ContentLibrary
@@ -50,7 +52,6 @@ import org.politisationpopulairefrancaise.ui.resources.gather_association_title
 import org.politisationpopulairefrancaise.ui.resources.gather_back
 import org.politisationpopulairefrancaise.ui.resources.gather_collectives_text
 import org.politisationpopulairefrancaise.ui.resources.gather_collectives_title
-import org.politisationpopulairefrancaise.ui.resources.gather_description
 import org.politisationpopulairefrancaise.ui.resources.gather_organisations_text
 import org.politisationpopulairefrancaise.ui.resources.gather_organisations_title
 import org.politisationpopulairefrancaise.ui.resources.gather_rooms_text
@@ -101,19 +102,19 @@ fun GatherScreen(
     LaunchedEffect(reading) { scroll.scrollTo(0) }
     SystemBack(enabled = reading) { reading = false }
     Column(
-        modifier.fillMaxSize().background(palette.surface1).verticalScroll(scroll)
+        modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll)
             .padding(if (compact) 16.dp else 24.dp).testTag(GatherTags.SCREEN),
     ) {
         if (reading) {
             GuideReader(guide, onBack = { reading = false })
             return@Column
         }
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.gather_back), onBack, Modifier.testTag(GatherTags.BACK), tint = palette.ink)
             }
-            PageHeader(stringResource(Res.string.gather_title), stringResource(Res.string.gather_description))
-            Spacer(Modifier.height(4.dp))
+            PageHeader(stringResource(Res.string.gather_title))
+            Spacer(Modifier.height(8.dp))
             Destination(Lucide.Users, Res.string.gather_collectives_title, Res.string.gather_collectives_text, GatherTags.COLLECTIVES, links.openCollectives)
             Destination(Lucide.Building2, Res.string.gather_organisations_title, Res.string.gather_organisations_text, GatherTags.ORGANISATIONS, links.openOrganisations)
             Destination(
@@ -128,23 +129,31 @@ fun GatherScreen(
     }
 }
 
-/** One destination: an icon, its name and one sentence; the whole card opens it (none: not on the device yet). */
+/** One destination, as a simple row: an icon, its name and one sentence; the whole row opens it (none: not on the device yet). */
 @Composable
 private fun Destination(icon: ImageVector, title: StringResource, text: StringResource, tag: String, onClick: (() -> Unit)?) {
     val palette = PpfTheme.palette
-    PpfCard(
-        modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.semantics { role = Role.Button } else Modifier).testTag(tag),
-        onClick = onClick,
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+                .heightIn(min = 64.dp)
+                .padding(vertical = 14.dp)
+                .testTag(tag),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Icon(icon, contentDescription = null, tint = if (onClick != null) palette.brand else palette.inkMuted, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+                Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
+                Text(stringResource(text), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
-            if (onClick != null) Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
+            if (onClick != null) {
+                Spacer(Modifier.width(12.dp))
+                Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.borderStrong, modifier = Modifier.size(20.dp))
+            }
         }
+        HorizontalDivider(color = palette.border)
     }
 }
