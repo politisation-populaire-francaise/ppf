@@ -1,5 +1,11 @@
 package org.politisationpopulairefrancaise.ui.agir
 
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.foundation.layout.Box
@@ -107,9 +113,26 @@ fun ComposeUiTest.scrollListTo(tag: String) {
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.showAllTools() {
     waitForIdle()
-    val folded = onAllNodesWithTag(AgirTags.ALL_TOOLS).fetchSemanticsNodes().isEmpty()
-    if (folded && onAllNodesWithTag(AgirTags.ALL).fetchSemanticsNodes().isNotEmpty()) {
-        onNodeWithTag(AgirTags.ALL).performScrollTo().performClick()
+    fun folded() = onAllNodesWithTag(AgirTags.ALL_TOOLS).fetchSemanticsNodes().isEmpty()
+    fun offered() = onAllNodesWithTag(AgirTags.ALL).fetchSemanticsNodes().isNotEmpty()
+    var tries = 0
+    while (folded() && offered() && tries++ < 3) {
+        onNodeWithTag(AgirTags.ALL).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
+}
+
+/** A row of the decluttered screens carries its tag on the row and its click just inside: is it clickable? */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.assertRowClickable(tag: String) {
+    val inside = onAllNodes(hasClickAction() and (hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag))), useUnmergedTree = true).fetchSemanticsNodes()
+    check(inside.isNotEmpty()) { "$tag is not clickable" }
+}
+
+/** Is [text] written under the node tagged [tag] (a label, a row: the words sit in its children)? */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.assertTextUnder(tag: String, text: String, under: SemanticsMatcher? = null) {
+    val holder = if (under == null) hasTestTag(tag) else hasTestTag(tag) and hasAnyAncestor(under)
+    val found = onAllNodes(hasText(text, substring = true) and (holder or hasAnyAncestor(holder)), useUnmergedTree = true).fetchSemanticsNodes()
+    check(found.isNotEmpty()) { "« $text » is not under $tag" }
 }

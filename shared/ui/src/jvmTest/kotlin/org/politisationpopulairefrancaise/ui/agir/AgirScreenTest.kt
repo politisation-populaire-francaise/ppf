@@ -58,11 +58,15 @@ class AgirScreenTest {
         // D-231: four headed sections, then the rubrics in preparation; the highlight of « S'engager » first.
         onNodeWithTag(EngagementFeaturedTags.CARD).performScrollTo().assert(hasClickAction())
         showAllTools()
-        onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.KITS.id).performScrollTo().assert(hasClickAction())
+        onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.KITS.id).performScrollTo()
+        assertRowClickable(AgirTags.RUBRIC + AgirRubrics.KITS.id)
         showAllTools()
         AgirRubrics.sections.forEach { section -> onNodeWithTag(AgirTags.SECTION + section.id).performScrollTo() }
         showAllTools()
-        cards.forEach { id -> onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo().assert(hasClickAction()) }
+        cards.forEach { id ->
+            onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo()
+            assertRowClickable(AgirTags.RUBRIC + id)
+        }
         showAllTools()
         onNodeWithTag(AgirNowTags.SOON_TOGGLE).performScrollTo().performClick()
         onNodeWithTag(AgirTags.SOON_TITLE).performScrollTo()
@@ -88,7 +92,10 @@ class AgirScreenTest {
         awaitTag(AgirTags.HOME)
         // Block 1: six simple rows, each one tap from its tool.
         assertEquals(6, agirWants.size)
-        agirWants.forEach { want -> onNodeWithTag(want.tag).performScrollTo().assert(hasClickAction()) }
+        agirWants.forEach { want ->
+            onNodeWithTag(want.tag).performScrollTo()
+            assertRowClickable(want.tag)
+        }
         // Block 2: what is happening now and the next milestone of the calendar (D-213).
         onNodeWithTag(EngagementFeaturedTags.CARD).performScrollTo().assertExists()
         // Block 3: « Tout voir » is folded; the other tools do not crowd the home.

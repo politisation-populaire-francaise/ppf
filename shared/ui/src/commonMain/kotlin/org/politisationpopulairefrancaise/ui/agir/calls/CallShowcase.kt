@@ -91,9 +91,55 @@ internal object ExampleCallExtras {
             ),
             organiserVerified = true,
         ),
-        "marche-hopital-proximite" to CallExtras(participants = 1_240, collectives = listOf("Collectif fictif des usagers", "Parents fictifs du canton", "Commerçants solidaires (exemple)")),
-        "assemblee-loyers-tilleuls" to CallExtras(participants = 38),
-        "benevoles-aide-aux-devoirs" to CallExtras(participants = 14),
+        // The figures and the news below follow the long texts of the examples (hand-over of the contents session, 15 December 2026).
+        "marche-hopital-proximite" to CallExtras(
+            participants = 1_240,
+            collectives = listOf("Collectif fictif des usagers", "Parents fictifs du canton", "Commerçants solidaires (exemple)"),
+            figures = listOf("14" to "communes en soutien", "2,4 km" to "de parcours"),
+            news = listOf(
+                CallNews("14 conseils municipaux votent une motion de soutien", "19 novembre"),
+                CallNews("Les commerçants baisseront leur rideau de 14 h à 15 h", "16 novembre"),
+                CallNews("La marche est déclarée", "12 novembre"),
+            ),
+        ),
+        "assemblee-loyers-tilleuls" to CallExtras(
+            participants = 38,
+            figures = listOf("40" to "familles concernées"),
+            news = listOf(CallNews("38 personnes ont annoncé leur venue", "10 novembre"), CallNews("Affiches posées dans les douze halls", "6 novembre")),
+        ),
+        "benevoles-aide-aux-devoirs" to CallExtras(
+            participants = 4,
+            figures = listOf("20" to "collégiens"),
+            news = listOf(CallNews("Quatre personnes se sont proposées, il en manque deux", "1er décembre"), CallNews("La mairie prête une deuxième salle", "20 novembre")),
+        ),
+        "petition-bureau-de-poste" to CallExtras(
+            participants = 742,
+            figures = listOf("3" to "communes voisines"),
+            news = listOf(
+                CallNews("742 signatures, dont 310 sur papier", "2 décembre"),
+                CallNews("Le conseil municipal vote son soutien", "25 novembre"),
+                CallNews("Trois communes voisines font circuler la pétition", "18 novembre"),
+            ),
+        ),
+        "interpeller-budget-transports-scolaires" to CallExtras(
+            figures = listOf("86" to "lettres envoyées", "7" to "lignes de cars"),
+            news = listOf(CallNews("86 lettres envoyées, deux réponses", "4 décembre"), CallNews("Une conseillère annonce un amendement", "28 novembre")),
+        ),
+        "temoins-rassemblement-mairie" to CallExtras(
+            figures = listOf("23" to "témoignages", "9" to "vidéos"),
+            news = listOf(CallNews("23 témoignages reçus, dont 9 vidéos", "9 novembre")),
+        ),
+        "soutien-salaries-cantine-centrale" to CallExtras(
+            participants = 320,
+            figures = listOf("9" to "écoles relais", "12" to "postes maintenus"),
+        ),
+        "porte-a-porte-inscription-listes" to CallExtras(
+            participants = 27,
+            collectives = listOf("Collectif fictif du quartier"),
+            figures = listOf("40" to "places"),
+            news = listOf(CallNews("27 inscrits à la formation", "14 décembre"), CallNews("Trois gardiens affichent l’annonce", "13 décembre")),
+        ),
+        // « information-rapport-qualite-eau » and « nettoyage-berges-dimanche » carry nothing: the plain and the empty cases.
     )
 
     fun of(call: Call): CallExtras? = if (call.isExample) all[call.slug] else null

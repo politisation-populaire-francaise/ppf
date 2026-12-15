@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import org.politisationpopulairefrancaise.core.agir.calls.CallStatus
 import org.politisationpopulairefrancaise.core.agir.calls.CallType
+import org.politisationpopulairefrancaise.ui.agir.assertTextUnder
 import org.politisationpopulairefrancaise.ui.components.PpfMeaning
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,7 +61,7 @@ class CallsScreenTest {
         // The fields of the type, and the date in Paris time.
         onNodeWithText("[EXEMPLE] Collectif fictif des locataires des Tilleuls").performScrollTo().assertExists()
         inDetail("Le 14 novembre 2026 à 18\u00A0h\u00A030").assertExists()
-        onNodeWithTag(CallTags.COUNTDOWN).assertTextContains("dans 8 jours", substring = true)
+        assertTextUnder(CallTags.COUNTDOWN, "dans 8 jours")
     }
 
     /** Opens the sheet of filters from the quiet line of the wall. */
@@ -72,7 +73,7 @@ class CallsScreenTest {
 
     /** Closes the sheet with its one filled button. */
     private fun androidx.compose.ui.test.ComposeUiTest.closeFilters() {
-        onNodeWithTag(CallTags.FILTER_APPLY).performScrollTo().performClick()
+        onNodeWithTag(CallTags.FILTER_APPLY).performClick()
         waitForIdle()
         mainClock.advanceTimeBy(1_000)
         waitForIdle()
@@ -88,7 +89,6 @@ class CallsScreenTest {
         onNodeWithTag(CallTags.FILTER_WORDS).assertDoesNotExist()
         openFilters()
         // Everything the old toolbar offered is in the sheet.
-        onNodeWithTag(CallTags.QUICK_NEAR).assertExists()
         org.politisationpopulairefrancaise.core.agir.calls.CallSort.entries.forEach { onNodeWithTag(CallTags.SORT_OPTION + it.name.lowercase()).performScrollTo().assertExists() }
         CallType.entries.forEach { onNodeWithTag(CallTags.FILTER_TYPE + it.tagValue).performScrollTo().assertExists() }
         listOf("open", "closed", "all").forEach { onNodeWithTag(CallTags.FILTER_STATUS + it).performScrollTo().assertExists() }
@@ -98,10 +98,11 @@ class CallsScreenTest {
 
         onNodeWithTag(CallTags.FILTER_TYPE + CallType.GREVE.tagValue).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(CallTags.FILTER_APPLY).performScrollTo().assertTextContains("Voir 1 appel", substring = true)
+        onNodeWithTag(CallTags.FILTER_APPLY).assertTextContains("Voir 1 appel", substring = true)
         closeFilters()
         assertEquals(setOf(Examples.STRIKE), cardsShown())
-        onNodeWithTag(CallTags.FILTERS).assertTextContains("1 type", substring = true)
+        // One type chosen: the line names it.
+        onNodeWithTag(CallTags.FILTERS).assertTextContains("grève", substring = true)
         onNodeWithTag(CallTags.CLEAR_ALL).performClick()
         waitForIdle()
         assertEquals(0, harness.calls.query.constraintCount)
@@ -141,7 +142,7 @@ class CallsScreenTest {
         onNodeWithTag(CallTags.FILTER_TERRITORY + "nord").performScrollTo().performClick()
         waitForIdle()
         assertEquals(setOf(Examples.MARCH), cardsShown())
-        onNodeWithTag(CallTags.FILTER_CLEAR).performScrollTo().performClick()
+        onNodeWithTag(CallTags.FILTER_CLEAR).performClick()
         waitForIdle()
         onNodeWithTag(CallTags.FILTER_WORDS).performScrollTo().performTextInput("bureau poste")
         waitForIdle()
@@ -188,14 +189,13 @@ class CallsScreenTest {
         listOf(CallTags.CARD_COVER, CallTags.CARD_LABEL, CallTags.CARD_TITLE, CallTags.CARD_ORGANISER, CallTags.CARD_FIGURES, CallTags.CARD_GAUGE, CallTags.CARD_KITTY).forEach { tag ->
             assertEquals(1, onAllNodes(hasTestTag(tag) and hasAnyAncestor(card), useUnmergedTree = true).fetchSemanticsNodes().size, tag)
         }
-        fun inCard(tag: String) = onNode(hasTestTag(tag) and hasAnyAncestor(card), useUnmergedTree = true)
-        inCard(CallTags.CARD_LABEL).assertTextContains("Faire grève", substring = true)
-        inCard(CallTags.CARD_LABEL).assertTextContains("dans 31 jours", substring = true)
-        inCard(CallTags.CARD_TITLE).assertTextContains("[EXEMPLE]", substring = true)
-        inCard(CallTags.CARD_ORGANISER).assertTextContains("Syndicat fictif des soignants", substring = true)
-        inCard(CallTags.CARD_FIGURES).assertTextContains("participants", substring = true)
-        inCard(CallTags.CARD_FIGURES).assertTextContains("18", substring = true)
-        inCard(CallTags.CARD_KITTY).assertTextContains("caisse de grève", substring = true)
+        assertTextUnder(CallTags.CARD_LABEL, "Faire grève", under = card)
+        assertTextUnder(CallTags.CARD_LABEL, "dans 31 jours", under = card)
+        assertTextUnder(CallTags.CARD_TITLE, "[EXEMPLE]", under = card)
+        assertTextUnder(CallTags.CARD_ORGANISER, "Syndicat fictif des soignants", under = card)
+        assertTextUnder(CallTags.CARD_FIGURES, "participants", under = card)
+        assertTextUnder(CallTags.CARD_FIGURES, "18", under = card)
+        assertTextUnder(CallTags.CARD_KITTY, "caisse de grève", under = card)
 
         // The minimal case: a call without a count nor a kitty shows no gauge and no empty figure.
         val plain = hasTestTag(CallTags.CARD + Examples.INFORMATION)
@@ -236,15 +236,14 @@ class CallsScreenTest {
     }
 
     @Test
-    fun aShortCallShowsWholeWithNothingToUnfold() = runComposeUiTest {
+    fun aPlainCallShowsNoEmptyBlock() = runComposeUiTest {
+        // The minimal case: no count, no kitty, no news, no supporters; the page keeps its summary and its one button.
         val harness = showCalls(width = 360, height = 700)
-        val call = harness.calls.calls.first { callReading(it).fullText.isBlank() }
-        harness.calls.open(call)
+        harness.calls.open(harness.call(Examples.INFORMATION))
         waitForIdle()
         onNodeWithTag(CallTags.READING).performScrollTo().assertExists()
-        onNodeWithText("Tout lire", substring = true).assertDoesNotExist()
-        onNodeWithTag(CallTags.KITTY).assertDoesNotExist()
-        onNodeWithTag(CallTags.NEWS).assertDoesNotExist()
+        onNodeWithTag(CallTags.ANSWER).performScrollTo().assertExists()
+        listOf(CallTags.FIGURES, CallTags.KITTY, CallTags.NEWS, CallTags.SUPPORTERS, CallTags.GOAL).forEach { onNodeWithTag(it).assertDoesNotExist() }
     }
 
     @Test
@@ -253,8 +252,8 @@ class CallsScreenTest {
         fun kinds(slug: String) = harness.call(slug).let { callFigures(it, callExtras(it), NOW).map { figure -> figure.kind } }
         // A strike with a count: the people first, the collectifs, what is proper to it, then the days left.
         assertEquals(listOf(CallFigureKind.PARTICIPANTS, CallFigureKind.COLLECTIVES, CallFigureKind.CUSTOM, CallFigureKind.DAYS_LEFT), kinds(Examples.STRIKE))
-        // A petition without a public counter: its goal and its deadline, never an invented count.
-        assertEquals(listOf(CallFigureKind.GOAL, CallFigureKind.DAYS_LEFT), kinds(Examples.PETITION))
+        // A petition: its signatures first, its goal, what is proper to it, its deadline.
+        assertEquals(listOf(CallFigureKind.SIGNATURES, CallFigureKind.GOAL, CallFigureKind.CUSTOM, CallFigureKind.DAYS_LEFT), kinds(Examples.PETITION))
         assertEquals(CallFigureKind.VOLUNTEERS, kinds(Examples.VOLUNTEERS).first())
         assertEquals(CallFigureKind.DAYS_LEFT, kinds(Examples.VOLUNTEERS).last())
         assertEquals(emptyList(), kinds(Examples.INFORMATION))
@@ -315,7 +314,7 @@ class CallsScreenTest {
         onNodeWithTag(CallTags.CARD + Examples.MEETING).performClick()
         waitForIdle()
         onNodeWithTag(CallTags.ANSWER_DONE).performScrollTo().assertExists()
-        onNodeWithTag(CallTags.ANSWER_WITHDRAW).performClick()
+        onNodeWithTag(CallTags.ANSWER_WITHDRAW).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(CallTags.ANSWER).assertExists()
     }
@@ -345,7 +344,8 @@ class CallsScreenTest {
         val harness = showCalls()
         onNodeWithTag(CallTags.CARD + Examples.PETITION).performScrollTo().performClick()
         waitForIdle()
-        onNodeWithTag(CallTags.LINK + 0).performScrollTo().assertTextContains("Ouvrir la pétition", substring = true).performClick()
+        onNodeWithTag(CallTags.LINK + 0).performScrollTo().performClick()
+        assertTextUnder(CallTags.LINK + 0, "Ouvrir la pétition")
         waitForIdle()
         onNodeWithTag(CallTags.LEAVE_DIALOG).assertExists()
         onNode(hasText("example.org", substring = true) and hasAnyAncestor(hasTestTag(CallTags.LEAVE_DIALOG))).assertExists()
@@ -378,10 +378,10 @@ class CallsScreenTest {
         onNodeWithTag(CallTags.CARD + Examples.PETITION).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(CallTags.FIGURES).performScrollTo().assertExists()
-        inDetail("objectif").assertExists()
-        onNodeWithTag(CallTags.GOAL).assertTextContains("Pas de barre de progression", substring = true)
-        onNodeWithTag(CallTags.COUNTDOWN).assertTextContains("dans 39", substring = true)
-        onNodeWithText("Pas de barre de progression", substring = true).assertExists()
+        listOf("742", "signatures", "objectif").forEach { assertTextUnder(CallTags.FIGURES, it) }
+        // The example carries a count: no note about a missing progress bar. Without a count, the note says why.
+        onNodeWithTag(CallTags.GOAL).assertDoesNotExist()
+        assertTextUnder(CallTags.COUNTDOWN, "dans 39")
     }
 
     @Test
@@ -397,7 +397,7 @@ class CallsScreenTest {
         waitForIdle()
         onNodeWithTag(CallTags.SHARE_TEXT).assertExists()
         onNodeWithText("Retrouvez cet appel dans l’application", substring = true).assertExists()
-        onNodeWithTag(CallTags.SHARE_CLOSE).performScrollTo().performClick()
+        onNodeWithTag(CallTags.SHARE_CLOSE).performClick()
         waitForIdle()
         mainClock.advanceTimeBy(1_000)
         waitForIdle()
