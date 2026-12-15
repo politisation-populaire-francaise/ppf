@@ -261,7 +261,7 @@ class GlossaryUiTest {
         waitForIdle()
         onNodeWithTag(GlossaryTags.DETAIL).assert(hasAnyDescendant(hasText("Vote par lequel les députés peuvent renverser le gouvernement.")))
         // Back to the home of "Comprendre".
-        onNodeWithTag(GlossaryTags.BACK).performClick()
+        onNodeWithTag(GlossaryTags.BACK).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(GlossaryTags.SCREEN).assertDoesNotExist()
         onNodeWithTag(ComprendreTags.HOME).assertExists()
