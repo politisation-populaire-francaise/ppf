@@ -73,6 +73,12 @@ class ElectionsComparatorState {
 
     var onlyDifferences: Boolean by mutableStateOf(false)
 
+    /** The measure on screen in the result « mesure par mesure » (D-246); null: the first one. */
+    var measure: String? by mutableStateOf(null)
+
+    /** The result shows the detailed table of every criterion ticked instead of the acts measure by measure. */
+    var allCriteria: Boolean by mutableStateOf(false)
+
     /** Two columns side by side beyond two candidates (it is automatic with two). */
     var faceToFace: Boolean by mutableStateOf(false)
     var faceLeft: Int by mutableStateOf(0)

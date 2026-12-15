@@ -1089,6 +1089,72 @@ Les liens portent l'adresse complète, et non un identifiant sous la clé de l'e
 
 **Paquet intégré** : `suites.json`, écrit par `tools/content-signer` à partir de `content/suites` (format dans `content/README.md`), absent tant que l'outil n'a pas été lancé ; l'application le tolère.
 
+## 4 octodecies. Actes des candidats par mesure (`ppf-actes/1`, D-246)
+
+Un fichier JSON (UTF-8) par élection : les mesures sur lesquelles on compare les candidats, et, pour chaque couple (candidat, mesure), la liste de ses **actes** datés et sourcés (programme, vote au Parlement, discours, interview). Lu par `ActsCatalog.parse` (`shared/core/.../core/elections/actes/CandidateActs.kt`). Le fichier intégré au dépôt (`shared/ui/src/commonMain/composeResources/files/actes/actes.json`) ne contient que des personnes fictives marquées [EXEMPLE] ; les données sur des personnes réelles restent hors du dépôt (`C:\Users\clair\.ppf\donnees\decider-reel\actes.json`) et remplacent ce fichier dans la seule version de démonstration.
+
+```json
+{
+  "format": "ppf-actes/1",
+  "election": "presidentielle-2027",
+  "origine": "ia",
+  "themes": [ { "id": "democratie", "titre": "Démocratie" } ],
+  "mesures": [ { "id": "referendum-citoyen", "theme": "democratie", "titre": "Un référendum déclenché par les citoyens" } ],
+  "actes": [
+    {
+      "id": "nom-prenom-referendum-vote-2025-03-03",
+      "candidat": "nom-prenom",
+      "mesure": "referendum-citoyen",
+      "type": "vote",
+      "titre": "Vote à l’Assemblée",
+      "date": "2025-03-03",
+      "description": "Proposition de loi constitutionnelle, scrutin n° 412.",
+      "position": "contre",
+      "reference": "scrutin n° 412",
+      "source": { "titre": "Assemblée nationale, analyse du scrutin n° 412", "url": "https://www.assemblee-nationale.fr/…", "consulte": "2026-12-16" }
+    },
+    {
+      "id": "nom-prenom-referendum-interview-2026-11-12",
+      "candidat": "nom-prenom",
+      "mesure": "referendum-citoyen",
+      "type": "interview",
+      "date": "2026-11-12",
+      "citation": "J’ai toujours défendu le référendum citoyen.",
+      "position": "pour",
+      "contredit": "nom-prenom-referendum-vote-2025-03-03",
+      "source": { "titre": "Nom du média, émission", "url": "https://…", "consulte": "2026-12-16" }
+    }
+  ]
+}
+```
+
+| Champ | Obligatoire | Valeurs et règles |
+|---|---|---|
+| `format` | oui | `ppf-actes/1` ; tout autre fichier est ignoré en entier |
+| `election` | non | identifiant de l'élection du comparateur |
+| `origine` | oui | `exemple` (tout est fictif : l'écran affiche [EXEMPLE]) ou `ia` (vrais faits sourcés, « Rédigé par l'IA ») |
+| `themes[].id`, `titre` | oui | un onglet de texte par thème, dans l'ordre du fichier |
+| `mesures[].id`, `theme`, `titre` | oui | `theme` doit exister ; ordre du fichier = ordre d'affichage |
+| `actes[].id` | oui | unique dans le fichier, stable (sert à `contredit`) |
+| `actes[].candidat` | oui | identifiant de la fiche du candidat (dernière partie de son adresse, par exemple `alex-modele`) |
+| `actes[].mesure` | oui | identifiant d'une mesure du fichier |
+| `actes[].type` | oui | `programme`, `vote`, `discours`, `interview`, `autre` |
+| `actes[].titre` | non | nom court de l'acte quand le type ne suffit pas (« Programme 2027 », « Vote à l'Assemblée », « Vote au Sénat ») |
+| `actes[].date` | oui | `AAAA`, `AAAA-MM` ou `AAAA-MM-JJ`, aussi précise que la source, jamais complétée |
+| `actes[].citation` | l'un des deux | les mots exacts de la personne, 300 caractères au plus, sans guillemets (l'écran les ajoute) |
+| `actes[].description` | l'un des deux | description neutre de l'acte (intitulé du texte voté, numéro du scrutin), sans adjectif |
+| `actes[].position` | oui | `pour`, `contre`, `abstention` : ce que l'acte dit de la mesure |
+| `actes[].reference` | non | où chercher dans la source (« p. 12 », « scrutin n° 412 ») |
+| `actes[].contredit` | non | `id` d'un acte **antérieur du même candidat sur la même mesure** que cet acte contredit ; posé par la rédaction, sources des deux actes à l'appui, jamais déduit par l'application |
+| `actes[].source.titre`, `url` | oui | source primaire ou officielle, adresse `https://` ; un acte sans source n'est pas affiché |
+| `actes[].source.consulte` | recommandé | date de consultation `AAAA-MM-JJ` |
+
+Ce que l'application en tire, et rien d'autre (méthode M17, cahier des charges 9.2) :
+- le mot affiché par candidat et par mesure : « Pour » (tous les actes qui prennent parti sont pour), « Contre », « S'est contredit » (des actes pour et des actes contre, ou un acte marqué `contredit`), « Aucune position trouvée » (aucun acte, ou seulement des abstentions) ;
+- le signalement « Contredit son vote du 3 mars 2025 » sur l'acte qui porte `contredit`, rédigé à partir du type et de la date de l'acte contredit ;
+- aucun score, aucune note, aucun classement ; candidats par ordre alphabétique ; jamais le mot « mensonge » ;
+- un acte mal formé (sans source, sans date, sans position, citation trop longue, mesure inconnue) est écarté, pas affiché à moitié.
+
 ## 5. API du serveur (version 1)
 
 Toutes les réponses sont en JSON. Aucune information sur l'expéditeur n'est journalisée.

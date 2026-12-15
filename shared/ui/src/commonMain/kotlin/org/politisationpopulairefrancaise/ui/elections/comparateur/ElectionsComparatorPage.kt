@@ -1,5 +1,12 @@
 package org.politisationpopulairefrancaise.ui.elections.comparateur
 
+import org.politisationpopulairefrancaise.ui.voir.withoutExample
+import org.politisationpopulairefrancaise.core.elections.actes.ActsCatalog
+import org.politisationpopulairefrancaise.ui.components.PpfTextLink
+import org.politisationpopulairefrancaise.ui.elections.actes.ActsCandidate
+import org.politisationpopulairefrancaise.ui.elections.actes.ActsTags
+import org.politisationpopulairefrancaise.ui.elections.actes.MeasuresResult
+import org.politisationpopulairefrancaise.ui.elections.actes.rememberActsCatalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,11 +122,15 @@ fun ElectionsComparatorPage(
     onOpenCandidateTab: (ContentAddress, String) -> Unit = { candidate, _ -> onOpenCandidate(candidate) },
     modifier: Modifier = Modifier,
     state: ElectionsComparatorState = rememberElectionsComparatorState(),
+    /** Opens « tous les actes » of a candidate on a measure (D-246). */
+    onOpenActs: (candidate: ContentAddress, name: String, measure: String) -> Unit = { _, _, _ -> },
+    /** The acts measure by measure; read from the device when not given. */
+    acts: ActsCatalog? = rememberActsCatalog(),
 ) {
     val loader = rememberElectionsComparatorLoader(dependencies)
     // The photos are asked for every candidate of a ballot at once, never for one alone.
     val photos = rememberComparatorPhotosState(dependencies)
-    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader, onOpenCandidateTab = onOpenCandidateTab, photos = photos)
+    ElectionsComparatorContent(loader.contents, state, preselected, onOpenCandidate, onOpenParty, modifier, loader = loader, onOpenCandidateTab = onOpenCandidateTab, photos = photos, acts = acts, onOpenActs = onOpenActs)
 }
 
 /** The stable identifiers of the tabs of the candidate sheet (contract, section 10.5). */
@@ -144,6 +155,9 @@ internal class ResultActions(
     val onOpenCandidateTab: (ContentAddress, String) -> Unit,
     /** The votes of the parties are being read from the device: said instead of « not on this device ». */
     val readingHistory: Boolean,
+    /** The acts measure by measure of this ballot (D-246); null when the device has none: the criteria alone. */
+    val acts: ActsCatalog? = null,
+    val onOpenActs: (candidate: ContentAddress, name: String, measure: String) -> Unit = { _, _, _ -> },
 )
 
 /** The page itself, from contents already read: what the tests and the previews drive. */
@@ -162,6 +176,9 @@ internal fun ElectionsComparatorContent(
     onOpenCandidateTab: (ContentAddress, String) -> Unit = { candidate, _ -> onOpenCandidate(candidate) },
     /** The photos of the candidates, asked for a whole ballot at once; null: the same silhouette for everyone (tests). */
     photos: ComparatorPhotosState? = null,
+    /** The acts measure by measure (D-246); null: the result shows the criteria alone, as before. */
+    acts: ActsCatalog? = null,
+    onOpenActs: (candidate: ContentAddress, name: String, measure: String) -> Unit = { _, _, _ -> },
 ) {
     val palette = PpfTheme.palette
     LaunchedEffect(preselected) { state.preselect(preselected) }
@@ -237,7 +254,10 @@ internal fun ElectionsComparatorContent(
             )
         }
         val comparison = remember(sources, selection) { ComparisonAssembler.assemble(sources, selection) }
-        val actions = ResultActions(sources, onOpenCandidate, onOpenParty, onOpenCandidateTab, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates))
+        val actions = ResultActions(sources, onOpenCandidate, onOpenParty, onOpenCandidateTab, readingHistory = loader != null && wantsPartyVotes && !loader.partyVotesReady(sheet, selection.candidates),
+            // The acts of another election are never shown under this one.
+            acts = acts?.takeIf { it.measures.isNotEmpty() && (it.election == null || it.election == sheet.election.id) },
+            onOpenActs = onOpenActs,)
         val layout = when {
             maxWidth < 600.dp -> ComparatorLayout.PHONE
             // A phone held sideways (about 900 x 400 dp): too low for two panes; the steps of the phone instead.
@@ -341,21 +361,33 @@ private fun PhoneSteps(
                 onClick = { state.compare() },
             )
         }
-        ComparatorStep.RESULT -> ComparisonResult(
-            comparison = comparison!!,
-            state = state,
-            actions = actions,
-            table = false,
-            contentPadding = padding,
-            modifier = Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT),
-            compact = true,
-            faceFits = true,
-            header = {
+        ComparatorStep.RESULT -> {
+            val head: @Composable () -> Unit = {
                 StepLabel(3, stringResource(Res.string.elections_cmp_result_title))
                 Spacer(Modifier.height(8.dp))
                 ChosenCandidates(sources, state, onModify = { state.step = ComparatorStep.WHO }, onModifyCriteria = { state.step = ComparatorStep.WHAT })
-            },
-        )
+            }
+            val acts = actions.acts
+            if (acts != null && !state.allCriteria) {
+                // The result, one measure at a time: every act of each candidate, their contradictions (D-246).
+                MeasuresByCandidate(acts, sources, state, actions, Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT), head)
+            } else {
+                ComparisonResult(
+                    comparison = comparison!!,
+                    state = state,
+                    actions = actions,
+                    table = false,
+                    contentPadding = padding,
+                    modifier = Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT),
+                    compact = true,
+                    faceFits = true,
+                    header = {
+                        head()
+                        if (acts != null) ByMeasureLink(state)
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -417,7 +449,12 @@ private fun TwoPanes(
                 Text(stringResource(Res.string.elections_cmp_pane_hint), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted, textAlign = TextAlign.Center)
             }
         } else {
-            BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+            val acts = actions.acts
+            if (acts != null && !state.allCriteria) {
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                    MeasuresByCandidate(acts, sources, state, actions, Modifier.widthIn(max = 760.dp).fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT), header = null)
+                }
+            } else BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
                 // Face to face needs two readable columns (about 140 dp each) beside the margins: not in a narrow pane.
                 ComparisonResult(
                     comparison = comparison,
@@ -428,11 +465,40 @@ private fun TwoPanes(
                     modifier = Modifier.fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT),
                     compact = false,
                     faceFits = maxWidth >= FACE_MIN_PANE,
-                    header = null,
+                    header = if (acts != null) { { ByMeasureLink(state) } } else null,
                 )
             }
         }
     }
+}
+
+/** The result measure by measure for the candidates chosen, in the alphabetical order of the comparator. */
+@Composable
+private fun MeasuresByCandidate(
+    acts: ActsCatalog,
+    sources: ComparisonSources,
+    state: ElectionsComparatorState,
+    actions: ResultActions,
+    modifier: Modifier,
+    header: (@Composable () -> Unit)?,
+) {
+    val chosen = sources.candidates.filter { it.address in state.selection.candidates }
+    MeasuresResult(
+        catalog = acts,
+        candidates = chosen.map { ActsCandidate(it.address.identifier, it.name.withoutExample()) },
+        measureId = state.measure,
+        onMeasure = { state.measure = it },
+        onOpenActs = { candidate, measure -> chosen.firstOrNull { it.address.identifier == candidate }?.let { actions.onOpenActs(it.address, it.name.withoutExample(), measure) } },
+        modifier = modifier,
+        onAllCriteria = { state.allCriteria = true },
+        header = header,
+    )
+}
+
+/** From the table of every criterion back to the acts measure by measure. */
+@Composable
+private fun ByMeasureLink(state: ElectionsComparatorState) {
+    PpfTextLink(stringResource(Res.string.acts_by_measure), { state.allCriteria = false }, Modifier.testTag(ActsTags.BY_MEASURE))
 }
 
 /**

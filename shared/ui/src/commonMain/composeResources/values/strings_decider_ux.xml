@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Décider » and « Élections » after the redesign of 15 December 2026 (D-245, D-246): the acts of the candidates
+     measure by measure, the sheet of a candidate, the home of « Décider ». -->
+<resources>
+    <!-- The acts: the four words of a verdict. Never a score, never the word « mensonge ». -->
+    <string name="acts_verdict_for">Pour</string>
+    <string name="acts_verdict_against">Contre</string>
+    <string name="acts_verdict_contradicted">S’est contredit</string>
+    <string name="acts_verdict_none">Aucune position trouvée</string>
+    <string name="acts_verdict_detail"> : %1$s</string>
+    <string name="acts_position_abstention">Abstention</string>
+    <string name="acts_kind_programme">Programme</string>
+    <string name="acts_kind_vote">Vote au Parlement</string>
+    <string name="acts_kind_speech">Discours</string>
+    <string name="acts_kind_interview">Interview</string>
+    <string name="acts_kind_other">Acte public</string>
+    <string name="acts_kind_and_when">%1$s · %2$s</string>
+    <string name="acts_of_day">du %1$s</string>
+    <string name="acts_of_period">de %1$s</string>
+    <string name="acts_contradicts_programme">Contredit son programme %1$s</string>
+    <string name="acts_contradicts_vote">Contredit son vote %1$s</string>
+    <string name="acts_contradicts_speech">Contredit son discours %1$s</string>
+    <string name="acts_contradicts_interview">Contredit son interview %1$s</string>
+    <string name="acts_contradicts_other">Contredit son acte %1$s</string>
+    <plurals name="acts_count">
+        <item quantity="one">%1$d acte</item>
+        <item quantity="other">%1$d actes</item>
+    </plurals>
+    <plurals name="acts_count_for">
+        <item quantity="one">%1$d acte pour</item>
+        <item quantity="other">%1$d actes pour</item>
+    </plurals>
+    <plurals name="acts_count_abstention">
+        <item quantity="one">%1$d abstention</item>
+        <item quantity="other">%1$d abstentions</item>
+    </plurals>
+    <string name="acts_summary_split">%1$s, %2$d contre</string>
+    <string name="acts_summary_constant">Constant · %1$s depuis %2$d</string>
+    <string name="acts_quote">« %1$s »</string>
+    <string name="acts_none_detail">Aucun programme, vote ni déclaration publique trouvé sur cette mesure.</string>
+    <plurals name="acts_see_all">
+        <item quantity="one">Voir son acte et sa source</item>
+        <item quantity="other">Voir ses %1$d actes</item>
+    </plurals>
+    <string name="acts_see_all_of">Voir tous les actes de %1$s sur cette mesure</string>
+    <string name="acts_source">Voir la source</string>
+    <string name="acts_source_vote">Voir le scrutin officiel</string>
+    <string name="acts_source_programme">Voir le programme, %1$s</string>
+    <string name="acts_source_named">Ouvrir la source : %1$s</string>
+    <string name="acts_rule_comparison">Chaque acte renvoie à sa source. Ordre alphabétique, aucune note, aucun classement.</string>
+    <string name="acts_rule_page">Faits sourcés, sans commentaire.</string>
+    <string name="acts_example_persons">Personnes fictives [EXEMPLE].</string>
+    <string name="acts_example_person">Personne fictive [EXEMPLE].</string>
+    <string name="acts_ai_written">Rédigé par l’IA, en attente de relecture.</string>
+    <string name="acts_no_measure">Aucune mesure à comparer pour l’instant.</string>
+    <string name="acts_measure_position">Mesure %1$d sur %2$d · %3$s</string>
+    <string name="acts_other_measures">Les autres mesures</string>
+    <string name="acts_name_verdict">%1$s : %2$s</string>
+    <string name="acts_separator"> · </string>
+    <string name="acts_all_criteria">Justice, argent, sondages : tous les critères</string>
+    <string name="acts_by_measure">Mesure par mesure</string>
+    <string name="acts_back">Retour</string>
+    <string name="acts_filter_all">Tout</string>
+    <string name="acts_filter_programmes">Programmes</string>
+    <string name="acts_filter_votes">Votes</string>
+    <string name="acts_filter_words">Paroles</string>
+    <string name="acts_filter_empty">Aucun acte de ce type trouvé sur cette mesure.</string>
+    <string name="acts_result_title">Votre comparaison</string>
+</resources>

@@ -31,6 +31,9 @@ sealed interface ElectionsDestination {
      * `discours`, `affaires-judiciaires`, `parti`, `historique`); null opens the first one.
      */
     data class Candidate(val address: ContentAddress, val tab: String? = null) : ElectionsDestination
+
+    /** « Tous les actes » of a candidate on one measure of the comparator (D-246), above the page it was asked from. */
+    data class Acts(val candidate: ContentAddress, val name: String, val measure: String) : ElectionsDestination
 }
 
 /**
@@ -83,7 +86,7 @@ class ElectionsState {
             when (destination) {
                 ElectionsDestination.Comparator, is ElectionsDestination.CompareFrom -> ElectionsScrutins.COMPARATOR
                 is ElectionsDestination.Scrutin -> destination.id
-                is ElectionsDestination.Candidate -> null
+                is ElectionsDestination.Candidate, is ElectionsDestination.Acts -> null
             }
         } ?: ElectionsScrutins.COMPARATOR
 

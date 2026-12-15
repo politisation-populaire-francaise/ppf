@@ -1,5 +1,8 @@
 package org.politisationpopulairefrancaise.ui.elections
 
+import org.politisationpopulairefrancaise.ui.elections.actes.ActsCandidate
+import org.politisationpopulairefrancaise.ui.elections.actes.ActsPage
+import org.politisationpopulairefrancaise.ui.elections.actes.rememberActsCatalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,7 +63,15 @@ fun ElectionsScreen(
                 onOpenCandidateTab = { candidate, tab -> state.openCandidate(candidate, tab) },
                 modifier = page,
                 state = state.comparator,
+                onOpenActs = { candidate, name, measure -> state.open(ElectionsDestination.Acts(candidate, name, measure)) },
             )
+            is ElectionsDestination.Acts -> {
+                // Read from the device only: which candidate and which measure are looked at never leaves it.
+                val acts = rememberActsCatalog()
+                if (acts != null) {
+                    ActsPage(acts, ActsCandidate(destination.candidate.identifier, destination.name), destination.measure, onBack = { state.back() }, modifier = page)
+                }
+            }
             is ElectionsDestination.Scrutin -> key(destination) {
                 val kind = ElectionKind.fromId(destination.id) ?: ElectionKind.PRESIDENTIELLE
                 ScrutinPage(
