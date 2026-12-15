@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.organisations
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -304,7 +305,7 @@ class OrganisationsScreenTest {
 
         openSpace(Space.COMPRENDRE)
         waitForIdle()
-        awaitTag(ContentTags.GUIDE_CARD + "garde-a-vue")
+        findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
         AgirFixtures.EXAMPLES.forEach { slug -> assertEquals(0, count(ContentTags.GUIDE_CARD + slug)) }
         onNodeWithText("Association fictive Les Ateliers de la Lanterne", substring = true).assertDoesNotExist()
     }

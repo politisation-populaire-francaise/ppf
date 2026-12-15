@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.content.ComprendreTags
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -121,7 +122,7 @@ class SystemBarsScreenshotTest {
         save(folder, "$prefix-decider")
 
         openPillar(device, Space.COMPRENDRE)
-        await(ContentTags.GUIDE_CARD + "garde-a-vue", timeoutMillis = 10_000)
+        await(ComprendreTags.RUBRIC + "rights", timeoutMillis = 10_000)
         save(folder, "$prefix-comprendre")
     }
 

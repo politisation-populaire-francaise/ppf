@@ -35,4 +35,22 @@
     <string name="informer_in_figures">En chiffres</string>
     <string name="informer_board">Mon tableau de bord</string>
     <string name="informer_board_detail">Alertes, mobilisations, appels, Parlement, mes élus, chronologie</string>
+
+    <!-- Comprendre -->
+    <string name="informer_all_rubrics">Toutes les rubriques</string>
+    <plurals name="informer_contents_count">
+        <item quantity="one">%1$d contenu</item>
+        <item quantity="other">%1$d contenus</item>
+    </plurals>
+    <plurals name="informer_courses_count">
+        <item quantity="one">%1$d parcours</item>
+        <item quantity="other">%1$d parcours</item>
+    </plurals>
+    <string name="informer_courses_progress">%1$d en cours, %2$d terminés</string>
+    <string name="informer_fiche_outline">Dans cette fiche</string>
+    <plurals name="informer_fiche_read_all">
+        <item quantity="one">Tout lire : encore %1$d section (%2$d min)</item>
+        <item quantity="other">Tout lire : encore %1$d sections (%2$d min)</item>
+    </plurals>
+    <string name="informer_fiche_read_less">Réduire</string>
 </resources>

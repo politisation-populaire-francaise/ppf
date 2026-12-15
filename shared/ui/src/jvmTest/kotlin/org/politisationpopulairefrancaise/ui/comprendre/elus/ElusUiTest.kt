@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.comprendre.elus
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
@@ -85,7 +87,7 @@ class ElusUiTest {
             mainClock.advanceTimeBy(2_000)
             waitForIdle()
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ComprendreTags.WHO_LIST).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.WHO_LIST)
     }
 
     private fun ComposeUiTest.openSheet() {

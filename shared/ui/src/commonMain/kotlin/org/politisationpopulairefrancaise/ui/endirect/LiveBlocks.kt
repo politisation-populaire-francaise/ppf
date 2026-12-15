@@ -156,7 +156,7 @@ fun UrgentCallsBlock(calls: CallsLibrary, modifier: Modifier = Modifier, onOpen:
         .filter { it.isOpen && (it.deadline == null || it.deadline!! >= now) }
         .sortedBy { it.dueAt ?: Long.MAX_VALUE }
         .take(BLOCK_ITEMS)
-    Column(modifier.testTag(LiveBoardTags.CALLS), {
+    Column(modifier.testTag(LiveBoardTags.CALLS)) {
         if (urgent.isEmpty()) Text(stringResource(Res.string.live_calls_none), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkSubtle)
         urgent.forEach { call -> LiveRow(call.displayTitle, call.dueAt?.let { stringResource(Res.string.live_calls_due, CivilDate.fromEpochSeconds(it).toFrenchShort()) }, call.isExample) { onOpen(call) } }
     }
@@ -168,7 +168,7 @@ fun RemindersBlock(store: ReminderStore, modifier: Modifier = Modifier, now: () 
     val reminders by produceState(emptyList<Reminder>(), store) {
         value = runCatching { withContext(Dispatchers.Default) { store.upcoming(now(), BLOCK_ITEMS.toLong()) } }.getOrDefault(emptyList())
     }
-    Column(modifier.testTag(LiveBoardTags.REMINDERS), {
+    Column(modifier.testTag(LiveBoardTags.REMINDERS)) {
         if (reminders.isEmpty()) Text(stringResource(Res.string.live_reminders_none), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkSubtle)
         reminders.forEach { reminder ->
             LiveRow(reminder.title, stringResource(Res.string.live_reminder_due, CivilDate.fromEpochSeconds(reminder.dueAt).toFrenchShort()), example = false) { onOpen(reminder) }

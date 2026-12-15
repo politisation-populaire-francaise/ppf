@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.comprendre
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -74,7 +76,7 @@ class ComprendreScreenshotTest {
         openSpace(Space.COMPRENDRE)
         waitForIdle()
         mainClock.advanceTimeBy(2_000)
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ComprendreTags.COURSE_CARD + loi.article.slug).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.COURSE_CARD + loi.article.slug)
         waitForIdle()
         save("$prefix-comprendre-accueil")
 
@@ -120,7 +122,7 @@ class ComprendreScreenshotTest {
         openSpace(Space.COMPRENDRE)
         waitForIdle()
         mainClock.advanceTimeBy(2_000)
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ComprendreTags.CHECK_LIST).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.CHECK_LIST)
         listOf(
             "vote-blanc-suffrages-exprimes" to "decryptage",
             "front-populaire-1936" to "histoire",

@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.glossaire
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -275,7 +277,7 @@ class GlossaryUiTest {
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
         openSpace(Space.COMPRENDRE)
         waitForIdle()
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG)
         onNodeWithTag(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG).performScrollTo().performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }

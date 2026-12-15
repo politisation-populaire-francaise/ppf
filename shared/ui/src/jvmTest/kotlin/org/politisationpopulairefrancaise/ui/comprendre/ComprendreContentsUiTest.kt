@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.comprendre
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
@@ -69,12 +71,12 @@ class ComprendreContentsUiTest {
             mainClock.advanceTimeBy(2_000)
             waitForIdle()
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ComprendreTags.CHECK_LIST).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.CHECK_LIST)
     }
 
     private fun ComposeUiTest.open(slug: String) {
         // The bundled contents are imported in the background: a section can appear before the others.
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ComprendreTags.CARD + slug).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.CARD + slug)
         onNodeWithTag(ComprendreTags.CARD + slug).performScrollTo().performClick()
         waitForIdle()
     }
@@ -100,10 +102,11 @@ class ComprendreContentsUiTest {
     @Test
     fun theHomeListsEverySection() = runComposeUiTest {
         openComprendre(width = 400, height = 800)
-        onNodeWithTag(ComprendreTags.WHO_LIST).performScrollTo().assertExistsOnce()
-        onNodeWithTag(ComprendreTags.CHECK_LIST).performScrollTo()
-        onNodeWithTag(ComprendreTags.HISTORY_LIST).performScrollTo()
-        onNodeWithTag(ContentTags.GUIDE_LIST).performScrollTo()
+        // Each rubric of the home lists its contents on its own page (D-245).
+        listOf(ComprendreTags.WHO_LIST, ComprendreTags.CHECK_LIST, ComprendreTags.HISTORY_LIST, ContentTags.GUIDE_LIST, ComprendreTags.COURSE_LIST).forEach { list ->
+            findInComprendre(list)
+            onNodeWithTag(list).assertExistsOnce()
+        }
     }
 
     @Test

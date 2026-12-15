@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.comprendre
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,6 +59,7 @@ import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -579,22 +581,19 @@ private const val NEXT_ACTIONS_BLOCK = "et-maintenant"
 // ---------------------------------------------------------------------------------------------
 // Cards of the home
 
+/** A fact-check as a row: its verdict in words, the claim checked, what the check concludes. */
 @Composable
 fun DecryptageCard(check: Decryptage, onOpen: () -> Unit, selected: Boolean, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            VerdictBadge(check.verdict)
-            Spacer(Modifier.weight(1f))
-            if (check.article.title.startsWith(FeedPost.EXAMPLE_MARKER)) ExampleBadge()
-        }
-        Spacer(Modifier.height(8.dp))
-        Text("« ${check.claim} »", style = MaterialTheme.typography.titleSmall)
-        check.article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-    }
+    val (color, _) = verdictStyle(check.verdict)
+    PpfRichRow(
+        title = "« ${check.claim} »",
+        onClick = onOpen,
+        overline = verdictLabel(check.verdict),
+        overlineColor = color,
+        detail = check.article.summary,
+        example = check.article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+        modifier = modifier.background(if (selected) PpfTheme.palette.brandTint else androidx.compose.ui.graphics.Color.Transparent),
+    )
 }
 
 @Composable
@@ -607,22 +606,16 @@ fun QuiDecideCard(sheet: QuiDecide, onOpen: () -> Unit, selected: Boolean, modif
     SimpleCard(sheet.article, levelsLine(sheet), onOpen, selected, modifier)
 }
 
+/** A content as a row: what it is in one line above its title, its summary under it. */
 @Composable
 private fun SimpleCard(article: Article, line: String, onOpen: () -> Unit, selected: Boolean, modifier: Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(article.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            if (article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
-                Spacer(Modifier.width(8.dp))
-                ExampleBadge()
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(line, style = MaterialTheme.typography.labelLarge, color = palette.brand)
-        article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-    }
+    PpfRichRow(
+        title = article.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(),
+        onClick = onOpen,
+        overline = line,
+        overlineColor = PpfTheme.palette.brand,
+        detail = article.summary,
+        example = article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+        modifier = modifier.background(if (selected) PpfTheme.palette.brandTint else androidx.compose.ui.graphics.Color.Transparent),
+    )
 }
