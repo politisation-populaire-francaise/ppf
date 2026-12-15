@@ -77,11 +77,19 @@ data class LiveView(val id: String, val blocks: List<LiveBlock>, val preset: Liv
  * their order), the personal views, and the one on screen. Kept on the device only, as a few lines
  * of text ([encode], [decode]); nothing is sent. Every change returns a new board.
  */
-data class LiveBoard(val views: List<LiveView>, val selectedId: String) {
+data class LiveBoard(
+    val views: List<LiveView>,
+    val selectedId: String,
+    /** What the frame « En ce moment » shows (kinds, near me only). */
+    val now: LiveNowFilter = LiveNowFilter.ALL,
+) {
     val selected: LiveView get() = views.firstOrNull { it.id == selectedId } ?: views.first()
 
     /** The blocks the selected view does not show, in their usual order, to add. */
     val hidden: List<LiveBlock> get() = LiveBlock.entries.filter { it !in selected.blocks }
+
+    /** Keeps what the person chose to see in « En ce moment ». */
+    fun withNow(filter: LiveNowFilter): LiveBoard = copy(now = filter)
 
     fun select(id: String): LiveBoard = if (views.any { it.id == id }) copy(selectedId = id) else this
 
@@ -115,12 +123,13 @@ data class LiveBoard(val views: List<LiveView>, val selectedId: String) {
         val view = views.firstOrNull { it.id == id } ?: return this
         if (view.preset != null) return this
         val rest = views - view
-        return LiveBoard(rest, if (selectedId == id) rest.first().id else selectedId)
+        return copy(views = rest, selectedId = if (selectedId == id) rest.first().id else selectedId)
     }
 
     /** The text kept on the device: the selected view, then one line per view. */
     fun encode(): String = buildString {
         append("selected=").append(selectedId).append('\n')
+        if (!now.isAll) append("now=").append(now.encode()).append('\n')
         views.forEach { view ->
             append("view=").append(view.id).append('|').append(view.name.orEmpty()).append('|')
             append(view.blocks.joinToString(",") { it.id }).append('\n')
@@ -140,10 +149,12 @@ data class LiveBoard(val views: List<LiveView>, val selectedId: String) {
         fun decode(text: String?): LiveBoard {
             if (text.isNullOrBlank()) return default()
             var selected = LivePreset.ESSENTIEL.id
+            var now = LiveNowFilter.ALL
             val saved = mutableMapOf<String, LiveView>()
             text.lineSequence().forEach { line ->
                 when {
                     line.startsWith("selected=") -> selected = line.removePrefix("selected=").trim()
+                    line.startsWith("now=") -> now = LiveNowFilter.decode(line.removePrefix("now="))
                     line.startsWith("view=") -> {
                         val parts = line.removePrefix("view=").split('|')
                         if (parts.size != 3) return@forEach
@@ -159,7 +170,7 @@ data class LiveBoard(val views: List<LiveView>, val selectedId: String) {
             }
             val presets = LivePreset.entries.map { preset -> saved[preset.id] ?: LiveView(preset.id, preset.blocks, preset = preset) }
             val personal = saved.values.filter { it.preset == null }
-            val board = LiveBoard(presets + personal, selected)
+            val board = LiveBoard(presets + personal, selected, now)
             return if (board.views.any { it.id == selected }) board else board.copy(selectedId = LivePreset.ESSENTIEL.id)
         }
     }

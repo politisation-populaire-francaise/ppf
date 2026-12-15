@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.politisationpopulairefrancaise.core.endirect.LiveBlock
 import org.politisationpopulairefrancaise.core.endirect.LiveBoard
+import org.politisationpopulairefrancaise.core.endirect.LiveNowFilter
 
 /**
  * Where the device keeps how the person composed « En direct »: a few lines of text in the
@@ -66,6 +67,7 @@ class LiveBoardState(private val store: LiveBoardStore?) {
     fun remove(block: LiveBlock) = update(board.remove(block))
     fun move(block: LiveBlock, delta: Int) = update(board.move(block, delta))
     fun reset() = update(board.reset())
+    fun setNow(filter: LiveNowFilter) = update(board.withNow(filter))
     fun addPersonalView(name: String) = update(board.addPersonalView(name))
     fun removePersonalView(id: String) = update(board.removePersonalView(id))
 

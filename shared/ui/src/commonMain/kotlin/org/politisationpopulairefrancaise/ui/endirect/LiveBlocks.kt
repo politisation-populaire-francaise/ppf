@@ -51,6 +51,7 @@ import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
@@ -74,7 +75,6 @@ import org.politisationpopulairefrancaise.ui.resources.live_calls_none
 import org.politisationpopulairefrancaise.ui.resources.live_block_cap
 import org.politisationpopulairefrancaise.ui.resources.live_block_elus
 import org.politisationpopulairefrancaise.ui.resources.live_cap_none
-import org.politisationpopulairefrancaise.ui.resources.live_cap_read
 import org.politisationpopulairefrancaise.ui.resources.live_elus_choose
 import org.politisationpopulairefrancaise.ui.resources.live_elus_count
 import org.politisationpopulairefrancaise.ui.resources.live_customize_done
@@ -156,7 +156,7 @@ fun UrgentCallsBlock(calls: CallsLibrary, modifier: Modifier = Modifier, onOpen:
         .filter { it.isOpen && (it.deadline == null || it.deadline!! >= now) }
         .sortedBy { it.dueAt ?: Long.MAX_VALUE }
         .take(BLOCK_ITEMS)
-    Column(modifier.testTag(LiveBoardTags.CALLS), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.testTag(LiveBoardTags.CALLS), {
         if (urgent.isEmpty()) Text(stringResource(Res.string.live_calls_none), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkSubtle)
         urgent.forEach { call -> LiveRow(call.displayTitle, call.dueAt?.let { stringResource(Res.string.live_calls_due, CivilDate.fromEpochSeconds(it).toFrenchShort()) }, call.isExample) { onOpen(call) } }
     }
@@ -168,7 +168,7 @@ fun RemindersBlock(store: ReminderStore, modifier: Modifier = Modifier, now: () 
     val reminders by produceState(emptyList<Reminder>(), store) {
         value = runCatching { withContext(Dispatchers.Default) { store.upcoming(now(), BLOCK_ITEMS.toLong()) } }.getOrDefault(emptyList())
     }
-    Column(modifier.testTag(LiveBoardTags.REMINDERS), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.testTag(LiveBoardTags.REMINDERS), {
         if (reminders.isEmpty()) Text(stringResource(Res.string.live_reminders_none), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkSubtle)
         reminders.forEach { reminder ->
             LiveRow(reminder.title, stringResource(Res.string.live_reminder_due, CivilDate.fromEpochSeconds(reminder.dueAt).toFrenchShort()), example = false) { onOpen(reminder) }
@@ -185,15 +185,13 @@ fun LatestCapBlock(comprendre: ComprendreLibrary, modifier: Modifier = Modifier,
         if (latest == null) {
             Text(stringResource(Res.string.live_cap_none), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkSubtle)
         } else {
-            PpfCard(onClick = { onOpen(latest) }, modifier = Modifier.fillMaxWidth()) {
-                Text(latest.article.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                latest.article.summary?.let {
-                    Spacer(Modifier.height(4.dp))
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(Res.string.live_cap_read), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.brand)
-            }
+            PpfRichRow(
+                title = latest.article.title,
+                onClick = { onOpen(latest) },
+                detail = latest.article.summary,
+                detailLines = 3,
+                divider = false,
+            )
         }
     }
 }
@@ -214,17 +212,7 @@ fun MyElusBlock(elus: ElusLibrary, modifier: Modifier = Modifier, onOpen: () -> 
 
 @Composable
 private fun LiveRow(title: String, detail: String?, example: Boolean, onOpen: () -> Unit) {
-    val palette = PpfTheme.palette
-    Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = MaterialTheme.shapes.medium, color = palette.surface2, contentColor = palette.ink) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                if (example) ExampleBadge()
-                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(title = title, onClick = onOpen, detail = detail, titleLines = 2, example = example)
 }
 
 /**
