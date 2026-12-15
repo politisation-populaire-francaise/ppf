@@ -6,6 +6,8 @@ Ce dossier contient les contenus signés et livrés avec l'application, pour que
 
 **Décision de la propriétaire du 9 novembre 2026** : autant que possible, de vrais contenus plutôt que des exemples, avec la mention « Rédigé par l'IA ». Un contenu réel a un titre sans [EXEMPLE] et `origin: ai-assisted`, et chaque affirmation y est vérifiée sur une source officielle citée avec sa date de consultation (premiers concernés : les fiches pratiques d'« Agir » dans `fiches/`) ; l'agenda, les appels, les organisations, la solidarité et les données de test restent des exemples marqués [EXEMPLE].
 
+**Depuis le 15 décembre 2026 (D-248)** : `agenda/` contient aussi trois échéances officielles réelles de la présidentielle 2027 (titre sans [EXEMPLE], type `autre`, source dans `link` et dans le corps), et `organisations/` deux institutions publiques réelles (Défenseur des droits, points-justice ; `org_type: autre`, sans `pubkey`). Le reste de ces dossiers, les appels et la solidarité restent des exemples.
+
 ## Format d'une fiche (`fiches/*.md`)
 
 Un en-tête entre deux lignes `---`, puis le texte en Markdown (titres `##`, listes `-`, gras `**`).
