@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.proches
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -135,6 +136,7 @@ private fun ComposeUiTest.openList(harness: ProchesHarness, width: Int = 360, da
     awaitTag(AgirTags.HOME)
     // The guides and courses bundled with the application are on the device before the list reads them.
     waitUntil(timeoutMillis = 60_000) { harness.library.guides.isNotEmpty() }
+    showAllTools()
     onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.PROCHES.id).performScrollTo().performClick()
     waitForIdle()
     awaitTag(ProchesTags.SCREEN)

@@ -71,7 +71,7 @@
             ]
         ],
         "content": "Plusieurs familles du quartier ont reçu cet automne une hausse de loyer importante.\n\nNous proposons une assemblée ouverte à toutes et à tous, locataires ou non : chacun peut venir avec sa quittance (en cachant son nom), raconter ce qui lui arrive et proposer des idées.\n\nÀ la fin de la soirée, nous déciderons ensemble d'une lettre commune et des prochaines étapes.\n\nCet appel d'exemple sert uniquement à montrer un appel « se réunir ».",
-        "sig": "2f3ebfb851de873714b13c4a1e9666a6543cb00b2ff5c0b8da31189afd8e21bc297e903ffa5f8696f4656b6da68bccaa618f6ecc08d275f10506edf3ad8db62e"
+        "sig": "8da6d58befbdd90e1527e493d17d6750f746f17097be01d35b593938e81131770d87efef6d59cbafc8e0250e9d9c52813265bd1a41edf2404e9609e7c4f1abc4"
     },
     {
         "id": "69e5e0e952c8882ab82d22462374f993fe180e4e2604ce6c745d936a54d74ccd",
@@ -145,7 +145,77 @@
             ]
         ],
         "content": "La maison de quartier accueille chaque mercredi une vingtaine de collégiens pour leurs devoirs. Il manque des adultes pour les accompagner.\n\nPas besoin d'être enseignant : il suffit d'aimer transmettre et de pouvoir venir régulièrement. Une courte rencontre de présentation aura lieu début janvier.\n\nCet appel d'exemple sert uniquement à montrer un appel « chercher des bénévoles ».",
-        "sig": "91ade3bd22fea496f60c27515a74b1831defd62568915e56338afa6b0172d5aca13e63a105edfa703c66841f2cd4a70811da1929b344ffbeb07fa4837ab05ecd"
+        "sig": "eff3b3baae636b1607809d40820cb12219eb31ef4958c2199a27e2f1474dbdc3d515cdba3b2add478e4ac3def5a867ae2843ac0fe9280bbb3c6ec13c362d5938"
+    },
+    {
+        "id": "f0348be76781f3ac7583eabae021ebddf66fcf1ac2d3ccf7f72d39469c7306bd",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793898720,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "greve-hopitaux-lyon"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Grève reconductible dans les hôpitaux de l'agglomération de Lyon"
+            ],
+            [
+                "ppf-type",
+                "appel"
+            ],
+            [
+                "ppf-call-type",
+                "greve"
+            ],
+            [
+                "ppf-territory",
+                "Lyon"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "published_at",
+                "1793862000"
+            ],
+            [
+                "ppf-call-status",
+                "ouvert"
+            ],
+            [
+                "summary",
+                "Les soignants de six hôpitaux fictifs cessent le travail à partir du 7 décembre pour obtenir des embauches et de meilleurs salaires. Les urgences restent assurées. Chacun peut soutenir, même sans faire grève."
+            ],
+            [
+                "start",
+                "1796619600"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Six hôpitaux fictifs de l'agglomération de Lyon ; point de rendez-vous devant l'hôpital fictif des Deux-Rives"
+            ],
+            [
+                "ppf-sector",
+                "Hôpitaux publics de l'agglomération (exemple fictif)"
+            ],
+            [
+                "ppf-organizer",
+                "[EXEMPLE] Syndicat fictif des soignants"
+            ]
+        ],
+        "content": "Dans cet exemple fictif, les services de six hôpitaux de l'agglomération ferment des lits depuis trois ans faute de personnel. Les équipes de nuit tournent à deux pour trente patients, et les départs ne sont plus remplacés.\n\nRéunis en assemblée générale le 4 novembre, les soignants ont voté la grève à une large majorité. Elle commence le lundi 7 décembre à 6 heures et sera reconduite chaque matin, service par service, par un vote à main levée.\n\nCe que nous demandons\n\nNous demandons l'embauche de 240 personnes sur deux ans, dont 150 infirmières et infirmiers, la réouverture des 85 lits fermés depuis 2024 et une hausse de salaire de 300 euros nets pour toutes les catégories. Nous demandons aussi que les heures supplémentaires soient payées dans le mois, et non plus stockées sur un compte que personne ne peut solder.\n\nCe qui reste assuré\n\nLes urgences, la réanimation, la maternité et les soins qui ne peuvent pas attendre restent assurés. Les grévistes peuvent être assignés pour tenir ces services : une personne assignée travaille, mais elle est comptée comme gréviste et porte un brassard. Aucun patient ne sera laissé sans soin.\n\nComment participer si vous travaillez à l'hôpital\n\nLe préavis couvre tous les personnels, soignants ou non, titulaires ou contractuels. Vous pouvez faire grève une heure, une demi-journée ou la journée entière. Prévenez votre cadre selon les règles de votre service, puis venez à l'assemblée générale de 7 heures devant l'hôpital fictif des Deux-Rives : c'est là que tout se décide.\n\nComment soutenir si vous n'y travaillez pas\n\nVous pouvez donner à la caisse de grève, qui compense une partie des journées perdues, en commençant par les plus bas salaires. Vous pouvez aussi préparer des repas, garder des enfants pendant les assemblées, proposer un covoiturage ou simplement venir sur le piquet entre midi et deux heures. Un message de soutien affiché dans un service compte aussi.\n\nPourquoi maintenant\n\nLe budget des hôpitaux se vote en décembre. Après, les effectifs de l'année suivante sont fixés et il faudra attendre douze mois de plus. Les soignants ont alerté par des courriers, des pétitions et deux journées d'action sans obtenir de réponse écrite.\n\nLa suite\n\nUn point est fait chaque soir à 18 heures et publié ici. La grève s'arrête dès qu'un accord écrit est signé et approuvé par l'assemblée générale.\n\nCet appel d'exemple sert uniquement à montrer un appel « faire grève » complet, avec un texte long, une caisse de grève et de nombreux soutiens. Les lieux, les chiffres et le syndicat sont inventés.",
+        "sig": "ef7d2e1eb1345484544aa4cc197f69e5fd1053a65988638388f7e8ad93bd872efc473e1dac0cda32af924f0b45d834dcc574d6a5c48bf6c9b012201e61af4529"
     },
     {
         "id": "876137066954fff913a82a0676567fbf7b16d94c37ad9e47c90d532d848bb85c",
@@ -199,7 +269,7 @@
             ]
         ],
         "content": "Chaque année, un rapport public présente la qualité de l'eau du robinet commune par commune. Il est consultable par tous, mais peu de gens savent qu'il existe.\n\nPartagez-le autour de vous, en citant toujours la source et sans déformer les chiffres. Si un chiffre vous étonne, posez la question à votre mairie plutôt que de tirer des conclusions hâtives.\n\nLe lien mène à une page d'exemple (example.org), réservée à la documentation.\n\nCet appel d'exemple sert uniquement à montrer un appel « faire circuler une information ».",
-        "sig": "e06d532082c7f20ea2512625e2c3d2f3f4b4de7707914cc61566b6dfc6d8c5ce66f46276d4159392d18e1eb71de4327678691944a9e2e423c04fa2ece8bdc84d"
+        "sig": "8cebc8d85f56b9a7fa3a8695993b6b3da93d81296164e5d8185b8da52b42d0abb1bf4839e46121dc3ba03036bbd2b68b28784b166eac5888350fc2c81598e2ec"
     },
     {
         "id": "2b46390b490cb3b20305afb50ced83e0323ddfd6006ee2600af2fa1c637ed568",
@@ -261,7 +331,7 @@
             ]
         ],
         "content": "Dans cet exemple fictif, le projet de budget prévoit de regrouper plusieurs lignes de cars scolaires. Pour des dizaines d'enfants, le trajet du matin passerait à plus d'une heure.\n\nAvant le vote, écrivons poliment à nos conseillers départementaux, par le formulaire de contact du département ou par courrier : une lettre courte, avec le nom de votre commune et la durée du trajet de vos enfants.\n\nRestez courtois : une lettre respectueuse est toujours plus efficace.\n\nCet appel d'exemple sert uniquement à montrer un appel « interpeller des élus ».",
-        "sig": "de33b62e6320fa6c6f5a6ec8e2d61f57c9eb0659b3834c5e5e67d42d0eb8cf76fba6aae94b93d31da2e44b2d506a342c53bf097d57eb1d5402c7938f61f31302"
+        "sig": "e777b79acbdbbb09aebebb0ca2135897c71bba6beadaf1bf9aac613517a51dee7af9670bce294c10ecdf6c0c2510b8689aabfa4a81fd530157041e2a7643548b"
     },
     {
         "id": "32e4ba640adc28619c136b49ea9234ac849d590a310d91e50267f6a0c7820f54",
@@ -331,7 +401,7 @@
             ]
         ],
         "content": "Dans cet exemple fictif, les urgences de nuit de l'hôpital de Villeneuve-sur-Fictive doivent fermer au printemps. Pour beaucoup d'habitants, l'hôpital suivant est à plus de quarante minutes.\n\nParcours prévu : départ du parvis de la gare, passage par le centre-ville, arrivée devant l'hôpital vers 16 h. Le parcours a été déclaré en préfecture.\n\nMarche familiale et pacifique : venez avec vos proches, vos pancartes et de bonnes chaussures.\n\nCet appel d'exemple sert uniquement à montrer un appel « manifester ».",
-        "sig": "7dccb650851044f81daa432b9119db06f10fbbed7156fe3a71c90906f40f5d1559de547423c4d2b95f1f1152d034bafeba967981a24cf5e300f92c5309f6351f"
+        "sig": "f0f02b49adec8cae9b63900857536bb1ad1cfd57c84bf8df4daac81eadf623a560a561c80367f24c2944becb836337c35809fb74394321494e9c97f31e119f11"
     },
     {
         "id": "5b48da4b3f97ecd7a3487651421d0707cc8a928030f9f795c0665a30ccd43e77",
@@ -397,7 +467,7 @@
             ]
         ],
         "content": "Dans cet exemple fictif, le bureau de poste du village est le dernier service public ouvert en semaine. Les personnes âgées et celles qui n'ont pas de voiture y retirent leurs colis, leur argent et leurs recommandés.\n\nLa pétition demande son maintien au moins trois matinées par semaine. Elle sera remise à la direction régionale à la mi-décembre.\n\nLe lien mène à une page d'exemple (example.org), réservée à la documentation.\n\nCet appel d'exemple sert uniquement à montrer un appel « signer une pétition ».",
-        "sig": "73ae5ac366eef800f1328113b11c66c05550696233e4fc89951d438c1c917b7ba26b8f6c708c156d664fd74675ee3fa72617e4d3e1e8044e26dafc9866a531a6"
+        "sig": "d50181e2f9f6e0d38d246b04c9f1f87bc30ae3c9d614768dcb169e104c5414c18cfee153a3d1d0b8aaf995494831eb6d0ea25fbafadf4dbe2b2583be9dbec1b7"
     },
     {
         "id": "6099bb520f7c5310501b4f599e93ff2a9fc6031c7f1caabdceb0b725adbc2f37",
@@ -463,7 +533,7 @@
             ]
         ],
         "content": "Dans cet exemple fictif, la cantine centrale de Villeneuve-sur-Fictive prépare chaque jour les repas des écoles de la ville. Un projet prévoyait de supprimer douze postes et de faire venir les repas de loin.\n\nPour soutenir les salariés, écrivez un message court et poli à la direction avant la réunion du 30 octobre : dites ce que la cantine représente pour vos enfants.\n\nCet appel d'exemple sert uniquement à montrer un appel clos et son bilan.",
-        "sig": "08d21d3db52daa322843a24ecad9537f53931a7423e44e7a2e5505363f29b0ec0c358b603abca18752e4cf961ddc6279169baf61c4c9848a2d3998edbe6f25fd"
+        "sig": "a7db4de6e27dc022e2c8d3ba0affa00d9faf33c51b485502234aa08ebab6f2102f8fb9ee082690be3fda25a1ef01d2aaef95e56c864f62bbccb7c5652180819e"
     },
     {
         "id": "c3166c7dd84caef8facfd7f651ed86c5fa72ba86e451f1598572ccf4d2b434fb",
@@ -537,6 +607,6 @@
             ]
         ],
         "content": "Dans cet exemple fictif, le samedi 31 octobre, entre 17 h et 19 h, un rassemblement déclaré s'est tenu devant la mairie. Au moment de la dispersion, plusieurs personnes ont été bousculées et deux ont dû être soignées sur place.\n\nNous cherchons des images et des récits pour reconstituer précisément le déroulé : l'heure, l'endroit, ce que vous avez vu. Nous ne cherchons pas de coupables : seulement des faits.\n\nLes témoignages seront reçus par le canal sécurisé de la plateforme, vérifiés et anonymisés avant toute publication.\n\nCet appel d'exemple sert uniquement à montrer un appel à témoins.",
-        "sig": "84ef54ce59a0d25930d0710a45545591e236f6f2cc37aedd81a8971902b9dd291a62785200e5f492ac4f9b0c3ccd050d8e94814d589b6ee8f02ad2b00107b80e"
+        "sig": "5884876afd133c5609311e9e6d69bc608e132d1e573d87753ea128dccea439976d8d805abc913b797136444c511a65b373c256fe9f7d2e8e7f8bfb0a42aa5bce"
     }
 ]

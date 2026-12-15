@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.strike
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -122,6 +123,7 @@ class StrikeSimulatorScreenTest {
     /** From the home of "Agir": the solidarity rubric, then the entry at the end of its funds. */
     private fun ComposeUiTest.enterSimulator() {
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.SOLIDARITY.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(SolidarityTags.LIST)

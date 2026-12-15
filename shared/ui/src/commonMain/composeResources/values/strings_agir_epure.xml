@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decluttered screens of the Agir space (D-245, 15 December 2026). French, typographic apostrophe (’), no em dash. -->
+<resources>
+    <!-- The wall of calls -->
+    <string name="appels_tab_all_short">Tous</string>
+    <string name="appels_line_near">Près de %1$s</string>
+    <string name="appels_line_everywhere">Partout</string>
+    <string name="appels_line_all_types">tous les types</string>
+    <plurals name="appels_line_types">
+        <item quantity="one">%1$d type</item>
+        <item quantity="other">%1$d types</item>
+    </plurals>
+    <plurals name="appels_line_more">
+        <item quantity="one">%1$d autre filtre</item>
+        <item quantity="other">%1$d autres filtres</item>
+    </plurals>
+    <string name="appels_line_description">Filtrer et trier les appels : %1$s</string>
+    <string name="appels_sheet_title">Filtrer et trier</string>
+    <string name="appels_sheet_near">Près de chez moi d’abord</string>
+    <string name="appels_sheet_sort">Trier par</string>
+    <plurals name="appels_sheet_apply">
+        <item quantity="one">Voir %1$d appel</item>
+        <item quantity="other">Voir les %1$d appels</item>
+    </plurals>
+    <string name="appels_label_closed">clos</string>
+    <string name="appels_example_mark">[EXEMPLE]</string>
+    <string name="appels_kitty_card">sur %1$s · %2$s</string>
+
+    <!-- Key figures -->
+    <plurals name="appels_figure_participants">
+        <item quantity="one">participant</item>
+        <item quantity="other">participants</item>
+    </plurals>
+    <plurals name="appels_figure_signatures">
+        <item quantity="one">signature</item>
+        <item quantity="other">signatures</item>
+    </plurals>
+    <plurals name="appels_figure_volunteers">
+        <item quantity="one">bénévole</item>
+        <item quantity="other">bénévoles</item>
+    </plurals>
+    <plurals name="appels_figure_donors">
+        <item quantity="one">don</item>
+        <item quantity="other">dons</item>
+    </plurals>
+    <plurals name="appels_figure_collectives">
+        <item quantity="one">collectif en soutien</item>
+        <item quantity="other">collectifs en soutien</item>
+    </plurals>
+    <string name="appels_figure_goal">objectif</string>
+    <plurals name="appels_figure_people">
+        <item quantity="one">personne recherchée</item>
+        <item quantity="other">personnes recherchées</item>
+    </plurals>
+    <plurals name="appels_figure_slots">
+        <item quantity="one">créneau</item>
+        <item quantity="other">créneaux</item>
+    </plurals>
+    <plurals name="appels_figure_days">
+        <item quantity="one">jour restant</item>
+        <item quantity="other">jours restants</item>
+    </plurals>
+
+    <!-- The page of a call -->
+    <string name="appel_page_title">Appel</string>
+    <string name="appel_euros">%1$s €</string>
+    <string name="appel_percent">%1$d %%</string>
+    <string name="appel_kitty_line">réunis sur %1$s</string>
+    <string name="appel_kitty_give">Donner à la caisse</string>
+    <string name="appel_summary_title">En bref</string>
+    <plurals name="appel_read_all">
+        <item quantity="one">Tout lire (%1$d min)</item>
+        <item quantity="other">Tout lire (%1$d min)</item>
+    </plurals>
+    <string name="appel_read_less">Replier le texte</string>
+    <string name="appel_action_share">Partager</string>
+    <string name="appel_action_poster">Affiche</string>
+    <string name="appel_action_remind">Me le rappeler</string>
+    <string name="appel_action_reminded">Rappel prévu</string>
+    <string name="appel_action_report">Signaler</string>
+    <string name="appel_reminder_on">Rappel programmé sur cet appareil, la veille et deux heures avant. Touchez « Rappel prévu » pour le retirer.</string>
+    <string name="appel_share_close">Fermer</string>
+    <string name="appel_help_title">Pour vous aider</string>
+    <string name="appel_news_title">Dernières nouvelles</string>
+    <plurals name="appel_supporters_collectives">
+        <item quantity="one">Soutenu par %1$d collectif</item>
+        <item quantity="other">Soutenu par %1$d collectifs</item>
+    </plurals>
+    <plurals name="appel_supporters_organisations">
+        <item quantity="one">et %1$d organisation vérifiée</item>
+        <item quantity="other">et %1$d organisations vérifiées</item>
+    </plurals>
+    <string name="appel_supporters_show">Voir la liste des soutiens</string>
+    <string name="appel_supporters_hide">Replier la liste des soutiens</string>
+    <string name="appel_more_title">Aller plus loin</string>
+    <string name="appel_when_where">Où et quand</string>
+
+    <!-- The home of Agir -->
+    <string name="agir_home_question">Que voulez-vous faire ?</string>
+    <string name="agir_want_protest">Manifester</string>
+    <string name="agir_want_strike">Faire grève</string>
+    <string name="agir_want_help">Aider, soutenir</string>
+    <string name="agir_want_convince">Convaincre mes proches</string>
+    <string name="agir_want_testify">Témoigner</string>
+    <string name="agir_want_protect">Me protéger</string>
+    <string name="agir_want_engage">M’engager en politique</string>
+    <string name="agir_home_now_near">En ce moment près de %1$s</string>
+    <string name="agir_home_see">Voir</string>
+    <string name="agir_home_all">Tout voir</string>
+    <string name="agir_home_all_hide">Replier</string>
+    <string name="agir_home_all_title">Tous les outils</string>
+    <string name="agir_home_goals">Par objectif</string>
+    <string name="kits_goal_all">Tout</string>
+    <string name="kits_offline_detail">%1$s · %2$s</string>
+    <string name="agenda_line_all">partout, tous les types</string>
+    <string name="agenda_propose_link">+ Proposer un événement</string>
+</resources>

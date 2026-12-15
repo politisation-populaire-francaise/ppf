@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.agir
 
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -96,4 +98,18 @@ fun ComposeUiTest.awaitCard(slug: String) {
 fun ComposeUiTest.scrollListTo(tag: String) {
     onNodeWithTag(OrganisationsTags.LIST).performScrollToNode(hasTestTag(tag))
     waitForIdle()
+}
+
+/**
+ * Unfolds « Tout voir » when the home of Agir shows it folded (D-245: three blocks at most), so that
+ * every tool of the space has its row. Does nothing elsewhere.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.showAllTools() {
+    waitForIdle()
+    val folded = onAllNodesWithTag(AgirTags.ALL_TOOLS).fetchSemanticsNodes().isEmpty()
+    if (folded && onAllNodesWithTag(AgirTags.ALL).fetchSemanticsNodes().isNotEmpty()) {
+        onNodeWithTag(AgirTags.ALL).performScrollTo().performClick()
+        waitForIdle()
+    }
 }

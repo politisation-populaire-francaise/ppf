@@ -30,11 +30,10 @@ import org.politisationpopulairefrancaise.core.agir.kits.KitGoal
 import org.politisationpopulairefrancaise.ui.agir.calls.countdown
 import org.politisationpopulairefrancaise.ui.agir.calls.parisHour
 import org.politisationpopulairefrancaise.ui.agir.kits.goalLabel
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
-import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfMeaningLabel
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -62,9 +61,12 @@ class AgirNowActions(
 )
 
 /**
- * « En ce moment »: the mobilizations under way or of the coming week and the calls due within three days, each one
- * tap away; when nothing is urgent, the two ways to start something. Read from the contents already on the device.
+ * « En ce moment »: the mobilizations under way or of the coming week and the calls due within three days, one tinted
+ * card each, one tap away; when nothing is urgent, the two ways to start something. Read from the contents already on
+ * the device. Decluttered (D-245): no card around the cards, the commune as a quiet word, the two ways to start
+ * something as links of text.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AgirNowCard(
     highlights: AgirHighlights,
@@ -79,71 +81,71 @@ internal fun AgirNowCard(
     val nearLabel = stringResource(Res.string.agenda_near_you)
     val mineLabel = stringResource(Res.string.agir_now_my_collective)
     val near: (String) -> String? = { place -> if (territory?.isNear(place) == true) nearLabel else null }
-    PpfCard(modifier.fillMaxWidth().testTag(AgirNowTags.CARD)) {
-        Text(stringResource(Res.string.agir_now_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+    Column(modifier.fillMaxWidth().testTag(AgirNowTags.CARD)) {
         // Near me first: the commune of « Mes élus », or the way to choose it.
-        if (territory != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.agir_now_near_first, territory.commune), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.weight(1f).testTag(AgirNowTags.TERRITORY))
-                if (onChooseTerritory != null) org.politisationpopulairefrancaise.ui.components.PpfTextButton(onChooseTerritory, stringResource(Res.string.agir_now_change_territory), Modifier.testTag(AgirNowTags.CHOOSE_TERRITORY))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = if (territory != null) stringResource(Res.string.agir_home_now_near, territory.commune) else stringResource(Res.string.agir_now_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = palette.ink,
+                modifier = Modifier.weight(1f).testTag(AgirNowTags.TERRITORY).semantics { heading() },
+            )
+            if (territory != null && onChooseTerritory != null) {
+                PpfTextButton(onChooseTerritory, stringResource(Res.string.agir_now_change_territory), Modifier.testTag(AgirNowTags.CHOOSE_TERRITORY))
             }
-        } else if (onChooseTerritory != null) {
-            org.politisationpopulairefrancaise.ui.components.PpfTextButton(onChooseTerritory, stringResource(Res.string.agir_now_choose_territory), Modifier.testTag(AgirNowTags.CHOOSE_TERRITORY))
+        }
+        if (territory == null && onChooseTerritory != null) {
+            PpfTextButton(onChooseTerritory, stringResource(Res.string.agir_now_choose_territory), Modifier.testTag(AgirNowTags.CHOOSE_TERRITORY))
         }
         if (highlights.isEmpty) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.agir_now_empty), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.testTag(AgirNowTags.EMPTY))
         }
         highlights.mobilizations.forEach { mobilization ->
+            val underWay = AgirHighlights.isUnderWay(mobilization, now)
             Spacer(Modifier.height(10.dp))
-            NowRow(
-                icon = Lucide.Calendar,
-                badge = if (AgirHighlights.isUnderWay(mobilization, now)) stringResource(Res.string.agir_now_under_way) else dayWord(mobilization.start, now),
-                badgeStyle = if (AgirHighlights.isUnderWay(mobilization, now)) BadgeStyle.SUCCESS else BadgeStyle.BRAND,
+            NowBlock(
+                meaning = if (underWay) PpfMeaning.URGENT else PpfMeaning.POLITICS,
+                label = if (underWay) stringResource(Res.string.agir_now_under_way) else dayWord(mobilization.start, now),
                 title = mobilization.displayTitle,
                 line = listOfNotNull(parisHour(mobilization.start), mobilization.territory, if (isMine(mobilization)) mineLabel else near(mobilization.territory)).joinToString(" · "),
                 onClick = { actions.openMobilization(mobilization) },
                 modifier = Modifier.testTag(AgirNowTags.MOBILIZATION + mobilization.address),
             )
         }
-        if (highlights.mobilizations.isNotEmpty() && highlights.urgentCalls.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            HorizontalDivider(color = palette.border)
-        }
         highlights.urgentCalls.forEach { call ->
             Spacer(Modifier.height(10.dp))
-            NowRow(
-                icon = Lucide.Megaphone,
-                badge = countdown(requireNotNull(call.deadline), now),
-                badgeStyle = BadgeStyle.WARNING,
+            NowBlock(
+                meaning = PpfMeaning.URGENT,
+                label = stringResource(org.politisationpopulairefrancaise.ui.agir.calls.typeLabelResource(call.type)) + " · " + countdown(requireNotNull(call.deadline), now).replaceFirstChar { it.lowercase() },
                 title = call.displayTitle,
                 line = listOfNotNull(call.territory, near(call.territory)).joinToString(" · "),
                 onClick = { actions.openCall(call) },
                 modifier = Modifier.testTag(AgirNowTags.CALL + call.address),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSecondaryButton(actions.proposeEvent, stringResource(Res.string.agir_now_propose), icon = Lucide.Plus, small = true, modifier = Modifier.testTag(AgirNowTags.PROPOSE))
-            PpfSecondaryButton(actions.launchCall, stringResource(Res.string.agir_now_launch), icon = Lucide.Megaphone, small = true, modifier = Modifier.testTag(AgirNowTags.LAUNCH))
+        Spacer(Modifier.height(4.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PpfTextButton(actions.proposeEvent, stringResource(Res.string.agir_now_propose), Modifier.testTag(AgirNowTags.PROPOSE))
+            PpfTextButton(actions.launchCall, stringResource(Res.string.agir_now_launch), Modifier.testTag(AgirNowTags.LAUNCH))
         }
     }
 }
 
+/** One thing happening now: a tinted block in the colour of its meaning, with its word, its title and where. */
 @Composable
-private fun NowRow(icon: androidx.compose.ui.graphics.vector.ImageVector, badge: String, badgeStyle: BadgeStyle, title: String, line: String, onClick: () -> Unit, modifier: Modifier) {
+private fun NowBlock(meaning: PpfMeaning, label: String, title: String, line: String, onClick: () -> Unit, modifier: Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.Top) {
-            Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.padding(top = 2.dp).size(20.dp))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PpfBadge(badge, badgeStyle)
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(line, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+    PpfTintBlock(modifier, meaning = meaning, onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                PpfMeaningLabel(meaning, label)
+                Spacer(Modifier.height(4.dp))
+                Text(title, style = MaterialTheme.typography.titleSmall, color = palette.ink)
+                if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -152,18 +154,3 @@ private fun NowRow(icon: androidx.compose.ui.graphics.vector.ImageVector, badge:
 @Composable
 private fun dayWord(start: Long, now: Long): String =
     org.politisationpopulairefrancaise.ui.agir.agenda.dayHeader(org.politisationpopulairefrancaise.core.agir.agenda.ParisTime.moment(start).epochDay, now)
-
-/** « Je veux… »: one tap from a goal to the kits that serve it (D-232). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun AgirGoals(onGoal: (KitGoal) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(stringResource(Res.string.kits_filter_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            KitGoal.entries.forEach { goal ->
-                PpfSelectableChip(stringResource(goalLabel(goal)), selected = false, onClick = { onGoal(goal) }, modifier = Modifier.testTag(AgirNowTags.GOAL + goal.id))
-            }
-        }
-    }
-}

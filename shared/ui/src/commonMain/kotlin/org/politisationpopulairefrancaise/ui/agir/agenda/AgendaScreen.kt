@@ -1,8 +1,19 @@
 package org.politisationpopulairefrancaise.ui.agir.agenda
 
+import org.politisationpopulairefrancaise.ui.resources.agenda_period_any
+import org.politisationpopulairefrancaise.ui.resources.appels_line_more
+import org.politisationpopulairefrancaise.ui.resources.agenda_propose_link
+import org.politisationpopulairefrancaise.ui.resources.agenda_line_all
+import org.politisationpopulairefrancaise.ui.components.PpfQuietFilterLine
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import org.politisationpopulairefrancaise.ui.resources.agenda_near_you
 import androidx.compose.foundation.horizontalScroll
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.resources.agenda_quick_today
 import org.politisationpopulairefrancaise.ui.resources.agenda_quick_week
 import org.politisationpopulairefrancaise.ui.resources.agenda_quick_month
@@ -73,14 +84,11 @@ import org.politisationpopulairefrancaise.ui.agir.poster.rememberPlatformPosterE
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PageHeader
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfRemovableChip
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
-import org.politisationpopulairefrancaise.ui.components.PpfToolbarButton
 import org.politisationpopulairefrancaise.ui.components.qr.canScanQr
 import org.politisationpopulairefrancaise.ui.components.shortNpub
 import org.politisationpopulairefrancaise.ui.content.LibraryStatus
@@ -238,7 +246,7 @@ fun AgendaScreen(
     var scanning by remember { mutableStateOf(false) }
 
     // The caller's modifier may carry its own test tag (the first one wins): the screen's goes on an inner box.
-    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         Box(Modifier.fillMaxSize().testTag(AgendaTags.SCREEN)) {
             if (composer.open) {
                 ProposeMobilizationScreen(
@@ -458,50 +466,58 @@ private fun ListPage(agenda: AgendaLibrary, names: AgendaNames, onOpenFilters: (
     val filters = agenda.filters
     val now = agenda.now
     val shown = remember(agenda.mobilizations, agenda.query, now) { agenda.shown() }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val count = filters.constraintCount
-        PpfToolbarButton(
-            icon = Lucide.SlidersHorizontal,
-            text = stringResource(Res.string.agenda_filters),
+    // D-245: one quiet line says the filters in words and opens their sheet; proposing and scanning are text links.
+    val count = filters.constraintCount
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val period = periodLabel(filters.period).ifEmpty { stringResource(Res.string.agenda_period_any) }
+        val others = count - if (filters.period != AgendaPeriod.Anytime) 1 else 0
+        PpfQuietFilterLine(
+            strong = period,
+            quiet = if (others > 0) pluralStringResource(Res.plurals.appels_line_more, others, others) else stringResource(Res.string.agenda_line_all),
             onClick = onOpenFilters,
-            count = count,
-            contentDescription = if (count > 0) pluralStringResource(Res.plurals.agenda_filters_active, count, count) else null,
-            modifier = Modifier.testTag(AgendaTags.FILTERS),
+            modifier = Modifier.weight(1f).testTag(AgendaTags.FILTERS),
+            description = if (count > 0) pluralStringResource(Res.plurals.agenda_filters_active, count, count) else stringResource(Res.string.agenda_filters),
         )
-        PpfPrimaryButton(onClick = onPropose, text = stringResource(Res.string.agenda_propose), icon = Lucide.Plus, modifier = Modifier.padding(vertical = 2.dp).testTag(AgendaTags.PROPOSE))
-        // AG-61: read the code of a poster (a phone's camera; absent where none reads codes).
-        if (onScan != null) {
-            PpfToolbarButton(icon = Lucide.Camera, text = stringResource(Res.string.affiche_scan), onClick = onScan, modifier = Modifier.testTag(PosterTags.SCAN))
+        if (count > 0) {
+            PpfTextButton(onClick = { agenda.filters = filters.cleared() }, text = stringResource(Res.string.agenda_clear_all), modifier = Modifier.testTag(AgendaTags.CLEAR_ALL))
         }
     }
-    // « Aujourd'hui », « Cette semaine », « Ce mois-ci »: the periods of the filters, one tap each.
+    // « Près de chez vous », « Aujourd'hui », « Cette semaine », « Ce mois-ci »: text tabs, one tap each; a second tap lifts the filter.
     if (agenda.tab == AgendaTab.UPCOMING) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val periods = listOf(
+            AgendaPeriod.Today to Res.string.agenda_quick_today,
+            AgendaPeriod.ThisWeek to Res.string.agenda_quick_week,
+            AgendaPeriod.ThisMonth to Res.string.agenda_quick_month,
+        )
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             if (territory != null) {
                 val near = filters.territories == territory.keys
-                PpfSelectableChip(
-                    label = stringResource(Res.string.agenda_near_you),
-                    selected = near,
-                    onClick = { agenda.filters = filters.copy(territories = if (near) emptySet() else territory.keys) },
-                    modifier = Modifier.testTag(AgendaTags.QUICK_NEAR),
+                PpfTabs(
+                    labels = listOf(stringResource(Res.string.agenda_near_you)),
+                    selected = if (near) 0 else -1,
+                    onSelect = { agenda.filters = filters.copy(territories = if (near) emptySet() else territory.keys) },
+                    tagFor = { AgendaTags.QUICK_NEAR },
                 )
             }
-            listOf(
-                AgendaPeriod.Today to Res.string.agenda_quick_today,
-                AgendaPeriod.ThisWeek to Res.string.agenda_quick_week,
-                AgendaPeriod.ThisMonth to Res.string.agenda_quick_month,
-            ).forEach { (period, label) ->
-                val selected = filters.period == period
-                PpfSelectableChip(
-                    label = stringResource(label),
-                    selected = selected,
-                    onClick = { agenda.filters = filters.copy(period = if (selected) AgendaPeriod.Anytime else period) },
-                    modifier = Modifier.testTag(AgendaTags.QUICK_PERIOD + period::class.simpleName.orEmpty().lowercase()),
-                )
-            }
+            PpfTabs(
+                labels = periods.map { stringResource(it.second) },
+                selected = periods.indexOfFirst { it.first == filters.period },
+                onSelect = { index ->
+                    val period = periods[index].first
+                    agenda.filters = filters.copy(period = if (filters.period == period) AgendaPeriod.Anytime else period)
+                },
+                tagFor = { index -> AgendaTags.QUICK_PERIOD + periods[index].first::class.simpleName.orEmpty().lowercase() },
+            )
         }
     }
-    Text(pluralStringResource(Res.plurals.agenda_count, shown.size, shown.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag(AgendaTags.COUNT))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PpfTextButton(onClick = onPropose, text = stringResource(Res.string.agenda_propose_link), modifier = Modifier.testTag(AgendaTags.PROPOSE))
+        // AG-61: read the code of a poster (a phone's camera; absent where none reads codes).
+        if (onScan != null) {
+            PpfTextButton(onClick = onScan, text = stringResource(Res.string.affiche_scan), modifier = Modifier.testTag(PosterTags.SCAN))
+        }
+    }
+    Text(pluralStringResource(Res.plurals.agenda_count, shown.size, shown.size), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.testTag(AgendaTags.COUNT))
     if (filters.constraintCount > 0) ActiveFilters(agenda, names)
     // Where the platform cannot draw the map, an honest sentence; elsewhere the choice "Liste" / "Carte" is above.
     if (agenda.tab == AgendaTab.UPCOMING) AgendaMapUnavailable()
@@ -574,18 +590,29 @@ private fun ActiveFilters(agenda: AgendaLibrary, names: AgendaNames) {
         if (filters.text.isNotBlank()) {
             Chip(stringResource(Res.string.agenda_chip_text, filters.text.trim()), "text") { agenda.filters = filters.copy(text = "") }
         }
-        PpfTextButton(onClick = { agenda.filters = filters.cleared() }, text = stringResource(Res.string.agenda_clear_all), modifier = Modifier.testTag(AgendaTags.CLEAR_ALL))
     }
 }
 
 @Composable
 private fun Chip(label: String, key: String, onRemove: () -> Unit) {
-    PpfRemovableChip(
-        label = label,
-        onRemove = onRemove,
-        removeDescription = stringResource(Res.string.agenda_chip_remove, label),
-        modifier = Modifier.testTag(AgendaTags.CHIP + key),
-    )
+    // D-245: an active filter is a word with a cross, not a chip; a tap lifts it.
+    val palette = PpfTheme.palette
+    val description = stringResource(Res.string.agenda_chip_remove, label)
+    Row(
+        // The tag and the click outside, the description innermost: it replaces the words read twice otherwise.
+        modifier = Modifier
+            .testTag(AgendaTags.CHIP + key)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onRemove)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 4.dp)
+            .clearAndSetSemantics { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = palette.brand)
+        Spacer(Modifier.width(4.dp))
+        Icon(Lucide.X, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(16.dp))
+    }
 }
 
 /** The label of a period, for its chip. */
@@ -638,8 +665,19 @@ internal fun MobilizationCard(
 ) {
     val palette = PpfTheme.palette
     val hosting = participations.hosting(mobilization, names::counts)
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth().testTag(AgendaTags.CARD + mobilization.identifier)) {
-        Row(verticalAlignment = Alignment.Top) {
+    // D-245: a simple row with a divider, not a bordered card; the one open beside the list is tinted.
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .then(if (selected) Modifier.background(palette.brandTint) else Modifier)
+                .testTag(AgendaTags.CARD + mobilization.identifier)
+                .clickable(role = Role.Button, onClick = onOpen)
+                .semantics { this.selected = selected }
+                .padding(vertical = 12.dp, horizontal = if (selected) 8.dp else 0.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
             TypeMark(mobilization)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -667,6 +705,7 @@ internal fun MobilizationCard(
                 }
             }
         }
+        HorizontalDivider(color = palette.border)
     }
 }
 
@@ -719,8 +758,16 @@ private fun MinePage(agenda: AgendaLibrary, onPropose: () -> Unit, onCreateAccou
 private fun OwnProposalCard(own: OwnProposal, onOpen: () -> Unit, onForget: () -> Unit) {
     val palette = PpfTheme.palette
     val m = own.mobilization
-    PpfCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag(AgendaTags.MINE_ITEM + m.identifier)) {
-        Row(verticalAlignment = Alignment.Top) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .testTag(AgendaTags.MINE_ITEM + m.identifier)
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
             TypeMark(m)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -740,6 +787,7 @@ private fun OwnProposalCard(own: OwnProposal, onOpen: () -> Unit, onForget: () -
                 }
             }
         }
+        HorizontalDivider(color = palette.border)
     }
 }
 

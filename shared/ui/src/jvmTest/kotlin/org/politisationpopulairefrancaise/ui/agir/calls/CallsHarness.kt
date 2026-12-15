@@ -53,7 +53,10 @@ internal object Examples {
     const val INFORMATION = "information-rapport-qualite-eau"
     const val WITNESSES = "temoins-rassemblement-mairie"
     const val CLOSED = "soutien-salaries-cantine-centrale"
-    val OPEN = listOf(MEETING, MARCH, PETITION, INTERPELLATION, VOLUNTEERS, INFORMATION, WITNESSES)
+
+    /** The complex case: a strike with a kitty, many supporters, news and a long text. */
+    const val STRIKE = "greve-hopitaux-lyon"
+    val OPEN = listOf(MEETING, MARCH, PETITION, INTERPELLATION, VOLUNTEERS, INFORMATION, WITNESSES, STRIKE)
 }
 
 /** What a test needs to look into after the screen is shown. */

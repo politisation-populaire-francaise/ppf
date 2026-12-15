@@ -65,7 +65,7 @@ class CallsLibraryTest {
     fun bundledExamplesAreKeptOnlyFromTrustedEditors() = withScope { scope ->
         val trusted = CallsLibrary(LocalEventStore(JvmDatabase.inMemory()), EditorialTrust.bundledExamples(), null, scope, clock = { NOW })
         trusted.start()
-        eventually { trusted.calls.size == 8 }
+        eventually { trusted.calls.size == 9 }
         assertEquals(LibraryStatus.Offline, trusted.status)
         assertEquals(1, trusted.calls.count { !it.isOpen })
 
@@ -135,7 +135,7 @@ class CallsLibraryTest {
         val store = LocalEventStore(database) { NOW }
         val first = CallsLibrary(store, EditorialTrust.bundledExamples(), null, scope, CallResponseStore(database), clock = { NOW })
         first.start()
-        eventually { first.calls.size == 8 }
+        eventually { first.calls.size == 9 }
         val petition = first.calls.first { it.slug == Examples.PETITION }
         first.toggleResponse(petition)
         assertTrue(first.isResponded(petition))
@@ -182,7 +182,7 @@ class CallsLibraryTest {
         val store = LocalEventStore(JvmDatabase.inMemory())
         val calls = CallsLibrary(store, EditorialTrust.bundledExamples(), null, scope, clock = { NOW })
         calls.start()
-        eventually { calls.calls.size == 8 }
+        eventually { calls.calls.size == 9 }
         val content = ContentLibrary(store, EditorialTrust.bundledExamples(), null, scope)
         content.start()
         eventually { content.status == LibraryStatus.Offline && content.guides.isNotEmpty() }

@@ -64,7 +64,7 @@ class AgirTourScreenshotTest {
 
     private fun ComposeUiTest.open(rubric: String, name: String, pages: Int = 3) {
         home()
-        val found = runCatching { onNodeWithTag(AgirTags.RUBRIC + rubric).performScrollTo().performClick() }.isSuccess
+        val found = runCatching { showAllTools(); onNodeWithTag(AgirTags.RUBRIC + rubric).performScrollTo().performClick() }.isSuccess
         if (!found) return
         settle()
         pages(name, pages)
@@ -83,7 +83,7 @@ class AgirTourScreenshotTest {
         }
     }
 
-    private fun ComposeUiTest.rubric(id: String): Boolean = runCatching { onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo().performClick() }.isSuccess
+    private fun ComposeUiTest.rubric(id: String): Boolean = runCatching { showAllTools(); onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo().performClick() }.isSuccess
 
     @Test
     fun homeScreen() = tour("tour-accueil", 5) { true }

@@ -143,6 +143,36 @@ object CallTags {
     const val LEAVE_STAY = "call-leave-stay"
     const val LEAVE_OPEN = "call-leave-open"
     const val KEEP = "calls-keep"
+
+    // The decluttered wall and page (D-245).
+    const val FILTER_CLEAR = "calls-filter-clear"
+    const val FILTER_APPLY = "calls-filter-apply"
+    const val CARD_COVER = "call-card-cover"
+    const val CARD_LABEL = "call-card-label"
+    const val CARD_TITLE = "call-card-title"
+    const val CARD_ORGANISER = "call-card-organiser"
+    const val CARD_FIGURES = "call-card-figures"
+    const val CARD_GAUGE = "call-card-gauge"
+    const val CARD_KITTY = "call-card-kitty"
+    const val DETAIL_COVER = "call-detail-cover"
+    const val DETAIL_LABEL = "call-detail-label"
+    const val DETAIL_TITLE = "call-detail-title"
+    const val ORGANISER = "call-organiser"
+    const val FIGURES = "call-figures"
+    const val KITTY = "call-kitty"
+    const val KITTY_GIVE = "call-kitty-give"
+    const val READING = "call-reading"
+    const val SHARE = "call-share"
+    const val SHARE_TOP = "call-share-top"
+    const val SHARE_PANEL = "call-share-panel"
+    const val SHARE_CLOSE = "call-share-close"
+    const val REMIND = "call-remind"
+    const val REMIND_NOTE = "call-remind-note"
+    const val REPORT_ACTION = "call-report-action"
+    const val HELP = "call-help-" // followed by the id of the rubric of Agir
+    const val NEWS = "call-news"
+    const val SUPPORTERS = "call-supporters"
+    const val SUPPORTERS_LIST = "call-supporters-list"
     const val CONFIRM = "calls-confirm"
 }
 
@@ -192,7 +222,7 @@ fun CallsScreen(
 
     // The caller's modifier may carry its own test tag (the first one wins): the screen's goes on an inner box.
     // The surface gives every text of the screen the ink of the theme (light and dark).
-    Surface(modifier.fillMaxSize(), color = PpfTheme.palette.surface1, contentColor = PpfTheme.palette.ink) {
+    Surface(modifier.fillMaxSize(), color = PpfTheme.palette.surface0, contentColor = PpfTheme.palette.ink) {
         Box(Modifier.fillMaxSize().testTag(CallTags.SCREEN)) {
             if (composer.open) {
                 CallComposerScreen(
@@ -240,7 +270,7 @@ fun CallsScreen(
             val selected = library.selected
             when {
                 twoPanes -> Row(Modifier.fillMaxSize()) {
-                    Wall(library, account != null, compact = false, onBack, onClearAnswers = { clearAnswers = true }, Modifier.width(400.dp).fillMaxHeight())
+                    Wall(library, account != null, compact = false, onBack, onClearAnswers = { clearAnswers = true }, Modifier.width(400.dp).fillMaxHeight(), isVerifiedOrganisation)
                     VerticalDivider(color = PpfTheme.palette.border)
                     if (selected != null) {
                         detail(selected, null)
@@ -251,7 +281,7 @@ fun CallsScreen(
                     }
                 }
                 selected != null -> detail(selected, library::close)
-                else -> Wall(library, account != null, compact, onBack, onClearAnswers = { clearAnswers = true }, Modifier.fillMaxSize())
+                else -> Wall(library, account != null, compact, onBack, onClearAnswers = { clearAnswers = true }, Modifier.fillMaxSize(), isVerifiedOrganisation)
             }
         }
     }
@@ -286,444 +316,3 @@ fun CallsScreen(
     }
 }
 
-/** The tabs, the tool bar, the filters and the cards. */
-@Composable
-private fun Wall(
-    library: CallsLibrary,
-    hasAccount: Boolean,
-    compact: Boolean,
-    onBack: (() -> Unit)?,
-    onClearAnswers: () -> Unit,
-    modifier: Modifier,
-) {
-    val palette = PpfTheme.palette
-    val now = library.now()
-    val tab = library.tab
-    val query = library.query
-    var filtersShown by remember { mutableStateOf(false) }
-    val results: List<Call> = remember(library.calls, library.myCalls, library.responded, query, tab) {
-        when (tab) {
-            CallsTab.ALL -> query.apply(library.calls, now)
-            CallsTab.MINE -> library.myCalls.map { it.call }
-            CallsTab.ANSWERED -> (library.calls + library.myCalls.map { it.call })
-                .distinctBy { it.address }
-                .filter { it.address.toString() in library.responded }
-                .let { CallQuery(status = CallStatusFilter.ALL).sorted(it, now) }
-        }
-    }
-    val padding = if (compact) 16.dp else 24.dp
-
-    Column(modifier.testTag(CallTags.WALL)) {
-        Surface(color = palette.surface0, contentColor = palette.ink) {
-            Column {
-                Row(Modifier.padding(start = if (onBack != null) 8.dp else padding, end = padding, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (onBack != null) {
-                        PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.appels_back), onBack, Modifier.testTag(CallTags.BACK), tint = palette.ink)
-                        Spacer(Modifier.width(4.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(Res.string.appels_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                        // On a phone the wall comes first: the presentation stays on wider screens.
-                        if (!compact) Text(stringResource(Res.string.appels_description), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                    }
-                }
-                val tabs = CallsTab.entries
-                PpfTabs(
-                    labels = tabs.map { stringResource(tabLabel(it)) },
-                    selected = tabs.indexOf(tab),
-                    onSelect = { library.tab = tabs[it] },
-                    // On a phone the three tabs may be wider than the screen: they scroll.
-                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = padding),
-                    tagFor = { CallTags.TAB + tabs[it].name.lowercase() },
-                )
-                HorizontalDivider(color = palette.border)
-            }
-        }
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(padding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Toolbar(
-                    showFilters = tab == CallsTab.ALL,
-                    activeCount = query.constraintCount,
-                    filtersShown = filtersShown,
-                    sort = query.sort,
-                    onFilters = { filtersShown = !filtersShown },
-                    onSort = { library.query = query.copy(sort = it) },
-                    onLaunch = { library.composer.open = true },
-                )
-                if (tab == CallsTab.ALL) {
-                    QuickTypes(library)
-                    if (filtersShown) FilterPanel(library, onHide = { filtersShown = false })
-                    if (query.constraintCount > 0) ActiveFilters(library)
-                }
-                Text(
-                    text = pluralStringResource(Res.plurals.appels_count, results.size, results.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.testTag(CallTags.COUNT),
-                )
-                if (tab == CallsTab.ANSWERED) {
-                    InfoBox(Lucide.Lock) {
-                        Text(stringResource(Res.string.appels_answered_intro), style = MaterialTheme.typography.bodyMedium)
-                        if (library.responded.isNotEmpty()) {
-                            Spacer(Modifier.height(4.dp))
-                            PpfTextButton(onClearAnswers, stringResource(Res.string.appels_clear_answers), Modifier.testTag(CallTags.CLEAR_ANSWERS), color = palette.accentInk)
-                        }
-                    }
-                }
-                if (results.isEmpty()) EmptyState(library, tab, hasAccount)
-                results.forEach { call ->
-                    CallCard(
-                        call = call,
-                        now = now,
-                        onOpen = { library.open(call) },
-                        selected = library.selected?.address == call.address,
-                        own = library.ownCall(call),
-                        responded = library.isResponded(call),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun tabLabel(tab: CallsTab) = when (tab) {
-    CallsTab.ALL -> Res.string.appels_tab_all
-    CallsTab.MINE -> Res.string.appels_tab_mine
-    CallsTab.ANSWERED -> Res.string.appels_tab_answered
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Toolbar(
-    showFilters: Boolean,
-    activeCount: Int,
-    filtersShown: Boolean,
-    sort: CallSort,
-    onFilters: () -> Unit,
-    onSort: (CallSort) -> Unit,
-    onLaunch: () -> Unit,
-) {
-    var sortMenu by remember { mutableStateOf(false) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        if (showFilters) {
-            PpfToolbarButton(
-                icon = Lucide.SlidersHorizontal,
-                text = stringResource(if (filtersShown) Res.string.appels_filters_hide else Res.string.appels_filters),
-                onClick = onFilters,
-                count = activeCount,
-                contentDescription = if (activeCount > 0) pluralStringResource(Res.plurals.appels_filters_active, activeCount, activeCount) else null,
-                modifier = Modifier.testTag(CallTags.FILTERS),
-            )
-            Box {
-                PpfToolbarButton(
-                    icon = Lucide.ArrowUpDown,
-                    text = stringResource(Res.string.appels_sort_button, stringResource(sortLabel(sort))),
-                    onClick = { sortMenu = true },
-                    modifier = Modifier.testTag(CallTags.SORT),
-                )
-                DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }, containerColor = PpfTheme.palette.surface2, shape = MaterialTheme.shapes.small) {
-                    Column(Modifier.width(300.dp).padding(horizontal = 8.dp)) {
-                        Column(Modifier.selectableGroup()) {
-                            CallSort.entries.forEach { option ->
-                                PpfRadioRow(
-                                    label = stringResource(sortLabel(option)),
-                                    selected = option == sort,
-                                    onClick = {
-                                        onSort(option)
-                                        sortMenu = false
-                                    },
-                                    modifier = Modifier.testTag(CallTags.SORT_OPTION + option.name.lowercase()),
-                                )
-                            }
-                        }
-                        Text(
-                            stringResource(Res.string.appels_sort_no_popularity),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = PpfTheme.palette.inkSubtle,
-                            modifier = Modifier.padding(8.dp).testTag(CallTags.SORT_NOTE),
-                        )
-                    }
-                }
-            }
-        }
-        PpfPrimaryButton(onClick = onLaunch, text = stringResource(Res.string.appels_launch), icon = Lucide.Plus, modifier = Modifier.padding(vertical = 2.dp).testTag(CallTags.LAUNCH))
-    }
-}
-
-private fun sortLabel(sort: CallSort) = when (sort) {
-    CallSort.NEWEST -> Res.string.appels_sort_newest
-    CallSort.DEADLINE -> Res.string.appels_sort_deadline
-}
-
-private fun statusLabel(status: CallStatusFilter) = when (status) {
-    CallStatusFilter.OPEN -> Res.string.appels_status_filter_open
-    CallStatusFilter.CLOSED -> Res.string.appels_status_filter_closed
-    CallStatusFilter.ALL -> Res.string.appels_status_filter_all
-}
-
-private fun dueFilterLabel(due: CallDue) = when (due) {
-    CallDue.ANY -> Res.string.appels_due_any
-    CallDue.THIS_WEEK -> Res.string.appels_due_week
-    CallDue.THIS_MONTH -> Res.string.appels_due_month
-    CallDue.NONE -> Res.string.appels_due_none
-}
-
-/** The filters, shown in the page under the tool bar (no gesture, no sheet to dismiss). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FilterPanel(library: CallsLibrary, onHide: () -> Unit) {
-    val query = library.query
-    val territories = remember(library.calls) { CallQuery.territoriesOf(library.calls) }
-    PpfCard(Modifier.fillMaxWidth().testTag(CallTags.FILTER_PANEL)) {
-        FilterHeading(stringResource(Res.string.appels_filter_status))
-        FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CallStatusFilter.entries.forEach { status ->
-                ChoiceChip(stringResource(statusLabel(status)), status == query.status, { library.query = query.copy(status = status) }, Modifier.testTag(CallTags.FILTER_STATUS + status.name.lowercase()))
-            }
-        }
-        FilterHeading(stringResource(Res.string.appels_filter_types))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CallType.entries.forEach { type ->
-                PpfSelectableChip(
-                    label = stringResource(typeLabelResource(type)),
-                    selected = type in query.types,
-                    onClick = { library.query = query.copy(types = if (type in query.types) query.types - type else query.types + type) },
-                    modifier = Modifier.testTag(CallTags.FILTER_TYPE + type.tagValue),
-                )
-            }
-        }
-        FilterHeading(stringResource(Res.string.appels_filter_due))
-        FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CallDue.entries.forEach { due ->
-                ChoiceChip(stringResource(dueFilterLabel(due)), due == query.due, { library.query = query.copy(due = due) }, Modifier.testTag(CallTags.FILTER_DUE + due.name.lowercase()))
-            }
-        }
-        if (territories.isNotEmpty()) {
-            FilterHeading(stringResource(Res.string.appels_filter_territory))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                territories.forEach { (key, label) ->
-                    PpfSelectableChip(
-                        label = label,
-                        selected = key in query.territories,
-                        onClick = { library.query = query.copy(territories = if (key in query.territories) query.territories - key else query.territories + key) },
-                        modifier = Modifier.testTag(CallTags.FILTER_TERRITORY + key),
-                    )
-                }
-            }
-        }
-        FilterHeading(stringResource(Res.string.appels_filter_words))
-        PpfTextField(
-            value = query.text,
-            onValueChange = { library.query = library.query.copy(text = it) },
-            placeholder = stringResource(Res.string.appels_filter_words_placeholder),
-            modifier = Modifier.fillMaxWidth().testTag(CallTags.FILTER_WORDS),
-            singleLine = true,
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSecondaryButton(onHide, stringResource(Res.string.appels_filters_hide))
-            if (query.constraintCount > 0) PpfTextButton({ library.query = query.cleared() }, stringResource(Res.string.appels_clear_all))
-        }
-    }
-}
-
-@Composable
-private fun FilterHeading(text: String) {
-    Spacer(Modifier.height(8.dp))
-    Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 4.dp).semantics { heading() })
-}
-
-/** One choice among several, shaped like a chip, announced as a radio button. */
-@Composable
-internal fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    val shape = MaterialTheme.shapes.extraSmall
-    Row(
-        modifier = modifier
-            .minimumInteractiveComponentSize()
-            .clip(shape)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .background(if (selected) palette.brandTint else palette.surface2, shape)
-            .border(1.dp, if (selected) palette.brand else palette.borderStrong, shape)
-            .heightIn(min = 36.dp)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(14.dp).border(2.dp, if (selected) palette.brand else palette.borderStrong, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size(6.dp).background(if (selected) palette.brand else Color.Transparent, CircleShape))
-        }
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = if (selected) palette.brand else palette.ink, maxLines = 1)
-    }
-}
-
-/** The filters that apply, one removable chip each, and "Tout effacer". */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ActiveFilters(library: CallsLibrary) {
-    val query = library.query
-    val territories = remember(library.calls) { CallQuery.territoriesOf(library.calls) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
-        query.types.sortedBy { it.ordinal }.forEach { type ->
-            Chip(stringResource(typeLabelResource(type)), "type:${type.tagValue}") { library.query = query.copy(types = query.types - type) }
-        }
-        query.territories.forEach { key ->
-            Chip(territories[key] ?: key, "territory:$key") { library.query = query.copy(territories = query.territories - key) }
-        }
-        if (query.due != CallDue.ANY) Chip(stringResource(dueFilterLabel(query.due)), "due") { library.query = query.copy(due = CallDue.ANY) }
-        if (query.status != CallStatusFilter.OPEN) Chip(stringResource(statusLabel(query.status)), "status") { library.query = query.copy(status = CallStatusFilter.OPEN) }
-        if (query.text.isNotBlank()) Chip(stringResource(Res.string.appels_chip_words, query.text.trim()), "words") { library.query = query.copy(text = "") }
-        PpfTextButton(onClick = { library.query = query.cleared() }, text = stringResource(Res.string.appels_clear_all), modifier = Modifier.testTag(CallTags.CLEAR_ALL))
-    }
-}
-
-@Composable
-private fun Chip(label: String, key: String, onRemove: () -> Unit) {
-    PpfRemovableChip(label = label, onRemove = onRemove, removeDescription = stringResource(Res.string.appels_chip_remove, label), modifier = Modifier.testTag(CallTags.CHIP + key))
-}
-
-@Composable
-private fun EmptyState(library: CallsLibrary, tab: CallsTab, hasAccount: Boolean) {
-    val palette = PpfTheme.palette
-    Column(Modifier.fillMaxWidth().testTag(CallTags.EMPTY), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        when (tab) {
-            CallsTab.ALL -> when {
-                library.calls.isEmpty() -> if (library.status != LibraryStatus.Loading) {
-                    Text(stringResource(Res.string.appels_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                }
-                else -> {
-                    Text(stringResource(Res.string.appels_empty_filters), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                    if (library.query.constraintCount > 0) {
-                        PpfSecondaryButton({ library.query = library.query.cleared() }, stringResource(Res.string.appels_clear_filters), Modifier.testTag(CallTags.EMPTY_CLEAR))
-                    }
-                }
-            }
-            CallsTab.MINE -> Text(
-                stringResource(if (hasAccount) Res.string.appels_empty_mine else Res.string.appels_empty_mine_no_account),
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.inkMuted,
-            )
-            CallsTab.ANSWERED -> Text(stringResource(Res.string.appels_empty_answered), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-    }
-}
-
-/** The card of a call: type, state, title, summary, territory and date, and whether the user answered. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun CallCard(
-    call: Call,
-    now: Long,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-    selected: Boolean = false,
-    own: OwnCall? = null,
-    responded: Boolean = false,
-) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth().testTag(CallTags.CARD + call.slug)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            TypeBadge(call.type)
-            if (!call.isOpen) PpfBadge(stringResource(Res.string.appels_status_closed), BadgeStyle.NEUTRAL)
-            // Due within three days: said at the top of the card, where the eye starts.
-            val deadline = call.deadline
-            if (call.isOpen && deadline != null && deadline >= now && deadline - now <= URGENT_SECONDS) {
-                PpfBadge(countdown(deadline, now), BadgeStyle.WARNING, Modifier.testTag(CallTags.URGENT))
-            }
-            if (own != null && own.state != OwnDemandState.PUBLISHED) OwnStateBadge(own.state)
-            if (call.isExample) ExampleBadge()
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(call.displayTitle, style = MaterialTheme.typography.titleSmall)
-        call.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MetaItem(Lucide.MapPin, call.territory)
-            dueLabel(call.deadline, call.start)?.let { label ->
-                MetaItem(Lucide.Calendar, label)
-            }
-            if (call.isOpen) call.dueAt?.let { MetaItem(Lucide.Clock, countdown(it, now)) }
-        }
-        if (responded) {
-            Spacer(Modifier.height(8.dp))
-            PpfBadge(stringResource(Res.string.appels_answered_badge), BadgeStyle.SUCCESS, Modifier.testTag(CallTags.ANSWERED_BADGE))
-        }
-    }
-}
-
-/** A call due within this many seconds is marked urgent on its card (as in « En ce moment »). */
-private const val URGENT_SECONDS: Long = org.politisationpopulairefrancaise.core.agir.AgirHighlights.URGENT_SECONDS
-
-/** The types most called for, one tap each, above the full filters. */
-private val QUICK_TYPES = listOf(CallType.MANIFESTER, CallType.GREVE, CallType.PETITION, CallType.BENEVOLES, CallType.SOUTENIR, CallType.SE_REUNIR)
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun QuickTypes(library: CallsLibrary) {
-    val query = library.query
-    LaunchedEffect(library) { library.loadTerritory() }
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        // « Près de chez vous »: the commune of « Mes élus » and its department.
-        library.territory?.let { territory ->
-            val near = query.territories == territory.keys
-            PpfSelectableChip(
-                label = stringResource(Res.string.agenda_near_you),
-                selected = near,
-                onClick = { library.query = query.copy(territories = if (near) emptySet() else territory.keys) },
-                modifier = Modifier.testTag(CallTags.QUICK_NEAR),
-            )
-        }
-        QUICK_TYPES.forEach { type ->
-            val selected = type in query.types
-            PpfSelectableChip(
-                label = stringResource(typeLabelResource(type)),
-                selected = selected,
-                onClick = { library.query = query.copy(types = if (selected) query.types - type else query.types + type) },
-                modifier = Modifier.testTag(CallTags.QUICK_TYPE + type.tagValue),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun MetaItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
-    }
-}
-
-/** The type of a call, with its icon. */
-@Composable
-internal fun TypeBadge(type: CallType, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    Surface(modifier = modifier, shape = MaterialTheme.shapes.extraSmall, color = palette.brandTint, contentColor = palette.brand) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(typeIcon(type), contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(typeLabelResource(type)), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-        }
-    }
-}
-
-/** Where one of the user's own calls stands, while it is not on the wall. */
-@Composable
-internal fun OwnStateBadge(state: OwnDemandState, modifier: Modifier = Modifier) {
-    val (label, style) = when (state) {
-        OwnDemandState.WAITING -> Res.string.appels_own_waiting to BadgeStyle.NEUTRAL
-        OwnDemandState.IN_REVIEW -> Res.string.appels_own_review to BadgeStyle.EXAMPLE
-        OwnDemandState.PUBLISHED -> Res.string.appels_own_published to BadgeStyle.SUCCESS
-        OwnDemandState.NOT_PUBLISHED -> Res.string.appels_own_rejected to BadgeStyle.NEUTRAL
-    }
-    PpfBadge(stringResource(label), style, modifier.testTag(CallTags.OWN_STATE + state.name.lowercase()))
-}
