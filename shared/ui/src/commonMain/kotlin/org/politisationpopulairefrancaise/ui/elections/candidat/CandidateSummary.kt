@@ -31,7 +31,6 @@ import org.politisationpopulairefrancaise.core.elections.actes.ConstitutionStatu
 import org.politisationpopulairefrancaise.core.elections.actes.ProgrammePoint
 import org.politisationpopulairefrancaise.core.elections.actes.constitutionStatus
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateProfile
-import org.politisationpopulairefrancaise.core.elections.candidat.CandidateSheetState
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateTab
 import org.politisationpopulairefrancaise.core.elections.candidat.CandidateWidget
 import org.politisationpopulairefrancaise.core.elections.candidat.Slot

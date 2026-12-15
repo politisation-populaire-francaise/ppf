@@ -20,7 +20,7 @@ import org.politisationpopulairefrancaise.core.identity.InMemoryIdentityStore
 import org.politisationpopulairefrancaise.core.local.JvmDatabase
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.ui.AppDependencies
-import org.politisationpopulairefrancaise.ui.WindowClass
+import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.ui.content.rememberContentLibrary
 import org.politisationpopulairefrancaise.ui.elections.actes.ActsCandidate
 import org.politisationpopulairefrancaise.ui.elections.actes.ActsPage
