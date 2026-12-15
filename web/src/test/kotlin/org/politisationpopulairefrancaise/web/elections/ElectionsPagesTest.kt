@@ -55,19 +55,12 @@ class ElectionsPagesTest {
     }
 
     @Test
-    fun theRubricOfTheSiteMirrorsTheOneOfTheApplication() {
-        val rubric = SiteNavigation.rubrics.first { it.id == "elections" }
-        assertEquals(
-            listOf(
-                "Comparateur", "Élections présidentielles", "Élections législatives", "Élections européennes", "Élections régionales",
-                "Élections départementales", "Élections municipales", "Outre-mer et Français de l’étranger", "Référendums",
-            ),
-            rubric.children.map { it.label },
-        )
-        assertEquals("/elections", rubric.href)
-        assertTrue(rubric.startsWithHome)
-        // « Prochaines élections » and « Comparer les candidats » left « Se politiser »: no duplicate.
-        val politiser = SiteNavigation.rubrics.first { it.id == "se-politiser" }
-        assertEquals(listOf("S’engager en politique", "Interpeller mes élus", "Demander un document administratif"), politiser.children.map { it.label })
+    fun theBallotsAreInTheViewElectionsOfDecider() {
+        // D-242: « Élections » is a view of « Décider » and the first line of the full menu; its group leads to the ballots.
+        val decider = SiteNavigation.rubrics.first { it.id == "decider" }
+        val group = decider.groups.first { it.label == "Élections" }
+        assertEquals("/decider/elections", group.href)
+        assertTrue(group.links.any { it.href == ElectionsLinks.HOME })
+        assertTrue(group.links.any { it.href == SiteNavigation.COMPARE_PATH })
     }
 }

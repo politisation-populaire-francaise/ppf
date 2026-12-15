@@ -14,6 +14,7 @@ import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.ul
 import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.web.SiteNavigation
 import org.politisationpopulairefrancaise.web.siteLayout
 import org.politisationpopulairefrancaise.web.voir.pageSection
 
