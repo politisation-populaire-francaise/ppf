@@ -84,7 +84,7 @@ class OrganisationsScreenTest {
     @Test
     fun theDirectoryListsTheExamplesAndFiltersThemByType() = runComposeUiTest {
         openDirectory(AgirHarness())
-        countText("8 organisations")
+        countText("10 organisations")
         AgirFixtures.EXAMPLES.forEach { awaitCard(it) }
 
         tap(OrganisationsTags.TYPE + "syndicat")
@@ -100,7 +100,7 @@ class OrganisationsScreenTest {
 
         tap(OrganisationsTags.TYPE + "all")
         waitForIdle()
-        countText("8 organisations")
+        countText("10 organisations")
     }
 
     @Test
@@ -109,7 +109,8 @@ class OrganisationsScreenTest {
         scrollListTo(OrganisationsTags.SEARCH)
         onNodeWithTag(OrganisationsTags.SEARCH).performTextInput("avocats benevoles")
         waitForIdle()
-        countText("1 organisation")
+        // The network of volunteer lawyers, and the real « points-justice » where a lawyer gives a first consultation.
+        countText("2 organisations")
         awaitCard("reseau-avocats-benevoles")
 
         scrollListTo(OrganisationsTags.SEARCH)
@@ -128,7 +129,7 @@ class OrganisationsScreenTest {
         scrollListTo(OrganisationsTags.CLEAR)
         onNodeWithTag(OrganisationsTags.CLEAR).performClick()
         waitForIdle()
-        countText("8 organisations")
+        countText("10 organisations")
     }
 
     @Test
@@ -140,7 +141,8 @@ class OrganisationsScreenTest {
         scrollListTo(OrganisationsTags.NEAR)
         onNodeWithTag(OrganisationsTags.NEAR).performTextInput("59000")
         waitForIdle()
-        countText("4 organisations")
+        // Two local ones, and the national ones: two examples and the two real public institutions.
+        countText("6 organisations")
         scrollListTo(OrganisationsTags.NEAR_SECTION)
         awaitCard("legal-team-nord")
         awaitCard("union-locale-lille")
@@ -150,7 +152,7 @@ class OrganisationsScreenTest {
         assertEquals(0, count(OrganisationsTags.CARD + "ateliers-lanterne"))
         // Local ones first, then those that act everywhere in France; each group by name.
         assertEquals(
-            listOf("legal-team-nord", "union-locale-lille", "reseau-avocats-benevoles", "syndicat-livreurs-velo"),
+            listOf("legal-team-nord", "union-locale-lille", "defenseur-des-droits", "points-justice", "reseau-avocats-benevoles", "syndicat-livreurs-velo"),
             harness.organisations.results.map { it.slug },
         )
         // The territory lives in memory, in the query of the device.
@@ -281,10 +283,10 @@ class OrganisationsScreenTest {
             )
         }
         openDirectory(harness, width = 700)
-        countText("8 organisations")
+        countText("10 organisations")
         assertEquals(0, count(OrganisationsTags.CARD + "collectif-retire"), "hidden from the list by default")
         tap(OrganisationsTags.INCLUDE_REVOKED)
-        countText("9 organisations")
+        countText("11 organisations")
         awaitCard("collectif-retire")
         onNodeWithTag(OrganisationsTags.REVOKED_BADGE + "collectif-retire", useUnmergedTree = true).assertExists()
         openCard("collectif-retire")
@@ -304,7 +306,7 @@ class OrganisationsScreenTest {
         waitForIdle()
         awaitCard(AgirFixtures.LANTERNE)
         val store = dependencies.contentStore!!
-        assertTrue(store.byTag(listOf(30023), "ppf-type", "organisation", limit = 50).size == AgirFixtures.EXAMPLES.size, "the entries are on the device")
+        assertTrue(store.byTag(listOf(30023), "ppf-type", "organisation", limit = 50).size == AgirFixtures.BUNDLED.size, "the entries are on the device")
 
         openSpace(Space.COMPRENDRE)
         waitForIdle()

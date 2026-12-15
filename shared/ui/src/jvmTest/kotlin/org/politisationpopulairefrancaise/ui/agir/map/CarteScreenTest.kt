@@ -156,7 +156,7 @@ class CarteScreenTest {
         onNodeWithTag(AgendaMapTags.PANE).assertDoesNotExist()
         onNodeWithTag(CarteTags.LIST).assertIsDisplayed()
         // The same line of search and the same card as in the sheet of the map.
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("10 mobilisations")
         onNodeWithTag(AgendaMapTags.SELECTED + paris).assertIsDisplayed()
         onNodeWithTag(CarteTags.LIST).performScrollToNode(hasTestTag(AgendaMapTags.SELECTED + strike))
         onNodeWithTag(AgendaMapTags.SELECTED + strike).assertIsDisplayed()

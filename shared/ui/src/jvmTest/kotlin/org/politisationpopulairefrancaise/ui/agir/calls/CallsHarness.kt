@@ -54,9 +54,13 @@ internal object Examples {
     const val WITNESSES = "temoins-rassemblement-mairie"
     const val CLOSED = "soutien-salaries-cantine-centrale"
 
+    /** Added with the enriched examples: a call without any date, and one for the electoral lists, in January 2027. */
+    const val CLEAN_UP = "nettoyage-berges-dimanche"
+    const val DOOR_TO_DOOR = "porte-a-porte-inscription-listes"
+
     /** The complex case: a strike with a kitty, many supporters, news and a long text. */
     const val STRIKE = "greve-hopitaux-lyon"
-    val OPEN = listOf(MEETING, MARCH, PETITION, INTERPELLATION, VOLUNTEERS, INFORMATION, WITNESSES, STRIKE)
+    val OPEN = listOf(MEETING, MARCH, PETITION, INTERPELLATION, VOLUNTEERS, INFORMATION, WITNESSES, STRIKE, CLEAN_UP, DOOR_TO_DOOR)
 }
 
 /** What a test needs to look into after the screen is shown. */

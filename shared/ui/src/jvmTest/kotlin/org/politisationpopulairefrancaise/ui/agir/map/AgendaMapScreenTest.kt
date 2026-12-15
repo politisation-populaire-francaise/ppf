@@ -62,7 +62,7 @@ internal class FakeMapRenderer : AgendaMapRenderer {
         LaunchedEffect(request.commands) { request.commands.collect { commands += it } }
         val features = Json.parseToJsonElement(request.points).jsonObject["features"]!!.jsonArray.map { it.jsonObject["properties"]!!.jsonObject }
         // Under the lines that float over the map (search, quiet words), so that a click reaches the points.
-        Column(modifier.padding(top = 136.dp)) {
+        Column(modifier.padding(top = 190.dp)) {
             features.forEach { p ->
                 val address = p["address"]!!.jsonPrimitive.content
                 Button(onClick = { request.onPoints(listOf(address)) }, modifier = Modifier.testTag("fake-point-" + address.substringAfterLast(':'))) {
@@ -169,7 +169,8 @@ class AgendaMapScreenTest {
         chooseMap()
         onNodeWithTag(AgendaMapTags.VIEW + "map").assertIsSelected()
         onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
-        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertDoesNotExist()
+        // The three election dates have no place: counted apart, they stay in the list.
+        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("3 sans lieu placé sur la carte", substring = true)
         val request = assertNotNull(renderer.last)
         assertEquals(7, request.pointCount)
         // Without server, the bundled background only, and no address of another server.
@@ -261,10 +262,10 @@ class AgendaMapScreenTest {
         server.seed(kit.mobilization("sans-lieu", "[EXEMPLE] Réunion sans lieu sur la carte", start = AgendaClock.at(2026, 11, 20, 18)))
         val renderer = FakeMapRenderer()
         showMap(renderer, 360, device = MapDevice(server))
-        waitUntil(timeoutMillis = 20_000) { cardCount() >= 8 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() >= 11 }
         chooseMap()
         onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
-        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("1 sans lieu placé sur la carte : elle est dans la liste.")
+        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("4 sans lieu placé sur la carte", substring = true)
         onNodeWithTag(AgendaMapTags.SHOW_LIST).performClick()
         waitForIdle()
         onNodeWithTag(AgendaTags.CARD + "sans-lieu").performScrollTo().assertExists()

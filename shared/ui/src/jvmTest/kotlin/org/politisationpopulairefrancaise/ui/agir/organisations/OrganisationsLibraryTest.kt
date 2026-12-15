@@ -48,18 +48,22 @@ class OrganisationsLibraryTest {
         library.awaitSettled()
 
         assertEquals(OrganisationsStatus.Offline, library.status)
-        assertEquals(AgirFixtures.EXAMPLES.sorted(), library.organisations.map { it.slug }.sorted())
-        assertTrue(library.organisations.all { it.example && it.editor == EditorialTrust.EXAMPLE_EDITOR })
-        assertEquals(AgirFormats.ORG_TYPES.toSet(), library.organisations.map { it.type }.toSet(), "one example of each type")
+        assertEquals(AgirFixtures.BUNDLED.sorted(), library.organisations.map { it.slug }.sorted())
+        assertTrue(library.organisations.all { it.editor == EditorialTrust.EXAMPLE_EDITOR })
+        // Fiction is marked [EXEMPLE]; the real public institutions are not, and their contacts are real.
+        val examples = library.organisations.filter { it.example }
+        assertEquals(AgirFixtures.EXAMPLES.sorted(), examples.map { it.slug }.sorted())
+        assertEquals(AgirFixtures.REAL_INSTITUTIONS.sorted(), library.organisations.filterNot { it.example }.map { it.slug }.sorted())
+        assertEquals(AgirFormats.ORG_TYPES.toSet(), examples.map { it.type }.toSet(), "one example of each type")
         assertTrue(library.organisations.any { it.isNational } && library.organisations.any { !it.isNational })
         assertEquals(3, library.verified.size)
         assertTrue(library.verified.isVerified(AgirFixtures.LANTERNE_ACCOUNT))
         assertEquals(AgirFixtures.LANTERNE, library.verified.organisationFor(AgirFixtures.LANTERNE_ACCOUNT)?.slug)
         // Example contacts only: example.org addresses (RFC 2606) and the Arcep blocks reserved for fiction.
         val fiction = listOf("01 99 00", "02 61 91", "03 53 01", "04 65 71", "05 36 49", "06 39 98")
-        assertTrue(library.organisations.mapNotNull { it.phone }.all { phone -> fiction.any(phone::startsWith) })
-        assertTrue(library.organisations.mapNotNull { it.email }.all { it.endsWith("@example.org") })
-        assertTrue(library.organisations.flatMap { it.websites }.all { it.startsWith("https://example.org/") })
+        assertTrue(examples.mapNotNull { it.phone }.all { phone -> fiction.any(phone::startsWith) })
+        assertTrue(examples.mapNotNull { it.email }.all { it.endsWith("@example.org") })
+        assertTrue(examples.flatMap { it.websites }.all { it.startsWith("https://example.org/") })
     }
 
     @Test
@@ -118,7 +122,7 @@ class OrganisationsLibraryTest {
         library.ensureStarted()
         library.awaitSettled()
         assertEquals(OrganisationsStatus.Unreachable, library.status)
-        assertEquals(AgirFixtures.EXAMPLES.size, library.organisations.size)
+        assertEquals(AgirFixtures.BUNDLED.size, library.organisations.size)
     }
 
     @Test

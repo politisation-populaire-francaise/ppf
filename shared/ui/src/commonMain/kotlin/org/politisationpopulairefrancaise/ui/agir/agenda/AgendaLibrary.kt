@@ -513,6 +513,12 @@ class AgendaLibrary(
             val report = if (up) {
                 withContext(Dispatchers.Default) {
                     val sync = SyncService(store, remote)
+                    // The bundled entries are signed by the editorial team and may be newer than what
+                    // the server holds: a device without its own cursor must not start from them
+                    // (SyncService falls back on the newest stored event), or it would miss every
+                    // published mobilization older than the newest bundled entry.
+                    val mobilizationCursor = SyncService.cursorName(listOf(Mobilization.KIND))
+                    if (store.cursor(mobilizationCursor) == null) store.setCursor(mobilizationCursor, 0)
                     val mobilizations = sync.pull(kinds = listOf(Mobilization.KIND))
                     // The public responses, the whole type at once, with their own cursor: from the
                     // beginning the first time (the bundled examples must not move it).

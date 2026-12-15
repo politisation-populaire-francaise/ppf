@@ -47,9 +47,9 @@ class CallsScreenTest {
     @Test
     fun theWallShowsTheOpenExampleCallsAndOpensOneBesideTheListOnWideWindows() = runComposeUiTest {
         val harness = showCalls(width = 1000, height = 740)
-        assertEquals(9, harness.calls.calls.size)
+        assertEquals(11, harness.calls.calls.size)
         assertEquals(Examples.OPEN.toSet(), cardsShown())
-        onNodeWithTag(CallTags.COUNT).assertTextContains("8 appels")
+        onNodeWithTag(CallTags.COUNT).assertTextContains("10 appels")
         onAllNodesWithText("Signer une pétition", substring = true).onFirst().assertExists()
 
         onNodeWithTag(CallTags.CARD + Examples.MEETING).performScrollTo().performClick()
@@ -126,7 +126,7 @@ class CallsScreenTest {
         assertEquals(setOf(Examples.MEETING, Examples.MARCH), cardsShown())
         onNodeWithTag(CallTags.FILTER_DUE + "none").performScrollTo().performClick()
         waitForIdle()
-        assertEquals(setOf(Examples.INFORMATION), cardsShown())
+        assertEquals(setOf(Examples.INFORMATION, Examples.CLEAN_UP), cardsShown())
         onNodeWithTag(CallTags.FILTER_DUE + "any").performScrollTo().performClick()
 
         // Closed calls stay readable.
@@ -135,7 +135,7 @@ class CallsScreenTest {
         assertEquals(setOf(Examples.CLOSED), cardsShown())
         onNodeWithTag(CallTags.FILTER_STATUS + "all").performScrollTo().performClick()
         waitForIdle()
-        assertEquals(9, cardsShown().size)
+        assertEquals(11, cardsShown().size)
 
         // A territory and words.
         onNodeWithTag(CallTags.FILTER_STATUS + "open").performScrollTo().performClick()
@@ -144,7 +144,7 @@ class CallsScreenTest {
         assertEquals(setOf(Examples.MARCH), cardsShown())
         onNodeWithTag(CallTags.FILTER_CLEAR).performClick()
         waitForIdle()
-        onNodeWithTag(CallTags.FILTER_WORDS).performScrollTo().performTextInput("bureau poste")
+        onNodeWithTag(CallTags.FILTER_WORDS).performScrollTo().performTextInput("guichet")
         waitForIdle()
         assertEquals(setOf(Examples.PETITION), cardsShown())
         onNodeWithTag(CallTags.FILTER_WORDS).performTextInput(" introuvable")
@@ -165,17 +165,21 @@ class CallsScreenTest {
         waitForIdle()
         closeFilters()
         // The cards in the order of the wall: the closest date first, the calls without a date, then the facts already past.
+        val order = cardOrder()
         assertEquals(
-            listOf(Examples.MEETING, Examples.MARCH, Examples.STRIKE, Examples.INTERPELLATION, Examples.PETITION, Examples.VOLUNTEERS, Examples.INFORMATION, Examples.WITNESSES),
-            cardOrder(),
+            listOf(Examples.MEETING, Examples.MARCH, Examples.STRIKE, Examples.INTERPELLATION, Examples.PETITION, Examples.VOLUNTEERS, Examples.DOOR_TO_DOOR),
+            order.take(7),
         )
+        // Then the calls without a date (their order between them is not the point), the facts already past last.
+        assertEquals(setOf(Examples.INFORMATION, Examples.CLEAN_UP), order.drop(7).take(2).toSet())
+        assertEquals(Examples.WITNESSES, order.last())
         assertEquals(org.politisationpopulairefrancaise.core.agir.calls.CallSort.DEADLINE, harness.calls.query.sort)
         openFilters()
         onNodeWithTag(CallTags.SORT_OPTION + "newest").performScrollTo().performClick()
         waitForIdle()
         closeFilters()
         assertEquals(
-            listOf(Examples.INTERPELLATION, Examples.INFORMATION, Examples.STRIKE, Examples.MEETING, Examples.MARCH, Examples.WITNESSES, Examples.PETITION, Examples.VOLUNTEERS),
+            listOf(Examples.CLEAN_UP, Examples.DOOR_TO_DOOR, Examples.INTERPELLATION, Examples.INFORMATION, Examples.STRIKE, Examples.MEETING, Examples.MARCH, Examples.WITNESSES, Examples.PETITION, Examples.VOLUNTEERS),
             cardOrder(),
         )
     }
@@ -333,7 +337,8 @@ class CallsScreenTest {
         harness.calls.open(closed)
         waitForIdle()
         onNodeWithTag(CallTags.REPORT).performScrollTo().assertExists()
-        onNodeWithText("320 personnes ont écrit", substring = true).assertExists()
+        // The summary of the card and the report both say it.
+        assertTrue(onAllNodesWithText("320 personnes ont écrit", substring = true).fetchSemanticsNodes().isNotEmpty())
         onNodeWithTag(CallTags.ANSWER).performScrollTo().assertIsNotEnabled()
         onNodeWithTag(CallTags.ANSWER_NOTE).assertTextContains("clos", substring = true)
         onNodeWithTag(CallTags.COUNTDOWN).assertDoesNotExist()
