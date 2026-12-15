@@ -280,12 +280,12 @@ internal fun CandidateActsCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PpfInitial(name)
                 Spacer(Modifier.width(12.dp))
+                // The verdict under the name, on its own line: a long name or a long verdict never squeezes the other.
                 Column(Modifier.weight(1f)) {
                     Text(name, style = MaterialTheme.typography.titleSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
+                    VerdictWord(record.verdict, Modifier.testTag(ActsTags.verdict(record.candidate)))
                     recordSummary(record)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
                 }
-                Spacer(Modifier.width(8.dp))
-                VerdictWord(record.verdict, Modifier.testTag(ActsTags.verdict(record.candidate)))
             }
             Spacer(Modifier.height(12.dp))
             if (record.acts.isEmpty()) {

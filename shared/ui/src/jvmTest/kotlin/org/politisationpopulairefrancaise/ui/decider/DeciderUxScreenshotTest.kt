@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.elections.actes.ActsCatalog
@@ -69,16 +71,20 @@ class DeciderUxScreenshotTest {
         settle()
         onNodeWithTag(ActsTags.RESULT).assertExists()
         save(name)
+        // The card with a contradiction, brought into view.
+        onNodeWithTag(ActsTags.RESULT).performScrollToNode(hasTestTag(ActsTags.card("camille-exemple")))
+        settle()
+        save("$name-contradiction")
     }
 
     @Test
-    fun resultPhoneLight() = result(360, 1500, dark = false, name = "decider-comparateur-resultat-telephone-clair")
+    fun resultPhoneLight() = result(360, 760, dark = false, name = "decider-comparateur-resultat-telephone-clair")
 
     @Test
-    fun resultPhoneDark() = result(360, 1500, dark = true, name = "decider-comparateur-resultat-telephone-sombre")
+    fun resultPhoneDark() = result(360, 760, dark = true, name = "decider-comparateur-resultat-telephone-sombre")
 
     @Test
-    fun resultDesktopLight() = result(1000, 1100, dark = false, name = "decider-comparateur-resultat-ordinateur-clair")
+    fun resultDesktopLight() = result(1000, 740, dark = false, name = "decider-comparateur-resultat-ordinateur-clair")
 
     private fun acts(width: Int, height: Int, dark: Boolean, name: String) = runComposeUiTest {
         setContent {
@@ -92,13 +98,13 @@ class DeciderUxScreenshotTest {
     }
 
     @Test
-    fun actsPhoneLight() = acts(360, 1100, dark = false, name = "decider-actes-telephone-clair")
+    fun actsPhoneLight() = acts(360, 760, dark = false, name = "decider-actes-telephone-clair")
 
     @Test
-    fun actsPhoneDark() = acts(360, 1100, dark = true, name = "decider-actes-telephone-sombre")
+    fun actsPhoneDark() = acts(360, 760, dark = true, name = "decider-actes-telephone-sombre")
 
     @Test
-    fun actsDesktopLight() = acts(1000, 900, dark = false, name = "decider-actes-ordinateur-clair")
+    fun actsDesktopLight() = acts(1000, 740, dark = false, name = "decider-actes-ordinateur-clair")
 
     private fun home(width: Int, height: Int, dark: Boolean, name: String, section: String? = null) = runComposeUiTest {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(), JvmDatabase.inMemory())
@@ -123,14 +129,14 @@ class DeciderUxScreenshotTest {
     }
 
     @Test
-    fun homePhoneLight() = home(360, 1300, dark = false, name = "decider-accueil-telephone-clair")
+    fun homePhoneLight() = home(360, 760, dark = false, name = "decider-accueil-telephone-clair")
 
     @Test
-    fun homePhoneDark() = home(360, 1300, dark = true, name = "decider-accueil-telephone-sombre")
+    fun homePhoneDark() = home(360, 760, dark = true, name = "decider-accueil-telephone-sombre")
 
     @Test
-    fun homeDesktopLight() = home(1000, 900, dark = false, name = "decider-accueil-ordinateur-clair")
+    fun homeDesktopLight() = home(1000, 740, dark = false, name = "decider-accueil-ordinateur-clair")
 
     @Test
-    fun petitionsPhoneLight() = home(360, 1500, dark = false, name = "decider-petitions-telephone-clair", section = "petitions")
+    fun petitionsPhoneLight() = home(360, 760, dark = false, name = "decider-petitions-telephone-clair", section = "petitions")
 }

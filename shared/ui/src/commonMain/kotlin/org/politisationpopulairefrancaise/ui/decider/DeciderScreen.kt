@@ -263,7 +263,8 @@ private fun DeciderHome(
                     detail = if (demands.isEmpty()) stringResource(Res.string.decider_now_demands_none) else pluralStringResource(Res.plurals.decider_now_demand, demands.size, demands.size),
                     trailing = { Text(stringResource(Res.string.decider_now_vote), style = MaterialTheme.typography.labelLarge, color = palette.brand) },
                 )
-                open.maxByOrNull { PetitionRules.progress(it).count?.count ?: 0L }?.let { petition ->
+                // The petition nearest to a legal threshold still to reach; when every threshold is reached, the most signed one.
+                (open.filter { PetitionRules.progress(it).next != null }.ifEmpty { open }).maxByOrNull { PetitionRules.progress(it).count?.count ?: 0L }?.let { petition ->
                     PetitionRow(petition, today, onOpen = { state.open(DeciderDestination.Petition(petition.address)) })
                 }
                 deliberations.firstOrNull()?.let { board ->
