@@ -64,21 +64,6 @@ fun PpfBackHeader(
     }
 }
 
-/** The initial of a person in a round of the pale ground of politics: the same for everyone, never a party colour. */
-@Composable
-fun PpfInitial(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    val palette = PpfTheme.palette
-    Box(modifier.size(size).clip(CircleShape).background(palette.brandTint), contentAlignment = Alignment.Center) {
-        Text(
-            name.trim().take(1).uppercase(),
-            color = palette.brand,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = (size.value * 0.4f).sp, lineHeight = (size.value * 0.5f).sp),
-            maxLines = 1,
-        )
-    }
-}
-
 /** A link in words, with a touch target of 48 dp: the secondary actions of a page (D-245: one filled button only). */
 @Composable
 fun PpfTextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, describe: String? = null) {

@@ -1,6 +1,6 @@
 package org.politisationpopulairefrancaise.ui.account
 
-import org.politisationpopulairefrancaise.core.elections.scrutins.ElectionsScrutins
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
 import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

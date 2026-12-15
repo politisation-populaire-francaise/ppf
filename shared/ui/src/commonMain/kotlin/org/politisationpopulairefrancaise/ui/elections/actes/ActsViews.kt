@@ -278,7 +278,7 @@ internal fun CandidateActsCard(
     ) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PpfInitial(name)
+                PpfInitial(name, size = 40.dp)
                 Spacer(Modifier.width(12.dp))
                 // The verdict under the name, on its own line: a long name or a long verdict never squeezes the other.
                 Column(Modifier.weight(1f)) {
