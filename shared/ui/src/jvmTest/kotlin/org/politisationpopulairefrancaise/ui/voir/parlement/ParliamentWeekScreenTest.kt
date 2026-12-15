@@ -51,6 +51,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * « Cette semaine au Parlement » (VO-31) against a fake server serving fictional packages signed
@@ -277,7 +278,7 @@ class ParliamentWeekScreenTest {
         )
         setContent { Box(Modifier.requiredSize(400.dp, 760.dp)) { PpfApp(dependencies) } }
         waitForIdle()
-        onNodeWithTag(ShellTags.navItem(Space.EN_DIRECT)).performClick()
+        openSpace(Space.EN_DIRECT)
         waitForTag(WeekTags.SLOT)
         // The bundled example index of the application announces the package `semaine`.
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(WeekTags.LOADING).fetchSemanticsNodes().isEmpty() }

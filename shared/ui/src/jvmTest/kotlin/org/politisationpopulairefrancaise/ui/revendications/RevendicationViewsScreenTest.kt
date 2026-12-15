@@ -491,7 +491,7 @@ class RevendicationViewsScreenTest {
         assertCount("suivis", "0 revendication")
 
         // Follow the example editorial account from a card of the feed, then come back.
-        onNodeWithTag(ShellTags.navItem(Space.FIL)).performClick()
+        openSpace(Space.FIL)
         waitForIdle()
         val store = dependencies.contentStore!!
         waitUntil(timeoutMillis = 10_000) { store.recent(kinds = listOf(1)).size == 5 }

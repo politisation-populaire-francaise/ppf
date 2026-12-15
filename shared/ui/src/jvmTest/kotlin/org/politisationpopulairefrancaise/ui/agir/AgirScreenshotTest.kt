@@ -25,6 +25,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a camera for "Agir", like ScreenshotTest. With PPF_SCREENSHOTS_DIR set, renders the
@@ -55,11 +56,11 @@ class AgirScreenshotTest {
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) } } }
         if (width < 600) {
             // D-215: Agir is in the bottom bar of phones.
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             mainClock.advanceTimeBy(2_000)
             settle()
         } else {
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             settle()
         }
         awaitTag(AgirTags.HOME)

@@ -42,10 +42,12 @@ import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.PpfApp
 import org.politisationpopulairefrancaise.ui.account.AccountTags
+import org.politisationpopulairefrancaise.ui.shell.Rubric
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The private conversations on screen (NIP-17, D-027): reading without an account, the empty list
@@ -83,7 +85,7 @@ class PrivateMessagesTest {
     private fun ComposeUiTest.sees(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun ComposeUiTest.openMessages() {
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
     }
 
@@ -184,8 +186,12 @@ class PrivateMessagesTest {
             waitForIdle()
         }
 
-        on("alice", ShellTags.navItem(Space.MESSAGES)).performClick()
-        on("bob", ShellTags.navItem(Space.MESSAGES)).performClick()
+        // « Messages » is a view of the rubric « Ensemble » (D-242).
+        for (app in listOf("alice", "bob")) {
+            on(app, ShellTags.rubric(Rubric.ENSEMBLE)).performClick()
+            waitForIdle()
+            on(app, ShellTags.navItem(Space.MESSAGES)).performClick()
+        }
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { hasIn("alice", PrivateTags.EMPTY) && hasIn("bob", PrivateTags.EMPTY) }
 
@@ -324,7 +330,7 @@ class PrivateMessagesTest {
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { has(ConversationTags.SCREEN) }
 
-        onNodeWithTag(ShellTags.navItem(Space.FIL)).performClick()
+        openSpace(Space.FIL)
         waitForIdle()
         assertTrue(!has(ConversationTags.SCREEN))
         openMessages()

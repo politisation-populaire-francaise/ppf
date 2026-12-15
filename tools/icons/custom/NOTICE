@@ -1,0 +1,7 @@
+Icons drawn for the platform, in the style of the Lucide set (24 x 24 grid, 2 px round strokes).
+
+megaphone-shout.svg: a megaphone with three short sound lines, the icon of the rubric "Agir"
+(decision of the owner, 15 December 2026, D-243). Adapted from the Lucide icon "megaphone"
+(ISC license, see ../lucide/LICENSE, whose notice applies to this adaptation too).
+
+generate_icons.py reads this folder after ../lucide and writes both into Lucide.kt.

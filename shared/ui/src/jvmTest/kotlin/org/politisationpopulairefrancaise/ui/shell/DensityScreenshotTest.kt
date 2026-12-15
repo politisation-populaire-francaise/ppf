@@ -27,6 +27,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a ruler for « l'application est trop grande » (11 November 2026). With
@@ -107,7 +108,7 @@ class DensityScreenshotTest {
             val firstDemand = topOf(RevendicationTags.CARD + "lyon-transports-nuit")
             save("$prefix-revendications")
 
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             await(AgirTags.HOME)
             val firstRubric = topOf(AgirTags.RUBRIC, prefix = true)
             save("$prefix-agir")

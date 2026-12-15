@@ -45,7 +45,8 @@ import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.content.ComprendreSection
-import org.politisationpopulairefrancaise.ui.decider.DeciderHighlight
+import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
+import org.politisationpopulairefrancaise.ui.decider.DeciderSection
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.shell.LocalMenuTargetHandler
@@ -84,12 +85,12 @@ val citizenJourney: List<JourneyStep> = listOf(
     )),
     JourneyStep(Res.string.journey_level_3, listOf(
         JourneyMission("temoigner", Res.string.mission_temoigner, 3, MenuTarget.Agir(AgirRoute.TESTIFY)),
-        JourneyMission("camera", Res.string.mission_camera, 2, MenuTarget.HelpSheet),
+        JourneyMission("camera", Res.string.mission_camera, 2, MenuTarget.AgirLink(AgirDeepLink.CAMERA)),
     )),
     JourneyStep(Res.string.journey_level_4, listOf(
         JourneyMission("voter", Res.string.mission_voter_revendication, 2, MenuTarget.Revendications("tout")),
-        JourneyMission("constitution", Res.string.mission_constitution, 4, MenuTarget.Decider(DeciderHighlight.PACTE)),
-        JourneyMission("petition", Res.string.mission_petition, 3, MenuTarget.Decider(DeciderHighlight.PETITIONS)),
+        JourneyMission("constitution", Res.string.mission_constitution, 4, MenuTarget.DeciderPacte),
+        JourneyMission("petition", Res.string.mission_petition, 3, MenuTarget.Decider(DeciderSection.PETITIONS)),
     )),
     JourneyStep(Res.string.journey_level_5, listOf(
         JourneyMission("collectif", Res.string.mission_collectif, 3, MenuTarget.Agir(AgirRoute.COLLECTIVES)),
@@ -98,7 +99,7 @@ val citizenJourney: List<JourneyStep> = listOf(
     JourneyStep(Res.string.journey_level_6, listOf(
         JourneyMission("listes", Res.string.mission_listes, 3, MenuTarget.Agir(AgirRoute.ENGAGER)),
         JourneyMission("elus", Res.string.mission_elus, 2, MenuTarget.Comprendre(ComprendreSection.ELUS)),
-        JourneyMission("interpeller", Res.string.mission_interpeller, 5, MenuTarget.Decider(null)),
+        JourneyMission("interpeller", Res.string.mission_interpeller, 5, MenuTarget.Decider(DeciderSection.LETTERS)),
     )),
     JourneyStep(Res.string.journey_level_7, listOf(
         JourneyMission("appel", Res.string.mission_appel, 2, MenuTarget.OpenSpace(Space.APPELS)),
@@ -210,7 +211,7 @@ private fun Shortcuts(onOpen: (MenuTarget) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (days >= 0) {
                 Widget(Lucide.Vote, stringResource(Res.string.dashboard_election_label), stringResource(Res.string.dashboard_election_days, days), Modifier.weight(1f)) {
-                    onOpen(MenuTarget.Decider(null))
+                    onOpen(MenuTarget.Decider(DeciderSection.ELECTIONS))
                 }
             }
             Widget(Lucide.MapPin, stringResource(Res.string.dashboard_shortcut_nearby), null, Modifier.weight(1f)) { onOpen(MenuTarget.OpenSpace(Space.CARTE)) }

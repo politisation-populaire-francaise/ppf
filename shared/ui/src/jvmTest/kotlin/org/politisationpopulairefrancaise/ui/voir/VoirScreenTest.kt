@@ -52,10 +52,6 @@ class VoirScreenTest {
 
     private fun ComposeUiTest.openVoir(dependencies: AppDependencies, width: Int, height: Int) {
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies) } }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.VOIR)
         waitForIdle()
         if (width < 600) {

@@ -31,6 +31,7 @@ import org.politisationpopulairefrancaise.ui.agir.engagement.EngagementFeaturedT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The home of "Agir": its rubrics in a grid of 1, 2 or 3 columns, the rubrics in preparation
@@ -237,7 +238,7 @@ class AgirScreenTest {
     fun theShellLeadsToAgirOnADesktopAndFromTheBottomBarOfAPhone() {
         runComposeUiTest {
             setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(AgirFixtures.dependencies()) } }
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             waitForIdle()
             awaitTag(AgirTags.HOME)
             showAllTools()
@@ -246,7 +247,7 @@ class AgirScreenTest {
         runComposeUiTest {
             setContent { Box(Modifier.requiredSize(360.dp, 740.dp)) { PpfApp(AgirFixtures.dependencies()) } }
             // D-215: Agir is in the bottom bar of phones.
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             waitForIdle()
             mainClock.advanceTimeBy(2_000)
             waitForIdle()

@@ -71,11 +71,6 @@ class ComprendreScreenshotTest {
                 PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) }
             }
         }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-            mainClock.advanceTimeBy(1_000)
-        }
         openSpace(Space.COMPRENDRE)
         waitForIdle()
         mainClock.advanceTimeBy(2_000)
@@ -121,11 +116,6 @@ class ComprendreScreenshotTest {
             Box(Modifier.requiredSize(width.dp, height.dp)) {
                 PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) }
             }
-        }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-            mainClock.advanceTimeBy(1_000)
         }
         openSpace(Space.COMPRENDRE)
         waitForIdle()

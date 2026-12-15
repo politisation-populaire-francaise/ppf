@@ -245,7 +245,7 @@ class FollowTest {
         waitUntil(timeoutMillis = 5_000) { follows.count() == 0L }
 
         // Back in the feed, the card offers to follow again.
-        onNodeWithTag(ShellTags.navItem(Space.FIL)).performClick()
+        openSpace(Space.FIL)
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { hasNode(FeedTags.FOLLOW + suffix) }
         onAllNodesWithTag(FeedTags.FOLLOW + suffix).onFirst().performScrollTo().assert(hasText("Suivre"))
