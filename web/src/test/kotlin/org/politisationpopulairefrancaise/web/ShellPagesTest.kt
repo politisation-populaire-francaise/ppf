@@ -12,13 +12,16 @@ class ShellPagesTest {
     @Test
     fun enDirectIsAPageWithItsSectionsEvenWithoutContents() {
         val html = createHTML().html { liveDocument(LiveContents()) }
-        for (id in listOf("mobilisations", "chiffres", "faits", "decider", "vrai-faux", "application")) {
+        for (id in listOf("mobilisations", "chiffres", "faits", "decider", "vrai-faux", "a-faire", "a-savoir")) {
             assertTrue(html.contains("id=\"$id\""), id)
         }
         assertTrue(html.contains("href=\"/agenda\""))
         assertTrue(html.contains("href=\"/voir/chronologie\""))
         assertFalse(html.contains("[EXEMPLE]"))
         assertFalse(html.contains("emplacement réservé"))
+        // Three blocks at most (D-245); « En ce moment » goes away when nothing happens now.
+        assertFalse(html.contains("id=\"en-ce-moment\""))
+        assertTrue(Regex("<section class=\"live-group").findAll(html).count() == 2)
     }
 
     @Test
@@ -41,7 +44,8 @@ class ShellPagesTest {
         val html = createHTML().html { liveDocument(contents) }
         for (id in listOf("en-cours", "actu", "parlement")) assertTrue(html.contains("id=\"$id\""), id)
         // The live post goes to « En cours », the other one to « L'actu de PPF », the example marked as such.
-        assertTrue(html.indexOf("Rassemblement en cours") in html.indexOf("id=\"en-cours\"")..html.indexOf("id=\"alertes\""))
+        assertTrue(html.indexOf("Rassemblement en cours") in html.indexOf("id=\"en-cours\"")..html.indexOf("id=\"a-faire\""))
+        assertTrue(html.indexOf("id=\"en-ce-moment\"") in 0 until html.indexOf("id=\"a-faire\""))
         assertTrue(html.indexOf("Le point de la semaine") > html.indexOf("id=\"actu\""))
         assertTrue(html.contains("[EXEMPLE]"))
         assertTrue(html.contains("Assemblée nationale · 17 novembre 2026 · 15h00"))
@@ -81,10 +85,14 @@ class ShellPagesTest {
             assertTrue(html.contains("<h1>${spaceLabels.getValue(space)}</h1>"), space.id)
         }
         val agir = createHTML().html { appSpaceDocument(Space.AGIR) }
-        // Every anchor of the menu of "Agir" leads to a section of the page.
-        SiteNavigation.rubrics.flatMap { it.children }
-            .mapNotNull { it.href?.substringAfter("/agir#", "")?.ifEmpty { null } }
-            .forEach { anchor -> assertTrue(agir.contains("id=\"$anchor\""), anchor) }
         assertTrue(agir.contains("href=\"/agenda\""))
+    }
+
+    @Test
+    fun everyLineOfTheFullMenuLeadsSomewhereOnTheSite() {
+        val lines = SiteNavigation.rubrics.flatMap { rubric -> rubric.groups.flatMap { group -> listOf(group.href) + group.links.map { it.href } } + rubric.views.map { it.href } }
+        assertTrue(lines.filterNotNull().all { it.startsWith("/") && !it.startsWith("//") }, lines.toString())
+        // What is not built yet stays announced, never hidden (D-210).
+        assertTrue(lines.any { it == null })
     }
 }

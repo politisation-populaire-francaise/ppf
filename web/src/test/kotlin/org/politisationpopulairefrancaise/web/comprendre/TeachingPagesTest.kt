@@ -75,8 +75,8 @@ class TeachingPagesTest {
         assertFalse(Regex(" on[a-z]+=\"").containsMatchIn(html), "no event handler")
         assertFalse(html.contains("—"), "no em dash")
         assertFalse(html.contains("<form"), "nothing is ever sent from the classroom")
-        // The only input is the switch of the menu of the site.
-        assertFalse(Regex("<input(?! type=\"checkbox\" class=\"nav-toggle\")").containsMatchIn(html))
+        // No input at all: the menu of the site is a details element.
+        assertFalse(html.contains("<input"))
         // The stylesheet of the site, with its print block.
         val stylesheet = Regex("<link[^>]*href=\"/static/site.css\"[^>]*>").find(html)?.value.orEmpty()
         assertTrue(stylesheet.contains("rel=\"stylesheet\""), stylesheet)
@@ -156,7 +156,7 @@ class TeachingPagesTest {
     fun thePrintStylesheetHidesTheSiteAndStartsTheAnswersOnANewPage() {
         val css = assertNotNull(javaClass.getResource("/static/site.css")).readText()
         val print = css.substring(css.lastIndexOf("@media print"))
-        listOf(".topbar", ".sidenav", ".site-footer", "display: none", "--ink: #000000", "--surface-1: #ffffff", ".teaching-answers", "break-before: page")
+        listOf(".topbar", ".rubrics", ".site-footer", "display: none", "--ink: #000000", "--surface-1: #ffffff", ".teaching-answers", "break-before: page")
             .forEach { assertTrue(print.contains(it), it) }
         assertFalse(css.contains("—"))
     }

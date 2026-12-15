@@ -16,6 +16,7 @@ import kotlinx.html.form
 import kotlinx.html.h1
 import kotlinx.html.h2
 import kotlinx.html.h3
+import kotlinx.html.h4
 import kotlinx.html.id
 import kotlinx.html.input
 import kotlinx.html.label
@@ -149,7 +150,7 @@ internal fun kotlinx.html.FlowContent.mobilization(event: SignedEvent, compact: 
             }
             +(event.firstTagValue(AgirFormats.TAG_TITLE) ?: "Mobilisation")
         }
-        if (level >= 4) kotlinx.html.h4 { title() } else h3 { title() }
+        if (level >= 4) h4 { title() } else h3 { title() }
         dl {
             dt { +"Quand" }
             dd {

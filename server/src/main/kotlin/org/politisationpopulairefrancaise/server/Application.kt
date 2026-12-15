@@ -360,6 +360,11 @@ fun Application.module(
      * signature when [platformSigner] is configured, else nothing is sent ([UnpluggedEditorialPublisher]).
      */
     editorialPublisher: EditorialPublisher? = null,
+    /**
+     * The data of the candidates shown by the site (D-246, D-248), read once at the start: the directory of
+     * PPF_DECIDER_DATA_DIR, else the fictional set bundled with the site. Real persons stay outside the repository.
+     */
+    candidateData: DeciderData = DeciderData.fromEnvironment(),
 ) {
     // The contents signed by a working key certified by the root for their use are platform contents (D-129,
     // step 6, server side): accepted by the policy, and kept out of the legal register like the editorial ones.
@@ -537,7 +542,6 @@ fun Application.module(
     // One reading of the contents of "Décider" for the site and for the freeze of the comparators (DE-16).
     val deciderSource = repository?.let { EditorialDeciderSource(it, policy) }
     // The data of the candidates, read once at the start (D-246, D-248): real persons stay outside the repository.
-    val candidateData = DeciderData.fromEnvironment()
     candidateData.refused.forEach { log.warn("${DeciderData.DIRECTORY_VARIABLE}: ${it.file} refused (${it.reason})") }
     val comparatorFreeze = deciderSource?.let { source -> ComparatorFreeze(source::catalog) }
     // The figures of « Décider » in the « Tableau de bord fédérateur » (PP-07): the ballots and the public votes of the
