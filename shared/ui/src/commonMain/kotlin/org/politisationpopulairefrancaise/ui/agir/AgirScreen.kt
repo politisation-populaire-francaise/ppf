@@ -314,7 +314,7 @@ fun AgirScreen(
     }
     ProvideTestify(testify) {
         androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.agir.calls.LocalCallHelp provides callHelp) {
-        Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+        Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
             when (route) {
                 AgirRoute.HOME -> {
                     // « En ce moment » reads the agenda and the calls already on the device (loaded once, like their screens).

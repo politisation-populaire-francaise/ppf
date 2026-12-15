@@ -163,12 +163,12 @@ fun ManifestationScreen(
     }
     val open = guide
     if (open != null) {
-        Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
+        Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
             GuideReader(help.guide(open), onBack = { guide = null })
         }
         return
     }
-    Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ManifestationTags.SCREEN)) {
+    Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ManifestationTags.SCREEN)) {
         Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.agir_back), onBack, Modifier.testTag(MANIFESTATION_BACK), tint = palette.ink)

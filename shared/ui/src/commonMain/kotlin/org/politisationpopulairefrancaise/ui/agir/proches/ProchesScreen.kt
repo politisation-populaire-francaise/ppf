@@ -192,7 +192,7 @@ fun ProchesScreen(
     val systemCopy: (String) -> Unit = { text -> clipboard.setText(AnnotatedString(text)) }
     val share = ProchesShare(copy = recorder ?: systemCopy, share = sharer)
     Column(
-        modifier.fillMaxSize().background(palette.surface1).verticalScroll(scroll)
+        modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll)
             .padding(if (compact) 16.dp else 24.dp).testTag(ProchesTags.SCREEN),
     ) {
         Column(Modifier.widthIn(max = if (windowClass.width == WindowWidthClass.EXPANDED) 1100.dp else PROCHES_READABLE), verticalArrangement = Arrangement.spacedBy(16.dp)) {

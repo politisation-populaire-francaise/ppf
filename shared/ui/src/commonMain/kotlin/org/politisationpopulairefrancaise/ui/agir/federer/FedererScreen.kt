@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.agir.federer
 
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -141,7 +143,7 @@ fun FedererScreen(
     var copied by remember { mutableStateOf<String?>(null) }
 
     Column(
-        modifier.fillMaxSize().background(palette.surface1).verticalScroll(scroll)
+        modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll)
             .padding(if (compact) 16.dp else 24.dp).testTag(FedererTags.SCREEN),
     ) {
         if (reading) {
@@ -152,40 +154,32 @@ fun FedererScreen(
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.federer_back), onBack, Modifier.testTag(FedererTags.BACK), tint = palette.ink)
             }
-            PageHeader(stringResource(Res.string.federer_title), stringResource(Res.string.federer_description))
+            Text(stringResource(Res.string.federer_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
 
-            // 1. The private list of relatives (AG-63), the first step.
-            PpfCard(Modifier.fillMaxWidth().testTag(FedererTags.PROCHES), onClick = onOpenProches) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Lucide.UsersRound, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(stringResource(Res.string.federer_proches_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.federer_proches_text), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                PpfPrimaryButton(onClick = onOpenProches, text = stringResource(Res.string.federer_proches_open), modifier = Modifier.heightIn(min = 48.dp))
-            }
-
-            // 2. The kit of « Comprendre », read whole with its sources.
-            PpfCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.federer_kit_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.federer_kit_text), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
+            // D-245: simple rows, no stacked cards. 1. The private list of relatives (AG-63), the first step.
+            Column {
+                PpfListRow(
+                    title = stringResource(Res.string.federer_proches_title),
+                    detail = stringResource(Res.string.federer_proches_text),
+                    icon = Lucide.UsersRound,
+                    onClick = onOpenProches,
+                    modifier = Modifier.testTag(FedererTags.PROCHES),
+                )
+                // 2. The kit of « Comprendre », read whole with its sources.
                 if (guide == null) {
-                    InfoBox(Lucide.Info, Modifier.testTag(FedererTags.KIT_MISSING)) {
+                    InfoBox(Lucide.Info, Modifier.padding(top = 12.dp).testTag(FedererTags.KIT_MISSING)) {
                         Text(stringResource(Res.string.federer_kit_missing), style = MaterialTheme.typography.bodyMedium)
                     }
                 } else {
-                    Origin(guide.origin)
-                    Spacer(Modifier.height(8.dp))
-                    PpfSecondaryButton(
-                        onClick = { reading = true },
-                        text = stringResource(Res.string.federer_kit_open),
+                    PpfListRow(
+                        title = stringResource(Res.string.federer_kit_title),
+                        detail = stringResource(Res.string.federer_kit_text),
                         icon = Lucide.BookOpen,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag(FedererTags.KIT_OPEN),
+                        onClick = { reading = true },
+                        divider = false,
+                        modifier = Modifier.testTag(FedererTags.KIT_OPEN),
                     )
+                    Origin(guide.origin)
                 }
             }
 
@@ -230,14 +224,16 @@ fun FedererScreen(
 @Composable
 private fun KitCardView(card: KitCard, origin: ContentOrigin, onShare: (() -> Unit)?, onCopy: () -> Unit) {
     val palette = PpfTheme.palette
-    PpfCard(Modifier.fillMaxWidth().testTag(FedererTags.CARD + card.id)) {
+    Column(Modifier.fillMaxWidth().testTag(FedererTags.CARD + card.id)) {
+        HorizontalDivider(color = palette.border)
+        Spacer(Modifier.height(12.dp))
         val kind = when (card) {
             is KitCard.Argument -> Res.string.federer_card_argument
             is KitCard.Answer -> Res.string.federer_card_answer
             is KitCard.World -> Res.string.federer_card_world
         }
-        PpfBadge(stringResource(kind), BadgeStyle.NEUTRAL)
-        Spacer(Modifier.height(8.dp))
+        Text(stringResource(kind), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
+        Spacer(Modifier.height(4.dp))
         SelectionContainer {
             Column {
                 Text(

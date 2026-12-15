@@ -147,7 +147,7 @@ fun SolidarityScreen(
     val organisations = directory.organisations
     val fund = library.selectedFund
     val mission = library.selectedMission
-    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(SolidarityTags.SCREEN)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface0).testTag(SolidarityTags.SCREEN)) {
         val sideBySide = windowClass.width == WindowWidthClass.EXPANDED && maxWidth >= SIDE_BY_SIDE_MIN
         val listWidth = (maxWidth * 0.42f).coerceIn(320.dp, 440.dp)
         val page: @Composable (Modifier, (() -> Unit)?) -> Unit = { pageModifier, back ->

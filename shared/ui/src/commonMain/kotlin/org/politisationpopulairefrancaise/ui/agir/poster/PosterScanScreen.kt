@@ -118,7 +118,7 @@ internal fun PosterScanScreen(
     var scan by remember { mutableStateOf(initial) }
     SystemBack(enabled = true, onBack = onBack)
     Column(
-        modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(PosterTags.SCAN_SCREEN),
+        modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(PosterTags.SCAN_SCREEN),
     ) {
         Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column {
