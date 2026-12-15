@@ -201,8 +201,8 @@ class EnDirectScreenTest {
         // Something is happening: the red frame is there, then the countdown, then « À la une ».
         onNodeWithTag(EnDirectTags.NOW).assertExists()
         // 7 November 2026 to 18 April 2027: 162 days.
-        onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasAnyDescendant(hasText("J-162")))
-        onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasAnyDescendant(hasText("date annoncée", substring = true)))
+        onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasText("J-162"))
+        onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasText("date annoncée", substring = true))
         assertEquals(MAX_HEADLINES, (0..5).count { onAllNodesWithTag(EnDirectTags.top(it)).fetchSemanticsNodes().isNotEmpty() })
         onNodeWithTag(EnDirectTags.top(0)).assert(hasAnyDescendant(hasText("Vote dans 5 jours")) or hasText("Vote dans 5 jours"))
         // None of the former blocks is on the landing screen; all of them are behind « Tout voir ».

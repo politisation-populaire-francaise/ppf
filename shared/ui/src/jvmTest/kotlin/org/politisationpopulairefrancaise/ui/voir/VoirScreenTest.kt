@@ -254,7 +254,7 @@ class VoirScreenTest {
         onNodeWithText("Prochain vote le 18 novembre 2026", substring = true).assertExists()
         onNodeWithText("Étape 4 sur 7 : Sénat").assertExists()
         onNodeWithTag(VoirTags.section("impacts")).performScrollTo().assert(hasAnyDescendant(hasText("Personnes qui manifestent")))
-        onNodeWithTag(VoirTags.section("votes")).performScrollTo().assert(hasAnyDescendant(hasText("Camille Exemple")))
+        onNodeWithTag(VoirTags.section("votes")).performScrollTo().assert(hasAnyDescendant(hasText("Camille Exemple", substring = true)))
         onNodeWithTag(VoirTags.section("lobbying")).performScrollTo().assertExists()
     }
 

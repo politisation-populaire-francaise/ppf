@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.endirect.EnDirectTags
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredSize
@@ -279,6 +280,10 @@ class ParliamentWeekScreenTest {
         setContent { Box(Modifier.requiredSize(400.dp, 760.dp)) { PpfApp(dependencies) } }
         waitForIdle()
         openSpace(Space.EN_DIRECT)
+        // The blocks of the board are behind « Tout voir » (D-245: three blocks on the landing screen).
+        waitForTag(EnDirectTags.SEE_ALL)
+        onNodeWithTag(EnDirectTags.SEE_ALL).performScrollTo()
+        onNodeWithText("Tout voir").performClick()
         waitForTag(WeekTags.SLOT)
         // The bundled example index of the application announces the package `semaine`.
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(WeekTags.LOADING).fetchSemanticsNodes().isEmpty() }
