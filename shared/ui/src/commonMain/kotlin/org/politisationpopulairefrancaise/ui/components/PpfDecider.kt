@@ -1,5 +1,8 @@
 package org.politisationpopulairefrancaise.ui.components
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -89,5 +92,26 @@ fun PpfTextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(text, style = MaterialTheme.typography.titleSmall, color = PpfTheme.palette.brand)
+    }
+}
+
+/**
+ * A row that holds free content (D-245): no border and no ground of its own, a thin divider under it, the whole
+ * row one target when [onClick] is given. Takes the place of a bordered card in a list; tinted when [selected].
+ */
+@Composable
+fun PpfContentRow(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    selected: Boolean = false,
+    divider: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val palette = PpfTheme.palette
+    Column(modifier.fillMaxWidth()) {
+        val base = Modifier.fillMaxWidth().then(if (selected) Modifier.background(palette.brandTint) else Modifier)
+        val row = if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base
+        Column(row.padding(vertical = 14.dp, horizontal = if (selected) 8.dp else 0.dp), content = content)
+        if (divider) HorizontalDivider(color = palette.border)
     }
 }

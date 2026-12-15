@@ -48,6 +48,7 @@ import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfContentRow
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -161,7 +162,8 @@ fun DeliberationPage(
         InfoBox(Lucide.Info) {
             Text(stringResource(Res.string.deliberation_rules, deliberation.minMeasures, deliberation.maxMeasures), style = MaterialTheme.typography.bodyMedium)
         }
-        if (phase == DeliberationPhase.PROPOSITIONS && composer != null) {
+        // One filled button on the page: « Proposer » gives way to the form it opens.
+        if (phase == DeliberationPhase.PROPOSITIONS && composer != null && composer.target == null) {
             PpfPrimaryButton(
                 onClick = { composer.start(ContributionTarget.NewProposition(board.address)) },
                 text = stringResource(Res.string.deliberation_propose),
@@ -203,7 +205,7 @@ private fun Phases(board: DeliberationBoard, now: Long) {
 private fun PropositionCard(entry: PropositionEntry, phase: DeliberationPhase?, composer: DeliberationComposer?) {
     val palette = PpfTheme.palette
     val proposition = entry.proposition
-    PpfCard(modifier = Modifier.fillMaxWidth().testTag(DeliberationTags.proposition(proposition.address.identifier))) {
+    PpfContentRow(modifier = Modifier.fillMaxWidth().testTag(DeliberationTags.proposition(proposition.address.identifier))) {
         if (proposition.isStart) {
             PpfBadge(stringResource(Res.string.deliberation_start_badge), BadgeStyle.WARNING)
             Spacer(Modifier.height(8.dp))

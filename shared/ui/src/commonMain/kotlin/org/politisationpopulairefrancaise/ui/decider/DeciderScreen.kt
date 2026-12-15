@@ -171,7 +171,7 @@ fun DeciderScreen(
     )
     SystemBack(enabled = state.canGoBack) { state.back() }
 
-    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         val columns = when {
             maxWidth < 600.dp -> 1
             maxWidth < 960.dp -> 2
