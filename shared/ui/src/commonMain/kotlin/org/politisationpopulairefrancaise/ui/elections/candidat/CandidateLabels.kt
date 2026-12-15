@@ -174,6 +174,9 @@ internal class CandidateSheetState(initial: CandidateTab = CandidateTab.DASHBOAR
         moveTo(CandidateTab.PUBLIC_VOTES)
     }
 
+    /** A row of the summary opens its tab: the way back returns to the summary, as for a widget. */
+    fun openFromSummary(target: CandidateTab) = moveTo(target)
+
     private fun moveTo(target: CandidateTab) {
         val from = tab
         detail = null

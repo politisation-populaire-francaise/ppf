@@ -66,4 +66,61 @@
     <string name="acts_filter_words">Paroles</string>
     <string name="acts_filter_empty">Aucun acte de ce type trouvé sur cette mesure.</string>
     <string name="acts_result_title">Votre comparaison</string>
+
+    <!-- Fiche candidat : bloc Constitution et lignes du résumé (D-246) -->
+    <string name="cand_const_signed">A signé</string>
+    <string name="cand_const_signed_on">A signé le %1$s</string>
+    <string name="cand_const_signed_partly">A signé en partie</string>
+    <plurals name="cand_const_partly_detail">
+        <item quantity="one">%1$d mesure signée sur %2$d.</item>
+        <item quantity="other">%1$d mesures signées sur %2$d.</item>
+    </plurals>
+    <string name="cand_const_received">Réponse reçue le %1$s.</string>
+    <string name="cand_const_refused">A refusé de signer</string>
+    <string name="cand_const_refused_on">A refusé de signer le %1$s</string>
+    <string name="cand_const_no_answer">N’a pas signé</string>
+    <string name="cand_const_contact">Premier contact le %1$s.</string>
+    <string name="cand_const_reminder">Relance le %1$s.</string>
+    <string name="cand_const_reminders">Relances le %1$s.</string>
+    <string name="cand_const_and">%1$s et le %2$s</string>
+    <string name="cand_const_silent">Sans réponse à ce jour.</string>
+    <string name="cand_const_not_contacted">Pas encore de contact</string>
+    <string name="cand_const_not_contacted_detail">PPF ne lui a pas encore envoyé le texte.</string>
+    <string name="cand_const_open">Voir le détail</string>
+    <string name="cand_const_open_describe">Voir le détail de sa réponse à la Constitution Citoyenne et Démocratique</string>
+    <plurals name="cand_row_programme">
+        <item quantity="one">Son programme en %1$d point</item>
+        <item quantity="other">Son programme en %1$d points</item>
+    </plurals>
+    <string name="cand_row_programme_plain">Son programme</string>
+    <string name="cand_row_programme_detail">Lu dans son programme, avec la source</string>
+    <string name="cand_row_programme_themes">Ses positions, thème par thème</string>
+    <string name="cand_programme_all">Tout le programme, thème par thème</string>
+    <string name="cand_programme_source">Source : %1$s</string>
+    <string name="cand_row_votes">Ses votes au Parlement</string>
+    <string name="cand_row_votes_detail">Scrutins publics, présence, positions de vote</string>
+    <string name="cand_row_words">Paroles et actes</string>
+    <plurals name="cand_contradictions">
+        <item quantity="one">%1$d contradiction documentée</item>
+        <item quantity="other">%1$d contradictions documentées</item>
+    </plurals>
+    <string name="cand_contradictions_none">Aucune contradiction documentée</string>
+    <string name="cand_row_justice">Justice</string>
+    <plurals name="cand_justice_ongoing">
+        <item quantity="one">%1$d procédure en cours · présomption d’innocence</item>
+        <item quantity="other">%1$d procédures en cours · présomption d’innocence</item>
+    </plurals>
+    <plurals name="cand_justice_convictions">
+        <item quantity="one">%1$d condamnation définitive</item>
+        <item quantity="other">%1$d condamnations définitives</item>
+    </plurals>
+    <string name="cand_justice_none">Aucune procédure connue de PPF</string>
+    <string name="cand_row_money">Argent et intérêts</string>
+    <string name="cand_row_money_detail">Déclarations officielles, comptes de campagne</string>
+    <string name="cand_row_party">Son parti</string>
+    <string name="cand_row_party_none">Aucun parti connu</string>
+    <string name="cand_row_history">Tout son parcours</string>
+    <string name="cand_row_history_detail">Mandats, élections, faits datés</string>
+    <string name="cand_compare_other">Comparer avec un autre candidat</string>
+    <string name="cand_in_figures">En chiffres</string>
 </resources>

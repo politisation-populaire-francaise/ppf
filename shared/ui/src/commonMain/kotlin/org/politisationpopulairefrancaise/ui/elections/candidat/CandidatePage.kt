@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
+import org.politisationpopulairefrancaise.core.elections.actes.ActsCatalog
+import org.politisationpopulairefrancaise.ui.elections.actes.rememberActsCatalog
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -327,6 +329,8 @@ internal fun CandidateSheet(
     modifier: Modifier = Modifier,
     onTabChange: (String) -> Unit = {},
     state: CandidateSheetState = remember(profile.address) { CandidateSheetState() },
+    /** The acts, the ten points of the programme and the follow-up of the Constitution; null while they are read. */
+    acts: ActsCatalog? = rememberActsCatalog(),
 ) {
     var request by remember(profile.address) { mutableStateOf<CandidateRequest?>(null) }
     // Every tab the sheet moves to is told to the page around it (the first value is the tab it opens on).
@@ -409,7 +413,7 @@ internal fun CandidateSheet(
                     when {
                         detail != null -> detailPage(detail, profile, state)
                         tab == CandidateTab.DASHBOARD -> item(key = "dashboard") {
-                            CandidateDashboard(profile, state, actions, portrait, widgetColumns(width))
+                            CandidateSummary(profile, state, actions, portrait, widgetColumns(width), acts)
                         }
                         tab == CandidateTab.PROGRAMME -> programmeTab(profile, state)
                         tab == CandidateTab.PUBLIC_VOTES -> votesTab(profile, state, pastVotes, onOpenParty, onOpenVoir = onNavigate?.let { navigate -> { navigate(Space.VOIR) } })

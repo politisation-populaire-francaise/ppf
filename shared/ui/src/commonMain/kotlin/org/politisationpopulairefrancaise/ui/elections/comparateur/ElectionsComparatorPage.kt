@@ -72,6 +72,7 @@ import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.decider.ComparatorPhotosState
 import org.politisationpopulairefrancaise.ui.decider.rememberComparatorPhotosState
 import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.acts_by_measure
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_compare
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_compare_hint
 import org.politisationpopulairefrancaise.ui.resources.elections_cmp_continue

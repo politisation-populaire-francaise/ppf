@@ -101,14 +101,19 @@ internal fun CandidateDashboard(
     portrait: CandidatePortrait,
     columns: Int,
     modifier: Modifier = Modifier,
+    /** The widgets shown, in this order: the summary of the sheet shows the identity first and the rest after its rows. */
+    kinds: List<CandidateWidget> = CandidateWidget.dashboard,
+    /** False when the page around carries the one filled button « Comparer » itself. */
+    compareInIdentity: Boolean = true,
+    footnote: Boolean = true,
 ) {
     Column(modifier.fillMaxWidth()) {
         WidgetGrid(columns) {
-            CandidateWidget.dashboard.forEach { kind ->
+            kinds.forEach { kind ->
                 widget(span = if (kind == CandidateWidget.IDENTITY) 2 else 1) { cell ->
                     val tagged = cell.testTag(CandidateTags.widget(kind.id))
                     when (kind) {
-                        CandidateWidget.IDENTITY -> IdentityWidget(profile, actions, portrait, tagged)
+                        CandidateWidget.IDENTITY -> IdentityWidget(profile, actions, portrait, tagged, compareInIdentity)
                         CandidateWidget.RESULTS -> ResultsWidget(profile, state, tagged)
                         CandidateWidget.POPULARITY -> PopularityWidget(profile, state, tagged)
                         CandidateWidget.PARTY -> PartyWidget(profile, state, actions, tagged)
@@ -122,8 +127,10 @@ internal fun CandidateDashboard(
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(Res.string.candidat_same_for_all), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle)
+        if (footnote) {
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(Res.string.candidat_same_for_all), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle)
+        }
     }
 }
 
@@ -201,7 +208,7 @@ internal fun PartyLink(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions, portrait: CandidatePortrait, modifier: Modifier) {
+private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions, portrait: CandidatePortrait, modifier: Modifier, compare: Boolean = true) {
     val palette = PpfTheme.palette
     val person = profile.person
     val name = person.name.withoutExample()
@@ -247,14 +254,16 @@ private fun IdentityWidget(profile: CandidateProfile, actions: CandidateActions,
         // Two discreet actions, both outlined: the sheet has no filled button, nothing here asks to act for or against.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             FollowButton(actions.followed, person.name, onToggle = actions.toggleFollow)
-            val describe = stringResource(Res.string.candidat_compare_description, name)
-            PpfSecondaryButton(
-                onClick = actions.compare,
-                text = stringResource(Res.string.candidat_compare),
-                small = true,
-                icon = Lucide.ArrowUpDown,
-                modifier = Modifier.testTag(CandidateTags.COMPARE).semantics { contentDescription = describe },
-            )
+            if (compare) {
+                val describe = stringResource(Res.string.candidat_compare_description, name)
+                PpfSecondaryButton(
+                    onClick = actions.compare,
+                    text = stringResource(Res.string.candidat_compare),
+                    small = true,
+                    icon = Lucide.ArrowUpDown,
+                    modifier = Modifier.testTag(CandidateTags.COMPARE).semantics { contentDescription = describe },
+                )
+            }
         }
     }
 }

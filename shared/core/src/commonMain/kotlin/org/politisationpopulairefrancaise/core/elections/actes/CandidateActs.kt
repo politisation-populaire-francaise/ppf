@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.elections.actes
 
+import org.politisationpopulairefrancaise.core.elections.candidat.ConstitutionAnswer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -155,6 +156,10 @@ class ActsCatalog(
     val acts: List<CandidateAct>,
     /** True when the file says its persons and acts are invented: the screens then show the [EXEMPLE] mark. */
     val isExample: Boolean = false,
+    /** What the team did to get the answer of each candidate to the Constitution, by candidate. */
+    val outreach: Map<String, ConstitutionOutreach> = emptyMap(),
+    /** « Son programme en dix points », by candidate: the points in the order of the file. */
+    val programmes: Map<String, List<ProgrammePoint>> = emptyMap(),
 ) {
     private val byPair: Map<Pair<String, String>, List<CandidateAct>> = acts
         .groupBy { it.candidate to it.measure }
@@ -217,7 +222,33 @@ class ActsCatalog(
                 val other = act.contradicts?.let(byId::get)
                 if (act.contradicts != null && (other == null || other.id == act.id || other.candidate != act.candidate || other.measure != act.measure)) act.copy(contradicts = null) else act
             }
-            return ActsCatalog(root.string("election"), themes, measures, acts, isExample = root.string("origine") == "exemple")
+            val outreach = root.array("constitution").mapNotNull { item ->
+                val o = item as? JsonObject ?: return@mapNotNull null
+                ConstitutionOutreach(
+                    candidate = o.string("candidat") ?: return@mapNotNull null,
+                    contactedOn = CivilDate.parseIso(o.string("contacte")),
+                    remindedOn = o.array("relances").mapNotNull { CivilDate.parseIso((it as? JsonPrimitive)?.content) }.sorted(),
+                    signedOn = CivilDate.parseIso(o.string("signe")),
+                    refusedOn = CivilDate.parseIso(o.string("refuse")),
+                )
+            }.associateBy { it.candidate }
+            val programmes = root.array("programmes").mapNotNull { item ->
+                val o = item as? JsonObject ?: return@mapNotNull null
+                val candidate = o.string("candidat") ?: return@mapNotNull null
+                val shared = (o["source"] as? JsonObject)?.let(::source)
+                val points = o.array("points").mapNotNull { point ->
+                    val p = point as? JsonObject ?: return@mapNotNull null
+                    val source = (p["source"] as? JsonObject)?.let(::source) ?: shared ?: return@mapNotNull null
+                    ProgrammePoint(p.string("titre") ?: return@mapNotNull null, p.string("detail"), source)
+                }
+                if (points.isEmpty()) null else candidate to points
+            }.toMap()
+            return ActsCatalog(root.string("election"), themes, measures, acts, isExample = root.string("origine") == "exemple", outreach = outreach, programmes = programmes)
+        }
+
+        private fun source(s: JsonObject): ActSource? {
+            val url = s.string("url")?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return null
+            return ActSource(s.string("titre") ?: return null, url, CivilDate.parseIso(s.string("consulte")))
         }
 
         private fun act(o: JsonObject, measures: Set<String>): CandidateAct? {
@@ -270,4 +301,38 @@ sealed interface ConstitutionStatus {
 
     /** The text was not sent to this candidate yet. */
     data object NotContacted : ConstitutionStatus
+}
+
+/**
+ * What the team did to get the answer of one candidate to the Constitution: the day the text was sent, the
+ * reminders, and the day of the answer when it is known outside a published pact. Dates written by the team,
+ * never guessed.
+ */
+data class ConstitutionOutreach(
+    val candidate: String,
+    val contactedOn: CivilDate? = null,
+    val remindedOn: List<CivilDate> = emptyList(),
+    val signedOn: CivilDate? = null,
+    val refusedOn: CivilDate? = null,
+)
+
+/** One point of « Son programme en dix points »: a short title, a sentence, and where it was read. */
+data class ProgrammePoint(val title: String, val detail: String?, val source: ActSource)
+
+/**
+ * The status the block at the top of the sheet shows. The answer counted in the published pact comes first
+ * (signed as soon as one measure is, refused when none is); then what the team noted; a text sent without an
+ * answer is « contacté, sans réponse »; nothing known is « pas encore contacté ».
+ */
+fun constitutionStatus(answer: ConstitutionAnswer?, outreach: ConstitutionOutreach?): ConstitutionStatus {
+    val row = answer?.row
+    val engagement = row?.engagement
+    if (row != null && engagement != null) {
+        return if (row.signed > 0) ConstitutionStatus.Signed(engagement.receivedOn, row.signed, row.cells.size) else ConstitutionStatus.Refused(engagement.receivedOn)
+    }
+    outreach?.signedOn?.let { return ConstitutionStatus.Signed(it, 0, 0) }
+    outreach?.refusedOn?.let { return ConstitutionStatus.Refused(it) }
+    val contacted = outreach?.contactedOn ?: answer?.pacte?.sentOn
+    if (contacted != null || outreach?.remindedOn?.isNotEmpty() == true) return ConstitutionStatus.NoAnswer(contacted, outreach?.remindedOn.orEmpty())
+    return ConstitutionStatus.NotContacted
 }
