@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.web
 
 import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.core.agir.poster.AgirLinks
 import org.politisationpopulairefrancaise.core.comprendre.ComprendreLinks
 import org.politisationpopulairefrancaise.core.voir.VoirLinks
 
@@ -117,13 +118,13 @@ object SiteNavigation {
             "agir", "Agir", "megaphone", "/agir", setOf(Space.AGIR, Space.APPELS),
             views = listOf(
                 NavView("pour-moi", "Pour moi", "/agir"),
-                NavView("appels", "Appels", "/appels"),
+                NavView("appels", "Appels", AgirLinks.CALLS),
                 NavView("agenda", "Agenda", "/agenda"),
                 NavView("kits", "Kits", "/agir/kits"),
             ),
             groups = listOf(
                 NavGroup("Pour moi", "/agir"),
-                NavGroup("Appels", "/appels"),
+                NavGroup("Appels", AgirLinks.CALLS),
                 NavGroup("Agenda", "/agenda"),
                 NavGroup("Kits", "/agir/kits", listOf(
                     NavLink("Simulateur du gréviste", "/agir"),

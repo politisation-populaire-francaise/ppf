@@ -18,11 +18,17 @@ import kotlinx.html.ul
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.web.decider.DeciderSource
 import org.politisationpopulairefrancaise.web.decider.deciderPages
+import org.politisationpopulairefrancaise.web.decider.candidats.DeciderData
+import org.politisationpopulairefrancaise.web.decider.candidats.candidatePages
 import org.politisationpopulairefrancaise.web.comprendre.ComprendreSource
 import org.politisationpopulairefrancaise.web.comprendre.comprendrePages
 import org.politisationpopulairefrancaise.web.voir.VoirSource
 import org.politisationpopulairefrancaise.web.voir.voirListPages
 import org.politisationpopulairefrancaise.web.voir.voirPages
+
+/** The fictional set of candidates, read once, when no directory of data is given. */
+private val bundledExample: DeciderData by lazy { DeciderData.bundled() }
+private val bundledCandidates: () -> DeciderData = { bundledExample }
 
 /** French description of each space, same wording as the applications. */
 private val spaceDescriptions: Map<Space, String> = mapOf(
@@ -54,6 +60,11 @@ fun Route.webRoutes(
     /** « En direct »: the posts of PPF and the week in Parliament. */
     posts: LivePostsSource? = null,
     parliament: ParliamentWeekSource? = null,
+    /**
+     * The data of the candidates (comparator, sheets): the directory of PPF_DECIDER_DATA_DIR on the server;
+     * without it, the fictional set bundled with the site, marked [EXEMPLE].
+     */
+    candidates: (() -> DeciderData)? = null,
 ) {
     staticResources("/static", "static")
     // Browsers ask for /favicon.ico at the root by themselves: the same file as in /static.
@@ -67,6 +78,8 @@ fun Route.webRoutes(
     comprendre?.let { comprendrePages(it) }
     // The petitions and the democratic pact (Décider), with the names of the candidates from "Voir".
     decider?.let { deciderPages(it, voir) }
+    // The view « Élections », the comparator and the sheets of the candidates (D-246).
+    candidatePages(candidates ?: bundledCandidates)
     // « En direct », AIDE and the spaces that only exist in the application (the shell of the site, D-215).
     shellPages(voir, comprendre, decider, agenda, agirSearch.calls, posts, parliament)
     // The lists of parties and public persons of "Voir", and the search over the whole site.

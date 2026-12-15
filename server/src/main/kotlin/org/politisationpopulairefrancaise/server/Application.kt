@@ -177,6 +177,7 @@ import org.politisationpopulairefrancaise.web.verifyPages
 import org.politisationpopulairefrancaise.web.securityPages
 import org.politisationpopulairefrancaise.web.voir.VoirSource
 import org.politisationpopulairefrancaise.web.LegalPages
+import org.politisationpopulairefrancaise.web.decider.candidats.DeciderData
 import org.politisationpopulairefrancaise.web.webRoutes
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
@@ -204,6 +205,10 @@ import javax.sql.DataSource
  *   see [AgirConfig].
  * - PPF_DECIDER_PHOTOS_DIR: the folder of the official photos of the comparators (DE-16), files named by their
  *   SHA-256, served at `/api/v1/decider/photos/`; without it, no photo is served and none is shown.
+ * - PPF_DECIDER_DATA_DIR: the directory of the data of the candidates shown by the site (comparator, sheets:
+ *   `index.json`, `actes.json` in the format `ppf-actes/1`, `mesures.json`, `personnes/`, `partis/`), kept outside
+ *   the public repository; without it the site serves its fictional [EXEMPLE] set. A directory that cannot be
+ *   read stops the start rather than serve something else in its place, see [DeciderData].
  * - PPF_TILES_DIR: the folder of the PMTiles files of the map backgrounds, served at `/tiles/` by
  *   range (development and preproduction; in production Caddy serves them), see [TilesConfig].
  * - PPF_RNE_SOURCE, PPF_RNE_REFRESH_DAYS: the directory of elected officials (fictitious example set
@@ -531,6 +536,9 @@ fun Application.module(
     val deliberationSubmissions = repository?.let { DeliberationSubmissions(it.dataSource, it, policy::isEditor, authors = CompromisedAuthors(compromised)) }
     // One reading of the contents of "Décider" for the site and for the freeze of the comparators (DE-16).
     val deciderSource = repository?.let { EditorialDeciderSource(it, policy) }
+    // The data of the candidates, read once at the start (D-246, D-248): real persons stay outside the repository.
+    val candidateData = DeciderData.fromEnvironment()
+    candidateData.refused.forEach { log.warn("${DeciderData.DIRECTORY_VARIABLE}: ${it.file} refused (${it.reason})") }
     val comparatorFreeze = deciderSource?.let { source -> ComparatorFreeze(source::catalog) }
     // The figures of « Décider » in the « Tableau de bord fédérateur » (PP-07): the ballots and the public votes of the
     // elected officials, the official readings of the relayed petitions, the candidates who signed a pact; never a person.
@@ -678,6 +686,7 @@ fun Application.module(
                 ),
                 posts = repository?.let { livePostsSource(it, policy::isEditor) },
                 parliament = parliamentWeekSource(),
+                candidates = { candidateData },
             )
         }
         if (backOffice != null && teamBackOffice != null) {

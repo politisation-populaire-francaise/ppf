@@ -39,6 +39,10 @@ import org.politisationpopulairefrancaise.core.decider.PetitionPlatform
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
+import kotlinx.html.span
+import org.politisationpopulairefrancaise.web.PersonDataNotice
+import org.politisationpopulairefrancaise.web.SiteNavigation
+import org.politisationpopulairefrancaise.web.noIndex
 import org.politisationpopulairefrancaise.web.siteLayout
 import org.politisationpopulairefrancaise.web.voir.BadgeTone
 import org.politisationpopulairefrancaise.web.voir.VoirSource
@@ -73,6 +77,10 @@ fun Route.deciderPages(source: DeciderSource, voir: VoirSource? = null, clock: C
             val board = source.deliberations().firstOrNull { it.address.identifier == call.parameters["slug"] }
             if (board == null) call.respondHtml(HttpStatusCode.NotFound) { deciderNotFoundDocument() } else call.respondHtml { deliberationDocument(board, clock.millis() / 1000) }
         }
+        get("/${DeciderLinks.PETITIONS}") {
+            val catalog = source.catalog()
+            call.respondHtml { petitionsDocument(catalog, today()) }
+        }
         get("/${DeciderLinks.PETITIONS}/{slug}") {
             val catalog = source.catalog()
             val petition = catalog.petitions.firstOrNull { it.address.identifier == call.parameters["slug"] }
@@ -85,6 +93,7 @@ fun Route.deciderPages(source: DeciderSource, voir: VoirSource? = null, clock: C
                 call.respondHtml(HttpStatusCode.NotFound) { deciderNotFoundDocument() }
             } else {
                 val board = catalog.board(pacte, voir?.catalog() ?: VoirCatalog.EMPTY, today())
+                call.noIndex()
                 call.respondHtml { pacteDocument(pacte, board) }
             }
         }
@@ -95,6 +104,7 @@ fun Route.deciderPages(source: DeciderSource, voir: VoirSource? = null, clock: C
                 call.respondHtml(HttpStatusCode.NotFound) { deciderNotFoundDocument() }
             } else {
                 val grid = catalog.grid(sheet, voir?.catalog() ?: VoirCatalog.EMPTY)
+                call.noIndex()
                 call.respondHtml { comparatorDocument(grid) }
             }
         }
@@ -143,7 +153,13 @@ fun HTML.deciderHomeDocument(
 ) {
     siteLayout(pageTitle = "Décider", currentSpace = Space.DECIDER) {
         h1 { +"Décider" }
-        p(classes = "lead") { +"Les pétitions officielles relayées par PPF et la Constitution Citoyenne et Démocratique proposée aux candidats. PPF n’adopte rien : ce sont les votes des citoyens qui choisissent." }
+        p(classes = "tint tint-blue") {
+            span(classes = "meaning m-blue") { +"Présidentielle 2027" }
+            +" · "
+            a(href = SiteNavigation.COMPARE_PATH) { +"Comparer les candidats" }
+            +" · "
+            a(href = SiteNavigation.ELECTIONS_PATH) { +"Tous les candidats" }
+        }
         if (catalog.isEmpty) p(classes = "notice") { +"Aucun contenu publié pour l’instant." }
         val pactes = catalog.pactes
         pageSection("pacte", "Constitution Citoyenne et Démocratique") {
@@ -210,6 +226,25 @@ private fun FlowContent.petitionCard(petition: Petition, today: CivilDate) {
     }
 }
 
+/** The view « Pétitions » of Décider: the open official petitions, then the closed ones. */
+fun HTML.petitionsDocument(catalog: DeciderCatalog, today: CivilDate) {
+    siteLayout(pageTitle = "Pétitions", currentSpace = Space.DECIDER, currentPath = SiteNavigation.PETITIONS_PATH) {
+        h1 { +"Pétitions" }
+        p(classes = "muted") { +"Elles se signent sur le site officiel de l’institution, jamais sur PPF." }
+        val open = catalog.openPetitions(today)
+        pageSection("petitions-ouvertes", "Ouvertes · ${open.size}") {
+            if (open.isEmpty()) p(classes = "muted") { +"Aucune pétition ouverte pour l’instant." } else open.forEach { petitionCard(it, today) }
+        }
+        val closed = catalog.closedPetitions(today)
+        if (closed.isNotEmpty()) {
+            pageSection("petitions-closes", "Closes · ${closed.size}") {
+                ul(classes = "row-list") { closed.forEach { petition -> li { a(href = DeciderLinks.petition(petition)) { +petition.title } } } }
+            }
+        }
+        p { a(href = "${DeciderLinks.HOME}#consultations") { +"Consultations publiques" }; +" · "; a(href = "${DeciderLinks.HOME}#courriers") { +"Écrire à ses élus" } }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // One petition
 
@@ -269,7 +304,7 @@ fun HTML.petitionDocument(petition: Petition, today: CivilDate) {
 // The democratic pact
 
 fun HTML.pacteDocument(pacte: Pacte, board: PacteBoard) {
-    siteLayout(pageTitle = pacte.title, currentSpace = Space.DECIDER) {
+    siteLayout(pageTitle = pacte.title, currentSpace = Space.DECIDER, personData = PersonDataNotice.of(pacte.article)) {
         p(classes = "breadcrumb") { a(href = DeciderLinks.HOME) { +"Décider" } }
         h1 { +pacte.title }
         p {

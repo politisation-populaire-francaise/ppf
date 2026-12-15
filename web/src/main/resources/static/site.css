@@ -1510,6 +1510,59 @@ td.num {
   margin: 1.5rem 0;
 }
 
+.act-source {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.justice-case {
+  margin: 0 0 1.5rem;
+}
+
+.live-block {
+  margin: 0 0 1.5rem;
+}
+
+.live-block h3 {
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* Filtres en formulaire (agenda, appels, organisations, collectifs) : une ligne, sans cadre. */
+.filter-form,
+main form[role="search"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+main form[role="search"] label {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+main form input[type="text"],
+main form input[type="search"],
+main form select {
+  min-height: 44px;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--ink);
+  font: inherit;
+}
+
+main form[role="search"]:not(.search-form) button[type="submit"] {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--ink);
+}
+
 /* ------------------------------------------------------------------------------------------
    « Comprendre » (D-091) : encadrés, quiz, glossaire, chaîne de décision. Couleurs par jetons,
    mêmes contrastes en clair et en sombre. Aucun style en ligne : la CSP l’interdit. */

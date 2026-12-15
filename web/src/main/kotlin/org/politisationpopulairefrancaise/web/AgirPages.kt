@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.web
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
+import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.html.FlowContent
@@ -126,6 +127,9 @@ fun Route.agirPages(calls: CallsSource?, organisations: OrganisationsSource?) {
                 call.respondHtml { callDocument(found) }
             }
         }
+    }
+    if (calls == null) {
+        get(AgirLinks.CALLS) { call.respondRedirect("/${Space.APPELS.id}") }
     }
     if (organisations != null) {
         get("/organisations") {

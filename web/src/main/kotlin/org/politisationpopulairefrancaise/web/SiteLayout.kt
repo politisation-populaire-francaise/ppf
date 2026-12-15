@@ -32,6 +32,8 @@ import org.politisationpopulairefrancaise.core.AppInfo
 import io.ktor.server.application.ApplicationCall
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.agir.engagement.Engagement
+import org.politisationpopulairefrancaise.core.editorial.Article
+import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
 import org.politisationpopulairefrancaise.core.time.CivilDate
 
 /** French labels of the spaces for the web site. */
@@ -69,7 +71,18 @@ internal fun HTMLTag.icon(name: String, classes: String = "icon") {
  * it, the day of the data and where to report an error. Such a page is also kept out of the search engines
  * (`noindex`, here and in the `X-Robots-Tag` header, see [noIndex]).
  */
-class PersonDataNotice(val dataDate: CivilDate? = null, val example: Boolean = false)
+class PersonDataNotice(
+    val dataDate: CivilDate? = null,
+    val example: Boolean = false,
+    /** False only for a content a person of the team wrote: the line then never says the AI did. */
+    val aiWritten: Boolean = true,
+) {
+    companion object {
+        /** The notice of a signed content: its day and its origin, as the content itself declares them. */
+        fun of(article: Article): PersonDataNotice =
+            PersonDataNotice(CivilDate.fromEpochSeconds(article.event.createdAt), aiWritten = article.origin == ContentOrigin.AI_ASSISTED)
+    }
+}
 
 /** The line of a page about named persons. */
 internal const val PERSON_DATA_LINE: String = "Rédigé par l’IA, en cours de relecture"
@@ -258,9 +271,8 @@ fun HTML.siteLayout(
 private fun FlowContent.personDataLine(notice: PersonDataNotice) {
     p(classes = "ai-notice") {
         if (notice.example) +"[EXEMPLE] Personnes et faits fictifs. "
-        +PERSON_DATA_LINE
-        notice.dataDate?.let { +". Données du ${it.toFrench()}" }
-        +". "
+        if (notice.aiWritten) +"$PERSON_DATA_LINE. " else +"En cours de relecture. "
+        notice.dataDate?.let { +"Données du ${it.toFrench()}. " }
         a(href = REPORT_PATH) { +"Signaler une erreur" }
     }
 }

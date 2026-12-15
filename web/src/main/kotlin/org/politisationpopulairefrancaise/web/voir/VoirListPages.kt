@@ -15,6 +15,8 @@ import org.politisationpopulairefrancaise.core.text.FrenchText
 import org.politisationpopulairefrancaise.core.voir.VoirCatalog
 import org.politisationpopulairefrancaise.core.voir.VoirItem
 import org.politisationpopulairefrancaise.core.voir.VoirLinks
+import org.politisationpopulairefrancaise.web.PersonDataNotice
+import org.politisationpopulairefrancaise.web.noIndex
 import org.politisationpopulairefrancaise.web.siteLayout
 
 /** The list pages of "Voir": the parties and the public persons, leading to their existing sheets. */
@@ -26,18 +28,26 @@ object VoirListLinks {
 fun Route.voirListPages(source: VoirSource) {
     get(VoirListLinks.PARTIES) {
         val catalog = source.catalog()
+        call.noIndex()
         call.respondHtml { partiesDocument(catalog) }
     }
     get(VoirListLinks.PERSONS) {
         val catalog = source.catalog()
+        call.noIndex()
         call.respondHtml { personsDocument(catalog) }
     }
 }
 
+/** The notice of a list of sheets: the day of the most recent one; written by the AI as soon as one of them is. */
+private fun listNotice(articles: List<org.politisationpopulairefrancaise.core.editorial.Article>): PersonDataNotice = PersonDataNotice(
+    dataDate = articles.maxOfOrNull { it.event.createdAt }?.let { org.politisationpopulairefrancaise.core.time.CivilDate.fromEpochSeconds(it) },
+    aiWritten = articles.isEmpty() || articles.any { it.origin == org.politisationpopulairefrancaise.core.editorial.ContentOrigin.AI_ASSISTED },
+)
+
 fun HTML.partiesDocument(catalog: VoirCatalog) {
-    siteLayout(pageTitle = "Partis politiques", currentSpace = Space.VOIR) {
+    siteLayout(pageTitle = "Partis politiques", currentSpace = Space.VOIR, personData = listNotice(catalog.parties.map { it.article })) {
         h1 { +"Partis politiques" }
-        p(classes = "lead") { +"Chaque fiche présente les mêmes rubriques, dans le même ordre, quel que soit le parti." }
+        p(classes = "muted") { +"Fiches identiques pour tous, par ordre alphabétique." }
         val parties = catalog.parties.sortedBy { FrenchText.fold(it.name) }
         if (parties.isEmpty()) p(classes = "muted") { +"Aucune fiche de parti publiée pour l’instant." }
         div(classes = "card-grid") {
@@ -60,9 +70,9 @@ fun HTML.partiesDocument(catalog: VoirCatalog) {
 }
 
 fun HTML.personsDocument(catalog: VoirCatalog) {
-    siteLayout(pageTitle = "Responsables publics", currentSpace = Space.VOIR) {
+    siteLayout(pageTitle = "Responsables publics", currentSpace = Space.VOIR, personData = listNotice(catalog.persons(null).map { it.article })) {
         h1 { +"Responsables publics" }
-        p(classes = "lead") { +"Chaque fiche présente les mêmes rubriques, dans le même ordre, quelle que soit la personne." }
+        p(classes = "muted") { +"Fiches identiques pour tous, par ordre alphabétique." }
         val persons = catalog.persons(null).sortedBy { FrenchText.fold(it.name) }
         if (persons.isEmpty()) p(classes = "muted") { +"Aucune fiche publiée pour l’instant." }
         div(classes = "card-grid") { persons.forEach { personCard(it, catalog, level = 2) } }
