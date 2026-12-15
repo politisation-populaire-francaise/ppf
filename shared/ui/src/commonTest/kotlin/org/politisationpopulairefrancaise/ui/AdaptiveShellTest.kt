@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui
 
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
