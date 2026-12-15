@@ -60,6 +60,8 @@ class ConsultationViewsTest {
                 DeciderScreen(library, state, WindowClass.of(420f, 900f), now = { now }, dependencies = dependencies, reminders = reminders)
             }
         }
+        waitFor(DeciderTags.open("consultations"))
+        onNodeWithTag(DeciderTags.open("consultations")).performScrollTo().performClick()
         waitFor(DeciderTags.card(OPEN))
     }
 

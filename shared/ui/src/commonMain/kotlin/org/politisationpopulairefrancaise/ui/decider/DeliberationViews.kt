@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -104,6 +105,18 @@ private fun stateLine(board: DeliberationBoard, now: Long): String {
         deliberation.isOver(now) -> stringResource(Res.string.deliberation_state_over)
         else -> stringResource(Res.string.deliberation_state_soon, day(deliberation.dates(DeliberationPhase.PROPOSITIONS).start))
     }
+}
+
+/** A deliberation as a row (D-245): its title, the step it is at and how many propositions it holds. */
+@Composable
+fun DeliberationRow(board: DeliberationBoard, now: Long, onOpen: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = true) {
+    PpfListRow(
+        board.deliberation.title,
+        onOpen,
+        modifier.testTag(DeliberationTags.CARD),
+        detail = stateLine(board, now) + " · " + stringResource(Res.string.deliberation_card_count, board.entries.size),
+        divider = divider,
+    )
 }
 
 /** The deliberation on the home of "Décider", under the pact it prepares. */

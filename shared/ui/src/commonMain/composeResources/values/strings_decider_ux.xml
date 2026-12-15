@@ -123,4 +123,37 @@
     <string name="cand_row_history_detail">Mandats, élections, faits datés</string>
     <string name="cand_compare_other">Comparer avec un autre candidat</string>
     <string name="cand_in_figures">En chiffres</string>
+
+    <!-- Accueil de Décider en trois blocs (D-245) -->
+    <string name="decider_frame_none">Élections</string>
+    <string name="decider_frame_when">%1$s · %2$s</string>
+    <string name="decider_frame_title">Qui défend quoi ?</string>
+    <string name="decider_frame_compare">Comparer les candidats</string>
+    <string name="decider_now_section">À décider maintenant</string>
+    <string name="decider_now_demands_none">Proposer et voter les revendications</string>
+    <plurals name="decider_now_demand">
+        <item quantity="one">La revendication du moment · %1$d revendication au vote</item>
+        <item quantity="other">La revendication du moment · %1$d revendications au vote</item>
+    </plurals>
+    <string name="decider_now_vote">Voter</string>
+    <string name="decider_tools_section">Tous les outils</string>
+    <string name="decider_row_petitions">Pétitions officielles</string>
+    <plurals name="decider_row_petitions_detail">
+        <item quantity="one">%1$d pétition ouverte, avec ses seuils légaux</item>
+        <item quantity="other">%1$d pétitions ouvertes, avec leurs seuils légaux</item>
+    </plurals>
+    <string name="decider_row_deliberation_detail">Proposer, amender, voter les mesures</string>
+    <string name="decider_row_engage">M’engager en politique</string>
+    <string name="decider_row_engage_detail">S’inscrire, se présenter, rejoindre un parti</string>
+    <string name="decider_row_letters">Interpeller mes élus</string>
+    <string name="decider_row_letters_detail">Des courriers prêts à envoyer</string>
+    <string name="decider_row_elections_detail">Dates, échéances, rappels</string>
+    <string name="decider_row_sheets">Fiches de comparaison</string>
+    <string name="decider_row_sheets_detail">Les positions, thème par thème</string>
+    <plurals name="decider_row_count">
+        <item quantity="one">%1$d en cours</item>
+        <item quantity="other">%1$d en cours</item>
+    </plurals>
+    <string name="decider_row_documents_detail">Modèle de demande et délais légaux</string>
+    <string name="decider_section_none">Rien à afficher ici pour le moment.</string>
 </resources>

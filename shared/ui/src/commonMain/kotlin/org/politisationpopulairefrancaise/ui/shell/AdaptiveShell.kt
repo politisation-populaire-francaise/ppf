@@ -473,7 +473,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
         space = selected,
         agirRoute = agirCurrent,
         voirAxis = if (parliamentState.isOpen) VoirAxis.POUVOIR else voirState.axis,
-        deciderTopic = DeciderTopic.of(deciderState.current) ?: deciderTopic.takeIf { deciderState.current == null },
+        // A section of « Décider » is a page of its own (D-245): its tab stays lit while it is shown, and goes out with it.
+        deciderTopic = DeciderTopic.of(deciderState.current) ?: deciderTopic.takeIf { deciderState.current == null && deciderState.anchor != null },
     )
     SideEffect { Rubric.of(place)?.let { lastPlaces[it] = place } }
 

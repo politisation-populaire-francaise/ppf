@@ -49,6 +49,8 @@ class LetterViewsTest {
                 DeciderScreen(library, state, WindowClass.of(420f, 760f), now = { now }, dependencies = dependencies)
             }
         }
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.open("courriers")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(DeciderTags.open("courriers")).performScrollTo().performClick()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.card(SLUG)).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(DeciderTags.card(SLUG)).performScrollTo().assert(has("Pour : Député, Sénateur")).performClick()
 
