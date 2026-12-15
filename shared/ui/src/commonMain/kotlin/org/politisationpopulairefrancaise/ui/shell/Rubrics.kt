@@ -162,7 +162,9 @@ private val rubricViews: Map<Rubric, List<RubricView>> = mapOf(
         voirAxisView("libertes", Res.string.view_libertes, VoirAxis.LIBERTES),
     ),
     Rubric.AGIR to listOf(
-        RubricView("pour-moi", Res.string.view_pour_moi, MenuTarget.OpenSpace(Space.AGIR), Space.AGIR) { it.space == Space.AGIR && it.agirRoute !in agirTabRoutes },
+        RubricView("pour-moi", Res.string.view_pour_moi, MenuTarget.OpenSpace(Space.AGIR), Space.AGIR) {
+            it.space == Space.AGIR && it.agirRoute !in agirTabRoutes && it.agirRoute !in ensembleRoutes && it.agirRoute != AgirRoute.ENGAGER
+        },
         RubricView("appels", Res.string.view_appels, MenuTarget.OpenSpace(Space.APPELS), Space.APPELS) {
             it.space == Space.APPELS || (it.space == Space.AGIR && it.agirRoute == AgirRoute.CALLS)
         },

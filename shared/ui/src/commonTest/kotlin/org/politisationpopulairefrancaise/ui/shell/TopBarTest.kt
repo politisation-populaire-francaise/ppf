@@ -28,15 +28,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The top bar of phones (D-215, D-181, D-182): the full name, never cut nor abbreviated, beside the
- * flat AIDE button, the messages, the notifications and the avatar, on the narrowest phones of the
+ * The top bar of phones (D-244, D-181): the menu, the name (whole when it fits, « PPF » otherwise,
+ * never cut), the notifications, the flat AIDE button and the avatar, on the narrowest phones of the
  * review and with the largest font; every button at least 48 dp wide and high to the touch.
  */
 @OptIn(ExperimentalTestApi::class)
 class TopBarTest {
 
     @Test
-    fun theFullNameFitsBesideTheButtonsOnASmallPhoneWithALargeFont() {
+    fun theNameFitsBesideTheButtonsOnASmallPhoneWithALargeFont() {
         for (width in listOf(360, 384, 411)) for (fontScale in listOf(1f, 1.15f, 1.3f)) runComposeUiTest {
             setContent {
                 val base = LocalDensity.current
@@ -47,9 +47,11 @@ class TopBarTest {
             waitForIdle()
             val case = "$width dp, font $fontScale"
             val wordmark = onNodeWithTag(WordmarkTags.WORDMARK).assertIsDisplayed().fetchSemanticsNode()
+            // Screen readers always hear the full name.
             assertEquals(listOf("Politisation Populaire Française"), wordmark.config.getOrNull(SemanticsProperties.ContentDescription), case)
-            val shown = wordmark.config[SemanticsProperties.Text].joinToString("") { it.text }
-            assertEquals("PolitisationPopulaireFrançaise", shown.replace("\n", "").replace(" ", ""), "$case: the whole name, no abbreviation")
+            val shown = wordmark.config[SemanticsProperties.Text].joinToString("") { it.text }.replace("\n", "").replace(" ", "")
+            assertTrue(shown == "PolitisationPopulaireFrançaise" || shown == "PPF", "$case: the whole name or its short form, got «$shown»")
+            if (width == 360) assertEquals("PPF", shown, "$case: the short form on the narrowest phone")
             val layouts = mutableListOf<TextLayoutResult>()
             wordmark.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
             val layout = layouts.single()
@@ -58,8 +60,8 @@ class TopBarTest {
                 "$case: the name is cut (${layout.lineCount} lines, box ${layout.size}, text ${layout.multiParagraph.width} x ${layout.multiParagraph.height}, ${layout.layoutInput.style.fontSize}, «${layout.layoutInput.text}»)",
             )
 
-            // Nothing overlaps, from the menu to the avatar.
-            val order = listOf(ShellTags.MENU_BUTTON, WordmarkTags.WORDMARK, ManifestationTags.HELP_BUTTON, ShellTags.navItem(Space.MESSAGES), ShellTags.NOTIFICATIONS, ShellTags.navItem(Space.MON_ESPACE))
+            // Nothing overlaps, from the menu to the avatar; the messages left the bar for « Ensemble ».
+            val order = listOf(ShellTags.MENU_BUTTON, WordmarkTags.WORDMARK, ShellTags.NOTIFICATIONS, ManifestationTags.HELP_BUTTON, ShellTags.navItem(Space.MON_ESPACE))
             val bounds = order.map { onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
             bounds.zipWithNext().forEachIndexed { i, (a, b) -> assertTrue(a.right <= b.left + 0.5f, "$case: ${order[i]} overlaps ${order[i + 1]}") }
             assertTrue(bounds.last().right <= width * density.density + 0.5f, "$case: the avatar leaves the screen")
@@ -72,20 +74,18 @@ class TopBarTest {
     }
 
     @Test
-    fun theSymbolOfPpfIsShownBesideTheNameWhereItFitsAndAtTheHeadOfTheMenu() {
+    fun theSymbolOfPpfIsShownBesideTheNameAndAtTheHeadOfTheMenu() {
         // A computer: the symbol before the name in the top bar.
         runComposeUiTest {
             setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp() } }
             waitForIdle()
             assertTrue(onAllNodesWithTag(SymbolTags.SYMBOL).fetchSemanticsNodes().isNotEmpty(), "symbol in the bar of a computer")
         }
-        // A phone: whatever the room, the name stays whole (D-182); the menu starts with the symbol.
+        // A phone: the symbol before the short name (D-244), and at the head of the menu.
         runComposeUiTest {
             setContent { Box(Modifier.requiredSize(360.dp, 740.dp)) { PpfApp() } }
             waitForIdle()
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-            assertTrue(onAllNodesWithTag(SymbolTags.SYMBOL).fetchSemanticsNodes().isNotEmpty(), "symbol at the head of the menu")
+            assertTrue(onAllNodesWithTag(SymbolTags.SYMBOL).fetchSemanticsNodes().size >= 2, "symbol in the top bar and at the head of the menu")
         }
     }
 }

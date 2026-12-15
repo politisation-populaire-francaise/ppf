@@ -34,6 +34,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a camera for the messages screens, like ScreenshotTest. With PPF_SCREENSHOTS_DIR
@@ -81,7 +82,7 @@ class MessagesScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         val withCamille = Conversation.idOf(listOf(me.publicKey.hex, camille.publicKey.hex))
         waitUntil(timeoutMillis = 10_000) { has(PrivateTags.row(withCamille, me.publicKey.hex)) }

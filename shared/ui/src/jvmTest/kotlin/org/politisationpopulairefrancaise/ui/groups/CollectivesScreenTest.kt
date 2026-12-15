@@ -34,6 +34,7 @@ import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The "Collectifs" view of the messages and the rooms (D-027, D-028): joined rooms first, search,
@@ -46,7 +47,7 @@ class CollectivesScreenTest {
 
     private fun ComposeUiTest.openCollectives(dependencies: AppDependencies, width: Int = 360, height: Int = 740) {
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies) } }
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         onNodeWithTag(MessagesTags.TAB + "collectifs").performClick()
         waitForIdle()
@@ -335,10 +336,10 @@ class CollectivesScreenTest {
         onNodeWithTag(GroupsTags.FORM_SUBMIT).performScrollTo().assertIsNotEnabled()
 
         // What was typed survives a visit to another space.
-        onNodeWithTag(ShellTags.navItem(Space.FIL)).performClick()
+        openSpace(Space.FIL)
         waitForIdle()
         assertEquals(0, count(GroupsTags.FORM, this))
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         awaitTag(GroupsTags.FORM)
         onNodeWithTag(GroupsTags.FORM_NAME).assert(hasText("[EXEMPLE] Collectif hors ligne"))

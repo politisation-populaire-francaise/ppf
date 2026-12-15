@@ -79,10 +79,6 @@ class ElusUiTest {
                 Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies) }
             }
         }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.COMPRENDRE)
         waitForIdle()
         if (width < 600) {

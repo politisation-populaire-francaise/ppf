@@ -179,7 +179,7 @@ object FullMenu {
             Rubric.DECIDER,
             listOf(
                 view(Rubric.DECIDER, "a-la-une"),
-                e("revendications", Res.string.menu_toutes_revendications, MenuTarget.Revendications("tout")),
+                view(Rubric.DECIDER, "revendications"),
                 e("proposer", Res.string.menu_proposer, MenuTarget.ProposeRevendication),
                 e("mes-revendications", Res.string.menu_mes_revendications, MenuTarget.Revendications("mes-revendications")),
                 e("constitution", Res.string.menu_constitution, MenuTarget.DeciderPacte),

@@ -63,10 +63,6 @@ class ComprendreContentsUiTest {
     private fun ComposeUiTest.openComprendre(width: Int, height: Int) {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(), JvmDatabase.inMemory())
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies) } }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.COMPRENDRE)
         waitForIdle()
         if (width < 600) {

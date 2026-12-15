@@ -37,6 +37,7 @@ import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Roles and moderation of a room by its collective (D-131): the menus of a message and of its author,
@@ -58,7 +59,7 @@ class RoomModerationScreenTest {
 
     private fun ComposeUiTest.openRoom(dependencies: AppDependencies, id: String, width: Int = 360) {
         setContent { Box(Modifier.requiredSize(width.dp, 740.dp)) { PpfApp(dependencies) } }
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         onNodeWithTag(MessagesTags.TAB + "collectifs").performClick()
         waitForIdle()

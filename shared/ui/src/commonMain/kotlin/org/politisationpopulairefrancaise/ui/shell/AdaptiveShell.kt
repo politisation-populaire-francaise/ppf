@@ -197,7 +197,9 @@ import org.politisationpopulairefrancaise.ui.decider.DeciderRemindersState
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderReminders
 import org.politisationpopulairefrancaise.ui.decider.rememberDeciderState
 import org.politisationpopulairefrancaise.ui.theme.LocalPpfDimens
+import org.politisationpopulairefrancaise.ui.theme.LocalPpfSpacing
 import org.politisationpopulairefrancaise.ui.theme.PpfDimens
+import org.politisationpopulairefrancaise.ui.theme.PpfSpacing
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.core.notifications.AccountAlerts
 import org.politisationpopulairefrancaise.core.social.CommunauteDeviceData
@@ -446,7 +448,11 @@ fun AdaptiveShell(dependencies: AppDependencies) {
         BoxWithConstraints(Modifier.fillMaxSize().background(palette.surface1)) { CompositionLocalProvider(LocalContentColor provides palette.ink) {
             val windowClass = WindowClass.of(widthDp = maxWidth.value, heightDp = maxHeight.value)
             // Phones get the compact sizes of the tokens (titles, margins of cards); larger windows the usual ones.
-            CompositionLocalProvider(LocalPpfDimens provides if (windowClass.width == WindowWidthClass.COMPACT) PpfDimens.compact else PpfDimens()) {
+            val compactWidth = windowClass.width == WindowWidthClass.COMPACT
+            CompositionLocalProvider(
+                LocalPpfDimens provides if (compactWidth) PpfDimens.compact else PpfDimens(),
+                LocalPpfSpacing provides if (compactWidth) PpfSpacing.compact else PpfSpacing(),
+            ) {
             val account = accountSession.state as? AccountUiState.Ready
             val navigate: (Space) -> Unit = {
                 // "Agir" composes again on its home when it comes back on screen.

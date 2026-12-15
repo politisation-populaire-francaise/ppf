@@ -16,6 +16,7 @@ import org.politisationpopulairefrancaise.ui.PpfApp
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The messages screen: its three views, swiped or chosen by tab. Without a local database nor an
@@ -27,7 +28,7 @@ class MessagesScreenTest {
     @Test
     fun theThreeViewsAreReachableByTheTabs() = runComposeUiTest {
         setContent { Box(Modifier.requiredSize(360.dp, 700.dp)) { PpfApp() } }
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         onNodeWithTag(MessagesTags.TAB + MessagesView.PRIVATE.id).assertIsSelected()
         assertTrue(onAllNodesWithText("Conversations privées et de groupe").fetchSemanticsNodes().isNotEmpty())

@@ -24,6 +24,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a camera for the UX review of « Agir » on a phone. With PPF_SCREENSHOTS_DIR set, walks through the
@@ -58,7 +59,7 @@ class AgirTourScreenshotTest {
 
     private fun ComposeUiTest.home() {
         runCatching { onNodeWithTag(AgirTags.BACK).performClick() }
-        onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+        openSpace(Space.AGIR)
         settle()
     }
 

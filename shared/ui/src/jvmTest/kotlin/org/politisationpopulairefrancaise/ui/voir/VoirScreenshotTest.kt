@@ -50,10 +50,6 @@ class VoirScreenshotTest {
     }
 
     private fun ComposeUiTest.openVoir(width: Int) {
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.VOIR)
         settle()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(VoirTags.card("manifestants-journees")).fetchSemanticsNodes().isNotEmpty() }

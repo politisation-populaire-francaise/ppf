@@ -24,7 +24,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -228,7 +230,9 @@ fun AgirScreen(
             onRouteRequestHandled()
         }
     }
-    LaunchedEffect(route) { onRouteChanged(route) }
+    // Read when it is told, not when the effect was planned: a rubric asked at once is the first one told.
+    val tellRoute by rememberUpdatedState(onRouteChanged)
+    LaunchedEffect(Unit) { snapshotFlow { route }.collect { tellRoute(it) } }
     // Where the back button of the directory leads when a plugged screen opened an organisation's page.
     var returnTo by rememberSaveable { mutableStateOf<AgirRoute?>(null) }
     // Where the plain rooms lead back: the directory of the collectifs, or « Se réunir » when opened from it.
