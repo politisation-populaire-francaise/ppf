@@ -1155,6 +1155,36 @@ Ce que l'application en tire, et rien d'autre (méthode M17, cahier des charges 
 - aucun score, aucune note, aucun classement ; candidats par ordre alphabétique ; jamais le mot « mensonge » ;
 - un acte mal formé (sans source, sans date, sans position, citation trop longue, mesure inconnue) est écarté, pas affiché à moitié.
 
+### Deux rubriques facultatives : le suivi de la Constitution et le programme en dix points
+
+Le même fichier peut porter, pour la fiche de chaque candidat :
+
+```json
+  "constitution": [
+    { "candidat": "nom-prenom", "contacte": "2026-12-03", "relances": ["2026-12-10"], "signe": null, "refuse": null }
+  ],
+  "programmes": [
+    {
+      "candidat": "nom-prenom",
+      "source": { "titre": "Programme officiel 2027", "url": "https://…", "consulte": "2026-12-16" },
+      "points": [ { "titre": "Titre court du point", "detail": "Une phrase, reprise du programme." } ]
+    }
+  ]
+```
+
+| Champ | Obligatoire | Valeurs et règles |
+|---|---|---|
+| `constitution[].candidat` | oui | identifiant de la fiche du candidat |
+| `constitution[].contacte` | non | jour du premier envoi de la Constitution Citoyenne et Démocratique, `AAAA-MM-JJ` |
+| `constitution[].relances` | non | jours des relances, `AAAA-MM-JJ` |
+| `constitution[].signe`, `refuse` | non | jour de la signature ou du refus, quand la réponse n'est pas encore publiée comme contenu signé (`engagement`) |
+| `programmes[].candidat` | oui | identifiant de la fiche du candidat |
+| `programmes[].source` | oui, ici ou sur chaque point | d'où viennent les points (adresse `https://`) ; un point sans source n'est pas affiché |
+| `programmes[].points[].titre` | oui | titre court ; dix points au moins, dans l'ordre du programme |
+| `programmes[].points[].detail` | non | une phrase |
+
+Le bloc en haut de la fiche affiche l'un de ces quatre états, avec les mêmes mots pour tous : « A signé le… » (ou « A signé en partie », avec le nombre de mesures), « A refusé de signer le… », « N'a pas signé » (premier contact, relances, « Sans réponse à ce jour »), « Pas encore de contact ». La réponse publiée comme contenu signé (section 4, `engagement`) passe avant ces dates ; sans elle et sans date, la fiche dit « Pas encore de contact ». Aucune date n'est déduite.
+
 ## 5. API du serveur (version 1)
 
 Toutes les réponses sont en JSON. Aucune information sur l'expéditeur n'est journalisée.
