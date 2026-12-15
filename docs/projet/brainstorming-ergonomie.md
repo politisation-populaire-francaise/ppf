@@ -65,3 +65,13 @@ Statuts possibles : Idée, Question, À étudier, À valider, Intégré le [date
 ### [2026-11-11] E-06 Définir les parcours utilisateurs avant de redessiner les écrans
 - Statut : À valider
 - Proposition : écrire quatre profils et leur parcours idéal, puis vérifier chaque écran contre eux : la personne en colère qui découvre (« je veux comprendre et ne pas me sentir nulle ») ; le manifestant pressé (« où et quand, maintenant ») ; la militante organisée (« mon collectif, mes appels, mes salons ») ; l'électeur qui veut peser en 2027 (« suis-je inscrit, pour qui, quelles revendications »). Chaque parcours tient en 3 gestes au plus depuis l'ouverture de l'application.
+
+### [2026-12-15] E-07 Refonte d'ergonomie : direction proposée sur maquettes
+- Statut : À valider (trois maquettes montrées à la propriétaire le 15 décembre 2026 : En direct, Agir, Mon espace)
+- Constats (captures du 12 novembre et lecture du code) : barre du haut à six éléments sur téléphone ; titre et paragraphe d'introduction qui occupent le haut de chaque page ; En direct empile onze blocs (environ 25 cartes), Agir environ 17 cartes et 11 boutons ; la Carte s'ouvre sur la liste ; cinq entrées du menu ouvrent l'accueil de Décider au lieu de leur page ; la tablette n'a pas les sous-rubriques ; marges, largeurs et titres de section recalculés dans chaque écran.
+- Règles proposées (reprennent E-05) : pas de paragraphe d'introduction en tête de page ; trois blocs au plus par accueil, le reste derrière « Tout voir » et le menu (rien n'est retiré, D-210) ; listes en lignes dans une seule carte plutôt qu'une carte par élément ; une seule action pleine par écran ; entrée par l'intention (« Je veux… ») en tuiles ; jetons d'espacement et gabarit de page communs.
+- En direct : puces de vue, une carte « en direct », « Aujourd'hui pour vous » (trois lignes : mobilisation, appel, vote), « Votre voix » (une revendication).
+- Agir : six tuiles d'intention, « Près de chez moi », puis deux lignes (Me protéger, Kits).
+- Mon espace : en-tête de profil avec cloche et roue dentée, carte du parcours (prochaine mission), quatre widgets en grille, compte en une ligne.
+- Question ouverte : ranger la cloche des notifications dans Mon espace (pastille sur l'avatar) pour ramener la barre du haut à cinq éléments ; options : A la ranger (recommandé), B la garder en barre du haut.
+- Coût : gratuit.
