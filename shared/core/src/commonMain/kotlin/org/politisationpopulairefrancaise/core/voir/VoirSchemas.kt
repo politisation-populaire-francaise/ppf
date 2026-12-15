@@ -86,6 +86,36 @@ object VoirSchemas {
 
     private val axis = FieldSpec("axis", "voir.field.axis", value = ValueSpec.Single(choice(VoirAxis.entries.map { it.tagValue }, "axis")))
 
+    /** A mandate or a function of a person: title, territory, start, end (a year, a month or a day), source address. */
+    private fun mandate(key: String, sourceOnly: Boolean = false) = FieldSpec(
+        key, "voir.field.mandate", "voir.help.mandate", occurs = Occurs.MANY(), sourceOnly = sourceOnly,
+        value = ValueSpec.Positional(
+            listOf(
+                Position("title", "voir.mandate.title", FieldType.Text(300)),
+                Position("territory", "voir.mandate.territory", FieldType.Text(200), required = false),
+                Position("start", "voir.mandate.start", FieldType.Date(yearOnly = true), required = false),
+                Position("end", "voir.mandate.end", FieldType.Date(yearOnly = true), required = false),
+                Position("source-url", "voir.source.url", FieldType.Url, required = false),
+            ),
+        ),
+    )
+
+    /** One party or movement of a person (A11 of the database): party sheet, name, from, to, source address, nature, identifier. */
+    private fun membership(key: String, sourceOnly: Boolean = false) = FieldSpec(
+        key, "voir.field.membership", occurs = Occurs.MANY(), sourceOnly = sourceOnly,
+        value = ValueSpec.Positional(
+            listOf(
+                Position("party", "voir.field.party", FieldType.Slug(TargetType.PARTY), required = false),
+                Position("name", "voir.membership.name", FieldType.Text(200)),
+                Position("from", "voir.membership.from", FieldType.Date(yearOnly = true), required = false),
+                Position("to", "voir.membership.to", FieldType.Date(yearOnly = true), required = false),
+                Position("source-url", "voir.source.url", FieldType.Url, required = false),
+                Position("nature", "voir.membership.nature", choice(listOf("parti", "ancien-parti", "mouvement"), "membership_nature"), required = false),
+                Position("identifier", "voir.membership.identifier", FieldType.Text(64), required = false),
+            ),
+        ),
+    )
+
     // ---------------------------------------------------------------------------------------------------
     // Checks that do not describe themselves
 
@@ -205,12 +235,57 @@ object VoirSchemas {
         bundle = BUNDLE,
         fields = listOf(
             FieldSpec("fact", "voir.field.fact", value = ValueSpec.Single(choice(factKinds, "fact"))),
-            FieldSpec("date", "voir.field.date", value = ValueSpec.Single(FieldType.Date())),
+            // Left empty for a case whose day is not known: it is then dated by its latest step (`procedure-step`), as
+            // precisely as the source gives it; a fact with neither is not read (checked by the reader below).
+            FieldSpec("date", "voir.field.date", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Date())),
             FieldSpec("place", "voir.field.place", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(120))),
             FieldSpec("fact-status", "voir.field.fact_status", "voir.help.fact_status", value = ValueSpec.Single(choice(FactStatus.entries.map { it.tagValue }, "fact_status"))),
             FieldSpec("procedure", "voir.field.procedure", "voir.help.procedure", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(ProcedureStage.entries.map { it.tagValue }, "procedure"))),
-            FieldSpec("sentence", "voir.field.sentence", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(300))),
-            FieldSpec("sentence-served", "voir.field.sentence_served", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(300))),
+            FieldSpec("sentence", "voir.field.sentence", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(600))),
+            FieldSpec("sentence-served", "voir.field.sentence_served", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(600))),
+            // What a case says beyond the vocabulary of « Voir » (database of the « Élections » rubric, pass 8): the exact
+            // stage (« témoin assisté », « renvoi », « pourvoi »…), each dated step with its source, the court, the exact
+            // charge, the public answer of the person, and what was checked about amnesty and rehabilitation.
+            FieldSpec("procedure-detail", "voir.field.procedure_detail", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(60))),
+            FieldSpec(
+                "procedure-step", "voir.field.procedure_step", occurs = Occurs.MANY(),
+                value = ValueSpec.Positional(
+                    listOf(
+                        Position("date", "voir.procedure_step.date", FieldType.Date(yearOnly = true)),
+                        Position("step", "voir.procedure_step.step", FieldType.Text(500)),
+                        Position("url", "voir.source.url", FieldType.Url, required = false),
+                    ),
+                ),
+            ),
+            // The words of the source for a step it does not date precisely: « wording | source address ».
+            FieldSpec(
+                "procedure-wording", "voir.field.procedure_wording", occurs = Occurs.MANY(),
+                value = ValueSpec.Positional(
+                    listOf(
+                        Position("wording", "voir.procedure_wording.wording", FieldType.Text(300)),
+                        Position("url", "voir.source.url", FieldType.Url, required = false),
+                    ),
+                ),
+            ),
+            FieldSpec("court", "voir.field.court", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(300))),
+            FieldSpec("charge", "voir.field.charge", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(500))),
+            FieldSpec(
+                "response", "voir.field.response", occurs = Occurs.MANY(),
+                value = ValueSpec.Positional(
+                    listOf(
+                        Position("quote", "voir.response.quote", FieldType.Text(500)),
+                        Position("url", "voir.source.url", FieldType.Url, required = false),
+                    ),
+                ),
+            ),
+            FieldSpec("amnesty-check", "voir.field.amnesty_check", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(1000))),
+            // The former domain of a case (fonctions, probité, vie privée), read when `justice-domain` is not written.
+            FieldSpec("case-domain", "voir.field.case_domain", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(listOf("fonctions", "probite", "vie-privee"), "case_domain"))),
+            // The public ballot of a fact « paroles et votes »: `an:<legislature>:<number>`.
+            FieldSpec("official-id", "voir.field.official_id", occurs = Occurs.MANY(), value = ValueSpec.OfficialId("^an:[0-9]{1,2}:[0-9]{1,6}$")),
+            // The domain of a case, for the « Élections » rubric (D-274): the same five words for everyone, read by
+            // `core/elections/justice/JusticeDomains.kt`; violence and sexist and sexual violence are shown first.
+            FieldSpec("justice-domain", "voir.field.justice_domain", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(listOf("violences", "violences-sexistes-sexuelles", "probite", "fonctions", "autres"), "justice_domain"))),
             FieldSpec("promise", "voir.field.promise", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(PromiseStatus.entries.map { it.tagValue }, "promise"))),
             FieldSpec("vote", "voir.field.vote", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(choice(VotePosition.entries.map { it.tagValue }, "vote"))),
             FieldSpec("quote", "voir.field.quote", "voir.help.quote", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(1000))),
@@ -232,6 +307,9 @@ object VoirSchemas {
             CrossRule.RequiredWhen("procedure", whenField = "fact", values = setOf(FactKind.CASE.tagValue), messageKey = Rules.CASE_NEEDS_PROCEDURE),
             CrossRule.ForbiddenWhen("sentence", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
             CrossRule.ForbiddenWhen("sentence-served", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
+            CrossRule.ForbiddenWhen("justice-domain", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
+            CrossRule.ForbiddenWhen("case-domain", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
+            CrossRule.ForbiddenWhen("procedure-step", whenField = "fact", values = factKinds.toSet() - FactKind.CASE.tagValue, messageKey = Rules.SENTENCE_ONLY_FOR_CASES),
         ),
         checks = listOf(
             nextSpaces,
@@ -251,21 +329,41 @@ object VoirSchemas {
             FieldSpec("role", "voir.field.role", "voir.help.role", occurs = Occurs.MANY(), value = ValueSpec.Single(choice(PublicRole.entries.map { it.tagValue }, "role"))),
             FieldSpec("group", "voir.field.group", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(200))),
             FieldSpec("territory", "voir.field.territory", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(200))),
-            // « Députée | 1re circonscription d'Exempleville | 2024-07-18 | »: the end is empty while the mandate runs.
+            // « Députée | 1re circonscription d'Exempleville | 2024-07-18 | | https://… »: the end is empty while the mandate
+            // runs; the dates as the source gives them (a year, a month or a day, never completed: section 10.5 of the
+            // contract of the « Élections » rubric), then the address of the source of the mandate.
+            mandate("mandate"),
+            // A line whose only source is an undated, unsigned biography: kept as a lead in the source file, never
+            // signed nor shown until an official source or a dated article confirms it (database, decision A9).
+            mandate("mandate-to-confirm", sourceOnly = true),
+            FieldSpec("party", "voir.field.party", occurs = Occurs.OPTIONAL, value = ValueSpec.Link(VoirTags.ROLE_PARTY, TargetType.PARTY)),
+            // The successive parties and movements, latest first (decision A11 of the database, read by the sheet of a
+            // candidate): « slug of the party, empty without a sheet | name | from | to | source address | nature | identifier ».
+            membership("membership"),
+            membership("membership-to-confirm", sourceOnly = true),
+            // Its identifier in the open data of the assemblies, as ParliamentLinks.memberId reads it; also its page at
+            // the HATVP and its Wikidata item.
             FieldSpec(
-                "mandate", "voir.field.mandate", "voir.help.mandate", occurs = Occurs.MANY(),
+                "official-id", "voir.field.official_id", "voir.help.official_id_person", occurs = Occurs.MANY(),
+                value = ValueSpec.OfficialId("^((an|senat|pe):[A-Za-z0-9]{1,32}|wikidata:Q[0-9]{1,12}|hatvp:https://[^\\s|]{1,300})$"), tag = ParliamentFormat.TAG_OFFICIAL_ID,
+            ),
+            // The official identifier of the current parliamentary group (an organ of the Assemblée nationale).
+            FieldSpec("group-id", "voir.field.group_id", occurs = Occurs.OPTIONAL, value = ValueSpec.OfficialId("^an:PO[0-9]{1,12}$")),
+            // « photos/<slug>.jpg | author | licence | licence address | page of the file | year », or
+            // « aucune | pas de photo libre de droits | day of the search »: the file itself is served apart.
+            FieldSpec(
+                "photo", "voir.field.photo", occurs = Occurs.OPTIONAL,
                 value = ValueSpec.Positional(
                     listOf(
-                        Position("title", "voir.mandate.title", FieldType.Text(200)),
-                        Position("territory", "voir.mandate.territory", FieldType.Text(200), required = false),
-                        Position("start", "voir.mandate.start", FieldType.Date(), required = false),
-                        Position("end", "voir.mandate.end", FieldType.Date(), required = false),
+                        Position("file", "voir.photo.file", FieldType.Text(200)),
+                        Position("author", "voir.photo.author", FieldType.Text(300)),
+                        Position("licence", "voir.photo.licence", FieldType.Text(120), required = false),
+                        Position("licence-url", "voir.photo.licence_url", FieldType.Url, required = false),
+                        Position("page", "voir.photo.page", FieldType.Url, required = false),
+                        Position("year", "voir.photo.year", FieldType.Text(20), required = false),
                     ),
                 ),
             ),
-            FieldSpec("party", "voir.field.party", occurs = Occurs.OPTIONAL, value = ValueSpec.Link(VoirTags.ROLE_PARTY, TargetType.PARTY)),
-            // Its identifier in the open data of the assemblies, as ParliamentLinks.memberId reads it.
-            FieldSpec("official-id", "voir.field.official_id", "voir.help.official_id_person", occurs = Occurs.MANY(), value = ValueSpec.OfficialId("^(an|senat|pe):[A-Za-z0-9]{1,32}$"), tag = ParliamentFormat.TAG_OFFICIAL_ID),
             source(min = 1),
             correction,
         ),
@@ -399,12 +497,14 @@ object VoirSchemas {
         labelKey = "editorial.type.parti",
         sourceDirectory = "voir/partis",
         bundle = BUNDLE,
+        // A party of a candidate without public aid nor elected members has its sheet too, its summary may be missing.
+        summary = Presence.OPTIONAL,
         fields = listOf(
             FieldSpec("acronym", "voir.field.acronym", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Text(20))),
             FieldSpec("founded", "voir.field.founded", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Date())),
             // Exactly one financing structure (loi n° 88-227, articles 11 to 11-2), the same official criterion for all.
             FieldSpec(
-                "financing", "voir.field.financing", "voir.help.financing",
+                "financing", "voir.field.financing", "voir.help.financing", occurs = Occurs.OPTIONAL,
                 value = ValueSpec.Positional(
                     listOf(
                         Position("kind", "voir.financing.kind", choice(FinancingKind.entries.map { it.tagValue }, "financing")),
@@ -445,6 +545,11 @@ object VoirSchemas {
                 ),
             ),
             FieldSpec("leader", "voir.field.leader", occurs = Occurs.MANY(), value = ValueSpec.Link(VoirTags.ROLE_LEADER, TargetType.PERSON)),
+            // Its parliamentary groups (an organ of the Assemblée nationale, a group of the Sénat) and its code at the CNCCFP.
+            FieldSpec(
+                "official-id", "voir.field.official_id", occurs = Occurs.MANY(),
+                value = ValueSpec.OfficialId("^(an:PO[0-9]{1,12}|senat:groupe:[A-Za-z0-9-]{1,32}|cnccfp:[0-9]{1,6})$"), tag = ParliamentFormat.TAG_OFFICIAL_ID,
+            ),
             FieldSpec("website", "voir.field.website", occurs = Occurs.OPTIONAL, value = ValueSpec.Single(FieldType.Url)),
             source(min = 1),
             correction,

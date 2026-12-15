@@ -9,6 +9,8 @@ import org.politisationpopulairefrancaise.ui.agir.AgirRoute
 import org.politisationpopulairefrancaise.ui.content.ComprendreSection
 import org.politisationpopulairefrancaise.ui.decider.DeciderDestination
 import org.politisationpopulairefrancaise.ui.decider.DeciderSection
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.messages.MessagesView
 import org.politisationpopulairefrancaise.ui.resources.Res
@@ -54,6 +56,9 @@ sealed interface MenuTarget {
 
     /** The comparator of the next election, on its page. */
     data object DeciderComparator : MenuTarget
+
+    /** A page of « Élections », the view of « Décider »: the comparator (its home), a ballot or a candidate. */
+    data class Elections(val destination: ElectionsDestination) : MenuTarget
     data class Revendications(val viewId: String) : MenuTarget
     data object ProposeRevendication : MenuTarget
     data class Messages(val view: MessagesView) : MenuTarget
@@ -80,6 +85,7 @@ data class MenuEntry(val id: String, val label: StringResource, val target: Menu
             is MenuTarget.VoirAxisHome, is MenuTarget.Voir, is MenuTarget.Parliament -> Space.VOIR
             is MenuTarget.Comprendre -> Space.COMPRENDRE
             is MenuTarget.Decider, is MenuTarget.DeciderPage, MenuTarget.DeciderPacte, MenuTarget.DeciderComparator -> Space.DECIDER
+            is MenuTarget.Elections -> Space.ELECTIONS
             is MenuTarget.Revendications, MenuTarget.ProposeRevendication -> Space.REVENDICATIONS
             is MenuTarget.Messages -> Space.MESSAGES
             MenuTarget.HelpSheet, MenuTarget.HarassmentKit, MenuTarget.Soon -> null
@@ -102,6 +108,9 @@ sealed interface MenuItem {
 private fun e(id: String, label: StringResource, target: MenuTarget, approximate: Boolean = false) = MenuEntry(id, label, target, approximate)
 
 /** The line of the menu that stands for a view of a rubric: the same word, the same target. */
+/** The page of a ballot of « Élections », under its stable identifier. */
+private fun scrutin(id: String, label: StringResource) = MenuEntry("elections-$id", label, MenuTarget.Elections(ElectionsDestination.Scrutin(id)))
+
 private fun view(rubric: Rubric, id: String, entryId: String = id): MenuEntry = rubric.view(id).let { MenuEntry(entryId, it.label, it.target) }
 
 /**
@@ -184,8 +193,19 @@ object FullMenu {
                 e("mes-revendications", Res.string.menu_mes_revendications, MenuTarget.Revendications("mes-revendications")),
                 e("constitution", Res.string.menu_constitution, MenuTarget.DeciderPacte),
                 e("deliberation", Res.string.menu_deliberation, MenuTarget.Decider(DeciderSection.DELIBERATION)),
-                e("elections", Res.string.menu_elections, MenuTarget.Decider(DeciderSection.ELECTIONS)),
-                e("comparer", Res.string.menu_comparer, MenuTarget.DeciderComparator),
+                // « Élections » (merged from `feature/elections`): its comparator, then one page per ballot, in the owner's order.
+                e("comparer", Res.string.menu_comparer, MenuTarget.Elections(ElectionsDestination.Comparator)),
+                scrutin(ElectionsScrutins.PRESIDENTIELLE, Res.string.menu_elections_presidentielle),
+                scrutin(ElectionsScrutins.LEGISLATIVES, Res.string.menu_elections_legislatives),
+                scrutin(ElectionsScrutins.EUROPEENNES, Res.string.menu_elections_europeennes),
+                scrutin(ElectionsScrutins.REGIONALES, Res.string.menu_elections_regionales),
+                scrutin(ElectionsScrutins.DEPARTEMENTALES, Res.string.menu_elections_departementales),
+                scrutin(ElectionsScrutins.MUNICIPALES, Res.string.menu_elections_municipales),
+                scrutin(ElectionsScrutins.OUTRE_MER_ETRANGER, Res.string.menu_elections_outre_mer_etranger),
+                scrutin(ElectionsScrutins.REFERENDUMS, Res.string.menu_elections_referendums),
+                // The electoral calendar and the comparison sheets of the home of "Décider" stay reachable (D-210).
+                e("elections", Res.string.menu_calendrier_electoral, MenuTarget.Decider(DeciderSection.ELECTIONS)),
+                e("fiches-comparaison", Res.string.menu_fiches_comparaison, MenuTarget.DeciderComparator),
                 e("petitions", Res.string.menu_petitions, MenuTarget.Decider(DeciderSection.PETITIONS)),
                 e("seuils", Res.string.menu_seuils, MenuTarget.DeciderPage(DeciderDestination.Thresholds())),
                 e("petitions-closes", Res.string.menu_petitions_closes, MenuTarget.DeciderPage(DeciderDestination.ClosedPetitions)),

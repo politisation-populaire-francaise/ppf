@@ -383,7 +383,7 @@ private fun ItemRow(item: VoirItem, onClick: () -> Unit, modifier: Modifier = Mo
 @Composable
 private fun describe(item: VoirItem): Pair<ImageVector, String> = when (item) {
     is VoirItem.OfIndicator -> Lucide.ListChecks to stringResource(Res.string.voir_key_figures)
-    is VoirItem.OfFact -> Lucide.Flag to "${stringResource(item.fact.kind.label)} · ${item.fact.date.toFrenchShort()}"
+    is VoirItem.OfFact -> Lucide.Flag to "${stringResource(item.fact.kind.label)} · ${item.fact.dateTextShort}"
     is VoirItem.OfPerson -> Lucide.User to (item.person.function ?: stringResource(Res.string.voir_people))
     is VoirItem.OfParty -> Lucide.Landmark to listOfNotNull(item.party.acronym, stringResource(Res.string.voir_party_kind)).joinToString(" · ")
     is VoirItem.OfText -> Lucide.ScrollText to stringResource(item.text.stage.label)

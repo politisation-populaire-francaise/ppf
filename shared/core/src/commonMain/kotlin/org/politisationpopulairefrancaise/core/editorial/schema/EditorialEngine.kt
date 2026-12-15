@@ -156,7 +156,7 @@ object EditorialEngine {
 
     private fun tagsOf(field: FieldSpec, raw: String, authorHex: String): List<List<String>> {
         val value = raw.trim()
-        if (value.isEmpty() || value in field.silentValues) return emptyList()
+        if (value.isEmpty() || value in field.silentValues || field.sourceOnly) return emptyList()
         return when (val spec = field.value) {
             // A full address with its role (FieldSpec.addressRole): ["a", "<kind>:<pubkey>:<d>", "", <role>].
             is ValueSpec.Single, is ValueSpec.OfficialId -> listOf(listOf(field.tagName, value) + field.addressRole?.let { listOf("", it) }.orEmpty())

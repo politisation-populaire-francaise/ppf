@@ -258,7 +258,9 @@ internal fun FlowContent.factCard(fact: Fact, catalog: VoirCatalog, level: Int) 
     article(classes = "card") {
         p(classes = "kicker") {
             +"${fact.kind.label} · "
-            date(fact.date, short = true)
+            // Never more precise than the source: a case dated by a month or a year says so.
+            val partial = fact.partialDate
+            if (partial != null) +partial.toFrench() else date(fact.date, short = true)
             fact.place?.let { +" · $it" }
         }
         heading(level, "card-title") { a(href = VoirLinks.pathOf(VoirItem.OfFact(fact))) { +fact.title } }

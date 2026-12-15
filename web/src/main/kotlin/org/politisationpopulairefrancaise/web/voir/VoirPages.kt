@@ -411,7 +411,7 @@ private fun FlowContent.chartTable(indicator: Indicator) {
 // A sourced fact
 
 private fun FlowContent.factPage(fact: Fact, catalog: VoirCatalog) {
-    val kicker = listOfNotNull(fact.kind.label, fact.date.toFrench(), fact.place).joinToString(" · ")
+    val kicker = listOfNotNull(fact.kind.label, fact.dateText, fact.place).joinToString(" · ")
     pageHead(kicker, fact.title, fact.article.summary) { factBadges(fact) }
     fact.procedure?.let { procedure ->
         procedureBlock(procedure)
@@ -469,6 +469,12 @@ private fun FlowContent.procedureBlock(procedure: ProcedureStage) {
             +". ${procedure.explanation}"
         }
         if (procedure.presumedInnocent) presumptionNotice()
+        procedure.nonPenalNotice?.let { notice ->
+            p(classes = "notice") {
+                attributes["role"] = "note"
+                +notice
+            }
+        }
     }
 }
 

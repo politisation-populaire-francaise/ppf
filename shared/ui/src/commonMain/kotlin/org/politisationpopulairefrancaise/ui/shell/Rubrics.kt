@@ -74,7 +74,7 @@ data class ShellPlace(
 /**
  * One view of a rubric: a text tab under the top bar (D-242, D-245).
  *
- * To retarget a view (for example « Élections » once the larger space of `feature/elections` is
+ * To retarget a view (as « Élections » was when the space of `feature/elections` was
  * merged), change its [target] and its [shows] in [Rubric.views]: nothing else knows where it leads.
  *
  * @param id stable inside its rubric; with the rubric's it makes the test tag of the tab
@@ -133,7 +133,7 @@ enum class Rubric(val id: String, val title: StringResource, val icon: ImageVect
             }
             Space.APPELS -> AGIR
             Space.CARTE -> CARTE
-            Space.DECIDER, Space.REVENDICATIONS -> DECIDER
+            Space.DECIDER, Space.REVENDICATIONS, Space.ELECTIONS -> DECIDER
             Space.FIL, Space.MESSAGES -> ENSEMBLE
             Space.MON_ESPACE -> null
         }
@@ -173,10 +173,10 @@ private val rubricViews: Map<Rubric, List<RubricView>> = mapOf(
     ),
     Rubric.CARTE to emptyList(),
     Rubric.DECIDER to listOf(
-        RubricView("a-la-une", Res.string.view_a_la_une, MenuTarget.OpenSpace(Space.DECIDER), Space.DECIDER) { it.space == Space.DECIDER && it.deciderTopic == null },
+        RubricView("a-la-une", Res.string.view_a_la_une, MenuTarget.OpenSpace(Space.DECIDER), Space.DECIDER) { it.space == Space.DECIDER && it.deciderTopic != DeciderTopic.PETITIONS },
         RubricView("revendications", Res.string.view_revendications, MenuTarget.OpenSpace(Space.REVENDICATIONS), Space.REVENDICATIONS) { it.space == Space.REVENDICATIONS },
-        // Today the electoral calendar of the home of "Décider"; the space of `feature/elections` will take its place.
-        RubricView("elections", Res.string.view_elections, MenuTarget.Decider(DeciderSection.ELECTIONS)) { it.space == Space.DECIDER && it.deciderTopic == DeciderTopic.ELECTIONS },
+        // The space « Élections » of `feature/elections`: its comparator, its ballots and its candidates (D-242).
+        RubricView("elections", Res.string.view_elections, MenuTarget.OpenSpace(Space.ELECTIONS), Space.ELECTIONS) { it.space == Space.ELECTIONS },
         RubricView("petitions", Res.string.view_petitions, MenuTarget.Decider(DeciderSection.PETITIONS)) { it.space == Space.DECIDER && it.deciderTopic == DeciderTopic.PETITIONS },
     ),
     Rubric.ENSEMBLE to listOf(

@@ -5,6 +5,7 @@ import kotlinx.html.html
 import kotlinx.html.stream.createHTML
 import org.politisationpopulairefrancaise.core.Space
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -86,14 +87,19 @@ class SiteLayoutTest {
 
     @Test
     fun theNavigationFollowsTheMenuOfTheApplication() {
-        // D-240: « En direct », then the seven rubrics of the application, in its order and with its labels.
+        // D-240: « En direct », then the rubrics of the application, in its order and with its labels;
+        // « Élections » is the very first rubric (decision of the owner, 12 November 2026).
         val html = render()
         val menu = html.substring(html.indexOf("<nav class=\"sidenav\""), html.indexOf("</nav>"))
-        val labels = listOf("En direct", "S’informer", "Comprendre", "Témoigner", "Revendiquer", "S’unir et s’organiser", "Se politiser", "Agir")
+        val labels = listOf("En direct", "Élections", "S’informer", "Comprendre", "Témoigner", "Revendiquer", "S’unir et s’organiser", "Se politiser", "Agir")
         val positions = labels.map { menu.indexOf("<span class=\"nav-label\">$it</span>") }
         assertTrue(positions.all { it >= 0 }, "every label is in the navigation: $positions")
         assertTrue(positions == positions.sorted(), "in this order: $labels")
         assertTrue(menu.contains("href=\"/appels\""))
         assertFalse(html.contains(">Fil<"))
+        // The rubrics that start with their home say so (it stands out on every page); the others do not.
+        assertEquals(4, Regex("<ul class=\"nav-sub nav-sub-home\">").findAll(menu).count())
+        assertEquals(4, Regex("<ul class=\"nav-sub\">").findAll(menu).count())
+        assertEquals(1, Regex("class=\"nav-accent\"").findAll(menu).count(), "one line only is in red")
     }
 }

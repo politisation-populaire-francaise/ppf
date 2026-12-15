@@ -279,12 +279,18 @@ private fun IdentitySection(party: PoliticalParty) {
         Text(stringResource(Res.string.voir_party_financing), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
         val financing = party.financing
         Text(
-            stringResource(if (financing.kind == FinancingKind.ASSOCIATION) Res.string.voir_party_financing_association else Res.string.voir_party_financing_agent),
+            stringResource(
+                when (financing?.kind) {
+                    FinancingKind.ASSOCIATION -> Res.string.voir_party_financing_association
+                    FinancingKind.AGENT -> Res.string.voir_party_financing_agent
+                    null -> Res.string.voir_party_financing_unknown
+                },
+            ),
             style = MaterialTheme.typography.titleSmall,
         )
-        financing.approval?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        financing.date?.let { Text(stringResource(Res.string.voir_party_financing_since, it.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle) }
-        financing.source?.let { SourceLine(it) }
+        financing?.approval?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        financing?.date?.let { Text(stringResource(Res.string.voir_party_financing_since, it.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle) }
+        financing?.source?.let { SourceLine(it) }
         Text(stringResource(Res.string.voir_party_financing_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         if (party.europeanParty != null || party.europeanGroup != null) {
             HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 8.dp))

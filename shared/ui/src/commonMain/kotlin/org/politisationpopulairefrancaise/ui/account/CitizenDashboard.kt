@@ -47,6 +47,8 @@ import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.content.ComprendreSection
 import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
 import org.politisationpopulairefrancaise.ui.decider.DeciderSection
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.shell.LocalMenuTargetHandler
@@ -211,7 +213,8 @@ private fun Shortcuts(onOpen: (MenuTarget) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (days >= 0) {
                 Widget(Lucide.Vote, stringResource(Res.string.dashboard_election_label), stringResource(Res.string.dashboard_election_days, days), Modifier.weight(1f)) {
-                    onOpen(MenuTarget.Decider(DeciderSection.ELECTIONS))
+                    // The page of the presidential election, in the view « Élections » of « Décider ».
+                    onOpen(MenuTarget.Elections(ElectionsDestination.Scrutin(ElectionsScrutins.PRESIDENTIELLE)))
                 }
             }
             Widget(Lucide.MapPin, stringResource(Res.string.dashboard_shortcut_nearby), null, Modifier.weight(1f)) { onOpen(MenuTarget.OpenSpace(Space.CARTE)) }

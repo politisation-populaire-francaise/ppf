@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.core.decider
 
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
+import org.politisationpopulairefrancaise.core.elections.scrutins.PartialDate
 import org.politisationpopulairefrancaise.core.signing.ContentAddress
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.voir.Correction
@@ -62,16 +63,19 @@ data class ComparatorSheet(
     fun frozenRound(epochSeconds: Long): ElectionRound? = rounds.firstOrNull { it.isFrozen(epochSeconds) }
 
     /**
-     * What breaks the published rule of entry (Q1 option B), in plain words for the editorial team; the signing
-     * tool refuses a sheet with any: before the official list, every candidate has a request; every request was
-     * honoured within the same delay; a request names a candidate of the sheet.
+     * What breaks the published rule of entry, in plain words for the editorial team; the signing tool refuses a sheet
+     * with any. Before the official list, every candidate has either a published candidacy of status « déclarée » to
+     * this election ([declared], the candidacies of the « Élections » rubric: owner's decision D-264, « tous les
+     * candidats déclarés publiquement jusqu'à la liste officielle ») or a request (the former rule, Q1 option B); every
+     * request was honoured within the same delay; a request names a candidate of the sheet.
      */
-    fun ruleProblems(): List<String> {
+    fun ruleProblems(declared: Set<ContentAddress> = emptySet()): List<String> {
         val problems = mutableListOf<String>()
         if (requests.isNotEmpty() && additionDelayDays == null) problems += "requests without the delay of addition (${DeciderTags.ADDITION_DELAY})"
         if (officialList == null) {
-            if (additionDelayDays == null) problems += "no official list and no delay of addition (${DeciderTags.ADDITION_DELAY})"
-            candidates.filter { requestOf(it) == null }.forEach { problems += "no request for ${it.identifier} before the official list" }
+            candidates.filter { requestOf(it) == null && it !in declared }.forEach {
+                problems += "no published declared candidacy and no request for ${it.identifier} before the official list"
+            }
         }
         additionDelayDays?.let { delay ->
             requests.filter { it.delayDays > delay }.forEach { problems += "${it.candidate} added after ${it.delayDays} days, more than $delay" }
@@ -90,8 +94,8 @@ data class ComparatorSheet(
     }
 
     companion object {
-        /** Enough to compare, few enough to read on a phone. */
-        const val MAX_THEMES: Int = 20
+        /** The twenty-seven themes of the comparator of the « Élections » rubric (owner's decision of 12 November 2026, `docs/integration/elections-criteres.md`). */
+        const val MAX_THEMES: Int = 27
 
         /** The longest delay of addition a sheet may announce. */
         const val MAX_ADDITION_DELAY_DAYS: Int = 30
@@ -144,8 +148,12 @@ data class ComparatorSheet(
     }
 }
 
-/** A short quotation of the candidate's own words, with the page and the date it comes from. */
-data class Quote(val text: String, val url: String, val date: CivilDate)
+/**
+ * A short quotation of the candidate's own words, with the page and the date it comes from. The date is written as the
+ * document gives it ([givenDate]: a day, a month, a year), or not at all when the document carries none: nothing is
+ * completed. [date] is the exact day, when there is one.
+ */
+data class Quote(val text: String, val url: String, val date: CivilDate?, val givenDate: PartialDate? = date?.let(PartialDate::of))
 
 /**
  * The position of one candidate on one theme (`ppf-type` = `position`): a short summary written by
@@ -178,8 +186,10 @@ data class Position(
             val quote = event.fields(DeciderTags.QUOTE).firstNotNullOfOrNull { f ->
                 val text = f.at(0)?.takeIf { it.length <= MAX_QUOTE } ?: return@firstNotNullOfOrNull null
                 val url = f.at(1)?.takeIf(::isWebAddress) ?: return@firstNotNullOfOrNull null
-                val date = CivilDate.parseIso(f.at(2)) ?: return@firstNotNullOfOrNull null
-                Quote(text, url, date)
+                // A day, a month or a year as the document gives it, or nothing when it carries no date; never a guess.
+                val written = f.at(2)?.takeIf { it.isNotBlank() }
+                val given = written?.let { PartialDate.parse(it) ?: return@firstNotNullOfOrNull null }
+                Quote(text, url, given?.exactDay, given)
             } ?: return null
             return Position(article, electionId, candidate, theme, summary, quote)
         }
