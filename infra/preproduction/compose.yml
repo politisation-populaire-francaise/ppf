@@ -78,6 +78,10 @@ services:
       # Official photos of the candidates of the comparators (Décider, DE-16, Q3): files named by their SHA-256,
       # put there by the team (infra/README.md), read-only here; served only when their bytes match their name.
       PPF_DECIDER_PHOTOS_DIR: /data/decider_photos
+      # Data of the candidates shown by the site (docs/integration/site-donnees-candidats.md): empty, the site
+      # serves the fictional set of the image; /data/decider_data once the files are in the directory below
+      # (the server refuses to start on a directory it cannot read).
+      PPF_DECIDER_DATA_DIR: ${PPF_DECIDER_DATA_DIR:-}
       # Fictional example contents, bundled in the image, loaded at each start (idempotent).
       PPF_EXAMPLES_DIR: /app/examples
       # Real public information in the preproduction too (owner's decision of 7 November 2026: "on reste
@@ -102,6 +106,7 @@ services:
       - /srv/ppf/preproduction/vote_seeds:/run/ppf/vote_seeds:ro
       - /srv/ppf/preproduction/testimonies:/data/testimonies
       - /srv/ppf/preproduction/decider_photos:/data/decider_photos:ro
+      - /srv/ppf/preproduction/decider_data:/data/decider_data:ro
     networks:
       - internal
       - edge
