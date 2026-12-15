@@ -197,8 +197,8 @@ class EnDirectScreenTest {
 
     @Test
     fun theLandingScreenHasThreeBlocksAndTheBoardBehindToutVoir() = runComposeUiTest {
-        val seen = show(400, board = false)
-        // The bundled live posts are a day of mobilisation: the red frame is there, then the countdown, then « À la une ».
+        val seen = show(400, board = false, happening = listOf(LiveNowEntry(item(0)) {}))
+        // Something is happening: the red frame is there, then the countdown, then « À la une ».
         onNodeWithTag(EnDirectTags.NOW).assertExists()
         // 7 November 2026 to 18 April 2027: 162 days.
         onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasAnyDescendant(hasText("J-162")))

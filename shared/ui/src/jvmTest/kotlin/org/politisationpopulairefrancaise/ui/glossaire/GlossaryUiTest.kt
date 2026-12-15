@@ -281,7 +281,8 @@ class GlossaryUiTest {
         onNodeWithTag(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG).performScrollTo().performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true).performScrollTo().performTouchInput { click(center) }
+        // The word is marked once in each part of the sheet (summary, sections): the first one is enough.
+        onAllNodesWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true)[0].performScrollTo().performTouchInput { click(center) }
         waitForIdle()
         onNodeWithTag(GlossaryTags.MORE).performClick()
         waitForIdle()

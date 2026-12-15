@@ -239,6 +239,7 @@ class ComprendreCoursesTest {
         // The guides are still there, below the courses (imported after them on a loaded machine).
         findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
 
+        findInComprendre(ComprendreTags.COURSE_CARD + loi.article.slug)
         onNodeWithTag(ComprendreTags.COURSE_CARD + loi.article.slug).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(CourseTags.COURSE).assertExists()
