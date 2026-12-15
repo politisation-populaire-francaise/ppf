@@ -16,7 +16,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -43,7 +45,6 @@ import org.politisationpopulairefrancaise.ui.agir.solidarity.SolidarityExamples
 import org.politisationpopulairefrancaise.ui.agir.solidarity.SolidarityLibrary
 import org.politisationpopulairefrancaise.ui.agir.solidarity.SolidarityPageTags
 import org.politisationpopulairefrancaise.ui.agir.solidarity.SolidarityTags
-import org.politisationpopulairefrancaise.ui.agir.solidarity.showInList
 import org.politisationpopulairefrancaise.ui.content.rememberContentLibrary
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import kotlin.test.Ignore
@@ -123,14 +124,28 @@ class StrikeSimulatorScreenTest {
     /** From the home of "Agir": the solidarity rubric, then the entry at the end of its funds. */
     private fun ComposeUiTest.enterSimulator() {
         awaitTag(AgirTags.HOME)
-        showAllTools()
-        onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.SOLIDARITY.id).performScrollTo().performClick()
-        waitForIdle()
-        awaitTag(SolidarityTags.LIST)
-        showInList(SolidarityTags.OPEN_STRIKE_SIMULATOR)
-        onNodeWithTag(SolidarityTags.OPEN_STRIKE_SIMULATOR).performScrollTo().performClick()
-        waitForIdle()
-        awaitTag(StrikeTags.SCREEN)
+        // The first pulls of the contents re-lay the home and the lists out while we tap: a touch can
+        // land on a row that has just moved or gone, so each step is tried again until it has taken effect.
+        waitUntil(timeoutMillis = 20_000) {
+            if (count(SolidarityTags.LIST) == 0) {
+                runCatching {
+                    showAllTools()
+                    onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.SOLIDARITY.id).performScrollTo().performClick()
+                }
+                waitForIdle()
+            }
+            count(SolidarityTags.LIST) > 0
+        }
+        waitUntil(timeoutMillis = 30_000) {
+            if (count(StrikeTags.SCREEN) == 0) {
+                runCatching {
+                    onNodeWithTag(SolidarityTags.LIST).performScrollToNode(hasTestTag(SolidarityTags.OPEN_STRIKE_SIMULATOR))
+                    onNodeWithTag(SolidarityTags.OPEN_STRIKE_SIMULATOR).performScrollTo().performClick()
+                }
+                waitForIdle()
+            }
+            count(StrikeTags.SCREEN) > 0
+        }
     }
 
     private fun ComposeUiTest.tap(tag: String) {

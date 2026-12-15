@@ -52,7 +52,7 @@ class ComprendrePagesTest {
 
     @Test
     fun theBundledContentsAreAllRead() {
-        assertEquals(34, catalog.fiches.size)
+        assertEquals(37, catalog.fiches.size)
         assertEquals(20, catalog.parcours.size)
         assertEquals(8, catalog.decryptages.size)
         assertEquals(3, catalog.stories.size)
