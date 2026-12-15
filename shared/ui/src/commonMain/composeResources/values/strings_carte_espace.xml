@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decluttered interface (D-245) of the map, « Mon espace », the notifications and the tutorial
+     (session ux-carte-espace, December 2026), in a file of its own to avoid conflicts in strings.xml.
+     French, typographic apostrophe (’), no em dash, formal "vous". -->
+<resources>
+    <!-- Carte -->
+    <plurals name="carte_count_short">
+        <item quantity="one">%1$d mobilisation</item>
+        <item quantity="other">%1$d mobilisations</item>
+    </plurals>
+    <string name="carte_place_all">Toute la France</string>
+    <string name="carte_place_more">%1$s et %2$d de plus</string>
+    <string name="carte_search_description">Lieu et filtres : %1$s</string>
+    <string name="carte_state_ongoing">En cours · %1$s</string>
+    <string name="carte_sheet_open">Voir le détail</string>
+    <string name="carte_sheet_position">%1$d sur %2$d à cet endroit</string>
+    <string name="carte_sheet_next">Suivante</string>
+    <string name="carte_list_loading">Chargement des mobilisations.</string>
+    <string name="carte_list_empty">Aucune mobilisation à venir pour l’instant.</string>
+    <string name="carte_list_empty_filters">Aucune mobilisation ne correspond à ces filtres.</string>
+    <string name="carte_list_clear">Effacer les filtres</string>
+
+    <!-- Mon espace -->
+    <string name="myspace_to_settings">Aller aux réglages</string>
+    <string name="myspace_no_account">Sans compte</string>
+    <string name="myspace_no_account_detail">Tout se lit sans compte. Rien ne quitte cet appareil.</string>
+    <string name="myspace_create">Créer mon compte pseudonyme</string>
+    <string name="myspace_section_open">déplié</string>
+    <string name="myspace_section_closed">replié</string>
+    <string name="myspace_notifications_detail">Tout est éteint au départ</string>
+    <string name="myspace_account">Mon compte</string>
+    <string name="myspace_account_detail">Clé publique, niveau de votant, déconnexion</string>
+    <string name="myspace_security">Sécurité</string>
+    <string name="myspace_security_detail">Verrou, contenu masqué, effacement rapide</string>
+    <string name="myspace_privacy">Confidentialité</string>
+    <string name="myspace_privacy_detail">Ce que les autres voient, durée de vos messages</string>
+    <string name="myspace_recovery">Phrase de récupération</string>
+    <string name="myspace_recovery_detail">La vérifier, la revoir, clé de secours</string>
+    <string name="myspace_help">Aide</string>
+    <string name="myspace_help_detail">Revoir la présentation, compte perdu</string>
+    <string name="dashboard_journey_step">Étape %1$d sur %2$d · %3$s</string>
+    <string name="dashboard_journey_gauge">%1$d étapes franchies sur %2$d</string>
+    <string name="dashboard_journey_next_one">Prochaine mission · %1$d min</string>
+    <string name="dashboard_journey_continue">Continuer</string>
+    <string name="dashboard_journey_mark">C’est fait</string>
+    <string name="dashboard_journey_all">Toutes les missions</string>
+    <string name="dashboard_journey_fewer">Moins de missions</string>
+    <string name="dashboard_widgets_title">Mes widgets</string>
+
+    <!-- Notifications -->
+    <string name="notif_kind_all">Toutes</string>
+    <string name="notif_kind_empty">Aucune notification de cette sorte.</string>
+    <string name="notif_day_today">Aujourd’hui</string>
+    <string name="notif_day_yesterday">Hier</string>
+    <string name="notif_day_week">Cette semaine</string>
+    <string name="notif_day_older">Plus ancien</string>
+    <string name="notif_day_with_unread">%1$s · %2$s</string>
+    <plurals name="notif_unread_count">
+        <item quantity="one">%1$d non lue</item>
+        <item quantity="other">%1$d non lues</item>
+    </plurals>
+    <string name="notif_center_empty_title">Aucune notification pour l’instant</string>
+    <string name="notif_center_kept">Gardées sur cet appareil seulement, 30 jours au plus. Le serveur ne sait pas ce que vous suivez.</string>
+
+    <!-- Tutoriel : les quatre rubriques et la carte (D-242), avec les noms de la barre de navigation -->
+    <string name="tutorial_rubric_informer_text">l’actualité, comprendre, qui décide</string>
+    <string name="tutorial_rubric_agir_text">appels, grèves, témoigner, s’entraider</string>
+    <string name="tutorial_rubric_carte_text">les mobilisations près de chez vous</string>
+    <string name="tutorial_rubric_decider_text">revendications, élections, pétitions</string>
+    <string name="tutorial_rubric_ensemble_text">collectifs, messages, publications</string>
+</resources>

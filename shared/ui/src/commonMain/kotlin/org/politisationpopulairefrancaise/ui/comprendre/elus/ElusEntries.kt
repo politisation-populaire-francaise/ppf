@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.comprendre.elus
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -48,23 +50,19 @@ fun MesElusCard(elus: ElusLibrary, onOpen: () -> Unit, selected: Boolean, modifi
     val palette = PpfTheme.palette
     LaunchedEffect(elus) { elus.load() }
     val mine = elus.mine
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth().testTag(ElusTags.HOME_ENTRY)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Landmark, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(Res.string.elus_home_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
-            if (mine?.example == true) ExampleBadge()
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(Res.string.elus_home_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        Spacer(Modifier.height(6.dp))
-        val line = when {
-            mine != null -> stringResource(Res.string.elus_home_commune, mine.officials.commune.name)
-            elus.hasServer -> stringResource(Res.string.elus_home_none)
-            else -> stringResource(Res.string.elus_home_offline)
-        }
-        Text(line, style = MaterialTheme.typography.labelLarge, color = palette.brand)
+    val line = when {
+        mine != null -> stringResource(Res.string.elus_home_commune, mine.officials.commune.name)
+        elus.hasServer -> stringResource(Res.string.elus_home_none)
+        else -> stringResource(Res.string.elus_home_offline)
     }
+    PpfRichRow(
+        title = stringResource(Res.string.elus_home_title),
+        onClick = onOpen,
+        icon = Lucide.Landmark,
+        detail = line,
+        example = mine?.example == true,
+        modifier = modifier.background(if (selected) palette.brandTint else androidx.compose.ui.graphics.Color.Transparent).testTag(ElusTags.HOME_ENTRY),
+    )
 }
 
 /**

@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.comprendre
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,6 +59,7 @@ import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -168,17 +170,17 @@ private fun verdictStyle(verdict: Verdict): Pair<Color, ImageVector> {
     }
 }
 
-/** The verdict as an outlined label with its icon. */
+/** The verdict in words, with its icon. */
 @Composable
 fun VerdictBadge(verdict: Verdict, modifier: Modifier = Modifier, large: Boolean = false) {
     val (color, icon) = verdictStyle(verdict)
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        color = PpfTheme.palette.surface2,
-        border = BorderStroke(if (large) 2.dp else 1.dp, color),
+        // The verdict in words with its icon (D-245: no outlined label).
+        color = androidx.compose.ui.graphics.Color.Transparent,
     ) {
-        Row(Modifier.padding(horizontal = if (large) 12.dp else 8.dp, vertical = if (large) 8.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(vertical = if (large) 6.dp else 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(if (large) 20.dp else 16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
@@ -204,8 +206,7 @@ fun DecryptageDetail(
         Surface(
             modifier = Modifier.fillMaxWidth().testTag(ComprendreDetailTags.CLAIM),
             shape = MaterialTheme.shapes.medium,
-            color = palette.surface2,
-            border = BorderStroke(1.dp, palette.border),
+            color = palette.surface1,
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(Res.string.comprendre_claim_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
@@ -235,7 +236,7 @@ fun HistoryDetail(story: HistoryStory, onBack: (() -> Unit)?, onNavigate: (Space
     val palette = PpfTheme.palette
     DetailColumn(story.article, stringResource(Res.string.comprendre_kind_history), onBack, compact, modifier.testTag(ComprendreDetailTags.HISTORY), subtitle = "${story.period} · ${story.country}") {
         if (story.claims.isNotEmpty() || story.results.isNotEmpty()) {
-            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface2, border = BorderStroke(1.dp, palette.border)) {
+            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface1) {
                 Column(Modifier.padding(16.dp)) {
                     if (story.claims.isNotEmpty()) LabelledList(stringResource(Res.string.comprendre_history_claims), story.claims, Lucide.Megaphone, palette.brand)
                     if (story.claims.isNotEmpty() && story.results.isNotEmpty()) {
@@ -409,7 +410,7 @@ fun TeachingSheetDetail(sheet: TeachingSheet, course: Parcours?, onBack: (() -> 
         return
     }
     DetailColumn(sheet.article, kind, onBack, compact, modifier.testTag(ComprendreDetailTags.TEACHING), subtitle = subtitle) {
-        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface2, border = BorderStroke(1.dp, palette.border)) {
+        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface1) {
             Column(Modifier.padding(16.dp)) {
                 Text(
                     stringResource(if (sheet.isWorkshop) Res.string.comprendre_workshop_neutrality else Res.string.comprendre_teaching_neutrality),
@@ -496,7 +497,7 @@ private fun DetailColumn(
                 Spacer(Modifier.height(8.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PpfBadge(kind, BadgeStyle.BRAND)
+                Text(kind, style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
                 if (article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
                     Spacer(Modifier.width(8.dp))
                     ExampleBadge()
@@ -579,22 +580,19 @@ private const val NEXT_ACTIONS_BLOCK = "et-maintenant"
 // ---------------------------------------------------------------------------------------------
 // Cards of the home
 
+/** A fact-check as a row: its verdict in words, the claim checked, what the check concludes. */
 @Composable
 fun DecryptageCard(check: Decryptage, onOpen: () -> Unit, selected: Boolean, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            VerdictBadge(check.verdict)
-            Spacer(Modifier.weight(1f))
-            if (check.article.title.startsWith(FeedPost.EXAMPLE_MARKER)) ExampleBadge()
-        }
-        Spacer(Modifier.height(8.dp))
-        Text("« ${check.claim} »", style = MaterialTheme.typography.titleSmall)
-        check.article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-    }
+    val (color, _) = verdictStyle(check.verdict)
+    PpfRichRow(
+        title = "« ${check.claim} »",
+        onClick = onOpen,
+        overline = verdictLabel(check.verdict),
+        overlineColor = color,
+        detail = check.article.summary,
+        example = check.article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+        modifier = modifier.background(if (selected) PpfTheme.palette.brandTint else androidx.compose.ui.graphics.Color.Transparent),
+    )
 }
 
 @Composable
@@ -607,22 +605,16 @@ fun QuiDecideCard(sheet: QuiDecide, onOpen: () -> Unit, selected: Boolean, modif
     SimpleCard(sheet.article, levelsLine(sheet), onOpen, selected, modifier)
 }
 
+/** A content as a row: what it is in one line above its title, its summary under it. */
 @Composable
 private fun SimpleCard(article: Article, line: String, onOpen: () -> Unit, selected: Boolean, modifier: Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(article.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            if (article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
-                Spacer(Modifier.width(8.dp))
-                ExampleBadge()
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(line, style = MaterialTheme.typography.labelLarge, color = palette.brand)
-        article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-    }
+    PpfRichRow(
+        title = article.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(),
+        onClick = onOpen,
+        overline = line,
+        overlineColor = PpfTheme.palette.brand,
+        detail = article.summary,
+        example = article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+        modifier = modifier.background(if (selected) PpfTheme.palette.brandTint else androidx.compose.ui.graphics.Color.Transparent),
+    )
 }

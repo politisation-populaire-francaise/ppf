@@ -69,6 +69,8 @@ data class ShellPlace(
     val voirAxis: VoirAxis = VoirAxis.MOUVEMENT,
     /** Read only while [space] is [Space.DECIDER]. */
     val deciderTopic: DeciderTopic? = null,
+    /** True while the space of the feed shows its videos; read only while [space] is [Space.FIL]. */
+    val videos: Boolean = false,
 )
 
 /**
@@ -180,9 +182,9 @@ private val rubricViews: Map<Rubric, List<RubricView>> = mapOf(
         RubricView("petitions", Res.string.view_petitions, MenuTarget.Decider(DeciderSection.PETITIONS)) { it.space == Space.DECIDER && it.deciderTopic == DeciderTopic.PETITIONS },
     ),
     Rubric.ENSEMBLE to listOf(
-        RubricView("fil", Res.string.view_fil, MenuTarget.OpenSpace(Space.FIL), Space.FIL) { it.space == Space.FIL },
-        // The video feed waits for the storage and the moderation of media (D-247).
-        RubricView("videos", Res.string.view_videos, MenuTarget.Soon),
+        RubricView("fil", Res.string.view_fil, MenuTarget.OpenSpace(Space.FIL), Space.FIL) { it.space == Space.FIL && !it.videos },
+        // The video feed (D-247): its screen says « Bientôt » itself while playback waits for the storage and the moderation of media.
+        RubricView("videos", Res.string.view_videos, MenuTarget.Videos) { it.space == Space.FIL && it.videos },
         RubricView("messages", Res.string.view_messages, MenuTarget.OpenSpace(Space.MESSAGES), Space.MESSAGES) { it.space == Space.MESSAGES },
         RubricView("collectifs", Res.string.view_collectifs, MenuTarget.Agir(AgirRoute.COLLECTIVES)) { it.space == Space.AGIR && it.agirRoute == AgirRoute.COLLECTIVES },
     ),

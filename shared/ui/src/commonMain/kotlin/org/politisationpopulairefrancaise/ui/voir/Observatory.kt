@@ -162,8 +162,8 @@ internal fun KeyFigureCard(indicator: Indicator, onOpen: () -> Unit, modifier: M
             Spacer(Modifier.height(8.dp))
             @OptIn(ExperimentalLayoutApi::class)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (latest.diverges) PpfBadge(stringResource(Res.string.voir_sources_diverge), BadgeStyle.WARNING)
-                if (indicator.declarative) PpfBadge(stringResource(Res.string.voir_declarative), BadgeStyle.NEUTRAL)
+                if (latest.diverges) VoirWord(stringResource(Res.string.voir_sources_diverge), BadgeStyle.WARNING)
+                if (indicator.declarative) VoirWord(stringResource(Res.string.voir_declarative), BadgeStyle.NEUTRAL)
                 trend?.let { TrendLabel(it) }
             }
         }
@@ -243,8 +243,8 @@ internal fun IndicatorPage(
     Column(Modifier.fillMaxWidth().testTag(VoirTags.detail(indicator.article.slug))) {
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            PpfBadge(stringResource(indicator.axis.label), BadgeStyle.BRAND)
-            if (indicator.declarative) PpfBadge(stringResource(Res.string.voir_declarative), BadgeStyle.NEUTRAL)
+            VoirWord(stringResource(indicator.axis.label), BadgeStyle.BRAND)
+            if (indicator.declarative) VoirWord(stringResource(Res.string.voir_declarative), BadgeStyle.NEUTRAL)
         }
         Spacer(Modifier.height(8.dp))
         VoirTitle(indicator.title, style = MaterialTheme.typography.headlineMedium, heading = true)

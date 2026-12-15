@@ -44,7 +44,7 @@ import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.MessageBubble
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.ThreadHeader
-import org.politisationpopulairefrancaise.ui.components.ThreadRow
+import org.politisationpopulairefrancaise.ui.components.PpfPersonRow
 import org.politisationpopulairefrancaise.ui.content.ContentLibrary
 import org.politisationpopulairefrancaise.ui.content.FeedPost
 import org.politisationpopulairefrancaise.ui.content.LibraryStatus
@@ -191,26 +191,27 @@ private fun FlowList(
         }
         if (flows.isEmpty()) {
             item(key = "empty") {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag(FlowsTags.EMPTY)) {
-                    InfoBox(Lucide.Rss) {
-                        Text(stringResource(Res.string.flows_empty), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                Text(
+                    text = stringResource(Res.string.flows_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.inkMuted,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp).testTag(FlowsTags.EMPTY),
+                )
             }
         } else {
             item(key = "heading") {
                 Text(
                     text = stringResource(Res.string.flows_heading),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.bodySmall,
                     color = palette.inkMuted,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() },
                 )
             }
             items(flows, key = { it.pubkey }) { flow ->
                 val last = flow.last
-                ThreadRow(
+                PpfPersonRow(
                     title = accountName(flow.pubkey, trust, messaging.myKey),
-                    preview = last?.text ?: noPost,
+                    detail = last?.text ?: noPost,
                     time = last?.let { listTimeLabel(it.event.createdAt, now) },
                     onClick = { messaging.showFlow(flow.pubkey) },
                     onClickLabel = openLabel,
@@ -218,7 +219,6 @@ private fun FlowList(
                     modifier = Modifier.testTag(FlowsTags.row(flow.pubkey)),
                     avatar = { AccountAvatar(flow.pubkey, trust) },
                 )
-                HorizontalDivider(color = palette.border, modifier = Modifier.padding(start = 68.dp))
             }
         }
         item(key = "bottom") { Spacer(Modifier.height(if (compact) 16.dp else 24.dp)) }
@@ -237,7 +237,7 @@ fun FlowScreen(library: ContentLibrary, messaging: MessagingSession, trust: Edit
     val posts = remember(key, library.posts) { library.followedPosts.filter { it.event.pubkey == key }.sortedWith(compareBy<FeedPost> { it.event.createdAt }.thenBy { it.id }) }
     val items = remember(posts) { threadItems(posts, key = { it.id }, date = { it.event.createdAt }) }
     val today = LocalMoment.of(currentEpochSeconds())
-    Column(modifier.fillMaxSize().background(palette.surface1).testTag(FlowsTags.SCREEN)) {
+    Column(modifier.fillMaxSize().background(palette.surface0).testTag(FlowsTags.SCREEN)) {
         ThreadHeader(
             title = accountName(key, trust, messaging.myKey),
             onBack = onBack,

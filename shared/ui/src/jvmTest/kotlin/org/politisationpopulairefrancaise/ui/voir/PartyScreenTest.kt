@@ -50,7 +50,7 @@ class PartyScreenTest {
             waitForIdle()
         }
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(VoirTags.card("manifestants-journees")).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
     }
 
@@ -58,6 +58,7 @@ class PartyScreenTest {
     fun aPartyOpensFromThePowerAxisWithItsSeatsItsMembersAndItsPromises() = runComposeUiTest {
         openPower()
         // Parties come by name, never by size.
+        findInPower(VoirTags.card("parti-exemple-a"))
         onNodeWithTag(VoirTags.card("parti-exemple-a")).performScrollTo().assert(hasText("PEA")).performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("parti-exemple-a")).assertExists()
@@ -79,6 +80,7 @@ class PartyScreenTest {
             onNodeWithTag(VoirTags.section(section)).performScrollTo().assertExists()
         }
         // A member opens from the party.
+        findInPower(VoirTags.card("camille-exemple"))
         onNodeWithTag(VoirTags.card("camille-exemple")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("camille-exemple")).assertExists()
@@ -89,6 +91,7 @@ class PartyScreenTest {
         openPower()
         onNodeWithTag(VoirTags.seeAll("parties")).performScrollTo().performClick()
         waitForIdle()
+        findInPower(VoirTags.card("parti-exemple-c"))
         onNodeWithTag(VoirTags.card("parti-exemple-c")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.section("party-identity")).performScrollTo()
@@ -102,7 +105,9 @@ class PartyScreenTest {
         openPower()
         onNodeWithTag(VoirTags.seeAll("parties")).performScrollTo().performClick()
         waitForIdle()
+        findInPower(VoirTags.card("parti-exemple-d"))
         onNodeWithTag(VoirTags.card("parti-exemple-d")).performScrollTo().assertExists()
+        findInPower(VoirTags.card("parti-exemple-b"))
         onNodeWithTag(VoirTags.card("parti-exemple-b")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("parti-exemple-b")).assertExists()
@@ -117,6 +122,7 @@ class PartyScreenTest {
     @Test
     fun thePartyOfAPersonIsOneTouchAwayOnTheSheet() = runComposeUiTest {
         openPower()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("dominique-fictif")).assertExists()
@@ -133,19 +139,23 @@ class PartyScreenTest {
         openPower()
         onNodeWithTag(VoirTags.seeAll("people")).performScrollTo().performClick()
         waitForIdle()
+        findInPower(VoirTags.card("sacha-temoin"))
         onNodeWithTag(VoirTags.card("sacha-temoin")).performScrollTo().assertExists()
         onNodeWithTag(VoirTags.filter("party-parti-exemple-a")).performScrollTo().performClick()
         waitForIdle()
+        findInPower(VoirTags.card("camille-exemple"))
         onNodeWithTag(VoirTags.card("camille-exemple")).performScrollTo().assertExists()
         onNodeWithTag(VoirTags.card("sacha-temoin")).assertDoesNotExist()
         onNodeWithTag(VoirTags.filter("party-all")).performScrollTo().performClick()
         waitForIdle()
+        findInPower(VoirTags.card("sacha-temoin"))
         onNodeWithTag(VoirTags.card("sacha-temoin")).performScrollTo().assertExists()
     }
 
     @Test
     fun onAPhoneThePartiesComeFirstOnThePowerAxis() = runComposeUiTest {
         openPower(width = 400, height = 740)
+        findInPower(VoirTags.card("parti-exemple-a"))
         onNodeWithTag(VoirTags.card("parti-exemple-a")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("parti-exemple-a")).assertExists()

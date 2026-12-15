@@ -63,7 +63,8 @@ import org.politisationpopulairefrancaise.core.voir.VoirItem
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
-import org.politisationpopulairefrancaise.ui.components.PpfTabs
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.content.ContentLibrary
 import org.politisationpopulairefrancaise.ui.content.LibraryStatus
@@ -127,7 +128,7 @@ fun VoirScreen(
     // The system's back (Android button or gesture, Escape on a computer) closes the open page first.
     SystemBack(enabled = state.stack.isNotEmpty()) { state.back() }
 
-    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         // Cards of about 300 dp at least: one column on phones, two on tablets and small computer
         // windows, three on wide ones (the side bar and the rail already took their share).
         val columns = when {
@@ -166,25 +167,16 @@ fun VoirScreen(
 private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirState, actions: VoirActions, compact: Boolean, columns: Int, parliament: ParliamentState?) {
     val axes = VoirAxis.entries
     val pagerState = rememberPagerState(initialPage = state.axis.ordinal) { axes.size }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(pagerState.currentPage) { state.axis = axes[pagerState.currentPage] }
+    // The pillars are the views of the rubric: the shell's text tabs choose one (through the state),
+    // a swipe here tells the shell. No second row of tabs on the page (D-245).
+    LaunchedEffect(state.axis) { if (pagerState.currentPage != state.axis.ordinal) pagerState.scrollToPage(state.axis.ordinal) }
+    LaunchedEffect(pagerState.settledPage) { state.axis = axes[pagerState.settledPage] }
     val padding = if (compact) 16.dp else 24.dp
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(start = padding, end = padding, top = padding)) {
-            PageHeader(stringResource(Res.string.space_voir), if (compact) null else stringResource(Res.string.desc_voir))
-            Spacer(Modifier.height(12.dp))
+        Column(Modifier.padding(start = padding, end = padding, top = 12.dp)) {
             SearchField(state.query, onChange = { state.query = it }, modifier = Modifier.widthIn(max = 720.dp))
             FollowedStrip(catalog, state)
-            if (state.query.isBlank()) {
-                PpfTabs(
-                    labels = axes.map { stringResource(it.tab) },
-                    selected = pagerState.currentPage,
-                    onSelect = { scope.launch { pagerState.animateScrollToPage(it) } },
-                    tagFor = VoirTags::tab,
-                )
-            }
         }
-        HorizontalDivider(color = PpfTheme.palette.border)
         when {
             state.query.isNotBlank() -> SearchResults(catalog, state, actions, padding)
             catalog.isEmpty && status != LibraryStatus.Loading -> Text(
@@ -194,13 +186,13 @@ private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirSta
                 modifier = Modifier.padding(padding),
             )
             else -> HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), key = { axes[it].tagValue }) { page ->
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(VoirTags.page(page))) {
-                    Text(stringResource(axes[page].intro), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
-                    Spacer(Modifier.height(16.dp))
-                    when (axes[page]) {
-                        VoirAxis.MOUVEMENT -> MovementAxis(catalog, state, actions, compact, columns)
-                        VoirAxis.POUVOIR -> PowerAxis(catalog, state, actions, columns, parliament)
-                        VoirAxis.LIBERTES -> FreedomsAxis(catalog, state, actions, compact, columns)
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = padding, vertical = 12.dp).testTag(VoirTags.page(page))) {
+                    Column(Modifier.widthIn(max = 960.dp)) {
+                        when (axes[page]) {
+                            VoirAxis.MOUVEMENT -> MovementAxis(catalog, state, actions, compact, columns)
+                            VoirAxis.POUVOIR -> PowerAxis(catalog, state, actions, columns, parliament)
+                            VoirAxis.LIBERTES -> FreedomsAxis(catalog, state, actions, compact, columns)
+                        }
                     }
                 }
             }
@@ -208,108 +200,118 @@ private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirSta
     }
 }
 
+/** Three blocks: the figures, what happened, the movements elsewhere (cover cards); the rest behind rows. */
 @Composable
 private fun MovementAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActions, compact: Boolean, columns: Int) {
     val figures = catalog.keyFigures(VoirAxis.MOUVEMENT)
     val shown = if (compact) 3 else columns * 2
     SectionHeader(
         stringResource(Res.string.voir_key_figures),
-        action = stringResource(Res.string.voir_see_all_count, figures.size).takeIf { figures.size > shown },
+        action = stringResource(Res.string.informer_see_all).takeIf { figures.size > shown },
         actionTag = VoirTags.seeAll("figures"),
         onAction = { state.open(VoirDestination.KeyFigures(VoirAxis.MOUVEMENT)) },
     )
     KeyFigureGrid(figures.take(shown), columns, onOpen = { actions.open(it.address) })
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(20.dp))
     val chronology = catalog.chronology()
-    SectionHeader(stringResource(Res.string.voir_chronology), action = stringResource(Res.string.voir_see_all_count, chronology.size), actionTag = VoirTags.seeAll("chronology"), onAction = { state.open(VoirDestination.Chronology) })
-    Grid(chronology.take(if (compact) 3 else columns), columns) { fact, modifier -> FactCard(fact, onOpen = { actions.open(fact.address) }, modifier = modifier) }
+    SectionHeader(stringResource(Res.string.voir_chronology), action = stringResource(Res.string.informer_see_all), actionTag = VoirTags.seeAll("chronology"), onAction = { state.open(VoirDestination.Chronology) })
+    chronology.take(3).forEach { fact -> FactCard(fact, onOpen = { actions.open(fact.address) }) }
     if (catalog.movements.isNotEmpty()) {
-        Spacer(Modifier.height(24.dp))
-        SectionHeader(stringResource(Res.string.voir_world), action = stringResource(Res.string.voir_see_all_count, catalog.movements.size), actionTag = VoirTags.seeAll("world"), onAction = { state.open(VoirDestination.World) })
+        Spacer(Modifier.height(20.dp))
+        SectionHeader(stringResource(Res.string.voir_world), action = stringResource(Res.string.informer_see_all), actionTag = VoirTags.seeAll("world"), onAction = { state.open(VoirDestination.World) })
         Grid(catalog.movements.take(if (compact) 2 else columns), columns) { movement, modifier -> MovementCard(movement, onOpen = { actions.open(movement.address) }, modifier = modifier) }
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(20.dp))
     // What the movement obtained (PP-03).
     LinkRow(stringResource(Res.string.victories_open), Lucide.Flag, onClick = { state.open(VoirDestination.Victories) }, modifier = Modifier.testTag(VictoriesTags.OPEN))
-    Spacer(Modifier.height(12.dp))
     MethodCard(actions)
 }
 
+/**
+ * Three blocks (D-245): this week in Parliament, the latest sourced facts with their status in
+ * words, then « Explorer », one row per list (parties, public persons, texts and the tools).
+ */
 @Composable
 private fun PowerAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActions, columns: Int, parliament: ParliamentState?) {
-    if (catalog.parties.isNotEmpty()) {
-        SectionHeader(stringResource(Res.string.voir_parties), action = stringResource(Res.string.voir_see_all_count, catalog.parties.size), actionTag = VoirTags.seeAll("parties"), onAction = { state.open(VoirDestination.Parties) })
-        Grid(catalog.parties.take(maxOf(columns, 2)), columns) { party, modifier -> PartyCard(party, catalog, onOpen = { actions.open(party.address) }, modifier = modifier) }
-        Spacer(Modifier.height(24.dp))
-    }
-    val persons = catalog.persons(null)
-    SectionHeader(stringResource(Res.string.voir_people), action = stringResource(Res.string.voir_see_all_count, persons.size), actionTag = VoirTags.seeAll("people"), onAction = { state.open(VoirDestination.People) })
-    Grid(persons.take(maxOf(columns * 2, 4)), columns) { person, modifier -> PersonCard(person, catalog, onOpen = { actions.open(person.address) }, modifier = modifier) }
     if (parliament != null) {
-        Spacer(Modifier.height(12.dp))
         OfficialParliamentCard(onOpen = parliament::open)
+        Spacer(Modifier.height(20.dp))
     }
-    Spacer(Modifier.height(24.dp))
-    val bills = catalog.bills()
-    SectionHeader(stringResource(Res.string.voir_bills), action = stringResource(Res.string.voir_see_all_count, bills.size), actionTag = VoirTags.seeAll("bills"), onAction = { state.open(VoirDestination.Bills) })
-    Grid(bills.take(maxOf(columns, 3)), columns) { text, modifier -> BillCard(text, onOpen = { actions.open(text.address) }, modifier = modifier) }
-    Spacer(Modifier.height(24.dp))
     SectionHeader(stringResource(Res.string.voir_latest_power))
-    Grid(catalog.latestAboutPower(if (columns == 1) 4 else columns * 2), columns) { fact, modifier -> FactCard(fact, onOpen = { actions.open(fact.address) }, catalog = catalog, modifier = modifier) }
-    Spacer(Modifier.height(24.dp))
+    catalog.latestAboutPower(if (columns == 1) 3 else 4).forEach { fact -> FactCard(fact, onOpen = { actions.open(fact.address) }, catalog = catalog) }
+    Spacer(Modifier.height(20.dp))
+    SectionHeader(stringResource(Res.string.informer_explore))
+    if (catalog.parties.isNotEmpty()) {
+        PpfListRow(
+            stringResource(Res.string.voir_parties),
+            onClick = { state.open(VoirDestination.Parties) },
+            modifier = Modifier.testTag(VoirTags.seeAll("parties")),
+            icon = Lucide.Landmark,
+            detail = catalog.parties.size.toString(),
+        )
+    }
+    PpfListRow(
+        stringResource(Res.string.voir_people),
+        onClick = { state.open(VoirDestination.People) },
+        modifier = Modifier.testTag(VoirTags.seeAll("people")),
+        icon = Lucide.UsersRound,
+        detail = catalog.persons(null).size.toString(),
+    )
+    PpfListRow(
+        stringResource(Res.string.voir_bills),
+        onClick = { state.open(VoirDestination.Bills) },
+        modifier = Modifier.testTag(VoirTags.seeAll("bills")),
+        icon = Lucide.ScrollText,
+        detail = catalog.bills().size.toString(),
+    )
     CorrectionsLink(state)
     VerifyLink(state)
     // The association shows its own accounts beside those it asks of the power (PP-01).
-    Spacer(Modifier.height(8.dp))
     LinkRow(stringResource(Res.string.transp_open), Lucide.Landmark, onClick = { state.open(VoirDestination.Transparency) }, modifier = Modifier.testTag(TransparencyTags.OPEN))
-    Spacer(Modifier.height(8.dp))
     LinkRow(stringResource(Res.string.press_open), Lucide.Newspaper, onClick = { state.open(VoirDestination.Press) }, modifier = Modifier.testTag(PressTags.OPEN))
-    Spacer(Modifier.height(12.dp))
     MethodCard(actions)
 }
 
 @Composable
 private fun FreedomsAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActions, compact: Boolean, columns: Int) {
     val figures = catalog.keyFigures(VoirAxis.LIBERTES)
-    val shown = if (compact) 4 else columns * 2
+    val shown = if (compact) 3 else columns * 2
     SectionHeader(
         stringResource(Res.string.voir_counter_powers),
-        action = stringResource(Res.string.voir_see_all_count, figures.size).takeIf { figures.size > shown },
+        action = stringResource(Res.string.informer_see_all).takeIf { figures.size > shown },
         actionTag = VoirTags.seeAll("counter-powers"),
         onAction = { state.open(VoirDestination.KeyFigures(VoirAxis.LIBERTES)) },
     )
     KeyFigureGrid(figures.take(shown), columns, onOpen = { actions.open(it.address) })
-    Spacer(Modifier.height(24.dp))
-    val liberties = catalog.liberties()
-    SectionHeader(stringResource(Res.string.voir_liberties), action = stringResource(Res.string.voir_see_all_count, liberties.size), actionTag = VoirTags.seeAll("liberties"), onAction = { state.open(VoirDestination.Liberties) })
-    Grid(liberties.take(if (compact) 3 else columns), columns) { fact, modifier -> FactCard(fact, onOpen = { actions.open(fact.address) }, modifier = modifier) }
-    if (catalog.dossiers.isNotEmpty()) {
-        Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(20.dp))
+    SectionHeader(stringResource(Res.string.voir_liberties), action = stringResource(Res.string.informer_see_all), actionTag = VoirTags.seeAll("liberties"), onAction = { state.open(VoirDestination.Liberties) })
+    catalog.liberties().take(3).forEach { fact -> FactCard(fact, onOpen = { actions.open(fact.address) }) }
+    val dossiers = catalog.dossiers.filter { it.axis == VoirAxis.LIBERTES }
+    if (dossiers.isNotEmpty()) {
+        Spacer(Modifier.height(20.dp))
         SectionHeader(stringResource(Res.string.voir_dossiers))
-        Grid(catalog.dossiers.filter { it.axis == VoirAxis.LIBERTES }, columns) { dossier, modifier -> DossierCard(dossier, onOpen = { actions.open(dossier.address) }, modifier = modifier) }
+        dossiers.forEach { dossier -> DossierCard(dossier, onOpen = { actions.open(dossier.address) }) }
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(20.dp))
     CorrectionsLink(state)
     VerifyLink(state)
-    Spacer(Modifier.height(12.dp))
     MethodCard(actions)
 }
 
 /** How to read the labels: always one touch away. */
 @Composable
 private fun MethodCard(actions: VoirActions) {
-    InfoBox(Lucide.ShieldCheck) {
-        Text(stringResource(Res.string.voir_method_title), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(Res.string.voir_method_text), style = MaterialTheme.typography.bodyMedium)
-        PpfTextButton(onClick = actions.explain, text = stringResource(Res.string.voir_method_open), modifier = Modifier.testTag(VoirTags.GLOSSARY_OPEN))
-    }
+    PpfListRow(
+        stringResource(Res.string.voir_method_title),
+        onClick = actions.explain,
+        modifier = Modifier.testTag(VoirTags.GLOSSARY_OPEN),
+        icon = Lucide.ShieldCheck,
+    )
 }
 
 /** « Vérifier un contenu reçu » (S-141), under the log of corrections. */
 @Composable
 private fun VerifyLink(state: VoirState) {
-    Spacer(Modifier.height(8.dp))
     LinkRow(stringResource(Res.string.voir_verify_open), Lucide.ShieldCheck, onClick = { state.open(VoirDestination.Verify) }, modifier = Modifier.testTag(VoirTags.VERIFY_OPEN))
 }
 
@@ -356,7 +358,7 @@ private fun SearchResults(catalog: VoirCatalog, state: VoirState, actions: VoirA
         Text(stringResource(Res.string.voir_search_results, state.query.trim()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(12.dp))
         if (results.isEmpty()) Text(stringResource(Res.string.voir_search_none), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
-        Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.widthIn(max = 720.dp)) {
             results.forEach { item -> ItemRow(item, onClick = { actions.open(item.address) }) }
         }
     }
@@ -365,19 +367,17 @@ private fun SearchResults(catalog: VoirCatalog, state: VoirState, actions: VoirA
 /** One content of "Voir" on one line: its icon, its title and what it is. */
 @Composable
 private fun ItemRow(item: VoirItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
     val (icon, subtitle) = describe(item)
-    Surface(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(VoirTags.card(item.address.identifier)), shape = MaterialTheme.shapes.small, color = palette.surface2, contentColor = palette.ink) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                VoirTitle(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = item.title.withoutExample(),
+        onClick = onClick,
+        modifier = modifier.testTag(VoirTags.card(item.address.identifier)),
+        icon = icon,
+        detail = subtitle,
+        detailLines = 1,
+        titleLines = 2,
+        example = item.title.isExample(),
+    )
 }
 
 @Composable
@@ -441,10 +441,10 @@ private fun VoirDetail(
     Column(Modifier.fillMaxSize()) {
         // The way back stays in sight however long the page: the back button, then a breadcrumb to the
         // home of the space and its axis.
-        Row(Modifier.fillMaxWidth().background(palette.surface1).padding(horizontal = padding - 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(palette.surface0).padding(horizontal = padding - 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.content_back), onClick = { state.back() }, modifier = Modifier.testTag(VoirTags.BACK), tint = palette.ink)
             Spacer(Modifier.width(4.dp))
-            PpfTextButton(onClick = { state.home() }, text = stringResource(Res.string.space_voir) + " · " + stringResource(axisOf(current, catalog, state).label), color = palette.inkMuted)
+            PpfTextButton(onClick = { state.home() }, text = stringResource(axisOf(current, catalog, state).label), color = palette.inkMuted)
         }
         HorizontalDivider(color = palette.border)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(padding)) {

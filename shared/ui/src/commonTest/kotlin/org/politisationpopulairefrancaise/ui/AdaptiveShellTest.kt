@@ -1,10 +1,12 @@
 package org.politisationpopulairefrancaise.ui
 
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -90,6 +92,8 @@ class AdaptiveShellTest {
             val case = "${rubric.id}, ${view.id}"
             onNodeWithTag(ShellTags.rubric(rubric)).assertIsSelected()
             val tab = onNodeWithTag(ShellTags.view(rubric, view)).assertIsSelected()
+            // A row of tabs wider than a phone scrolls: the tab is measured once on screen, not clipped by the edge.
+            tab.performScrollTo()
             assertTrue(tab.fetchSemanticsNode().touchBoundsInRoot.height >= 48 * density.density - 0.5f, "$case: a 48 dp tab")
             // One tab only is marked.
             val selected = rubric.views.count { other ->

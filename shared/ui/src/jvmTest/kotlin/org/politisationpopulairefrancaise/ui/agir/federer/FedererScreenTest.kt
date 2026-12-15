@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.federer
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -125,6 +126,7 @@ private fun ComposeUiTest.openFederer(harness: FedererHarness, width: Int, dark:
     setContent { harness.Content(width, dark) }
     awaitTag(AgirTags.HOME)
     waitUntil(timeoutMillis = 60_000) { harness.library.guides.isNotEmpty() }
+    showAllTools()
     click(AgirTags.RUBRIC + AgirRubrics.FEDERER.id)
     awaitTag(FedererTags.SCREEN)
 }

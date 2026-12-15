@@ -52,6 +52,8 @@ class ComprendreScreenTest {
     }
 
     private fun ComposeUiTest.waitForGuides() {
+        // The guides are listed in their rubric, « Connaître ses droits » (D-245: the home shows rows).
+        openComprendreRubric(ComprendreSection.RIGHTS)
         waitUntil(timeoutMillis = 60_000) {
             onAllNodesWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").fetchSemanticsNodes().isNotEmpty()
         }
@@ -65,8 +67,10 @@ class ComprendreScreenTest {
         assertEquals(34, dependencies.contentStore!!.byTag(listOf(30023), "ppf-type", "fiche-pratique").size)
         onNodeWithTag(ContentTags.GUIDE_CARD + "droits-en-manifestation").assertExists()
         onNodeWithTag(ContentTags.GUIDE_CARD + "filmer-les-forces-de-l-ordre").assertExists()
-        onNodeWithText("Hors ligne", substring = true).assertExists()
+        closeComprendreRubric()
+        onNodeWithText("Hors ligne", substring = true).performScrollTo().assertExists()
         onNodeWithTag(ContentTags.REFRESH).assertDoesNotExist()
+        openComprendreRubric(ComprendreSection.RIGHTS)
 
         // Wide window: the guide opens beside the list, no back button.
         onNodeWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").performScrollTo().performClick()
@@ -74,8 +78,9 @@ class ComprendreScreenTest {
         onNodeWithTag(ContentTags.GUIDE_DETAIL).assertExists()
         onNodeWithTag(ContentTags.GUIDE_LIST).assertExists()
         onNodeWithTag(ContentTags.BACK).assertDoesNotExist()
-        onNodeWithText("Durée").assertExists()
-        onNodeWithTag(ContentTags.GUIDE_DETAIL).assert(hasAnyDescendant(hasText("Fiche pratique · Mis à jour le 9 novembre 2026 · Produit avec l’aide d’une IA")))
+        // The outline names the section, and the section itself follows.
+        assertEquals(2, onAllNodesWithText("Durée").fetchSemanticsNodes().size)
+        onNodeWithTag(ContentTags.GUIDE_DETAIL).assert(hasAnyDescendant(hasText("Fiche pratique · Mis à jour le 9 novembre 2026 · Produit avec l’aide d’une IA", substring = true)))
         onNodeWithTag(ContentTags.GUIDE_DETAIL).assert(hasAnyDescendant(hasText("Garde à vue : vos droits")))
     }
 
@@ -97,6 +102,7 @@ class ComprendreScreenTest {
     fun contentsFromUntrustedAuthorsAreNeverShown() = runComposeUiTest {
         val dependencies = dependencies(trust = EditorialTrust(emptySet()))
         openComprendre(dependencies, width = 1000, height = 740)
+        openComprendreRubric(ComprendreSection.RIGHTS)
         waitUntil(timeoutMillis = 60_000) {
             onAllNodesWithText("Aucune fiche disponible pour l’instant.").fetchSemanticsNodes().isNotEmpty()
         }
@@ -110,6 +116,7 @@ class ComprendreScreenTest {
         val dependencies = dependencies()
         openComprendre(dependencies, width = 1000, height = 740)
         waitForGuides()
+        closeComprendreRubric()
         onNodeWithTag(ComprendreTags.RESULTS).assertDoesNotExist()
 
         onNodeWithTag(ComprendreTags.THEME + ComprendreTheme.WORK.key).performScrollTo().performClick()
@@ -123,5 +130,23 @@ class ComprendreScreenTest {
         waitForIdle()
         onNodeWithTag(ContentTags.GUIDE_CARD + "contester-une-decision-de-l-administration").assertExists()
         onNodeWithTag(ContentTags.GUIDE_CARD + "licenciement-et-prud-hommes").assertDoesNotExist()
+    }
+
+    /** A guide shows its « En bref » whole, then its first sections; the rest waits behind « Tout lire »; the sources stay. */
+    @Test
+    fun aGuideShowsItsSummaryWholeThenTheLongTextBehindToutLire() = runComposeUiTest {
+        openComprendre(dependencies(), width = 360, height = 700)
+        waitForGuides()
+        onNodeWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").performScrollTo().performClick()
+        waitForIdle()
+        // The five lines of « En bref » are all there, down to the last one.
+        onNodeWithTag(ContentTags.SUMMARY).assert(hasAnyDescendant(hasText("refuser de le signer", substring = true)))
+        onNodeWithTag(ContentTags.OUTLINE).assert(hasAnyDescendant(hasText("Durée")))
+        onNodeWithTag(ContentTags.SOURCES).assertExists()
+        val before = onAllNodesWithText("Durée").fetchSemanticsNodes().size
+        onNodeWithTag(ContentTags.READ_ALL).performScrollTo().assert(hasText("Tout lire", substring = true)).performClick()
+        waitForIdle()
+        onNodeWithTag(ContentTags.READ_ALL).assert(hasText("Réduire"))
+        assertEquals(before, onAllNodesWithText("Durée").fetchSemanticsNodes().size)
     }
 }

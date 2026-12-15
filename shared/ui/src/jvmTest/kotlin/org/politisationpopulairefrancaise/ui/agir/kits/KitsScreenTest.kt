@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.kits
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -92,6 +93,7 @@ class KitsScreenTest {
                 setContent { harness.Content(width, dark = width == 700) }
                 awaitTag(AgirTags.HOME)
                 waitUntil(timeoutMillis = 60_000) { harness.library.guides.any { it.slug == "faire-greve-vos-droits" } }
+                showAllTools()
                 click(AgirTags.RUBRIC + AgirRubrics.KITS.id)
                 awaitTag(KitsTags.SCREEN)
 

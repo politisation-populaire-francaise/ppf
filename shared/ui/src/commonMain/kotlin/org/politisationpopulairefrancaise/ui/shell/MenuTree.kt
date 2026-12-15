@@ -66,6 +66,8 @@ sealed interface MenuTarget {
     data object HarassmentKit : MenuTarget
 
     /** Not built yet: shown with « Bientôt », does nothing (D-210: announced, never hidden). */
+    /** « Vidéos », the video feed of « Ensemble » (D-247): a view of the space of the feed. */
+    data object Videos : MenuTarget
     data object Soon : MenuTarget
 }
 
@@ -88,6 +90,7 @@ data class MenuEntry(val id: String, val label: StringResource, val target: Menu
             is MenuTarget.Elections -> Space.ELECTIONS
             is MenuTarget.Revendications, MenuTarget.ProposeRevendication -> Space.REVENDICATIONS
             is MenuTarget.Messages -> Space.MESSAGES
+            MenuTarget.Videos -> Space.FIL
             MenuTarget.HelpSheet, MenuTarget.HarassmentKit, MenuTarget.Soon -> null
         }
 }

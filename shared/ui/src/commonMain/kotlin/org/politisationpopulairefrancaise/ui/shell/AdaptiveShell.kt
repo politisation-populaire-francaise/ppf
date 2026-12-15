@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.feed.VideosScreen
 import org.politisationpopulairefrancaise.ui.agir.MyTerritory
 import org.politisationpopulairefrancaise.core.text.FrenchText
 import org.politisationpopulairefrancaise.ui.comprendre.elus.CommuneChooserDialog
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import org.politisationpopulairefrancaise.core.voir.VoirAxis
 import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
 import org.politisationpopulairefrancaise.ui.agir.map.AgendaView
+import org.politisationpopulairefrancaise.ui.agir.map.CarteScreen
 import org.politisationpopulairefrancaise.ui.components.PpfTextTab
 import org.politisationpopulairefrancaise.ui.components.PpfTextTabs
 import org.politisationpopulairefrancaise.ui.components.WordmarkTags
@@ -92,6 +94,8 @@ import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.ui.endirect.EnDirectScreen
+import org.politisationpopulairefrancaise.ui.endirect.agirHeadlines
+import org.politisationpopulairefrancaise.ui.endirect.ongoingEntries
 import org.politisationpopulairefrancaise.ui.voir.VoirRequestSession
 import org.politisationpopulairefrancaise.ui.voir.VoirScreen
 import org.politisationpopulairefrancaise.ui.voir.parlement.ParliamentState
@@ -333,6 +337,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     var scanRequested by remember { mutableStateOf(false) }
     // The section the home of "Décider" was brought to (« Élections », « Pétitions »): its tab stays marked.
     var deciderTopic by remember { mutableStateOf<DeciderTopic?>(null) }
+    // « Vidéos » of « Ensemble »: a view of the space of the feed, left with it.
+    var videosOpen by remember { mutableStateOf(false) }
     // Where each rubric was left, to come back to it from the bars (in memory, for the run).
     val lastPlaces = remember { mutableMapOf<Rubric, ShellPlace>() }
     // A section of "Comprendre" asked by the menu (D-240), forgotten once shown.
@@ -475,6 +481,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
         voirAxis = if (parliamentState.isOpen) VoirAxis.POUVOIR else voirState.axis,
         // A section of « Décider » is a page of its own (D-245): its tab stays lit while it is shown, and goes out with it.
         deciderTopic = DeciderTopic.of(deciderState.current) ?: deciderTopic.takeIf { deciderState.current == null && deciderState.anchor != null },
+        videos = videosOpen,
     )
     SideEffect { Rubric.of(place)?.let { lastPlaces[it] = place } }
 
@@ -494,6 +501,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                 // "Agir" composes again on its home when it comes back on screen.
                 if (it == Space.AGIR && selected != Space.AGIR && agirRequest == null) agirCurrent = AgirRoute.HOME
                 if (it != Space.DECIDER) deciderTopic = null
+                if (it != Space.FIL) videosOpen = false
                 selected = it
                 centerOpen = false
                 crossLink = null
@@ -527,6 +535,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
             val applyTarget: (MenuTarget, Boolean) -> Unit = { target, reset ->
                 when (target) {
                     is MenuTarget.OpenSpace -> {
+                        if (target.space == Space.FIL) videosOpen = false
                         // Like a tab: from elsewhere the space opens where it was left; from inside it, its home.
                         if (reset || selected == target.space) when (target.space) {
                             Space.VOIR -> {
@@ -619,6 +628,10 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     }
                     MenuTarget.HelpSheet -> help.open()
                     MenuTarget.HarassmentKit -> help.openHarassmentKit()
+                    MenuTarget.Videos -> {
+                        videosOpen = true
+                        navigate(Space.FIL)
+                    }
                     MenuTarget.Soon -> Unit
                 }
             }
@@ -698,6 +711,7 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                     dependencies = dependencies,
                     selected = selected,
                     onNavigate = navigate,
+                    videosOpen = videosOpen,
                     accountSession = accountSession,
                     contentLibrary = contentLibrary,
                     messaging = messaging,
@@ -790,6 +804,8 @@ private fun SpaceContent(
     dependencies: AppDependencies,
     selected: Space,
     onNavigate: (Space) -> Unit,
+    /** « Vidéos » shown in the space of the feed. */
+    videosOpen: Boolean,
     accountSession: AccountSession,
     contentLibrary: ContentLibrary,
     messaging: MessagingSession,
@@ -833,7 +849,7 @@ private fun SpaceContent(
     // The organisers of the agenda are named after the directory when they are verified organisations.
     val organisationName: (String) -> String? = { key -> organisationsLibrary.verified.organisationFor(key)?.name }
     when (selected) {
-        Space.FIL -> FeedScreen(contentLibrary, accountSession, windowClass, onNavigate, modifier)
+        Space.FIL -> if (videosOpen) VideosScreen(windowClass, modifier) else FeedScreen(contentLibrary, accountSession, windowClass, onNavigate, modifier)
         Space.EN_DIRECT -> {
           // « Mon territoire »: the commune of « Mes élus » (on the device), chosen here with the same dialog.
           val elusLibrary = comprendreLibrary.elus
@@ -841,8 +857,28 @@ private fun SpaceContent(
           LaunchedEffect(elusLibrary) { elusLibrary?.load() }
           LaunchedEffect(elusLibrary?.mine) { territory = MyTerritory.of(dependencies) }
           elusLibrary?.let { CommuneChooserDialog(it) }
+          // The landing screen shows what the other rubrics know: what is happening now, the next mobilisation, the pressing call.
+          LaunchedEffect(agendaLibrary) { agendaLibrary.start() }
+          LaunchedEffect(callsLibrary) { callsLibrary.start() }
+          val liveNow = currentEpochSeconds()
           EnDirectScreen(
             contentLibrary, voirState, modifier, onNavigate,
+            happening = ongoingEntries(agendaLibrary.known, liveNow) { mobilization ->
+                agendaLibrary.open(mobilization)
+                onNavigate(Space.CARTE)
+            },
+            headlines = agirHeadlines(
+                agendaLibrary.known, callsLibrary.calls, liveNow,
+                openMobilization = { mobilization ->
+                    agendaLibrary.open(mobilization)
+                    onNavigate(Space.CARTE)
+                },
+                openCall = { call ->
+                    callsLibrary.open(call)
+                    onNavigate(Space.APPELS)
+                },
+            ),
+            territory = territory?.commune,
             upcoming = { slotModifier ->
                 Column(slotModifier) {
                     // Those of the commune come first; when none names it, those of the department.
@@ -998,15 +1034,13 @@ private fun SpaceContent(
         Space.CARTE -> {
             // The directory names the verified organisers of the agenda.
             LaunchedEffect(organisationsLibrary) { organisationsLibrary.ensureStarted() }
-            AgendaScreen(
+            CarteScreen(
                 dependencies, accountSession, windowClass, modifier, onNavigate, agenda = agendaLibrary, organisationName = organisationName,
                 // A call read on a poster (AG-61, D-190) opens on the wall of calls (D-215).
                 onOpenCall = { address ->
                     callsLibrary.openAddress(address)
                     onNavigate(Space.APPELS)
                 },
-                // The rubric « Carte » opens on the map (D-242); the agenda of "Agir" keeps the list first.
-                initialView = AgendaView.MAP,
                 requestScan = scanRequested,
                 onScanRequestHandled = onScanHandled,
             )

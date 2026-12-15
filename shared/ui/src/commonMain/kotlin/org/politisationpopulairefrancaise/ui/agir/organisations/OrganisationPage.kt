@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,11 +46,9 @@ import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.ui.components.LeaveDialogTags
 import org.politisationpopulairefrancaise.ui.components.LeavePpfDialog
 import org.politisationpopulairefrancaise.ui.components.Avatar
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.FollowButton
 import org.politisationpopulairefrancaise.ui.components.Inset
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -62,6 +58,7 @@ import org.politisationpopulairefrancaise.ui.feed.RelativeTime
 import org.politisationpopulairefrancaise.ui.feed.label
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.badge_example
 import org.politisationpopulairefrancaise.ui.resources.organisation_address_label
 import org.politisationpopulairefrancaise.ui.resources.organisation_agenda
 import org.politisationpopulairefrancaise.ui.resources.organisation_agenda_soon
@@ -129,7 +126,6 @@ object OrganisationPageTags {
  * [organisationAgenda] receives the organisation's key; null shows "Agenda de l'organisation :
  * bientôt" until the agenda block is plugged in.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OrganisationPage(
     organisation: Organisation,
@@ -161,10 +157,12 @@ fun OrganisationPage(
                     modifier = Modifier.clearAndSetSemantics { },
                 )
                 Spacer(Modifier.width(16.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
-                    PpfBadge(stringResource(OrganisationLabels.type(organisation.type)), BadgeStyle.BRAND)
-                    if (organisation.example) ExampleBadge()
-                }
+                Text(
+                    text = listOfNotNull(stringResource(OrganisationLabels.type(organisation.type)), stringResource(Res.string.badge_example).takeIf { organisation.example }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.inkMuted,
+                    modifier = Modifier.weight(1f),
+                )
             }
             Spacer(Modifier.height(12.dp))
             Text(

@@ -46,9 +46,12 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentCatalog
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentWeek
 import org.politisationpopulairefrancaise.core.voir.parlement.SittingKind
 import org.politisationpopulairefrancaise.core.voir.parlement.WeekItem
+import org.politisationpopulairefrancaise.ui.components.PpfTextTab
+import org.politisationpopulairefrancaise.ui.components.PpfTextTabs
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
+import org.politisationpopulairefrancaise.ui.voir.VoirWord
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
@@ -89,20 +92,14 @@ private const val SLOT_ITEMS = 4
 @Composable
 fun ParliamentWeekEntry(week: ParliamentWeekState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(WeekTags.ENTRY), onClick = { week.openPage() }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Calendar, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.week_title), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.week_card_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.week_card_open), style = MaterialTheme.typography.labelLarge, color = palette.brand)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.week_title),
+        onClick = { week.openPage() },
+        modifier = modifier.testTag(WeekTags.ENTRY),
+        icon = Lucide.Calendar,
+        detail = stringResource(Res.string.week_card_text),
+        detailLines = 3,
+    )
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -141,12 +138,12 @@ fun ParliamentWeekPage(parliament: ParliamentState, padding: Dp) {
                 if (held != null) {
                     val chambers = held.chambers()
                     if (chambers.size > 1) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PpfSelectableChip(stringResource(Res.string.week_filter_all), selected = week.chamberFilter == null, onClick = { week.chamberFilter = null }, modifier = Modifier.testTag(WeekTags.chamber("all")))
-                            chambers.forEach { chamber ->
-                                PpfSelectableChip(stringResource(chamber.label), selected = week.chamberFilter == chamber, onClick = { week.chamberFilter = chamber }, modifier = Modifier.testTag(WeekTags.chamber(ParliamentCatalog.sourceId(chamber))))
-                            }
-                        }
+                        PpfTextTabs(
+                            tabs = listOf(PpfTextTab(stringResource(Res.string.week_filter_all), WeekTags.chamber("all"))) +
+                                chambers.map { PpfTextTab(stringResource(it.label), WeekTags.chamber(ParliamentCatalog.sourceId(it))) },
+                            selected = week.chamberFilter?.let { chambers.indexOf(it) + 1 } ?: 0,
+                            onSelect = { week.chamberFilter = chambers.getOrNull(it - 1) },
+                        )
                     }
                     val days = held.days(week.today, week.chamberFilter?.takeIf { it in chambers })
                     if (days.isEmpty()) {
@@ -193,7 +190,7 @@ private fun WeekItemCard(item: WeekItem, week: ParliamentWeekState, leave: (Stri
             val badges = listOfNotNull(item.pointKind, item.status?.let { stringResource(it.label) })
             if (badges.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    badges.forEach { PpfBadge(it, BadgeStyle.NEUTRAL) }
+                    badges.forEach { VoirWord(it, BadgeStyle.NEUTRAL) }
                 }
             }
             item.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 8, overflow = TextOverflow.Ellipsis) }

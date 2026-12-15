@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.manifestation
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -274,6 +275,7 @@ class ManifestationTest {
         setContent { harness.Content(700) }
         awaitTag(AgirTags.HOME)
         assertEquals(0, count(AgirTags.SOON + AgirRubrics.MANIFESTATION.id))
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.MANIFESTATION.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(ManifestationTags.SCREEN)
@@ -322,6 +324,7 @@ class ManifestationTest {
         val harness = HelpHarness(fileDependencies(server))
         setContent { harness.Content(360) }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.MANIFESTATION.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(ManifestationTags.SCREEN)

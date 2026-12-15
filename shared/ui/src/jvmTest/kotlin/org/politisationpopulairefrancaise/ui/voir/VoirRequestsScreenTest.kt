@@ -1,6 +1,8 @@
 package org.politisationpopulairefrancaise.ui.voir
 
 import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.ui.shell.Rubric
+import org.politisationpopulairefrancaise.ui.shell.openRubric
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -86,8 +88,9 @@ class VoirRequestsScreenTest {
     }
 
     private fun ComposeUiTest.openPerson() {
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("dominique-fictif")).assertExists()
@@ -121,7 +124,8 @@ class VoirRequestsScreenTest {
         onNodeWithTag(VoirRequestTags.REPLY_TEXT).performScrollTo().performTextInput("[EXEMPLE] Brouillon")
         click(VoirRequestTags.CREATE_ACCOUNT)
         waitUntil(timeoutMillis = 5_000) { has(AccountTags.CREATE) }
-        openSpace(Space.VOIR)
+        // The rubric comes back where it was left (D-242); its tab would bring the view back to its home.
+        openRubric(Rubric.INFORMER)
         waitForIdle()
         onNodeWithTag(VoirRequestTags.REPLY_TEXT).assert(hasText("[EXEMPLE] Brouillon"))
     }

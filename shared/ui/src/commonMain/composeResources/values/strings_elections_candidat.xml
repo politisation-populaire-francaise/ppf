@@ -8,7 +8,7 @@
     <string name="candidat_missing">Cette fiche n’est pas disponible sur cet appareil.</string>
     <string name="candidat_same_for_all">Les mêmes rubriques, dans le même ordre, pour chaque candidat.</string>
 
-    <string name="candidat_tab_dashboard">Tableau de bord</string>
+    <string name="candidat_tab_dashboard">Résumé</string>
     <string name="candidat_tab_programme">Programme</string>
     <string name="candidat_tab_public_votes">Votes publics</string>
     <string name="candidat_tab_speech">Discours</string>

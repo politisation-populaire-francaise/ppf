@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.solidarity
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -50,6 +51,7 @@ class SolidarityScreenTest {
         if (storeExamples) runBlocking { SolidarityExamples.storeAll(harness.dependencies.contentStore!!) }
         setContent { harness.Content(width, height, dark) }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + rubric.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(SolidarityTags.LIST)
@@ -88,6 +90,7 @@ class SolidarityScreenTest {
         waitForIdle()
         awaitTag(AgirTags.HOME)
 
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.HELP.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(SolidarityTags.LIST)

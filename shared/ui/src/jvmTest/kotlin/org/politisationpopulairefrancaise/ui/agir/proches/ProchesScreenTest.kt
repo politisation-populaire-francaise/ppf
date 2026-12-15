@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.proches
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
@@ -135,6 +136,7 @@ private fun ComposeUiTest.openList(harness: ProchesHarness, width: Int = 360, da
     awaitTag(AgirTags.HOME)
     // The guides and courses bundled with the application are on the device before the list reads them.
     waitUntil(timeoutMillis = 60_000) { harness.library.guides.isNotEmpty() }
+    showAllTools()
     onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.PROCHES.id).performScrollTo().performClick()
     waitForIdle()
     awaitTag(ProchesTags.SCREEN)
@@ -272,9 +274,10 @@ class ProchesScreenTest {
                 awaitTag(ProchesTags.TODAY)
                 awaitTag(ProchesTags.DUE + "b2")
                 assertEquals(0, count(ProchesTags.DUE + "a1"))
-                val today = onNodeWithTag(ProchesTags.TODAY).fetchSemanticsNode().boundsInRoot
-                val list = onNodeWithTag(ProchesTags.LIST).fetchSemanticsNode().boundsInRoot
-                assertTrue(today.top < list.top, "« À faire aujourd’hui » first at $width dp")
+                // The positions, not the visible bounds: below the fold both are clipped to nothing.
+                val today = onNodeWithTag(ProchesTags.TODAY).fetchSemanticsNode().positionInRoot
+                val list = onNodeWithTag(ProchesTags.LIST).fetchSemanticsNode().positionInRoot
+                assertTrue(today.y < list.y, "« À faire aujourd’hui » first at $width dp")
                 assertTrue(onAllNodesWithText("À faire aujourd’hui").fetchSemanticsNodes().size >= 2, "the title and the badge")
                 onNodeWithText("Votre liste : 2 sur 12").performScrollTo().assertExists()
                 // With entries, « Ajouter un proche » opens the form at once (the warning is for the first one).

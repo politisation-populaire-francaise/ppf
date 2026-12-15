@@ -139,7 +139,13 @@ private class SecurityHarness(
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.showApp(harness: SecurityHarness, width: Int) {
     setContent {
-        CompositionLocalProvider(LocalUriHandler provides harness.uris, LocalRallyPointStorage provides harness.rally, LocalAppIconSwitcher provides harness.icons) {
+        CompositionLocalProvider(
+            LocalUriHandler provides harness.uris,
+            LocalRallyPointStorage provides harness.rally,
+            LocalAppIconSwitcher provides harness.icons,
+            // The rows of « Mon espace » are shown unfolded: these tests exercise the settings behind them.
+            org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true,
+        ) {
             Box(Modifier.requiredSize(width.dp, 800.dp)) { PpfApp(harness.dependencies) }
         }
     }

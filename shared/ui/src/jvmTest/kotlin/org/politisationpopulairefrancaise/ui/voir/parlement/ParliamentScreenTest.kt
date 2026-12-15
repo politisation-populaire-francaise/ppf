@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.ui.voir.parlement
 
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.shell.openSpace
+import org.politisationpopulairefrancaise.ui.voir.openPillar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredSize
@@ -305,7 +306,7 @@ class ParliamentScreenTest {
         openSpace(Space.VOIR)
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(VoirTags.card("manifestants-journees")).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
         onNodeWithTag(ParliamentTags.CARD).performScrollTo()
             .assert(hasText("Tous les parlementaires et leurs votes"))

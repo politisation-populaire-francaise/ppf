@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentFormat
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfRemovableChip
@@ -54,6 +55,8 @@ import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
+import org.politisationpopulairefrancaise.ui.voir.VoirChoice
+import org.politisationpopulairefrancaise.ui.voir.VoirRowCard
 import org.politisationpopulairefrancaise.ui.voir.VoirTitle
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
@@ -81,17 +84,14 @@ object MyVotesTags {
 @Composable
 internal fun MyVotesEntry(state: ParliamentState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(MyVotesTags.ENTRY), onClick = { state.show(ParliamentPage.MyVotes) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Vote, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.my_votes_entry_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.my_votes_entry_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.my_votes_entry_title),
+        onClick = { state.show(ParliamentPage.MyVotes) },
+        modifier = modifier.testTag(MyVotesTags.ENTRY),
+        icon = Lucide.Vote,
+        detail = stringResource(Res.string.my_votes_entry_text),
+        detailLines = 3,
+    )
 }
 
 /**
@@ -144,7 +144,7 @@ internal fun MyVotesPage(state: ParliamentState, snapshot: ParliamentSnapshot, p
             }
             recent.forEach { alert ->
                 val ballot = alert.entry.ballot
-                PpfCard(modifier = Modifier.fillMaxWidth().testTag(MyVotesTags.ballot(ballot.id)), onClick = { state.show(ParliamentPage.OfBallot(ballot.id)) }) {
+                VoirRowCard(modifier = Modifier.fillMaxWidth().testTag(MyVotesTags.ballot(ballot.id)), onClick = { state.show(ParliamentPage.OfBallot(ballot.id)) }) {
                     VoirTitle(ballot.title, style = MaterialTheme.typography.titleSmall)
                     Text(
                         listOf(stringResource(alert.entry.chamber.label), frenchDate(ballot.date)).joinToString(" · "),
@@ -221,18 +221,18 @@ private fun EuropeansSection(myVotes: MyVotesState, snapshot: ParliamentSnapshot
         }
         val chosen = myVotes.europeans
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSelectableChip(stringResource(Res.string.my_votes_europeans_none), selected = chosen.isEmpty(), onClick = { myVotes.chooseEuropeans(emptySet()) }, modifier = Modifier.testTag(MyVotesTags.EUROPEANS_NONE))
+            VoirChoice(stringResource(Res.string.my_votes_europeans_none), selected = chosen.isEmpty(), onClick = { myVotes.chooseEuropeans(emptySet()) }, modifier = Modifier.testTag(MyVotesTags.EUROPEANS_NONE))
             lists.forEachIndexed { index, (party, members) ->
                 val ids = members.map { it.id }.toSet()
                 val name = party?.withoutExample() ?: stringResource(Res.string.my_votes_europeans_other_list)
-                PpfSelectableChip(
+                VoirChoice(
                     stringResource(Res.string.my_votes_europeans_list, name, members.size),
                     selected = chosen.isNotEmpty() && chosen == ids,
                     onClick = { myVotes.chooseEuropeans(chosen + ids) },
                     modifier = Modifier.testTag(MyVotesTags.list(index)),
                 )
             }
-            PpfSelectableChip(
+            VoirChoice(
                 stringResource(Res.string.my_votes_europeans_all, all.size),
                 selected = chosen.isNotEmpty() && chosen.containsAll(all.map { it.id }),
                 onClick = { myVotes.chooseEuropeans(all.map { it.id }.toSet()) },

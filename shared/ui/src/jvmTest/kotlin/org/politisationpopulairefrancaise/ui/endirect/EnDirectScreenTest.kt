@@ -46,6 +46,13 @@ import org.politisationpopulairefrancaise.core.endirect.LiveBlock
 import org.politisationpopulairefrancaise.core.endirect.LiveBoard
 import org.politisationpopulairefrancaise.core.endirect.LivePreset
 import kotlin.test.assertNotNull
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import org.politisationpopulairefrancaise.core.endirect.LiveNow
+import org.politisationpopulairefrancaise.core.endirect.LiveNowFilter
+import org.politisationpopulairefrancaise.core.endirect.LiveNowItem
+import org.politisationpopulairefrancaise.core.endirect.LiveNowKind
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /** "En direct", from the contents bundled with the application, on a fixed day (7 November 2026). */
@@ -66,7 +73,15 @@ class EnDirectScreenTest {
         val navigations = mutableListOf<Space>()
     }
 
-    private fun ComposeUiTest.show(width: Int, upcoming: Boolean = false, dark: Boolean = false, store: LiveBoardStore? = null): Seen {
+    private fun ComposeUiTest.show(
+        width: Int,
+        upcoming: Boolean = false,
+        dark: Boolean = false,
+        store: LiveBoardStore? = null,
+        happening: List<LiveNowEntry> = emptyList(),
+        board: Boolean = true,
+        now: Long = noon7November,
+    ): Seen {
         val seen = Seen()
         val dependencies = dependencies()
         setContent {
@@ -81,13 +96,19 @@ class EnDirectScreenTest {
                         voir,
                         onNavigate = { seen.navigations += it },
                         upcoming = if (upcoming) ({ modifier -> Text("[EXEMPLE] Manifestation à venir", modifier.testTag("agenda-slot")) }) else null,
-                        now = { noon7November },
+                        now = { now },
                         board = rememberLiveBoardState(store),
+                        happening = happening,
                     )
                 }
             }
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(VoirTags.card("manifestants-journees")).fetchSemanticsNodes().isNotEmpty() }
+        // The landing screen is ready when « À la une » has its first row; the board lives behind « Tout voir ».
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(EnDirectTags.top(0)).fetchSemanticsNodes().isNotEmpty() }
+        if (board) {
+            onNodeWithTag(EnDirectTags.BOARD).performScrollTo().performClick()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(LiveBoardTags.VIEWS).fetchSemanticsNodes().isNotEmpty() }
+        }
         return seen
     }
 
@@ -120,7 +141,7 @@ class EnDirectScreenTest {
     fun theDemandOfTheMomentOpensInTheWall() = runComposeUiTest {
         val seen = show(400)
         onNodeWithTag(EnDirectTags.HEADLINE).performScrollTo()
-        onNodeWithText("Lire la revendication").performClick()
+        onNode(hasClickAction() and hasAnyAncestor(hasTestTag(EnDirectTags.HEADLINE))).performClick()
         waitForIdle()
         assertEquals(listOf(Space.REVENDICATIONS), seen.navigations)
         assertNotNull(seen.library!!.selectedRevendication)
@@ -171,6 +192,96 @@ class EnDirectScreenTest {
         onNodeWithTag(EnDirectTags.SCREEN).assertExists()
     }
 
+    private fun item(index: Int, kind: LiveNowKind = LiveNowKind.MOBILISATION, start: Long = noon7November - 600L * (index + 1), end: Long = noon7November + 3_600) =
+        LiveNowItem("test-$index", kind, "[TEST] Chose en cours $index", start, end)
+
+    @Test
+    fun theLandingScreenHasThreeBlocksAndTheBoardBehindToutVoir() = runComposeUiTest {
+        val seen = show(400, board = false, happening = listOf(LiveNowEntry(item(0)) {}))
+        // Something is happening: the red frame is there, then the countdown, then « À la une ».
+        onNodeWithTag(EnDirectTags.NOW).assertExists()
+        // 7 November 2026 to 18 April 2027: 162 days.
+        onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasText("J-162"))
+        onNodeWithTag(EnDirectTags.COUNTDOWN).assert(hasText("date annoncée", substring = true))
+        assertEquals(MAX_HEADLINES, (0..5).count { onAllNodesWithTag(EnDirectTags.top(it)).fetchSemanticsNodes().isNotEmpty() })
+        onNodeWithTag(EnDirectTags.top(0)).assert(hasAnyDescendant(hasText("Vote dans 5 jours")) or hasText("Vote dans 5 jours"))
+        // None of the former blocks is on the landing screen; all of them are behind « Tout voir ».
+        onNodeWithTag(EnDirectTags.ALERTS).assertDoesNotExist()
+        onNodeWithTag(LiveBoardTags.VIEWS).assertDoesNotExist()
+        onNodeWithTag(EnDirectTags.SEE_ALL).performScrollTo()
+        onNodeWithText("Tout voir").performClick()
+        waitForIdle()
+        onNodeWithTag(LiveBoardTags.VIEWS).assertExists()
+        onNodeWithTag(EnDirectTags.ALERTS).assertExists()
+        onNodeWithTag(EnDirectTags.BACK).performClick()
+        waitForIdle()
+        onNodeWithTag(EnDirectTags.COUNTDOWN).assertExists()
+        onNodeWithTag(EnDirectTags.COUNTDOWN).performClick()
+        assertEquals(listOf(Space.DECIDER), seen.navigations)
+    }
+
+    @Test
+    fun theCarouselNeverShowsMoreThanFiveThings() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        val nine = (0 until 9).map { index -> item(index).let { LiveNowEntry(it) { opened += it.id } } }
+        show(400, happening = nine, board = false)
+        onNodeWithTag(EnDirectTags.NOW).assertExists()
+        assertEquals(LiveNow.MAX_ITEMS, (0..12).count { onAllNodesWithTag(EnDirectTags.nowDot(it)).fetchSemanticsNodes().isNotEmpty() })
+        // The latest started comes first; touching the page opens it; a dot jumps to its page.
+        onNodeWithTag(EnDirectTags.nowItem(0)).assert(hasAnyDescendant(hasText("[TEST] Chose en cours 0")) or hasText("[TEST] Chose en cours 0"))
+        onNodeWithTag(EnDirectTags.nowItem(0)).performClick()
+        assertEquals(listOf("test-0"), opened)
+        onNodeWithTag(EnDirectTags.nowDot(3)).performClick()
+        waitForIdle()
+        onNodeWithTag(EnDirectTags.nowItem(3)).assertExists()
+    }
+
+    @Test
+    fun theFrameDisappearsWhenNothingIsHappening() = runComposeUiTest {
+        // Ten days later the bundled live posts are over, and what is given has ended or not started.
+        val later = noon7November + 10 * 86_400
+        val over = LiveNowEntry(item(0, start = later - 7_200, end = later - 60)) {}
+        val coming = LiveNowEntry(item(1, start = later + 60, end = later + 7_200)) {}
+        show(400, happening = listOf(over, coming), board = false, now = later)
+        onNodeWithTag(EnDirectTags.NOW).assertDoesNotExist()
+        onNodeWithTag(EnDirectTags.NOW_HIDDEN).assertDoesNotExist()
+        onNodeWithTag(EnDirectTags.COUNTDOWN).assertExists()
+    }
+
+    @Test
+    fun theKindsShownAreChosenInASheetAndKeptOnTheDevice() = runComposeUiTest {
+        val store = InMemoryLiveBoardStore()
+        val later = noon7November + 10 * 86_400
+        fun at(index: Int, kind: LiveNowKind) = LiveNowEntry(item(index, kind, start = later - 600L * (index + 1), end = later + 3_600)) {}
+        show(400, store = store, happening = listOf(at(0, LiveNowKind.STRIKE), at(1, LiveNowKind.PARLIAMENT)), board = false, now = later)
+        onNodeWithTag(EnDirectTags.nowDot(1)).assertExists()
+        onNodeWithTag(EnDirectTags.NOW_FILTER).assert(hasText("Tout") or hasAnyDescendant(hasText("Tout")))
+        onNodeWithTag(EnDirectTags.NOW_FILTER).performClick()
+        waitForIdle()
+        onNodeWithTag(EnDirectTags.nowKind(LiveNowKind.STRIKE)).performClick()
+        waitForIdle()
+        // One thing left: no dots any more, and the choice is written on the device.
+        onNodeWithTag(EnDirectTags.nowDot(1)).assertDoesNotExist()
+        assertEquals(LiveNowKind.entries.toSet() - LiveNowKind.STRIKE, LiveBoard.decode(store.load()).now.kinds)
+        onNodeWithTag(EnDirectTags.nowKind(LiveNowKind.PARLIAMENT)).performClick()
+        waitForIdle()
+        // Everything happening is now outside the choice: the frame is gone, one line leads back to the choice.
+        onNodeWithTag(EnDirectTags.NOW).assertDoesNotExist()
+        onNodeWithTag(EnDirectTags.NOW_HIDDEN).assertExists()
+    }
+
+    @Test
+    fun theChoiceIsFoundAgainAtTheNextOpening() = runComposeUiTest {
+        val store = InMemoryLiveBoardStore(LiveBoard.default().withNow(LiveNowFilter(setOf(LiveNowKind.PARLIAMENT))).encode())
+        val later = noon7November + 10 * 86_400
+        val strike = LiveNowEntry(item(0, LiveNowKind.STRIKE, start = later - 600, end = later + 3_600)) {}
+        val vote = LiveNowEntry(item(1, LiveNowKind.PARLIAMENT, start = later - 900, end = later + 3_600)) {}
+        show(400, store = store, happening = listOf(strike, vote), board = false, now = later)
+        onNodeWithTag(EnDirectTags.nowItem(0)).assert(hasAnyDescendant(hasText("[TEST] Chose en cours 1")) or hasText("[TEST] Chose en cours 1"))
+        onNodeWithTag(EnDirectTags.nowDot(0)).assertDoesNotExist()
+        onNodeWithTag(EnDirectTags.NOW_FILTER).assert(hasText("Ma sélection") or hasAnyDescendant(hasText("Ma sélection")))
+    }
+
     /** Not a check: writes captures when PPF_SCREENSHOTS_DIR is set (see ScreenshotTest). */
     @Test
     fun captures() {
@@ -178,11 +289,20 @@ class EnDirectScreenTest {
         directory.mkdirs()
         listOf(Triple(360, false, "telephone-clair"), Triple(360, true, "telephone-sombre"), Triple(1000, false, "ordinateur-clair")).forEach { (width, dark, prefix) ->
             runComposeUiTest {
-                show(width, dark = dark)
+                show(
+                    width,
+                    dark = dark,
+                    board = false,
+                    happening = listOf(
+                        "[EXEMPLE] Manifestation en cours, place de la République à Marseille",
+                        "[EXEMPLE] Grève reconductible dans les transports de la métropole",
+                        "[EXEMPLE] Vote solennel du projet de loi de finances à l'Assemblée nationale",
+                    ).mapIndexed { index, title -> LiveNowEntry(item(index, LiveNowKind.entries[index]).copy(title = title)) {} },
+                )
                 waitForIdle()
                 ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(directory, "$prefix-en-direct.png"))
                 if (width < 600) {
-                    onNodeWithTag(EnDirectTags.UPCOMING).performScrollTo()
+                    onNodeWithTag(EnDirectTags.BOARD).performScrollTo().performClick()
                     waitForIdle()
                     ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(directory, "$prefix-en-direct-suite.png"))
                 }

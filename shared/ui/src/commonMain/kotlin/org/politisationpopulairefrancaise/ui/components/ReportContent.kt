@@ -104,6 +104,12 @@ fun ReportContentButton(address: String, modifier: Modifier = Modifier) {
     if (open) ReportDialog(address, onDismiss = { open = false })
 }
 
+/** The dialog of « Signaler » alone, for a screen that opens it from its own control (an icon among other actions). */
+@Composable
+fun ReportContentDialog(address: String, onDismiss: () -> Unit) {
+    if (ContentReports.isContentAddress(address)) ReportDialog(address, onDismiss)
+}
+
 @Composable
 private fun ReportDialog(address: String, onDismiss: () -> Unit) {
     val sender = LocalCaseSender.current

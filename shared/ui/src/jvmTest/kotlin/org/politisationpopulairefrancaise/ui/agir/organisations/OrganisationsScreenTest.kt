@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.agir.organisations
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -53,6 +55,7 @@ class OrganisationsScreenTest {
     private fun ComposeUiTest.openDirectory(harness: AgirHarness, width: Int = 360, height: Int = 740, organisationAgenda: (@Composable (String, Modifier) -> Unit)? = null) {
         setContent { harness.Content(width, height, organisationAgenda = organisationAgenda) }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(OrganisationsTags.LIST)
@@ -296,6 +299,7 @@ class OrganisationsScreenTest {
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
         openSpace(Space.AGIR)
         waitForIdle()
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id).performScrollTo().performClick()
         waitForIdle()
         awaitCard(AgirFixtures.LANTERNE)
@@ -304,7 +308,7 @@ class OrganisationsScreenTest {
 
         openSpace(Space.COMPRENDRE)
         waitForIdle()
-        awaitTag(ContentTags.GUIDE_CARD + "garde-a-vue")
+        findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
         AgirFixtures.EXAMPLES.forEach { slug -> assertEquals(0, count(ContentTags.GUIDE_CARD + slug)) }
         onNodeWithText("Association fictive Les Ateliers de la Lanterne", substring = true).assertDoesNotExist()
     }

@@ -1,8 +1,6 @@
 package org.politisationpopulairefrancaise.ui.feed
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,13 +37,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -57,16 +50,10 @@ import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.ui.account.AccountSession
 import org.politisationpopulairefrancaise.ui.account.AccountUiState
 import org.politisationpopulairefrancaise.core.contact.ContentReports
-import org.politisationpopulairefrancaise.ui.components.ReportContentButton
-import org.politisationpopulairefrancaise.ui.components.ActionButton
 import org.politisationpopulairefrancaise.ui.components.AuthorDialog
 import org.politisationpopulairefrancaise.ui.components.Avatar
-import org.politisationpopulairefrancaise.ui.components.ExampleBadge
-import org.politisationpopulairefrancaise.ui.components.FollowButton
-import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.LiveBanner
 import org.politisationpopulairefrancaise.ui.components.LiveCard
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTabs
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
@@ -82,9 +69,7 @@ import org.politisationpopulairefrancaise.ui.resources.content_status_offline
 import org.politisationpopulairefrancaise.ui.resources.content_status_synced
 import org.politisationpopulairefrancaise.ui.resources.content_status_unreachable
 import org.politisationpopulairefrancaise.ui.resources.desc_fil
-import org.politisationpopulairefrancaise.ui.resources.feed_author_open
 import org.politisationpopulairefrancaise.ui.resources.feed_badge_you
-import org.politisationpopulairefrancaise.ui.resources.feed_comment
 import org.politisationpopulairefrancaise.ui.resources.feed_compose_hint
 import org.politisationpopulairefrancaise.ui.resources.feed_create_account
 import org.politisationpopulairefrancaise.ui.resources.feed_empty
@@ -92,24 +77,34 @@ import org.politisationpopulairefrancaise.ui.resources.feed_empty_filter
 import org.politisationpopulairefrancaise.ui.resources.feed_followed_empty
 import org.politisationpopulairefrancaise.ui.resources.feed_followed_no_posts
 import org.politisationpopulairefrancaise.ui.resources.feed_followed_private
-import org.politisationpopulairefrancaise.ui.resources.feed_like
 import org.politisationpopulairefrancaise.ui.resources.feed_need_account
-import org.politisationpopulairefrancaise.ui.resources.feed_pending
 import org.politisationpopulairefrancaise.ui.resources.feed_prototype_notice
-import org.politisationpopulairefrancaise.ui.resources.feed_public
 import org.politisationpopulairefrancaise.ui.resources.feed_publish
-import org.politisationpopulairefrancaise.ui.resources.feed_relay
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_all
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_followed
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_mine
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_ppf
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_revendications
 import org.politisationpopulairefrancaise.ui.resources.feed_title
-import org.politisationpopulairefrancaise.ui.resources.feed_verified
 import org.politisationpopulairefrancaise.ui.resources.feed_visibility_public
 import org.politisationpopulairefrancaise.ui.resources.revendications_intro
 import org.politisationpopulairefrancaise.ui.resources.revendications_none
 import org.politisationpopulairefrancaise.ui.revendications.RevendicationCard
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfQuietNote
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
+import org.politisationpopulairefrancaise.ui.resources.ensemble_meta_verified
+import org.politisationpopulairefrancaise.ui.resources.ensemble_meta_public
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_live_headline
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_live_detail
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rally_1_headline
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rally_1_detail
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rally_2_headline
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rally_2_detail
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rally_3_headline
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rally_3_detail
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rights_headline
+import org.politisationpopulairefrancaise.ui.resources.ensemble_example_rights_detail
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 object FeedTags {
@@ -179,7 +174,7 @@ fun FeedScreen(
         )
     }
 
-    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface1)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface0)) {
         val withAside = maxWidth >= 980.dp
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
             Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().fillMaxHeight()) {
@@ -198,15 +193,12 @@ fun FeedScreen(
                     }
                 } else {
                     Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = stringResource(Res.string.feed_title),
-                                style = MaterialTheme.typography.headlineMedium,
-                                modifier = Modifier.weight(1f).semantics { heading() },
-                            )
-                            ExampleBadge()
-                        }
-                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(Res.string.feed_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Spacer(Modifier.height(8.dp))
                         tabs(Modifier)
                         HorizontalDivider(color = palette.border)
                     }
@@ -238,7 +230,7 @@ fun FeedScreen(
                     if (account == null) {
                         Invitation(onCreate = { onNavigate(Space.MON_ESPACE) })
                     } else {
-                        PpfCard { Text(stringResource(Res.string.desc_fil), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted) }
+                        Text(stringResource(Res.string.desc_fil), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
                     }
                 }
             }
@@ -298,17 +290,15 @@ private fun FeedPage(
         FeedFilter.MINE -> library.posts.filter { it.event.pubkey == myKey }
         FeedFilter.REVENDICATIONS -> emptyList()
     }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().testTag(FeedTags.LIST + filter.id),
-        contentPadding = if (compact) PaddingValues(12.dp) else PaddingValues(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-    ) {
-        if (filter == FeedFilter.REVENDICATIONS) {
-            item {
-                InfoBox(Lucide.ScrollText) {
-                    Text(stringResource(Res.string.revendications_intro), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+    // Text sits 16 dp from the edges; the media of a publication goes edge to edge.
+    val inset = Modifier.padding(horizontal = 16.dp)
+    if (filter == FeedFilter.REVENDICATIONS) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().testTag(FeedTags.LIST + filter.id),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { Text(stringResource(Res.string.revendications_intro), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
             if (library.revendications.isEmpty() && library.status != LibraryStatus.Loading) {
                 item { Text(stringResource(Res.string.revendications_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted) }
             }
@@ -324,67 +314,125 @@ private fun FeedPage(
                     debateCount = library.debateCounts[revendication.address.toString()] ?: 0,
                 )
             }
-            return@LazyColumn
         }
+        return
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag(FeedTags.LIST + filter.id),
+        contentPadding = PaddingValues(bottom = 24.dp),
+    ) {
         if (live != null) {
-            item { LiveBanner(live.text, onClick = { onNavigate(Space.EN_DIRECT) }, Modifier.testTag(FeedTags.LIVE)) }
+            item { LiveBanner(live.text, onClick = { onNavigate(Space.EN_DIRECT) }, inset.padding(top = 12.dp).testTag(FeedTags.LIVE)) }
         }
         if (myKey != null) {
             item { Composer(myKey, draft, onDraftChange, onPublish) }
         } else if (showInvitation) {
-            item { Invitation(onCreate = { onNavigate(Space.MON_ESPACE) }) }
+            item { Invitation(onCreate = { onNavigate(Space.MON_ESPACE) }, inset.padding(top = 12.dp)) }
         }
-        if (filter == FeedFilter.ALL) {
-            item {
-                Column {
-                    Text(stringResource(Res.string.feed_prototype_notice), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-                    statusText(library.status)?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-                    }
-                }
-            }
+        if (live != null || myKey != null || showInvitation) {
+            item { HorizontalDivider(color = palette.border, modifier = Modifier.padding(top = 12.dp)) }
         }
         if (filter == FeedFilter.FOLLOWED) {
-            item {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(Lucide.Lock, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.padding(top = 2.dp).size(14.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.feed_followed_private), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-                }
-            }
+            item { PpfQuietNote(stringResource(Res.string.feed_followed_private), inset.padding(top = 12.dp, bottom = 4.dp), icon = Lucide.Lock) }
         }
         if (posts.isEmpty() && library.status != LibraryStatus.Loading) {
             item {
-                if (filter == FeedFilter.FOLLOWED) {
-                    InfoBox(Lucide.UsersRound) {
-                        Text(
-                            text = stringResource(if (library.followed.isEmpty()) Res.string.feed_followed_empty else Res.string.feed_followed_no_posts),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                } else {
-                    Text(
-                        text = stringResource(if (filter == FeedFilter.ALL) Res.string.feed_empty else Res.string.feed_empty_filter),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.inkMuted,
-                    )
-                }
+                Text(
+                    text = stringResource(
+                        when {
+                            filter == FeedFilter.FOLLOWED && library.followed.isEmpty() -> Res.string.feed_followed_empty
+                            filter == FeedFilter.FOLLOWED -> Res.string.feed_followed_no_posts
+                            filter == FeedFilter.ALL -> Res.string.feed_empty
+                            else -> Res.string.feed_empty_filter
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.inkMuted,
+                    modifier = inset.padding(vertical = 24.dp),
+                )
             }
         }
         items(posts, key = { it.id }) { post ->
             val mine = myKey == post.event.pubkey
-            PostCard(
-                post = post,
-                mine = mine,
-                liked = post.id in library.liked,
-                onLike = { library.toggleLike(post.id) },
-                followed = if (mine) null else library.isFollowed(post.event.pubkey),
-                onToggleFollow = { library.toggleFollow(post.event.pubkey) },
-                onOpenAuthor = { onOpenAuthor(post) },
-                compact = compact,
-                now = now,
-            )
+            val suffix = post.id.take(8)
+            Column(Modifier.testTag(FeedTags.POST + suffix)) {
+                PostItem(
+                    post = post.toView(mine, now),
+                    liked = post.id in library.liked,
+                    onLike = { library.toggleLike(post.id) },
+                    followed = if (mine) null else library.isFollowed(post.event.pubkey),
+                    onToggleFollow = { library.toggleFollow(post.event.pubkey) },
+                    onOpenAuthor = { onOpenAuthor(post) },
+                    // S-38, D-234: someone else's post may be reported to the team.
+                    reportAddress = if (!mine && !post.editorial) ContentReports.eventAddress(post.event.kind, post.event.id) else null,
+                    wide = !compact,
+                    likeTag = FeedTags.LIKE + suffix,
+                    followTag = FeedTags.FOLLOW + suffix,
+                    authorTag = FeedTags.AUTHOR + suffix,
+                )
+                HorizontalDivider(color = palette.border)
+            }
         }
+        if (filter == FeedFilter.ALL) {
+            // What this prototype does and the state of the synchronisation: a quiet line at the very end.
+            item {
+                Column(inset.padding(top = 16.dp)) {
+                    Text(stringResource(Res.string.feed_prototype_notice), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                    statusText(library.status)?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What the feed shows of one publication: who, when, the text and, for the bundled examples, their slides. */
+@Composable
+private fun FeedPost.toView(mine: Boolean, now: Long): PostView {
+    val time = RelativeTime.between(event.createdAt, now).label()
+    return PostView(
+        key = id.take(8),
+        authorName = when {
+            editorial -> stringResource(Res.string.app_name)
+            mine -> stringResource(Res.string.feed_badge_you)
+            else -> shortNpub(event.pubkey)
+        },
+        authorSeed = event.pubkey,
+        authorLetters = if (editorial) "PPF" else avatarLetters(event.pubkey),
+        meta = stringResource(if (editorial) Res.string.ensemble_meta_verified else Res.string.ensemble_meta_public, time),
+        text = text,
+        slides = exampleSlides(this),
+        topics = topics,
+        organisation = editorial,
+        verified = editorial,
+        example = example,
+        pending = pending,
+    )
+}
+
+/**
+ * The slides of the bundled example publications (D-247). A publication has no media field yet:
+ * sending, storing and moderating images is not designed, so nothing here comes from the network or
+ * from a user. A call to gather gets a carousel, the live example and the practical sheet one image,
+ * the others none (their text is then written larger).
+ */
+@Composable
+internal fun exampleSlides(post: FeedPost): List<PostSlide> {
+    if (!post.example || !post.editorial) return emptyList()
+    return when {
+        LIVE_TOPIC in post.topics -> listOf(
+            PostSlide(stringResource(Res.string.ensemble_example_live_headline), stringResource(Res.string.ensemble_example_live_detail), PpfMeaning.URGENT, strong = true),
+        )
+        "mobilisation" in post.topics -> listOf(
+            PostSlide(stringResource(Res.string.ensemble_example_rally_1_headline), stringResource(Res.string.ensemble_example_rally_1_detail), PpfMeaning.URGENT),
+            PostSlide(stringResource(Res.string.ensemble_example_rally_2_headline), stringResource(Res.string.ensemble_example_rally_2_detail), PpfMeaning.SUPPORT),
+            PostSlide(stringResource(Res.string.ensemble_example_rally_3_headline), stringResource(Res.string.ensemble_example_rally_3_detail), PpfMeaning.POLITICS, strong = true),
+        )
+        "droits" in post.topics -> listOf(
+            PostSlide(stringResource(Res.string.ensemble_example_rights_headline), stringResource(Res.string.ensemble_example_rights_detail), PpfMeaning.POLITICS),
+        )
+        else -> emptyList()
     }
 }
 
@@ -398,21 +446,22 @@ private fun statusText(status: LibraryStatus): String? = when (status) {
 
 /** The invitation shown instead of the composer when there is no account on the device. */
 @Composable
-private fun Invitation(onCreate: () -> Unit) {
-    InfoBox(Lucide.KeyRound) {
-        Text(stringResource(Res.string.feed_need_account), style = MaterialTheme.typography.bodyMedium)
+private fun Invitation(onCreate: () -> Unit, modifier: Modifier = Modifier) {
+    PpfTintBlock(modifier) {
+        Text(stringResource(Res.string.feed_need_account), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.ink)
         Spacer(Modifier.height(12.dp))
         PpfPrimaryButton(onClick = onCreate, text = stringResource(Res.string.feed_create_account), modifier = Modifier.testTag(FeedTags.CREATE_ACCOUNT))
     }
 }
 
+/** Writing a publication: the avatar, the field and « Publier », the one filled button of the screen. No card. */
 @Composable
 private fun Composer(myKey: String, draft: String, onDraftChange: (String) -> Unit, onPublish: () -> Unit) {
     val palette = PpfTheme.palette
-    PpfCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            Avatar(seed = myKey, letters = avatarLetters(myKey), modifier = Modifier.padding(top = 2.dp))
-            Spacer(Modifier.width(12.dp))
+            Avatar(seed = myKey, letters = avatarLetters(myKey), modifier = Modifier.padding(top = 2.dp), size = 38.dp)
+            Spacer(Modifier.width(10.dp))
             PpfTextField(
                 value = draft,
                 onValueChange = onDraftChange,
@@ -420,16 +469,11 @@ private fun Composer(myKey: String, draft: String, onDraftChange: (String) -> Un
                 modifier = Modifier.weight(1f).testTag(FeedTags.COMPOSER),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = MaterialTheme.shapes.extraSmall, color = palette.surface2, contentColor = palette.ink, border = BorderStroke(1.dp, palette.border)) {
-                Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Lucide.Globe, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.feed_visibility_public), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted, maxLines = 1)
-                }
-            }
-            Spacer(Modifier.weight(1f))
+            Icon(Lucide.Globe, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(Res.string.feed_visibility_public), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.weight(1f))
             PpfPrimaryButton(
                 onClick = onPublish,
                 text = stringResource(Res.string.feed_publish),
@@ -437,131 +481,6 @@ private fun Composer(myKey: String, draft: String, onDraftChange: (String) -> Un
                 small = true,
                 modifier = Modifier.testTag(FeedTags.PUBLISH),
             )
-        }
-    }
-}
-
-/**
- * One publication. [followed] is null when the follow button is not offered (the user's own
- * publications); touching the avatar or the name calls [onOpenAuthor]. On phones the badge and the
- * follow button are stacked at the top right so that the name keeps enough room.
- */
-@Composable
-private fun PostCard(
-    post: FeedPost,
-    mine: Boolean,
-    liked: Boolean,
-    onLike: () -> Unit,
-    followed: Boolean?,
-    onToggleFollow: () -> Unit,
-    onOpenAuthor: () -> Unit,
-    compact: Boolean,
-    now: Long,
-) {
-    val palette = PpfTheme.palette
-    val suffix = post.id.take(8)
-    PpfCard(Modifier.fillMaxWidth().testTag(FeedTags.POST + suffix)) {
-        Row(verticalAlignment = Alignment.Top) {
-            // The avatar and the name form one button that opens the author box; the letters of the
-            // generated avatar are decorative and hidden from screen readers.
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 44.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.feed_author_open), onClick = onOpenAuthor)
-                    .testTag(FeedTags.AUTHOR + suffix),
-                verticalAlignment = Alignment.Top,
-            ) {
-                val decorative = Modifier.clearAndSetSemantics { }
-                if (post.editorial) {
-                    Avatar(seed = post.event.pubkey, letters = "PPF", modifier = decorative, rounded = true, color = palette.brand)
-                } else {
-                    Avatar(seed = post.event.pubkey, letters = avatarLetters(post.event.pubkey), modifier = decorative)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = when {
-                                post.editorial -> stringResource(Res.string.app_name)
-                                mine -> stringResource(Res.string.feed_badge_you)
-                                else -> shortNpub(post.event.pubkey)
-                            },
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        if (post.editorial) {
-                            Spacer(Modifier.width(4.dp))
-                            Icon(Lucide.BadgeCheck, contentDescription = stringResource(Res.string.feed_verified), tint = palette.brand, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(RelativeTime.between(post.event.createdAt, now).label(), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
-                        Text(" · ", style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
-                        Icon(Lucide.Globe, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(14.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(Res.string.feed_public), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
-                    }
-                }
-            }
-            if (post.example || followed != null) {
-                Spacer(Modifier.width(8.dp))
-                val badge: @Composable () -> Unit = { if (post.example) ExampleBadge() }
-                val follow: @Composable () -> Unit = {
-                    if (followed != null) FollowButton(followed, onToggleFollow, Modifier.testTag(FeedTags.FOLLOW + suffix))
-                }
-                if (compact) {
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        badge()
-                        follow()
-                    }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        badge()
-                        follow()
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(post.text, style = MaterialTheme.typography.bodyLarge)
-        if (post.topics.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = post.topics.joinToString("  ") { "#$it" },
-                style = MaterialTheme.typography.labelLarge,
-                color = palette.brand,
-            )
-        }
-        if (post.pending) {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Lucide.Clock, contentDescription = null, tint = palette.warning, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.feed_pending), style = MaterialTheme.typography.bodyMedium, color = palette.warning)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        HorizontalDivider(color = palette.border)
-        Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ActionButton(
-                icon = Lucide.Heart,
-                label = stringResource(Res.string.feed_like),
-                onClick = onLike,
-                active = liked,
-                modifier = Modifier.testTag(FeedTags.LIKE + suffix),
-            )
-            ActionButton(icon = Lucide.MessageCircle, label = stringResource(Res.string.feed_comment), onClick = { }, enabled = false)
-            ActionButton(icon = Lucide.Repeat2, label = stringResource(Res.string.feed_relay), onClick = { }, enabled = false)
-            // S-38, D-234: someone else's post may be reported to the team.
-            if (!mine && !post.editorial) {
-                Spacer(Modifier.weight(1f))
-                ReportContentButton(ContentReports.eventAddress(post.event.kind, post.event.id))
-            }
         }
     }
 }

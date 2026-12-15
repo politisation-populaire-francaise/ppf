@@ -35,7 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.notifications.NotificationCategory
 import org.politisationpopulairefrancaise.core.notifications.PushState
 import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfFlatBlock
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
@@ -143,7 +143,7 @@ fun NotificationsCard(state: NotificationsSettingsState, modifier: Modifier = Mo
         }
     }
 
-    PpfCard(modifier.fillMaxWidth().testTag(NotificationsTags.CARD)) {
+    PpfFlatBlock(modifier.testTag(NotificationsTags.CARD)) {
         Text(stringResource(Res.string.notif_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         Text(stringResource(Res.string.notif_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)

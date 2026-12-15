@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
@@ -187,7 +189,7 @@ class ScreenshotTest {
             openSpace(Space.COMPRENDRE)
             waitForIdle()
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
         save("$prefix-comprendre")
         onNodeWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").performScrollTo().performClick()
         waitForIdle()

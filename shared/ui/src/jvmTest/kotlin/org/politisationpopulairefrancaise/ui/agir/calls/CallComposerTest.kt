@@ -42,7 +42,7 @@ class CallComposerTest {
 
     /** Opens the form and chooses [type]. */
     private fun ComposeUiTest.launch(type: CallType) {
-        onNodeWithTag(CallTags.LAUNCH).performScrollTo().performClick()
+        onNodeWithTag(CallTags.LAUNCH).performClick()
         waitForIdle()
         onNodeWithTag(CallComposerTags.TYPE + type.tagValue).performScrollTo().performClick()
         waitForIdle()

@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.agir.map
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +61,8 @@ internal class FakeMapRenderer : AgendaMapRenderer {
         last = request
         LaunchedEffect(request.commands) { request.commands.collect { commands += it } }
         val features = Json.parseToJsonElement(request.points).jsonObject["features"]!!.jsonArray.map { it.jsonObject["properties"]!!.jsonObject }
-        Column(modifier) {
+        // Under the lines that float over the map (search, quiet words), so that a click reaches the points.
+        Column(modifier.padding(top = 136.dp)) {
             features.forEach { p ->
                 val address = p["address"]!!.jsonPrimitive.content
                 Button(onClick = { request.onPoints(listOf(address)) }, modifier = Modifier.testTag("fake-point-" + address.substringAfterLast(':'))) {
@@ -166,7 +168,7 @@ class AgendaMapScreenTest {
         onNodeWithTag(AgendaMapTags.UNAVAILABLE).assertDoesNotExist()
         chooseMap()
         onNodeWithTag(AgendaMapTags.VIEW + "map").assertIsSelected()
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertDoesNotExist()
         val request = assertNotNull(renderer.last)
         assertEquals(7, request.pointCount)
@@ -198,7 +200,9 @@ class AgendaMapScreenTest {
         onNodeWithTag(AgendaMapTags.SELECTION).assertExists()
         onNodeWithTag(AgendaMapTags.SELECTED + paris).assertExists()
         onNodeWithText("Place de la République, Paris", substring = true).assertExists()
-        onNodeWithText("1 mobilisation à cet endroit").assertExists()
+        // One mobilization at this place: one card, its one filled button, nothing to turn.
+        onNodeWithText("Voir le détail").assertExists()
+        onNodeWithTag(AgendaMapTags.SELECTION_NEXT).assertDoesNotExist()
         // The selected point is drawn as such.
         assertTrue(assertNotNull(renderer.last).points.contains("\"selected\":true"))
         onNodeWithTag(AgendaMapTags.OPEN + paris).performClick()
@@ -228,7 +232,7 @@ class AgendaMapScreenTest {
         chooseMap()
         assertNotNull(library).filters = AgendaQuery(types = setOf(MobilizationType.GREVE))
         waitForIdle()
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("1 mobilisation sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("1 mobilisation")
         assertEquals(setOf(strike), renderer.labels().keys)
         onNodeWithTag(AgendaMapTags.FILTERS).assert(hasContentDescription("1 filtre actif", substring = true))
         // A filter with no result: the map says so and offers the list.
@@ -259,7 +263,7 @@ class AgendaMapScreenTest {
         showMap(renderer, 360, device = MapDevice(server))
         waitUntil(timeoutMillis = 20_000) { cardCount() >= 8 }
         chooseMap()
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("1 sans lieu placé sur la carte : elle est dans la liste.")
         onNodeWithTag(AgendaMapTags.SHOW_LIST).performClick()
         waitForIdle()

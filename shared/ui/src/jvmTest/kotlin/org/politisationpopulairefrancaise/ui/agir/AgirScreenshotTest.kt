@@ -65,11 +65,13 @@ class AgirScreenshotTest {
         }
         awaitTag(AgirTags.HOME)
         save("$prefix-agir")
+        showAllTools()
         onNodeWithTag(AgirNowTags.SOON_TOGGLE).performScrollTo().performClick()
         onNodeWithTag(AgirTags.SOON + AgirRubrics.inPreparation.last().id).performScrollTo()
         settle()
         save("$prefix-agir-en-preparation")
 
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id).performScrollTo().performClick()
         settle()
         awaitCard(AgirFixtures.EXAMPLES.first())

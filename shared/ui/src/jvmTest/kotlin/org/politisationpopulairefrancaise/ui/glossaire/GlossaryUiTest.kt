@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.glossaire
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -261,7 +263,7 @@ class GlossaryUiTest {
         waitForIdle()
         onNodeWithTag(GlossaryTags.DETAIL).assert(hasAnyDescendant(hasText("Vote par lequel les députés peuvent renverser le gouvernement.")))
         // Back to the home of "Comprendre".
-        onNodeWithTag(GlossaryTags.BACK).performClick()
+        onNodeWithTag(GlossaryTags.BACK).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(GlossaryTags.SCREEN).assertDoesNotExist()
         onNodeWithTag(ComprendreTags.HOME).assertExists()
@@ -275,11 +277,12 @@ class GlossaryUiTest {
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
         openSpace(Space.COMPRENDRE)
         waitForIdle()
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG)
         onNodeWithTag(ContentTags.GUIDE_CARD + GlossaryFixtures.GUIDE_SLUG).performScrollTo().performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true).performScrollTo().performTouchInput { click(center) }
+        // The word is marked once in each part of the sheet (summary, sections): the first one is enough.
+        onAllNodesWithTag(GlossaryTags.hint("motion-de-censure"), useUnmergedTree = true)[0].performScrollTo().performTouchInput { click(center) }
         waitForIdle()
         onNodeWithTag(GlossaryTags.MORE).performClick()
         waitForIdle()
