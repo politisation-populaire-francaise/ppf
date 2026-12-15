@@ -1768,6 +1768,44 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Décision de la propriétaire, 11 novembre 2026 : « Essayons tes textes courts pour visualiser et me faire une idée concrète mais sauvegarde mon texte pour qu'on puisse le retablir au cas ou ».
 - Choix : sept écrans (pourquoi, les sept rubriques en pictogrammes, Agir près de chez vous, s'unir, votre voix compte, protection et AIDE, par où commencer), environ vingt-cinq mots chacun, dans une carte blanche arrondie sur le bleu de l'identité. Ses textes de la version 2 (D-186) sont gardés mot pour mot dans `docs/ergonomie/tutoriel-v2-textes-proprietaire.xml`.
 
+## D-242 (2026-12-15) Navigation en quatre rubriques et la carte (révise D-215 et D-240)
+
+- Contexte : trois classements coexistaient (barre du bas à cinq entrées, menu à sept rubriques, quatre piliers), une vingtaine de fonctions sans entrée directe et neuf lignes du menu mal ciblées (brainstorming d'ergonomie, E-08). La propriétaire a demandé de revoir les catégories (« nombre, classement, ou elles apparaissent à l'écran etc, fusion ou séparation »).
+- Options : A. quatre rubriques et la carte, identiques partout (S'informer, Agir, Carte au centre, Décider, Ensemble) ; B. cinq rubriques sans la carte dans la barre ; C. garder les sept rubriques et corriger les liens.
+- Choix de la propriétaire, 15 décembre 2026 : A (« j'aime bien l'option a oui »), puis, sur maquettes : « Le reste aussi, je valide c'est top et vraiment dans mes attentes ! ».
+- Contenu des rubriques : S'informer (En direct en première vue et écran d'arrivée, Comprendre, Le pouvoir, Le mouvement, Libertés) ; Agir (Pour moi, Appels, Agenda, Kits ; Témoigner et Se protéger y entrent) ; Carte ; Décider (À la une, Revendications, Élections, Pétitions ; Constitution Citoyenne et Démocratique, interpeller ses élus, s'engager en politique) ; Ensemble (Fil, Vidéos, Messages, Collectifs : le réseau social). Les vues d'une rubrique sont des onglets de texte en haut de page. Le fil social quitte la barre du bas pour « Ensemble ».
+- Rubrique « Élections » (décision du 12 novembre, branche `feature/elections`, pas encore dans `main`) : elle devient la vue « Élections » de Décider, la première carte de Décider, un bandeau sur l'écran d'arrivée, et reste la première ligne du menu complet (choix de la session, annoncé à la propriétaire).
+- Rien n'est retiré (D-210) : chaque fonction codée a une place, inventaire dans E-08.
+
+## D-243 (2026-12-15) Icônes de la barre du bas
+
+- Choix de la propriétaire, 15 décembre 2026 : Agir, « un mégaphone qui "crie" » ; Carte, « l'icon de map (l'espèce de goutte d'eau là) », soit le repère de carte ; Décider, « je préfère l'institution en icon » (Lucide `landmark`). Choix de la session : S'informer `radio`, Ensemble `users-round`.
+
+## D-244 (2026-12-15) Barre du haut : menu complet, notifications, AIDE et avatar partout (révise D-182)
+
+- Mots de la propriétaire, 15 décembre 2026 : « à tout moment dans la navigation on doit pouvoir accéder au menu complet que tu as supprimé, à son avatar (donc espace personnel), à l'aide. et en vrai si on peut garder un truc spécifique pour les notifs c'est mieux, quitte à ne pas afficher en entier politisation populaire française et mettre à la place PPF pour les petits device ».
+- Choix : la barre du haut est la même sur tous les écrans, pages de détail comprises : menu complet, logo et nom (nom entier quand il tient, « PPF » sinon), cloche des notifications, AIDE rouge, avatar qui ouvre Mon espace. Une page de détail ajoute sous la barre une ligne « retour et titre ». La messagerie quitte la barre du haut pour « Ensemble ».
+- Le menu complet suit les rubriques de D-242 et liste toutes les fonctions ; chaque ligne ouvre sa vraie page.
+
+## D-245 (2026-12-15) Règles d'épuration de l'interface
+
+- Mots de la propriétaire, 15 décembre 2026 : « les boutons font trop étiquettes parfois […] ça surcharge », « j'insiste sur le fait que ça doit être épuré et moderne, les cerveaux surchargent trop et trop vite désormais » ; sur la planche de maquettes : « là on commence à atteindre un truc convenable », « tout doit être contenu dans une card », « encore moins autant de couleur, on doit rester très pragmatique et efficace : le rouge pour l'urgent, les manifs, etc, le bleu pour par exemple la politisation, le vert pour le soutien et l'aide ».
+- Choix : fond blanc ; vues en onglets de texte soulignés, plus de puces en forme d'étiquette ; listes en lignes simples ; un seul bouton plein par écran, actions secondaires en icônes ; pas de paragraphe d'introduction ; trois blocs au plus sur un accueil, le reste derrière « Tout voir » et le menu ; un objet (appel, publication, mobilisation) tient tout entier dans une seule carte, image de couverture comprise.
+- Couleurs : trois couleurs de sens seulement, toujours doublées d'un mot : rouge (urgent, en cours, mobilisations), bleu (politisation, institutions, élections), vert (soutien, aide, solidarité). Aucune autre couleur de fond.
+- En direct : cadre rouge « En ce moment » en carrousel (cinq éléments au plus, seulement ce qui se passe maintenant), tri par une feuille du bas, choix gardé sur l'appareil ; le cadre disparaît quand rien n'est en cours.
+
+## D-246 (2026-12-15) Appels, comparateur et fiche de candidat : exigences de la propriétaire
+
+- Appels : image de couverture dans la carte ; sur la page d'un appel, un résumé court toujours affiché en entier, puis le texte long derrière « Tout lire » ; chiffres clés selon le type d'appel (« nombre de participants dans tous les cas, cagnotte actuelle/objectif cagnotte, nombre de collectif en soutien etc »). Les exemples intégrés à l'application portent un texte long.
+- Comparateur : la page de choix des candidats est validée (« excellente même ») ; la page de comparaison doit montrer, pour chaque mesure, tous les actes d'un candidat (programme, vote, discours, interview) et ses contradictions.
+- Fiche de candidat : programme « en 10 points minimum » ; signature de la Constitution Citoyenne et Démocratique affichée très visiblement (signée, refusée, contacté sans réponse, pas encore contacté).
+- Règle pour les maquettes : « si tes maquettes ne présentent que les cas simples, je ne serais jamais satisfaite » : chaque maquette montre un cas complexe.
+
+## D-247 (2026-12-15) Fil d'« Ensemble » : images d'abord et fil vidéo
+
+- Mots de la propriétaire, 15 décembre 2026 : « ça doit vraiment faire réseau social très épuré et moderne », « à la instagram avec possibilité de contenu vidéo, image, slide », « un "fil" type insta, un fil type vidéo » ; sur la maquette : « "ensemble" est beaucoup mieux ! ».
+- Choix : vue « Fil » (image ou carrousel en pleine largeur, légende courte, actions en icônes) et vue « Vidéos » (plein écran vertical, sous-titres activés, série finie, S-145). Paliers d'ouverture du réseau : E-08. Le stockage et la modération des médias sont à concevoir avant de coder l'envoi d'images et de vidéos ; la vue « Vidéos » porte « Bientôt » d'ici là.
+
 ## D-250 (2026-11-13) Signalements : un élément par contenu, trois origines, masquage sans effacement
 
 - Contexte : demande de la propriétaire du 13 novembre 2026 (« recevoir les alertes des signalements de contenus (que ce soit signalé par l'ia ou un modérateur ou un user) ») ; étape 2 du contrat du back-office (section 9). Choix techniques pris sous autorisation générale, à confirmer.
