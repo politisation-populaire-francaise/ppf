@@ -274,7 +274,7 @@ class NotificationsUiTest {
         onNodeWithTag(ShellTags.NOTIFICATIONS).performClick()
         waitForIdle()
         onNodeWithText("Vérifiez votre phrase de récupération").assertExists()
-        assertTrue(onAllNodesWithText("Mon compte ·", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(onAllNodes(androidx.compose.ui.test.hasContentDescription("Mon compte", substring = true)).fetchSemanticsNodes().isNotEmpty())
 
         // It leads to Mon espace, where the phrase is checked.
         val entry = device.notifications.center.entries().single()

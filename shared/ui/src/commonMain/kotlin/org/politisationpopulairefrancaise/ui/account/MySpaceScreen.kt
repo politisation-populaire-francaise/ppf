@@ -202,8 +202,9 @@ fun MySpaceScreen(
                 if (ready.reminderDue && session.phraseCheck == null) PhraseReminderCard(session)
                 RevealedBlock(session, ready, windowClass)
             }
-            if (dashboard && !task) CitizenDashboard()
+            // Without an account, creating one comes first: it stays in sight above the citizen path.
             if (state == AccountUiState.NoAccount && !task) NoAccountLinks(session)
+            if (dashboard && !task) CitizenDashboard()
 
             // The settings: one row per family, unfolded in place.
             val everything = LocalMySpaceSectionsUnfolded.current

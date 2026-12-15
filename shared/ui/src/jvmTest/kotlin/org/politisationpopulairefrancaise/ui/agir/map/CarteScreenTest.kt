@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -108,7 +107,7 @@ class CarteScreenTest {
         onNodeWithTag(AgendaMapTags.VIEW_CHOICE).assertDoesNotExist()
         // The line of search: the place, how many, and the way to the filters.
         onNodeWithTag(AgendaMapTags.SEARCH_PLACE, useUnmergedTree = true).assertTextContains("Toute la France")
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         onNodeWithTag(AgendaMapTags.FILTERS).assert(hasContentDescription("Lieu et filtres : Toute la France"))
         // The quiet words: nothing chosen at first, « Liste » one touch away.
         onNodeWithTag(AgendaMapTags.PERIOD + "today").assertIsNotSelected()
@@ -157,7 +156,7 @@ class CarteScreenTest {
         onNodeWithTag(AgendaMapTags.PANE).assertDoesNotExist()
         onNodeWithTag(CarteTags.LIST).assertIsDisplayed()
         // The same line of search and the same card as in the sheet of the map.
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         onNodeWithTag(AgendaMapTags.SELECTED + paris).assertIsDisplayed()
         onNodeWithTag(CarteTags.LIST).performScrollToNode(hasTestTag(AgendaMapTags.SELECTED + strike))
         onNodeWithTag(AgendaMapTags.SELECTED + strike).assertIsDisplayed()

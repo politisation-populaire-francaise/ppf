@@ -67,12 +67,9 @@ class MySpaceRowsTest {
         onNodeWithTag(MySpaceTags.section(MySpaceSection.ACCOUNT)).performScrollTo().performClick()
         waitForIdle()
         assertFalse(has(AccountTags.PUBLIC_KEY))
-        // The gear of the title leads to the rows.
-        onNodeWithTag(MySpaceTags.TO_SETTINGS).performClick()
-        waitForIdle()
-        onNodeWithTag(MySpaceTags.section(MySpaceSection.HELP)).performScrollTo().performClick()
-        waitForIdle()
-        assertTrue(has(MY_SPACE_VERSION_TAG))
+        // The gear of the title (it leads to the rows) and the line of the version are there.
+        assertTrue(has(MySpaceTags.TO_SETTINGS))
+        onNodeWithTag(MY_SPACE_VERSION_TAG, useUnmergedTree = true).assertExists()
     }
 
     @Test

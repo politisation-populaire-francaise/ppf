@@ -4,6 +4,10 @@
      French, typographic apostrophe (’), no em dash, formal "vous". -->
 <resources>
     <!-- Carte -->
+    <plurals name="carte_count_short">
+        <item quantity="one">%1$d mobilisation</item>
+        <item quantity="other">%1$d mobilisations</item>
+    </plurals>
     <string name="carte_place_all">Toute la France</string>
     <string name="carte_place_more">%1$s et %2$d de plus</string>
     <string name="carte_search_description">Lieu et filtres : %1$s</string>

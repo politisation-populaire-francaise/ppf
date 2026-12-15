@@ -216,7 +216,8 @@ fun AgendaMapPane(
         }
         // Controls: zoom and France, always reachable without any gesture on the map (WCAG 2.5.7).
         Surface(
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+            // Under the lines of the top, never under the sheet of the bottom.
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 140.dp, end = 12.dp),
             shape = RoundedCornerShape(24.dp),
             color = palette.surface0,
             shadowElevation = 3.dp,

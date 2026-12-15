@@ -119,12 +119,14 @@ internal fun CarteSearchLine(agenda: AgendaLibrary, count: Int, onOpenFilters: (
             Spacer(Modifier.width(10.dp))
             Text(place, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag(AgendaMapTags.SEARCH_PLACE))
         }
+        // Short on the line, so that the place keeps its room; the whole sentence for a screen reader.
+        val countSentence = pluralStringResource(Res.plurals.carte_count, count, count)
         Text(
-            pluralStringResource(Res.plurals.carte_count, count, count),
+            pluralStringResource(Res.plurals.carte_count_short, count, count),
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted,
             maxLines = 1,
-            modifier = Modifier.padding(start = 4.dp, end = 10.dp).testTag(AgendaMapTags.COUNT),
+            modifier = Modifier.padding(start = 4.dp, end = 10.dp).semantics { contentDescription = countSentence }.testTag(AgendaMapTags.COUNT),
         )
     }
 }

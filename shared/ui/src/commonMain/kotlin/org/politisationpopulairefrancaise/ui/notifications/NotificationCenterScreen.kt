@@ -279,7 +279,9 @@ private fun EntryRow(entry: NotificationEntry, showDetails: Boolean, now: Long, 
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            PpfIconDisc(entry.category.icon(), meaning = entry.category.meaning())
+            // The kind is said in words to a screen reader: the icon alone would not tell it.
+            val kind = stringResource(entry.category.label())
+            PpfIconDisc(entry.category.icon(), Modifier.semantics { contentDescription = kind }, meaning = entry.category.meaning())
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(

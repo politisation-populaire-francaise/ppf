@@ -168,7 +168,7 @@ class AgendaMapScreenTest {
         onNodeWithTag(AgendaMapTags.UNAVAILABLE).assertDoesNotExist()
         chooseMap()
         onNodeWithTag(AgendaMapTags.VIEW + "map").assertIsSelected()
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertDoesNotExist()
         val request = assertNotNull(renderer.last)
         assertEquals(7, request.pointCount)
@@ -232,7 +232,7 @@ class AgendaMapScreenTest {
         chooseMap()
         assertNotNull(library).filters = AgendaQuery(types = setOf(MobilizationType.GREVE))
         waitForIdle()
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("1 mobilisation sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("1 mobilisation")
         assertEquals(setOf(strike), renderer.labels().keys)
         onNodeWithTag(AgendaMapTags.FILTERS).assert(hasContentDescription("1 filtre actif", substring = true))
         // A filter with no result: the map says so and offers the list.
@@ -263,7 +263,7 @@ class AgendaMapScreenTest {
         showMap(renderer, 360, device = MapDevice(server))
         waitUntil(timeoutMillis = 20_000) { cardCount() >= 8 }
         chooseMap()
-        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations sur la carte")
+        onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("1 sans lieu placé sur la carte : elle est dans la liste.")
         onNodeWithTag(AgendaMapTags.SHOW_LIST).performClick()
         waitForIdle()
