@@ -250,6 +250,8 @@ jobs:
           sudo install -d -m 0500 -o 10002 -g 10002 /srv/ppf/preproduction/vote_seeds
           head -c 32 /dev/urandom | sudo tee /srv/ppf/preproduction/vote_seeds/1 > /dev/null
           sudo chown 10002:10002 /srv/ppf/preproduction/vote_seeds/1 && sudo chmod 400 /srv/ppf/preproduction/vote_seeds/1
+          # Encrypted testimonies: a directory the server alone writes in.
+          sudo install -d -m 0700 -o 10002 -g 10002 /srv/ppf/preproduction/testimonies
           sudo install -m 0644 "$RUNNER_TEMP/photo.png" /srv/ppf/preproduction/decider_photos/"$(sha256sum "$RUNNER_TEMP/photo.png" | cut -c1-64)".png
           sudo chown 999:999 "$secrets/db_password" "$secrets/app_db_password"
           sudo chown 10002:10002 "$secrets/server_db_password" "$secrets/migrate_db_password" "$secrets/vapid_private_key"
