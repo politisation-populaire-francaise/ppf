@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decluttered interface (D-245) of the map, « Mon espace », the notifications and the tutorial
+     (session ux-carte-espace, December 2026), in a file of its own to avoid conflicts in strings.xml.
+     French, typographic apostrophe (’), no em dash, formal "vous". -->
+<resources>
+    <!-- Carte -->
+    <string name="carte_place_all">Toute la France</string>
+    <string name="carte_place_more">%1$s et %2$d de plus</string>
+    <string name="carte_search_description">Lieu et filtres : %1$s</string>
+    <string name="carte_state_ongoing">En cours · %1$s</string>
+    <string name="carte_sheet_open">Voir le détail</string>
+    <string name="carte_sheet_position">%1$d sur %2$d à cet endroit</string>
+    <string name="carte_sheet_next">Suivante</string>
+    <string name="carte_list_loading">Chargement des mobilisations.</string>
+    <string name="carte_list_empty">Aucune mobilisation à venir pour l’instant.</string>
+    <string name="carte_list_empty_filters">Aucune mobilisation ne correspond à ces filtres.</string>
+    <string name="carte_list_clear">Effacer les filtres</string>
+</resources>
