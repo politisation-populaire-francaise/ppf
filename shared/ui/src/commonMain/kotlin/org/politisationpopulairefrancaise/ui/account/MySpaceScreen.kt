@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -115,6 +116,13 @@ object MySpaceTags {
     fun section(section: MySpaceSection) = "my-space-section-" + section.id
 }
 
+/**
+ * Whether every row of the settings is shown unfolded. False in the application: the person unfolds
+ * what they need. The tests that exercise the settings themselves provide true, so that they read
+ * the page as it is once its rows are open.
+ */
+val LocalMySpaceSectionsUnfolded = staticCompositionLocalOf { false }
+
 /** The rows under the dashboard, each unfolding its settings in place (D-245). */
 enum class MySpaceSection(val id: String) {
     NOTIFICATIONS("notifications"),
@@ -198,6 +206,7 @@ fun MySpaceScreen(
             if (state == AccountUiState.NoAccount && !task) NoAccountLinks(session)
 
             // The settings: one row per family, unfolded in place.
+            val everything = LocalMySpaceSectionsUnfolded.current
             val forced = buildList {
                 // « Vérifier ma phrase » is typed inside the row of the phrase: it stays open meanwhile.
                 if (session.phraseCheck != null) add(MySpaceSection.RECOVERY)
@@ -206,7 +215,7 @@ fun MySpaceScreen(
                 PpfSectionHeader(stringResource(Res.string.dashboard_settings_title))
                 @Composable
                 fun row(section: MySpaceSection, icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, content: @Composable () -> Unit) {
-                    val open = section.id in unfolded || section in forced
+                    val open = everything || section.id in unfolded || section in forced
                     val stateText = stringResource(if (open) Res.string.myspace_section_open else Res.string.myspace_section_closed)
                     PpfListRow(
                         title = title,
@@ -303,6 +312,7 @@ private fun IdentityHeader(ready: AccountUiState.Ready?) {
 private fun NoAccountLinks(session: AccountSession) {
     val palette = PpfTheme.palette
     Column {
+        Text(stringResource(Res.string.account_intro_title), style = MaterialTheme.typography.titleSmall, color = palette.ink)
         Text(stringResource(Res.string.account_intro_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
         Spacer(Modifier.height(4.dp))
         PpfLinkWord(stringResource(Res.string.myspace_create), onClick = session::beginCreation, modifier = Modifier.testTag(AccountTags.CREATE))

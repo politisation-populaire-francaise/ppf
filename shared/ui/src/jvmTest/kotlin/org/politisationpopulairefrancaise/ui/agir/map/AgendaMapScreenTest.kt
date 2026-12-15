@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.agir.map
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +61,8 @@ internal class FakeMapRenderer : AgendaMapRenderer {
         last = request
         LaunchedEffect(request.commands) { request.commands.collect { commands += it } }
         val features = Json.parseToJsonElement(request.points).jsonObject["features"]!!.jsonArray.map { it.jsonObject["properties"]!!.jsonObject }
-        Column(modifier) {
+        // Under the lines that float over the map (search, quiet words), so that a click reaches the points.
+        Column(modifier.padding(top = 136.dp)) {
             features.forEach { p ->
                 val address = p["address"]!!.jsonPrimitive.content
                 Button(onClick = { request.onPoints(listOf(address)) }, modifier = Modifier.testTag("fake-point-" + address.substringAfterLast(':'))) {
@@ -198,7 +200,9 @@ class AgendaMapScreenTest {
         onNodeWithTag(AgendaMapTags.SELECTION).assertExists()
         onNodeWithTag(AgendaMapTags.SELECTED + paris).assertExists()
         onNodeWithText("Place de la République, Paris", substring = true).assertExists()
-        onNodeWithText("1 mobilisation à cet endroit").assertExists()
+        // One mobilization at this place: one card, its one filled button, nothing to turn.
+        onNodeWithText("Voir le détail").assertExists()
+        onNodeWithTag(AgendaMapTags.SELECTION_NEXT).assertDoesNotExist()
         // The selected point is drawn as such.
         assertTrue(assertNotNull(renderer.last).points.contains("\"selected\":true"))
         onNodeWithTag(AgendaMapTags.OPEN + paris).performClick()

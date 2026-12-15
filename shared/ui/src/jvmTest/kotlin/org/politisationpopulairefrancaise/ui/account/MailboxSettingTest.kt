@@ -75,7 +75,7 @@ class MailboxSettingTest {
 
     private fun ComposeUiTest.openMySpace(server: RemoteEvents?) {
         val dependencies = RoomsFixtures.withAccount(server)
-        setContent { Box(Modifier.requiredSize(360.dp, 740.dp)) { PpfApp(dependencies) } }
+        setContent { androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true) { Box(Modifier.requiredSize(360.dp, 740.dp)) { PpfApp(dependencies) } } }
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(MailboxTags.CARD).fetchSemanticsNodes().isNotEmpty() }

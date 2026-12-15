@@ -91,7 +91,7 @@ class NotificationsUiTest {
     }
 
     private fun ComposeUiTest.show(device: Device, width: Int = 360, height: Int = 740) {
-        setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(device.dependencies) } }
+        setContent { androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true) { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(device.dependencies) } } }
         waitForIdle()
     }
 

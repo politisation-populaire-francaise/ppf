@@ -60,7 +60,7 @@ class AccountRecoveryUiTest {
     private val account = phrase.deriveKeys()
 
     private fun ComposeUiTest.openMySpace(store: InMemoryIdentityStore, server: InMemoryPublicationPort?, width: Int = 1000, height: Int = 740) {
-        setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(AppDependencies(store, remote = server)) } }
+        setContent { androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true) { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(AppDependencies(store, remote = server)) } } }
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
         waitForIdle()
     }
@@ -201,7 +201,7 @@ class AccountRecoveryUiTest {
         // With a database, so that the device has its notifications.
         val dependencies = AppDependencies.withDatabase(store, JvmDatabase.inMemory())
         val notifications = assertNotNull(dependencies.notifications)
-        setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } }
+        setContent { androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true) { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(dependencies) } } }
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
         waitForIdle()
         click(RecoveryTags.CHECK_PHRASE)
