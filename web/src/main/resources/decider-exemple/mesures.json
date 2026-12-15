@@ -1,0 +1,42 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "origin": "example",
+  "consulte_le": "2026-12-16",
+  "mesures": [
+    {
+      "id": "referendum-citoyen",
+      "titre": "Un référendum déclenché par les citoyens",
+      "proposition": "[EXEMPLE] Créer un référendum que les citoyens déclenchent eux-mêmes, à partir d’un nombre de signatures."
+    },
+    {
+      "id": "vote-blanc",
+      "titre": "Reconnaissance du vote blanc",
+      "proposition": "[EXEMPLE] Compter les bulletins blancs parmi les suffrages exprimés."
+    },
+    {
+      "id": "fin-49-3",
+      "titre": "Fin du 49.3",
+      "proposition": "[EXEMPLE] Supprimer l’article 49, alinéa 3, de la Constitution."
+    },
+    {
+      "id": "ineligibilite-elus-condamnes",
+      "titre": "Inéligibilité des élus condamnés",
+      "proposition": "[EXEMPLE] Rendre inéligibles les élus condamnés pour atteinte à la probité."
+    },
+    {
+      "id": "lits-hopital",
+      "titre": "Rouvrir des lits à l’hôpital public",
+      "proposition": "[EXEMPLE] Rouvrir des lits à l’hôpital public."
+    },
+    {
+      "id": "encadrement-loyers",
+      "titre": "Encadrement des loyers dans les zones tendues",
+      "proposition": "[EXEMPLE] Encadrer les loyers dans les zones tendues."
+    },
+    {
+      "id": "smic-1600",
+      "titre": "Un salaire minimum à 1 600 euros net",
+      "proposition": "[EXEMPLE] Porter le salaire minimum à 1 600 euros net."
+    }
+  ]
+}

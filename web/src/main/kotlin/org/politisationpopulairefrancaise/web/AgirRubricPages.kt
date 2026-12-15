@@ -115,7 +115,7 @@ private fun milestoneDate(milestone: ElectoralMilestone): String =
 
 /** « S'engager en politique » (D-196): the four steps in the order of the electoral calendar, registering first. */
 fun HTML.engagerDocument(today: CivilDate, catalog: ComprendreCatalog?) {
-    siteLayout(pageTitle = "S’engager en politique", currentSpace = Space.AGIR) {
+    siteLayout(pageTitle = "S’engager en politique", currentSpace = Space.DECIDER, currentPath = AgirSitePaths.ENGAGER) {
         h1 { +"S’engager en politique" }
         p(classes = "lead") { +"Voter, se présenter, monter une liste, rejoindre ou créer un parti : les étapes dans l’ordre du calendrier électoral, avec les démarches officielles." }
         Engagement.nextMilestone(today)?.let { next ->
@@ -216,8 +216,8 @@ private val kitTools: Map<String, KitTool> = mapOf(
 
 /** The citizen action kits (D-232): tools and guides by goal, filtered by plain links (`?but=`, `?sans-reseau=1`). */
 fun HTML.kitsDocument(goal: KitGoal?, offlineOnly: Boolean, catalog: ComprendreCatalog?) {
-    siteLayout(pageTitle = "Kits d’action citoyenne", currentSpace = Space.AGIR) {
-        h1 { +"Kits d’action citoyenne" }
+    siteLayout(pageTitle = "Kits d’action citoyenne", currentSpace = Space.AGIR, currentPath = AgirSitePaths.KITS) {
+        h1 { +"Kits" }
         p(classes = "lead") { +"Les outils et les guides pratiques, réunis et classés par but. Chacun reste aussi dans sa rubrique." }
         nav {
             attributes["aria-label"] = "Je veux…"
@@ -294,7 +294,7 @@ private val fundTypeLabels: Map<String, String> = mapOf(
 
 /** Solidarity and strike funds (AG-10): verified by the team, with a link to their own donation page only while open. */
 fun HTML.solidarityDocument(funds: List<SolidarityFund>?, catalog: ComprendreCatalog?) {
-    siteLayout(pageTitle = "Solidarité et caisses de grève", currentSpace = Space.AGIR) {
+    siteLayout(pageTitle = "Solidarité et caisses de grève", currentSpace = Space.AGIR, currentPath = AgirSitePaths.SOLIDARITY) {
         h1 { +"Solidarité et caisses de grève" }
         p(classes = "lead") { +"Les caisses de grève et de solidarité juridique vérifiées par l’équipe de PPF, avec un lien vers leur propre page de dons. PPF ne manipule jamais l’argent." }
         p { +"Méfiez-vous des fausses cagnottes : ne donnez que sur la page indiquée ici, et vérifiez qui gère la caisse." }
@@ -370,7 +370,7 @@ private val collectiveScopeLabels: Map<CollectiveScope, String> = mapOf(
 
 /** The public directory of the collectifs (M24): name, type, scope, territory, presentation. Membership is never shown. */
 fun HTML.collectivesDocument(territory: String?, collectives: List<Collective>?) {
-    siteLayout(pageTitle = "Collectifs", currentSpace = Space.AGIR) {
+    siteLayout(pageTitle = "Collectifs", currentSpace = Space.AGIR, currentPath = AgirSitePaths.COLLECTIVES) {
         h1 { +"Collectifs" }
         p(classes = "lead") { +"Les collectifs fondés dans PPF, près de chez vous et partout en France. Les membres d’un collectif ne sont jamais publiés." }
         form(action = AgirSitePaths.COLLECTIVES, method = FormMethod.get) {

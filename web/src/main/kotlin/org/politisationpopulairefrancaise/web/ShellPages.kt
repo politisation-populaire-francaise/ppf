@@ -129,6 +129,7 @@ fun Route.shellPages(
     parliament: ParliamentWeekSource? = null,
 ) {
     get(SiteNavigation.HELP_PATH) { call.respondHtml { helpDocument() } }
+    get(SiteNavigation.MENU_PATH) { call.respondHtml { menuDocument() } }
     // The site opens on « En direct », as the application does.
     for (path in listOf("/", "/${Space.EN_DIRECT.id}")) {
         get(path) {
@@ -196,12 +197,18 @@ private val VIEW_LABELS: Map<LivePreset, String> = mapOf(
     LivePreset.PRES_DE_CHEZ_MOI to "Près de chez moi",
 )
 
+/** The three blocks of « En direct » (D-245: three blocks at most on a home), each with the blocks of the view it holds. */
+private enum class LiveGroup(val id: String, val title: String, val blocks: Set<LiveBlock>) {
+    NOW("en-ce-moment", "En ce moment", setOf(LiveBlock.LIVE, LiveBlock.ALERTS)),
+    TODO("a-faire", "À faire", setOf(LiveBlock.UPCOMING, LiveBlock.CALLS, LiveBlock.DECIDER, LiveBlock.HEADLINE)),
+    KNOW("a-savoir", "À savoir", setOf(LiveBlock.FIGURES, LiveBlock.PARLIAMENT, LiveBlock.CHRONOLOGY, LiveBlock.NEWS, LiveBlock.CAP)),
+}
+
 fun HTML.liveDocument(contents: LiveContents, view: LivePreset = LivePreset.ESSENTIEL) {
-    siteLayout(pageTitle = "En direct", currentSpace = Space.EN_DIRECT) {
+    siteLayout(pageTitle = "En direct", currentSpace = Space.EN_DIRECT, wide = true) {
         h1 { +"En direct" }
-        p(classes = "lead") { +"Ce qu’il faut savoir en moins de trente secondes, en quatre vues : choisissez la vôtre. Dans l’application, chacun compose aussi les siennes." }
-        nav(classes = "view-tabs") {
-            attributes["aria-label"] = "Vues d’En direct"
+        nav(classes = "sub-tabs") {
+            attributes["aria-label"] = "Tri d’En direct"
             ul {
                 LivePreset.entries.forEach { preset ->
                     li {
@@ -213,30 +220,52 @@ fun HTML.liveDocument(contents: LiveContents, view: LivePreset = LivePreset.ESSE
                 }
             }
         }
-        view.blocks.forEach { block -> liveBlock(block, contents) }
-        if (view == LivePreset.ESSENTIEL || view == LivePreset.POLITIQUE) {
-            section {
-                id = "vrai-faux"
-                h2 { +"Le vrai du faux" }
-                if (contents.decryptages.isEmpty()) p(classes = "muted") { +"Aucun décryptage publié pour l’instant." }
-                ul(classes = "card-list") { contents.decryptages.forEach { link -> li { a(href = link.href) { +link.label } } } }
-                p(classes = "section-more") { a(href = "${ComprendreLinks.HOME}/${ComprendreLinks.DECRYPTAGES}") { +"Tous les décryptages" } }
+        val withFactChecks = view == LivePreset.ESSENTIEL || view == LivePreset.POLITIQUE
+        div(classes = "live-columns") {
+            LiveGroup.entries.forEach { group ->
+                val blocks = view.blocks.filter { it in group.blocks }
+                // « En ce moment » only shows what happens now: the frame goes away when nothing does (D-245).
+                val nothingNow = contents.posts.none { it.live } && contents.alerts.isEmpty()
+                if (group == LiveGroup.NOW && nothingNow) return@forEach
+                if (blocks.isEmpty() && !(group == LiveGroup.KNOW && withFactChecks)) return@forEach
+                section(classes = if (group == LiveGroup.NOW) "live-group live-now" else "live-group") {
+                    id = group.id
+                    h2 { +group.title }
+                    if (group == LiveGroup.TODO) {
+                        p(classes = "tint tint-blue") {
+                            span(classes = "meaning m-blue") { +"Présidentielle 2027" }
+                            +" · "
+                            a(href = SiteNavigation.COMPARE_PATH) { +"Comparer les candidats" }
+                        }
+                    }
+                    blocks.forEach { block -> liveBlock(block, contents) }
+                    if (group == LiveGroup.KNOW && withFactChecks) {
+                        liveSection("vrai-faux", "Le vrai du faux") {
+                            if (contents.decryptages.isEmpty()) p(classes = "muted") { +"Aucun décryptage publié pour l’instant." }
+                            ul(classes = "card-list") { contents.decryptages.forEach { link -> li { a(href = link.href) { +link.label } } } }
+                            p(classes = "section-more") { a(href = "${ComprendreLinks.HOME}/${ComprendreLinks.DECRYPTAGES}") { +"Tout voir" } }
+                        }
+                    }
+                }
             }
         }
-        section {
-            id = "application"
-            h2 { +"Dans l’application" }
-            p { +"Vos vues personnelles, vos rappels, vos élus et les mobilisations de votre commune en premier sont dans l’application PPF, qui fonctionne aussi hors ligne. Elle s’ouvre d’abord en bêta, sur invitation." }
-        }
+        p(classes = "muted") { +"Vos vues personnelles, vos rappels et vos élus sont dans l’application PPF, en bêta sur invitation." }
+    }
+}
+
+/** One block inside a group of « En direct »: its anchor, its short title, its rows. */
+private fun FlowContent.liveSection(anchor: String, title: String, block: FlowContent.() -> Unit) {
+    div(classes = "live-block") {
+        id = anchor
+        h3 { +title }
+        block()
     }
 }
 
 /** One block of the page, the same as in the application; those only the application has are left out. */
 private fun FlowContent.liveBlock(block: LiveBlock, contents: LiveContents) {
     when (block) {
-        LiveBlock.ALERTS -> section {
-            id = "alertes"
-            h2 { +"Alertes" }
+        LiveBlock.ALERTS -> liveSection("alertes", "Alertes") {
             if (contents.alerts.isEmpty()) p(classes = "muted") { +"Aucun vote proche ni interdiction récente." }
             ul(classes = "card-list") {
                 contents.alerts.forEach { alert ->
@@ -255,16 +284,12 @@ private fun FlowContent.liveBlock(block: LiveBlock, contents: LiveContents) {
                 }
             }
         }
-        LiveBlock.UPCOMING -> section {
-            id = "mobilisations"
-            h2 { +"Prochaines mobilisations" }
+        LiveBlock.UPCOMING -> liveSection("mobilisations", "Prochaines mobilisations") {
             if (contents.mobilizations.isEmpty()) p(classes = "muted") { +"Aucune mobilisation annoncée pour les semaines à venir." }
-            contents.mobilizations.forEach { mobilization(it, compact = true) }
-            p(classes = "section-more") { a(href = "/agenda") { +"Tout l’agenda, filtré par territoire" } }
+            contents.mobilizations.forEach { mobilization(it, compact = true, level = 4) }
+            p(classes = "section-more") { a(href = "/agenda") { +"Tout voir" } }
         }
-        LiveBlock.CALLS -> section {
-            id = "appels"
-            h2 { +"Appels qui pressent" }
+        LiveBlock.CALLS -> liveSection("appels", "Appels qui pressent") {
             if (contents.calls.isEmpty()) p(classes = "muted") { +"Aucun appel ouvert pour l’instant." }
             ul(classes = "card-list") {
                 contents.calls.forEach { c ->
@@ -274,46 +299,36 @@ private fun FlowContent.liveBlock(block: LiveBlock, contents: LiveContents) {
                     }
                 }
             }
-            p(classes = "section-more") { a(href = "/appels") { +"Tous les appels ouverts" } }
+            p(classes = "section-more") { a(href = "/appels") { +"Tout voir" } }
         }
-        LiveBlock.DECIDER -> section {
-            id = "decider"
-            h2 { +"Décider ensemble" }
+        LiveBlock.DECIDER -> liveSection("decider", "Décider ensemble") {
             ul(classes = "card-list") {
                 li { a(href = "${DeciderLinks.HOME}#pacte") { +"La Constitution Citoyenne et Démocratique" } }
                 contents.petitions.forEach { petition -> li { a(href = DeciderLinks.petition(petition)) { +petition.title } } }
             }
-            p(classes = "section-more") { a(href = DeciderLinks.HOME) { +"Tout « Décider »" } }
+            p(classes = "section-more") { a(href = DeciderLinks.HOME) { +"Tout voir" } }
         }
-        LiveBlock.HEADLINE -> section {
-            id = "une"
-            h2 { +"Revendication à la une" }
+        LiveBlock.HEADLINE -> liveSection("une", "Revendication à la une") {
             val demand = contents.headline
             if (demand == null) p(classes = "muted") { +"Aucune revendication en campagne pour l’instant." }
             else {
                 p { a(href = RevendicationLinks.of(demand)) { +demand.title } }
                 demand.summary?.let { p { +it } }
             }
-            p(classes = "section-more") { a(href = RevendicationLinks.HOME) { +"Le mur des revendications" } }
+            p(classes = "section-more") { a(href = RevendicationLinks.HOME) { +"Tout voir" } }
         }
-        LiveBlock.FIGURES -> section {
-            id = "chiffres"
-            h2 { +"Chiffres clés" }
+        LiveBlock.FIGURES -> liveSection("chiffres", "Chiffres clés") {
             if (contents.figures.isEmpty()) p(classes = "muted") { +"Les chiffres clés ne sont pas encore publiés." }
-            div(classes = "card-grid") { contents.figures.forEach { keyFigureCard(it, level = 3) } }
-            p(classes = "section-more") { a(href = VoirLinks.HOME) { +"Tous les chiffres de « Voir »" } }
+            div(classes = "card-grid") { contents.figures.forEach { keyFigureCard(it, level = 4) } }
+            p(classes = "section-more") { a(href = VoirLinks.HOME) { +"Tout voir" } }
         }
-        LiveBlock.CHRONOLOGY -> section {
-            id = "faits"
-            h2 { +"Derniers faits sourcés" }
+        LiveBlock.CHRONOLOGY -> liveSection("faits", "Derniers faits sourcés") {
             val catalog = contents.voir
             if (contents.facts.isEmpty() || catalog == null) p(classes = "muted") { +"Rien de recensé pour l’instant." }
-            else contents.facts.forEach { factCard(it, catalog, level = 3) }
-            p(classes = "section-more") { a(href = VoirLinks.CHRONOLOGY) { +"Toute la chronologie du mouvement" } }
+            else contents.facts.forEach { factCard(it, catalog, level = 4) }
+            p(classes = "section-more") { a(href = VoirLinks.CHRONOLOGY) { +"Tout voir" } }
         }
-        LiveBlock.CAP -> section {
-            id = "cap"
-            h2 { +"Le cap du mouvement" }
+        LiveBlock.CAP -> liveSection("cap", "Le cap du mouvement") {
             val text = contents.cap
             val path = text?.let { ComprendreLinks.pathOf(it) }
             if (text == null || path == null) p(classes = "muted") { +"Aucun texte publié pour l’instant." }
@@ -321,26 +336,20 @@ private fun FlowContent.liveBlock(block: LiveBlock, contents: LiveContents) {
                 p { a(href = path) { +text.title } }
                 text.summary?.let { p { +it } }
             }
-            p(classes = "section-more") { a(href = "${ComprendreLinks.HOME}/${ComprendreLinks.CAP}") { +"Toute la série" } }
+            p(classes = "section-more") { a(href = "${ComprendreLinks.HOME}/${ComprendreLinks.CAP}") { +"Tout voir" } }
         }
-        LiveBlock.LIVE -> section(classes = "live-now") {
-            id = "en-cours"
-            h2 { +"En cours" }
+        LiveBlock.LIVE -> liveSection("en-cours", "En cours") {
             val live = contents.posts.filter { it.live }.take(LIVE_ITEMS)
             if (live.isEmpty()) p(classes = "muted") { +"Aucune mobilisation en cours en ce moment." }
             live.forEach { livePost(it) }
         }
-        LiveBlock.NEWS -> section {
-            id = "actu"
-            h2 { +"L’actu de PPF" }
+        LiveBlock.NEWS -> liveSection("actu", "L’actu de PPF") {
             val news = contents.posts.filterNot { it.live }.take(LIVE_ITEMS)
             if (news.isEmpty()) p(classes = "muted") { +"Pas de nouvelle publication de PPF." }
             news.forEach { livePost(it) }
-            p(classes = "section-more") { a(href = "/${Space.FIL.id}") { +"Tout le fil, dans l’application" } }
+            p(classes = "section-more") { a(href = "/${Space.FIL.id}") { +"Tout voir" } }
         }
-        LiveBlock.PARLIAMENT -> section {
-            id = "parlement"
-            h2 { +"Cette semaine au Parlement" }
+        LiveBlock.PARLIAMENT -> liveSection("parlement", "Cette semaine au Parlement") {
             if (contents.parliament.isEmpty()) p(classes = "muted") { +"Aucune séance annoncée pour les quinze prochains jours." }
             ul(classes = "card-list") {
                 contents.parliament.forEach { item ->
@@ -356,7 +365,7 @@ private fun FlowContent.liveBlock(block: LiveBlock, contents: LiveContents) {
                 }
             }
             p(classes = "muted") { +"Agendas publics de l’Assemblée nationale, du Sénat et du Parlement européen (données ouvertes)." }
-            p(classes = "section-more") { a(href = "${VoirLinks.HOME}#pouvoir") { +"Le pouvoir et le Parlement" } }
+            p(classes = "section-more") { a(href = "${VoirLinks.HOME}#pouvoir") { +"Tout voir" } }
         }
         // My reminders and my elected officials stay on the device: they are in the application.
         LiveBlock.REMINDERS, LiveBlock.ELUS -> Unit
@@ -464,7 +473,7 @@ private val appPages: Map<Space, AppSpacePage> = mapOf(
     Space.FIL to AppSpacePage(
         lead = "Les publications des comptes que vous suivez, les mobilisations et les contenus du moment.",
         rubrics = listOf(
-            AppRubric("fil", "Le fil d’actualité", "Les publications signées des citoyens, des collectifs, des médias et des élus que vous suivez, avec leurs sources. Vos abonnements restent sur votre téléphone.", NavLink("Les derniers faits sourcés", VoirLinks.CHRONOLOGY)),
+            AppRubric("fil", "Le fil", "Les publications signées des citoyens, des collectifs, des médias et des élus que vous suivez, avec leurs sources. Vos abonnements restent sur votre téléphone.", NavLink("Les derniers faits sourcés", VoirLinks.CHRONOLOGY)),
             AppRubric("decryptages", "Le vrai du faux", "Les décryptages de Comprendre, avec leurs sources.", NavLink("Lire les décryptages", "${ComprendreLinks.HOME}/${ComprendreLinks.DECRYPTAGES}")),
             AppRubric("presse", "Communiqués de PPF", "Les communiqués et les prises de position de PPF.", NavLink("Espace presse", "/presse")),
         ),
@@ -515,15 +524,16 @@ fun HTML.appSpaceDocument(space: Space) {
     val page = appPages.getValue(space)
     siteLayout(pageTitle = spaceLabels.getValue(space), currentSpace = space) {
         h1 { +spaceLabels.getValue(space) }
-        p(classes = "lead") { +page.lead }
-        page.rubrics.forEach { rubric ->
-            section {
-                id = rubric.id
-                h2 { +rubric.title }
-                p { +rubric.text }
-                val link = rubric.onSite
-                if (link != null) p { +"Sur le site : "; a(href = link.href) { +link.label } }
-                else p { span(classes = "app-only") { +"Dans l’application" } }
+        ul(classes = "row-list") {
+            page.rubrics.forEach { rubric ->
+                li {
+                    id = rubric.id
+                    h2 { +rubric.title }
+                    p { +rubric.text }
+                    val link = rubric.onSite
+                    if (link != null) p { a(href = link.href, classes = "more-link") { +link.label } }
+                    else p { span(classes = "app-only") { +"Dans l’application" } }
+                }
             }
         }
         p(classes = "muted") { +"L’application PPF s’ouvre d’abord en bêta, sur invitation ; elle fonctionne aussi hors ligne." }

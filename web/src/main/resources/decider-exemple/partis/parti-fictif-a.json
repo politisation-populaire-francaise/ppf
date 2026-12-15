@@ -1,0 +1,28 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "parti-fictif-a",
+  "nom": "[EXEMPLE] Parti fictif A",
+  "origin": "example",
+  "consulte_le": "2026-12-16",
+  "personnes": [
+    {
+      "slug": "alex-modele",
+      "nom": "Alex Modèle",
+      "statut": "candidat-declare"
+    },
+    {
+      "slug": "sacha-temoin",
+      "nom": "Sacha Témoin",
+      "statut": "candidat-declare"
+    }
+  ],
+  "sources": [
+    {
+      "editeur": "[EXEMPLE] Source d’exemple",
+      "titre": "[EXEMPLE] Page du parti",
+      "url": "https://example.org/exemple/parti-fictif-a",
+      "publie_le": null,
+      "consulte_le": "2026-12-16"
+    }
+  ]
+}

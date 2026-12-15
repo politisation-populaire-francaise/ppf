@@ -82,10 +82,9 @@ fun Route.agendaPage(source: AgendaSource) {
 
 /** The whole page; separate from the route so that tests render it without a server. */
 fun HTML.agendaDocument(query: AgendaQuery, events: List<SignedEvent>) {
-    siteLayout(pageTitle = "Agenda des mobilisations", currentSpace = Space.AGIR) {
-        h1 { +"Agenda des mobilisations" }
-        p { +"Les manifestations, rassemblements, grèves et réunions des prochaines semaines, publiés par l’équipe, par les organisations vérifiées ou relus avant publication." }
-        form(action = "/agenda", method = FormMethod.get) {
+    siteLayout(pageTitle = "Agenda des mobilisations", currentSpace = Space.AGIR, currentPath = "/agenda") {
+        h1 { +"Agenda" }
+        form(action = "/agenda", method = FormMethod.get, classes = "filter-form") {
             attributes["role"] = "search"
             attributes["aria-label"] = "Filtrer l’agenda"
             label {
@@ -121,7 +120,7 @@ fun HTML.agendaDocument(query: AgendaQuery, events: List<SignedEvent>) {
             button(type = kotlinx.html.ButtonType.submit) { +"Filtrer" }
         }
         p {
-            a(href = calendarLink(query)) { +"S’abonner à cet agenda dans un logiciel de calendrier (iCalendar)" }
+            a(href = calendarLink(query)) { +"S’abonner à cet agenda (iCalendar)" }
         }
         section {
             attributes["aria-labelledby"] = "agenda-results"
@@ -139,17 +138,18 @@ fun HTML.agendaDocument(query: AgendaQuery, events: List<SignedEvent>) {
 }
 
 /** One mobilization; [compact] (« En direct ») leaves out the description, the agenda page shows it. */
-internal fun kotlinx.html.FlowContent.mobilization(event: SignedEvent, compact: Boolean = false) {
+internal fun kotlinx.html.FlowContent.mobilization(event: SignedEvent, compact: Boolean = false, level: Int = 3) {
     val start = event.firstTagValue(AgirFormats.TAG_START)?.toLongOrNull() ?: return
     val end = event.firstTagValue(AgirFormats.TAG_END)?.toLongOrNull()?.takeIf { it > start }
     val zone = zoneOf(event)
     article(classes = if (compact) "agenda-event compact" else "agenda-event") {
-        h3 {
+        val title: kotlinx.html.FlowContent.() -> Unit = {
             event.firstTagValue(AgirFormats.TAG_EVENT_STATUS)?.let(statusLabels::get)?.let { status ->
                 strong { +"$status : " }
             }
             +(event.firstTagValue(AgirFormats.TAG_TITLE) ?: "Mobilisation")
         }
+        if (level >= 4) kotlinx.html.h4 { title() } else h3 { title() }
         dl {
             dt { +"Quand" }
             dd {

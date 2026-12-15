@@ -1,0 +1,120 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "dominique-fictif",
+  "nom": "Dominique Fictif",
+  "origin": "example",
+  "mention": "[EXEMPLE] Personne et faits fictifs",
+  "consulte_le": "2026-12-16",
+  "candidature": {
+    "election": "election-exemple",
+    "statut": "candidat-declare",
+    "statut_libelle": "candidat déclaré",
+    "declaree_le": "2026-10-02",
+    "etiquette": "[EXEMPLE] Sans parti",
+    "sources": [
+      {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Annonce de candidature",
+        "url": "https://example.org/exemple/dominique-fictif-candidature",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      }
+    ]
+  },
+  "parti": null,
+  "constitution_citoyenne": {
+    "statut": "voir-actes",
+    "libelle": "voir actes.json"
+  },
+  "programme": {
+    "statut": "publie",
+    "note": "[EXEMPLE] Programme fictif en douze points.",
+    "source_de_la_note": null,
+    "points": []
+  },
+  "actes": [
+    {
+      "id": "dominique-fictif-vote-blanc-vote-2024-11-20",
+      "mesure": "vote-blanc",
+      "type": "vote",
+      "date": "2024-11-20",
+      "position": "abstention",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/dominique-fictif-vote-blanc-vote-2024-11-20",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Proposition de loi sur la reconnaissance du vote blanc, scrutin n° 287.",
+      "vote": "abstention",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Proposition de loi sur la reconnaissance du vote blanc, scrutin n° 287.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/dominique-fictif-vote-blanc-vote-2024-11-20"
+      }
+    },
+    {
+      "id": "dominique-fictif-fin-49-3-discours-2026-03-12",
+      "mesure": "fin-49-3",
+      "type": "discours",
+      "date": "2026-03-12",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Compte rendu du discours",
+        "url": "https://example.org/exemple/dominique-fictif-fin-49-3-discours-2026-03-12",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Aucune loi ne devrait passer sans vote."
+    },
+    {
+      "id": "dominique-fictif-lits-hopital-interview-2026-06-15",
+      "mesure": "lits-hopital",
+      "type": "interview",
+      "date": "2026-06-15",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/dominique-fictif-lits-hopital-interview-2026-06-15",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "On ne soigne pas avec des couloirs : il faut des lits et des soignants."
+    },
+    {
+      "id": "dominique-fictif-encadrement-loyers-discours-2026-02-03",
+      "mesure": "encadrement-loyers",
+      "type": "discours",
+      "date": "2026-02-03",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Compte rendu du discours",
+        "url": "https://example.org/exemple/dominique-fictif-encadrement-loyers-discours-2026-02-03",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "L’encadrement décourage la construction : je n’en veux pas."
+    }
+  ],
+  "synthese_mesures": {},
+  "contradictions": [],
+  "declarations_contredites_par_des_faits": [],
+  "justice": [],
+  "justice_note": "[EXEMPLE] Seules des décisions et des communiqués officiels sont repris.",
+  "non_verifie": []
+}
