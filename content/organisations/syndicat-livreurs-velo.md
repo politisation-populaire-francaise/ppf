@@ -17,10 +17,22 @@ updated_at: 2026-11-06
 
 ## Ce que fait le syndicat
 
-- Informer les livreurs de leurs droits, qu'ils soient salariés ou indépendants.
-- Accompagner les démarches devant le conseil de prud'hommes.
-- Organiser des assemblées générales dans les grandes villes.
+Dans cet exemple, un syndicat né en 2022 dans trois grandes villes, présent aujourd'hui dans dix-sept :
+
+- informer les livreurs de leurs droits, qu'ils soient salariés ou indépendants ;
+- accompagner les démarches devant le conseil de prud'hommes ;
+- négocier avec les plateformes une rémunération minimale par course ;
+- organiser des assemblées générales dans les grandes villes ;
+- tenir une permanence « accident » : que faire après une chute, comment déclarer.
+
+## Ce qu'il demande
+
+Dans cet exemple : un revenu minimum par heure connectée, une assurance en cas d'accident, et la fin des désactivations de compte sans explication.
+
+## Sa caisse de grève
+
+Les livreurs ne touchent rien les jours où ils ne roulent pas. Le syndicat gère une caisse de grève fictive, visible dans « Solidarité ».
 
 ## Rejoindre ou aider
 
-L'adhésion se fait auprès du syndicat, jamais sur PPF. Suivre ce syndicat sur PPF reste une information privée, gardée sur votre appareil.
+L'adhésion se fait auprès du syndicat, jamais sur PPF. Suivre ce syndicat sur PPF reste une information privée, gardée sur votre appareil. Pour comprendre le rôle des syndicats, voyez le parcours « Syndicats et négociation ».
