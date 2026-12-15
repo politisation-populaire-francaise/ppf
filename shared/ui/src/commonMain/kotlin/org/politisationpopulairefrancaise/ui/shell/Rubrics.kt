@@ -173,10 +173,10 @@ private val rubricViews: Map<Rubric, List<RubricView>> = mapOf(
     ),
     Rubric.CARTE to emptyList(),
     Rubric.DECIDER to listOf(
-        RubricView("a-la-une", Res.string.view_a_la_une, MenuTarget.OpenSpace(Space.DECIDER), Space.DECIDER) { it.space == Space.DECIDER && it.deciderTopic != DeciderTopic.PETITIONS },
+        RubricView("a-la-une", Res.string.view_a_la_une, MenuTarget.OpenSpace(Space.DECIDER), Space.DECIDER) { it.space == Space.DECIDER && it.deciderTopic == null },
         RubricView("revendications", Res.string.view_revendications, MenuTarget.OpenSpace(Space.REVENDICATIONS), Space.REVENDICATIONS) { it.space == Space.REVENDICATIONS },
         // The space « Élections » of `feature/elections`: its comparator, its ballots and its candidates (D-242).
-        RubricView("elections", Res.string.view_elections, MenuTarget.OpenSpace(Space.ELECTIONS), Space.ELECTIONS) { it.space == Space.ELECTIONS },
+        RubricView("elections", Res.string.view_elections, MenuTarget.OpenSpace(Space.ELECTIONS), Space.ELECTIONS) { it.space == Space.ELECTIONS || (it.space == Space.DECIDER && it.deciderTopic == DeciderTopic.ELECTIONS) },
         RubricView("petitions", Res.string.view_petitions, MenuTarget.Decider(DeciderSection.PETITIONS)) { it.space == Space.DECIDER && it.deciderTopic == DeciderTopic.PETITIONS },
     ),
     Rubric.ENSEMBLE to listOf(

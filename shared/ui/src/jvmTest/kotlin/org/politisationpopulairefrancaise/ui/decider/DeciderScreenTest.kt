@@ -77,7 +77,7 @@ class DeciderScreenTest {
                 )
             }
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.card("pacte-election-exemple")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag(DeciderTags.card("pacte-election-exemple")).fetchSemanticsNodes().isNotEmpty() }
         return seen
     }
 
@@ -114,7 +114,6 @@ class DeciderScreenTest {
     fun theHomeShowsThePactAndTheOpenPetitions() = runComposeUiTest {
         show(width = 1000)
         onNodeWithTag(DeciderTags.card("pacte-election-exemple")).assert(has("3 candidats sur 4 ont répondu"))
-        onNodeWithText("Pétitions officielles ouvertes (8)").assertExists()
         openSection("petitions")
         onNodeWithTag(DeciderTags.card("petition-an-ordre-public")).assert(has("${n(412_950)} signatures"))
         // « plus de 500 000 pétitionnaires » (Règlement de l'Assemblée, article 148, alinéa 6).

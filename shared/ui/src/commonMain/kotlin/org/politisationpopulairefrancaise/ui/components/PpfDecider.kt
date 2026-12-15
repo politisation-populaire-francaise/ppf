@@ -108,10 +108,11 @@ fun PpfContentRow(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = PpfTheme.palette
-    Column(modifier.fillMaxWidth()) {
-        val base = Modifier.fillMaxWidth().then(if (selected) Modifier.background(palette.brandTint) else Modifier)
-        val row = if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base
-        Column(row.padding(vertical = 14.dp, horizontal = if (selected) 8.dp else 0.dp), content = content)
+    // The row itself is the target and the node read aloud: its tag and its texts are on the same node, as for a card.
+    val base = modifier.fillMaxWidth().then(if (selected) Modifier.background(palette.brandTint) else Modifier)
+    val row = if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base
+    Column(row) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = if (selected) 8.dp else 0.dp), content = content)
         if (divider) HorizontalDivider(color = palette.border)
     }
 }

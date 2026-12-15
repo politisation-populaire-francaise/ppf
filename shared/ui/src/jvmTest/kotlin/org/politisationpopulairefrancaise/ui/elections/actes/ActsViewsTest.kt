@@ -38,7 +38,7 @@ class ActsViewsTest {
 
     private fun ComposeUiTest.result(measure: String) {
         setContent {
-            Box(Modifier.requiredSize(420.dp, 4000.dp)) {
+            Box(Modifier.requiredSize(420.dp, 760.dp)) {
                 MeasuresResult(catalog, candidates, measure, onMeasure = {}, onOpenActs = { _, _ -> })
             }
         }
@@ -76,14 +76,14 @@ class ActsViewsTest {
     @Test
     fun theContradictionIsFlaggedOnTheActThatContradictsAVote() = runComposeUiTest {
         result("referendum-citoyen")
-        onNodeWithTag(ActsTags.contradiction("camille-exemple-referendum-citoyen-interview-2026-11-12")).assert(has("Contredit son vote du 3 mars 2025"))
+        onNodeWithTag(ActsTags.contradiction("camille-exemple-referendum-citoyen-interview-2026-11-12"), useUnmergedTree = true).assert(has("Contredit son vote du 3 mars 2025"))
         onNodeWithTag(ActsTags.contradiction("alex-modele-referendum-citoyen-vote-2025-03-03")).assertDoesNotExist()
     }
 
     @Test
     fun thePageOfActsFiltersByKind() = runComposeUiTest {
         setContent {
-            Box(Modifier.requiredSize(420.dp, 4000.dp)) { ActsPage(catalog, candidates[1], "referendum-citoyen", onBack = {}) }
+            Box(Modifier.requiredSize(420.dp, 760.dp)) { ActsPage(catalog, candidates[1], "referendum-citoyen", onBack = {}) }
         }
         waitForIdle()
         val programme = ActsTags.act("camille-exemple-referendum-citoyen-programme-2022-04-10")

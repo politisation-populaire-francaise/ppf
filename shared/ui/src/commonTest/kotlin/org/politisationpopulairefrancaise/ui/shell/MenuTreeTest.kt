@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.voir.VoirAxis
 import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
@@ -108,7 +109,8 @@ class MenuTreeTest {
     fun theLinesThatWereMistargetedOpenTheirRealPage() {
         assertEquals(MenuTarget.AgirLink(AgirDeepLink.CAMERA), target("camera"))
         assertEquals(MenuTarget.Decider(DeciderSection.ELECTIONS), target("elections"))
-        assertEquals(MenuTarget.DeciderComparator, target("comparer"))
+        assertEquals(MenuTarget.Elections(ElectionsDestination.Comparator), target("comparer"))
+        assertEquals(MenuTarget.DeciderComparator, target("fiches-comparaison"))
         assertEquals(MenuTarget.Decider(DeciderSection.LETTERS), target("interpeller"))
         assertEquals(MenuTarget.Decider(DeciderSection.LOCAL_PETITIONS), target("petitions-locales"))
         assertEquals(MenuTarget.Decider(DeciderSection.CONSULTATIONS), target("consultations"))
@@ -159,8 +161,9 @@ class MenuTreeTest {
         assertEquals("en-direct", FullMenu.entryFor(ShellPlace(Space.EN_DIRECT))?.id)
         assertEquals("carte", FullMenu.entryFor(ShellPlace(Space.CARTE))?.id)
         assertEquals("mon-espace", FullMenu.entryFor(ShellPlace(Space.MON_ESPACE))?.id)
-        // « Élections » repeats a line of « Décider »: the line of the rubric is the one marked.
-        assertEquals("elections", FullMenu.entryFor(ShellPlace(Space.DECIDER, deciderTopic = DeciderTopic.ELECTIONS))?.id)
+        // « Élections » is the space of the elections since the merge of its branch: its first line of the menu is the one marked.
+        assertEquals("elections-une", FullMenu.entryFor(ShellPlace(Space.ELECTIONS))?.id)
+        assertEquals("elections-une", FullMenu.entryFor(ShellPlace(Space.DECIDER, deciderTopic = DeciderTopic.ELECTIONS))?.id)
         assertEquals("collectifs", FullMenu.entryFor(ShellPlace(Space.AGIR, agirRoute = AgirRoute.COLLECTIVES))?.id)
         assertEquals("messages", FullMenu.entryFor(ShellPlace(Space.MESSAGES))?.id)
     }
