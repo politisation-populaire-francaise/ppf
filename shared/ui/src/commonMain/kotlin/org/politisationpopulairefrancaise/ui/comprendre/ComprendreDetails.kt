@@ -170,17 +170,17 @@ private fun verdictStyle(verdict: Verdict): Pair<Color, ImageVector> {
     }
 }
 
-/** The verdict as an outlined label with its icon. */
+/** The verdict in words, with its icon. */
 @Composable
 fun VerdictBadge(verdict: Verdict, modifier: Modifier = Modifier, large: Boolean = false) {
     val (color, icon) = verdictStyle(verdict)
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        color = PpfTheme.palette.surface2,
-        border = BorderStroke(if (large) 2.dp else 1.dp, color),
+        // The verdict in words with its icon (D-245: no outlined label).
+        color = androidx.compose.ui.graphics.Color.Transparent,
     ) {
-        Row(Modifier.padding(horizontal = if (large) 12.dp else 8.dp, vertical = if (large) 8.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(vertical = if (large) 6.dp else 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(if (large) 20.dp else 16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
@@ -206,8 +206,7 @@ fun DecryptageDetail(
         Surface(
             modifier = Modifier.fillMaxWidth().testTag(ComprendreDetailTags.CLAIM),
             shape = MaterialTheme.shapes.medium,
-            color = palette.surface2,
-            border = BorderStroke(1.dp, palette.border),
+            color = palette.surface1,
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(Res.string.comprendre_claim_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
@@ -237,7 +236,7 @@ fun HistoryDetail(story: HistoryStory, onBack: (() -> Unit)?, onNavigate: (Space
     val palette = PpfTheme.palette
     DetailColumn(story.article, stringResource(Res.string.comprendre_kind_history), onBack, compact, modifier.testTag(ComprendreDetailTags.HISTORY), subtitle = "${story.period} · ${story.country}") {
         if (story.claims.isNotEmpty() || story.results.isNotEmpty()) {
-            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface2, border = BorderStroke(1.dp, palette.border)) {
+            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface1) {
                 Column(Modifier.padding(16.dp)) {
                     if (story.claims.isNotEmpty()) LabelledList(stringResource(Res.string.comprendre_history_claims), story.claims, Lucide.Megaphone, palette.brand)
                     if (story.claims.isNotEmpty() && story.results.isNotEmpty()) {
@@ -411,7 +410,7 @@ fun TeachingSheetDetail(sheet: TeachingSheet, course: Parcours?, onBack: (() -> 
         return
     }
     DetailColumn(sheet.article, kind, onBack, compact, modifier.testTag(ComprendreDetailTags.TEACHING), subtitle = subtitle) {
-        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface2, border = BorderStroke(1.dp, palette.border)) {
+        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = palette.surface1) {
             Column(Modifier.padding(16.dp)) {
                 Text(
                     stringResource(if (sheet.isWorkshop) Res.string.comprendre_workshop_neutrality else Res.string.comprendre_teaching_neutrality),

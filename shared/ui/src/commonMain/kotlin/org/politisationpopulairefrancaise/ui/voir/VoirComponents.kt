@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -562,5 +564,43 @@ private fun GlossaryEntry(label: String, style: BadgeStyle, text: String) {
         VoirWord(label, style)
         Spacer(Modifier.height(2.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
+    }
+}
+
+/**
+ * One choice among a few, as a word (D-245: no chip): the chosen one in ink, bold and underlined,
+ * the others quiet. A 48 dp target announced as a choice that is selected or not.
+ */
+@Composable
+internal fun VoirChoice(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = PpfTheme.palette
+    androidx.compose.foundation.layout.Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .then(Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick))
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
+            textDecoration = if (selected) androidx.compose.ui.text.style.TextDecoration.Underline else null,
+            color = if (selected) palette.ink else palette.inkMuted,
+        )
+    }
+}
+
+/** A thing of a list that says more than a row can (figures, several lines): one target, a chevron, a hairline. */
+@Composable
+internal fun VoirRowCard(modifier: Modifier = Modifier, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val palette = PpfTheme.palette
+    Column(modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), content = content)
+            Spacer(Modifier.width(8.dp))
+            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
+        }
+        HorizontalDivider(color = palette.border)
     }
 }

@@ -55,4 +55,7 @@
     <string name="informer_fiche_read_less">Réduire</string>
     <string name="informer_person_facts">Faits sourcés</string>
     <string name="informer_explore">Explorer</string>
+    <string name="informer_top_mobilisation">Prochaine mobilisation · %1$s</string>
+    <string name="informer_top_call_due">Appel · avant le %1$s</string>
+    <string name="informer_top_call">Appel en cours</string>
 </resources>

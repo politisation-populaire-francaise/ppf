@@ -305,3 +305,41 @@ private fun TickRow(label: String, checked: Boolean, modifier: Modifier = Modifi
         if (divider) HorizontalDivider(color = palette.border)
     }
 }
+
+/**
+ * What the shell puts first in « À la une » from the other rubrics: the next mobilisation of the
+ * agenda and the open call whose deadline comes first.
+ */
+@Composable
+fun agirHeadlines(
+    mobilizations: List<Mobilization>,
+    calls: List<org.politisationpopulairefrancaise.core.agir.calls.Call>,
+    now: Long,
+    openMobilization: (Mobilization) -> Unit,
+    openCall: (org.politisationpopulairefrancaise.core.agir.calls.Call) -> Unit,
+): List<LiveHeadline> = buildList {
+    mobilizations.filter { it.start > now }.minByOrNull { it.start }?.let { next ->
+        add(
+            LiveHeadline(
+                id = "agenda-" + next.identifier,
+                icon = Lucide.Megaphone,
+                title = next.displayTitle,
+                detail = stringResource(Res.string.informer_top_mobilisation, CivilDate.fromEpochSeconds(next.start).toFrenchShort()),
+                example = next.example,
+                open = { openMobilization(next) },
+            ),
+        )
+    }
+    calls.filter { it.isOpen && (it.deadline == null || it.deadline!! >= now) }.minByOrNull { it.dueAt ?: Long.MAX_VALUE }?.let { call ->
+        add(
+            LiveHeadline(
+                id = "call-" + call.title,
+                icon = Lucide.HandHelping,
+                title = call.displayTitle,
+                detail = call.dueAt?.let { stringResource(Res.string.informer_top_call_due, CivilDate.fromEpochSeconds(it).toFrenchShort()) } ?: stringResource(Res.string.informer_top_call),
+                example = call.title.isExample(),
+                open = { openCall(call) },
+            ),
+        )
+    }
+}

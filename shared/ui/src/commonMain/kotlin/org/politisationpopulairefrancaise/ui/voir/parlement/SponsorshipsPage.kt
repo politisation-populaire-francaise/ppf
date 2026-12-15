@@ -42,6 +42,8 @@ import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
+import org.politisationpopulairefrancaise.ui.voir.VoirChoice
+import org.politisationpopulairefrancaise.ui.voir.VoirRowCard
 import org.politisationpopulairefrancaise.ui.voir.VoirTitle
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 
@@ -146,7 +148,7 @@ private fun CandidatesSection(state: ParliamentState, catalog: SponsorshipsCatal
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.spons_candidates), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         catalog.candidates().forEach { candidate ->
-            PpfCard(modifier = Modifier.fillMaxWidth().testTag(SponsorshipsTags.candidate(candidate.candidate)), onClick = { state.show(ParliamentPage.SponsorshipsOf(candidate.candidate)) }) {
+            VoirRowCard(modifier = Modifier.fillMaxWidth().testTag(SponsorshipsTags.candidate(candidate.candidate)), onClick = { state.show(ParliamentPage.SponsorshipsOf(candidate.candidate)) }) {
                 VoirTitle(candidate.candidate, style = MaterialTheme.typography.titleSmall)
                 Text(
                     stringResource(Res.string.spons_candidate_figures, candidate.count, candidate.territories, candidate.mostInOneTerritory),

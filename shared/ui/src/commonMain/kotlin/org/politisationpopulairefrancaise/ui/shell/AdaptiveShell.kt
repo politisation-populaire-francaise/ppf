@@ -92,6 +92,8 @@ import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.ui.endirect.EnDirectScreen
+import org.politisationpopulairefrancaise.ui.endirect.agirHeadlines
+import org.politisationpopulairefrancaise.ui.endirect.ongoingEntries
 import org.politisationpopulairefrancaise.ui.voir.VoirRequestSession
 import org.politisationpopulairefrancaise.ui.voir.VoirScreen
 import org.politisationpopulairefrancaise.ui.voir.parlement.ParliamentState
@@ -762,8 +764,28 @@ private fun SpaceContent(
           LaunchedEffect(elusLibrary) { elusLibrary?.load() }
           LaunchedEffect(elusLibrary?.mine) { territory = MyTerritory.of(dependencies) }
           elusLibrary?.let { CommuneChooserDialog(it) }
+          // The landing screen shows what the other rubrics know: what is happening now, the next mobilisation, the pressing call.
+          LaunchedEffect(agendaLibrary) { agendaLibrary.start() }
+          LaunchedEffect(callsLibrary) { callsLibrary.start() }
+          val liveNow = currentEpochSeconds()
           EnDirectScreen(
             contentLibrary, voirState, modifier, onNavigate,
+            happening = ongoingEntries(agendaLibrary.known, liveNow) { mobilization ->
+                agendaLibrary.open(mobilization)
+                onNavigate(Space.CARTE)
+            },
+            headlines = agirHeadlines(
+                agendaLibrary.known, callsLibrary.calls, liveNow,
+                openMobilization = { mobilization ->
+                    agendaLibrary.open(mobilization)
+                    onNavigate(Space.CARTE)
+                },
+                openCall = { call ->
+                    callsLibrary.open(call)
+                    onNavigate(Space.APPELS)
+                },
+            ),
+            territory = territory?.commune,
             upcoming = { slotModifier ->
                 Column(slotModifier) {
                     // Those of the commune come first; when none names it, those of the department.

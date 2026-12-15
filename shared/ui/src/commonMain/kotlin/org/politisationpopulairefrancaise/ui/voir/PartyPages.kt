@@ -138,10 +138,10 @@ internal fun PartyFilter(catalog: VoirCatalog, state: VoirState) {
     Text(stringResource(Res.string.voir_party_filter), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
     Spacer(Modifier.height(4.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PpfSelectableChip(stringResource(Res.string.voir_party_filter_all), state.partyFilter == null, onClick = { state.partyFilter = null }, modifier = Modifier.testTag(VoirTags.filter("party-all")))
+        VoirChoice(stringResource(Res.string.voir_party_filter_all), state.partyFilter == null, onClick = { state.partyFilter = null }, modifier = Modifier.testTag(VoirTags.filter("party-all")))
         parties.forEach { party ->
             val selected = state.partyFilter == party.address
-            PpfSelectableChip(
+            VoirChoice(
                 party.shortName(),
                 selected,
                 onClick = { state.partyFilter = if (selected) null else party.address },
