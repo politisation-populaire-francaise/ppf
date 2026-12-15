@@ -29,6 +29,7 @@ import org.politisationpopulairefrancaise.core.local.JvmDatabase
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.content.ComprendreTags
+import org.politisationpopulairefrancaise.ui.content.ContentTags
 import org.politisationpopulairefrancaise.ui.shell.AdaptiveShell
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -128,6 +129,7 @@ class ComprendreScreenshotTest {
             "front-populaire-1936" to "histoire",
             "manifester-qui-autorise" to "qui-decide",
         ).forEach { (slug, name) ->
+            findInComprendre(ComprendreTags.CARD + slug)
             onNodeWithTag(ComprendreTags.CARD + slug).performScrollTo().performClick()
             waitForIdle()
             save("$prefix-$name")
@@ -136,13 +138,20 @@ class ComprendreScreenshotTest {
                 waitForIdle()
             }
         }
+        // A practical sheet: its summary whole, then the long text behind « Tout lire ».
+        findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
+        onNodeWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").performScrollTo().performClick()
+        waitForIdle()
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        save("$prefix-fiche")
     }
 
     @Test
-    fun contentsOnAPhone() = captureContents(400, 800, dark = false, prefix = "telephone-clair")
+    fun contentsOnAPhone() = captureContents(360, 760, dark = false, prefix = "telephone-clair")
 
     @Test
-    fun contentsOnAPhoneInTheDark() = captureContents(400, 800, dark = true, prefix = "telephone-sombre")
+    fun contentsOnAPhoneInTheDark() = captureContents(360, 760, dark = true, prefix = "telephone-sombre")
 
     @Test
     fun contentsOnAComputer() = captureContents(1000, 740, dark = false, prefix = "ordinateur")

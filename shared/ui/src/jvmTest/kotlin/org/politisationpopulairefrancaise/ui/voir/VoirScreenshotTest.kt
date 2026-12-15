@@ -118,7 +118,7 @@ class VoirScreenshotTest {
     fun phoneLight() = capture(360, 760, dark = false, prefix = "telephone-clair", full = true)
 
     @Test
-    fun phoneDark() = capture(360, 760, dark = true, prefix = "telephone-sombre", full = false)
+    fun phoneDark() = capture(360, 760, dark = true, prefix = "telephone-sombre", full = true)
 
     @Test
     fun tabletLight() = capture(800, 1100, dark = false, prefix = "tablette-clair", full = false)
