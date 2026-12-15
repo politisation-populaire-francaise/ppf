@@ -43,4 +43,12 @@
     <string name="ensemble_video_3_author">Association d’entraide du quartier</string>
     <string name="ensemble_video_3_title">Tenir une caisse de grève</string>
     <string name="ensemble_video_3_caption">Qui garde l’argent, comment on rend des comptes.</string>
+
+    <!-- Page d'un collectif -->
+    <string name="ensemble_collective_tab_agenda">Agenda</string>
+    <string name="ensemble_collective_tab_calls">Appels</string>
+    <string name="ensemble_collective_tab_about">À propos</string>
+    <string name="ensemble_collective_figure_events">à venir</string>
+    <string name="ensemble_collective_figure_calls">appels ouverts</string>
+    <string name="ensemble_collective_figure_territory">territoire</string>
 </resources>

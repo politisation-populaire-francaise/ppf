@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /*
@@ -138,6 +140,9 @@ fun PpfPersonRow(
     unread: Boolean = false,
     unreadDescription: String? = null,
     unreadTag: String? = null,
+    /** The last message still waits for the server: a small clock before the time. */
+    pending: Boolean = false,
+    pendingDescription: String? = null,
     selected: Boolean = false,
     onClickLabel: String? = null,
     divider: Boolean = true,
@@ -186,10 +191,16 @@ fun PpfPersonRow(
             if (trailing != null) {
                 Spacer(Modifier.width(12.dp))
                 trailing()
-            } else if (time != null || unread) {
+            } else if (time != null || unread || pending) {
                 Spacer(Modifier.width(12.dp))
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (time != null) Text(time, style = MaterialTheme.typography.labelMedium, color = palette.inkMuted, maxLines = 1)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (pending) {
+                            Icon(Lucide.Clock, contentDescription = pendingDescription, tint = palette.inkMuted, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        if (time != null) Text(time, style = MaterialTheme.typography.labelMedium, color = palette.inkMuted, maxLines = 1)
+                    }
                     if (unread) {
                         Box(
                             Modifier
@@ -217,5 +228,36 @@ fun PpfQuietNote(text: String, modifier: Modifier = Modifier, icon: ImageVector?
             Spacer(Modifier.width(6.dp))
         }
         Text(text, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+    }
+}
+
+/**
+ * One choice of a filter as a plain word, not as a tag: bold in the brand colour with a check mark
+ * when chosen, ink otherwise. Screen readers hear a checkbox and its state.
+ */
+@Composable
+fun PpfChoiceWord(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+) {
+    val palette = PpfTheme.palette
+    val color = if (selected) palette.brand else palette.ink
+    Row(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.small)
+            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val shown = if (selected) Lucide.Check else icon
+        if (shown != null) {
+            Icon(shown, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, color = color, maxLines = 1)
     }
 }
