@@ -97,6 +97,53 @@ class ExampleSeedTest {
         assertNotNull(repository.find(updated.id))
     }
 
+    private fun titled(identifier: String, title: String, by: LocalEventSigner = editor, createdAt: Long = 1_000): SignedEvent = runBlocking {
+        by.sign(kind = EventKinds.LONG_FORM_ARTICLE, content = "texte", tags = listOf(listOf("d", identifier), listOf("title", title)), createdAt = createdAt)
+    }
+
+    @Test
+    fun takesBackTheExamplesItNoLongerBundlesAndNothingElse() {
+        val stranger = LocalEventSigner(IdentityKeys.generate())
+        val example = titled("exemple-sorti", "[EXEMPLE] Organisation fictive")
+        val exampleNote = note("[EXEMPLE] message sorti du paquet")
+        val keptExample = titled("exemple-garde", "[EXEMPLE] Appel fictif")
+        val real = titled("reel", "Organisation réelle")
+        val realGone = titled("reel-sorti", "Contenu réel sorti du paquet")
+        write("contenus.json", listOf(example, exampleNote, keptExample, real, realGone))
+        assertEquals(5, load().stored)
+        // What the preproduction received since: an example of someone else, and a newer version of a bundled example.
+        val foreign = titled("exemple-sorti", "[EXEMPLE] Exemple d'un autre auteur", by = stranger)
+        val newer = titled("exemple-garde", "[EXEMPLE] Appel fictif, repris", createdAt = 2_000)
+        repository.store(foreign)
+        repository.store(newer)
+
+        write("contenus.json", listOf(keptExample, real))
+        val report = load()
+
+        assertEquals(2, report.retired)
+        assertNull(repository.find(example.id))
+        assertNull(repository.find(exampleNote.id))
+        assertNotNull(repository.find(real.id))
+        assertNotNull(repository.find(realGone.id), "a content without the mark is never deleted")
+        assertNotNull(repository.find(foreign.id), "an example of another author is never deleted")
+        assertNotNull(repository.find(newer.id), "the newer version of a bundled example stays")
+        assertEquals(0, load().retired)
+    }
+
+    @Test
+    fun takesNothingBackWhenAFileCannotBeRead() {
+        val example = titled("exemple", "[EXEMPLE] Organisation fictive")
+        write("a.json", listOf(example))
+        write("b.json", listOf(titled("reel", "Contenu réel")))
+        load()
+
+        directory.resolve("a.json").writeText("{ not an array")
+        val report = load()
+
+        assertEquals(0, report.retired)
+        assertNotNull(repository.find(example.id))
+    }
+
     @Test
     fun skipsAFileThatCannotBeDecodedAndNamesOnlyTheFile() {
         val good = note("[EXEMPLE] message lisible")
