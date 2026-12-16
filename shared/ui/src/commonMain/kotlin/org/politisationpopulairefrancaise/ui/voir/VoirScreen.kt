@@ -75,6 +75,11 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 import org.politisationpopulairefrancaise.ui.voir.parlement.OfficialParliamentCard
 import org.politisationpopulairefrancaise.ui.voir.parlement.ParliamentScreen
 import org.politisationpopulairefrancaise.ui.voir.parlement.ParliamentState
+import org.politisationpopulairefrancaise.core.decider.reel.DeciderSearch
+import org.politisationpopulairefrancaise.ui.elections.reel.RealDeciderSheets
+import org.politisationpopulairefrancaise.ui.elections.reel.RealPartySheet
+import org.politisationpopulairefrancaise.ui.elections.reel.RealPersonSheet
+import org.politisationpopulairefrancaise.ui.elections.reel.RealTags
 
 /**
  * "Voir" (vision, pillar 1): what is happening and what the power does, in figures and sourced
@@ -92,6 +97,11 @@ fun VoirScreen(
     onNavigate: (Space) -> Unit = {},
     requests: VoirRequestSession? = null,
     parliament: ParliamentState? = null,
+    /**
+     * The real sheets of persons and parties of the server (D-277, D-278), when the device holds them: the lists of
+     * parties and persons show them in place of the [EXEMPLE] sheets, which stay one link away (demonstration).
+     */
+    real: RealDeciderSheets? = null,
 ) {
     val catalog = library.voir
     val compact = windowClass.width == WindowWidthClass.COMPACT
@@ -154,9 +164,9 @@ fun VoirScreen(
                     }
                 })
             } else if (current == null) {
-                VoirHome(catalog, library.status, state, actions, compact, columns, parliament)
+                VoirHome(catalog, library.status, state, actions, compact, columns, parliament, real)
             } else {
-                key(current) { VoirDetail(current, catalog, state, actions, compact, wide, columns, session, callbacks, parliament, verify = library::checkLookup) }
+                key(current) { VoirDetail(current, catalog, state, actions, compact, wide, columns, session, callbacks, parliament, verify = library::checkLookup, real = real) }
             }
         }
     }
@@ -164,7 +174,7 @@ fun VoirScreen(
 }
 
 @Composable
-private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirState, actions: VoirActions, compact: Boolean, columns: Int, parliament: ParliamentState?) {
+private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirState, actions: VoirActions, compact: Boolean, columns: Int, parliament: ParliamentState?, real: RealDeciderSheets? = null) {
     val axes = VoirAxis.entries
     val pagerState = rememberPagerState(initialPage = state.axis.ordinal) { axes.size }
     // The pillars are the views of the rubric: the shell's text tabs choose one (through the state),
@@ -178,7 +188,7 @@ private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirSta
             FollowedStrip(catalog, state)
         }
         when {
-            state.query.isNotBlank() -> SearchResults(catalog, state, actions, padding)
+            state.query.isNotBlank() -> SearchResults(catalog, state, actions, padding, real)
             catalog.isEmpty && status != LibraryStatus.Loading -> Text(
                 stringResource(Res.string.voir_empty),
                 style = MaterialTheme.typography.bodyLarge,
@@ -190,7 +200,7 @@ private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirSta
                     Column(Modifier.widthIn(max = 960.dp)) {
                         when (axes[page]) {
                             VoirAxis.MOUVEMENT -> MovementAxis(catalog, state, actions, compact, columns)
-                            VoirAxis.POUVOIR -> PowerAxis(catalog, state, actions, columns, parliament)
+                            VoirAxis.POUVOIR -> PowerAxis(catalog, state, actions, columns, parliament, real)
                             VoirAxis.LIBERTES -> FreedomsAxis(catalog, state, actions, compact, columns)
                         }
                     }
@@ -232,7 +242,9 @@ private fun MovementAxis(catalog: VoirCatalog, state: VoirState, actions: VoirAc
  * words, then « Explorer », one row per list (parties, public persons, texts and the tools).
  */
 @Composable
-private fun PowerAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActions, columns: Int, parliament: ParliamentState?) {
+private fun PowerAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActions, columns: Int, parliament: ParliamentState?, real: RealDeciderSheets? = null) {
+    // The real sheets replace the [EXEMPLE] ones in the counts as in the lists.
+    val realData = real?.data?.takeIf { !state.showExampleSheets }
     if (parliament != null) {
         OfficialParliamentCard(onOpen = parliament::open)
         Spacer(Modifier.height(20.dp))
@@ -241,13 +253,14 @@ private fun PowerAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActio
     catalog.latestAboutPower(if (columns == 1) 3 else 4).forEach { fact -> FactCard(fact, onOpen = { actions.open(fact.address) }, catalog = catalog) }
     Spacer(Modifier.height(20.dp))
     SectionHeader(stringResource(Res.string.informer_explore))
-    if (catalog.parties.isNotEmpty()) {
+    val partyCount = realData?.parties?.size ?: catalog.parties.size
+    if (partyCount > 0) {
         PpfListRow(
             stringResource(Res.string.voir_parties),
             onClick = { state.open(VoirDestination.Parties) },
             modifier = Modifier.testTag(VoirTags.seeAll("parties")),
             icon = Lucide.Landmark,
-            detail = catalog.parties.size.toString(),
+            detail = partyCount.toString(),
         )
     }
     PpfListRow(
@@ -255,7 +268,7 @@ private fun PowerAxis(catalog: VoirCatalog, state: VoirState, actions: VoirActio
         onClick = { state.open(VoirDestination.People) },
         modifier = Modifier.testTag(VoirTags.seeAll("people")),
         icon = Lucide.UsersRound,
-        detail = catalog.persons(null).size.toString(),
+        detail = (realData?.persons?.size ?: catalog.persons(null).size).toString(),
     )
     PpfListRow(
         stringResource(Res.string.voir_bills),
@@ -352,13 +365,19 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun SearchResults(catalog: VoirCatalog, state: VoirState, actions: VoirActions, padding: androidx.compose.ui.unit.Dp) {
-    val results = catalog.search(state.query)
+private fun SearchResults(catalog: VoirCatalog, state: VoirState, actions: VoirActions, padding: androidx.compose.ui.unit.Dp, real: RealDeciderSheets? = null) {
+    // With the real sheets, the [EXEMPLE] persons and parties leave the results and the real ones come in.
+    val realData = real?.data?.takeIf { !state.showExampleSheets }
+    val results = catalog.search(state.query).filter { realData == null || (it !is VoirItem.OfPerson && it !is VoirItem.OfParty) }
+    val realParties = realData?.let { DeciderSearch.parties(it, state.query) }.orEmpty()
+    val realPersons = realData?.let { DeciderSearch.persons(it, state.query) }.orEmpty()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(VoirTags.SEARCH_RESULTS)) {
         Text(stringResource(Res.string.voir_search_results, state.query.trim()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(12.dp))
-        if (results.isEmpty()) Text(stringResource(Res.string.voir_search_none), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
+        if (results.isEmpty() && realParties.isEmpty() && realPersons.isEmpty()) Text(stringResource(Res.string.voir_search_none), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
         Column(Modifier.widthIn(max = 720.dp)) {
+            realParties.forEach { party -> LinkRow(party.name, Lucide.Landmark, onClick = { state.open(VoirDestination.RealParty(party.slug)) }, modifier = Modifier.testTag(RealTags.party(party.slug))) }
+            realPersons.forEach { person -> LinkRow(person.name, Lucide.User, onClick = { state.open(VoirDestination.RealPerson(person.slug)) }, modifier = Modifier.testTag(RealTags.person(person.slug))) }
             results.forEach { item -> ItemRow(item, onClick = { actions.open(item.address) }) }
         }
     }
@@ -435,6 +454,7 @@ private fun VoirDetail(
     parliament: ParliamentState? = null,
     /** The trusted keys and the local copy of the device, for « Vérifier un contenu » (S-141). */
     verify: () -> ContentLookup? = { null },
+    real: RealDeciderSheets? = null,
 ) {
     val palette = PpfTheme.palette
     val padding = if (compact) 16.dp else 24.dp
@@ -491,8 +511,20 @@ private fun VoirDetail(
                 }
                 VoirDestination.Chronology -> ChronologyPage(catalog, state, actions)
                 VoirDestination.Liberties -> LibertiesPage(catalog, state, actions)
-                VoirDestination.People -> PeoplePage(catalog, state, actions, columns)
-                VoirDestination.Parties -> PartiesPage(catalog, actions, columns)
+                VoirDestination.People -> if (real != null && !state.showExampleSheets) RealPeoplePage(real, state) else {
+                    ExamplesHeader(real, state)
+                    PeoplePage(catalog, state, actions, columns)
+                }
+                VoirDestination.Parties -> if (real != null && !state.showExampleSheets) RealPartiesPage(real, state) else {
+                    ExamplesHeader(real, state)
+                    PartiesPage(catalog, actions, columns)
+                }
+                is VoirDestination.RealPerson -> real?.data?.person(current.slug)?.let { person ->
+                    RealPersonSheet(real.data, real.acts, person, realActions(state))
+                } ?: Text(stringResource(Res.string.voir_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
+                is VoirDestination.RealParty -> real?.data?.party(current.slug)?.let { party ->
+                    RealPartySheet(real.data, party, realActions(state))
+                } ?: Text(stringResource(Res.string.voir_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
                 VoirDestination.Bills -> BillsPage(catalog, actions, columns)
                 VoirDestination.World -> WorldPage(catalog, actions, columns)
                 VoirDestination.Corrections -> CorrectionsPage(catalog, actions)
@@ -511,6 +543,7 @@ private fun axisOf(destination: VoirDestination, catalog: VoirCatalog, state: Vo
     is VoirDestination.Item -> catalog.item(destination.address)?.axis ?: state.axis
     VoirDestination.Chronology, VoirDestination.World -> VoirAxis.MOUVEMENT
     VoirDestination.People, VoirDestination.Parties, VoirDestination.Bills -> VoirAxis.POUVOIR
+    is VoirDestination.RealPerson, is VoirDestination.RealParty -> VoirAxis.POUVOIR
     VoirDestination.Liberties -> VoirAxis.LIBERTES
     VoirDestination.Corrections -> state.axis
     is VoirDestination.KeyFigures -> destination.axis

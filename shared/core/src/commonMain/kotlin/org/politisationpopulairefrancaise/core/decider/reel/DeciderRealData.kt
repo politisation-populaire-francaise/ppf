@@ -400,7 +400,17 @@ data class ContradictedStatement(
 data class JusticeStep(val date: ActDate?, val court: String?, val description: String, val official: Boolean, val source: SourceRef?)
 
 /** One case: what it is, where the procedure stands, whether the decision is final, and its steps. */
-data class JusticeCase(val title: String, val statusId: String, val final: Boolean, val presumption: String?, val steps: List<JusticeStep>) {
+data class JusticeCase(
+    val title: String,
+    val statusId: String,
+    val final: Boolean,
+    val presumption: String?,
+    val steps: List<JusticeStep>,
+    /** What the case is about (`probite`, `violences`, `vss`, `diffamation`, `autre`), when the file says it. */
+    val domain: String? = null,
+    /** What is alleged, in neutral words: never more than the source says. */
+    val alleged: String? = null,
+) {
     val statusLabel: String get() = STATUS_LABELS[statusId] ?: statusId.replace('-', ' ').replaceFirstChar { it.uppercase() }
 
     companion object {
@@ -435,14 +445,23 @@ class PersonSheet(
     val justice: List<JusticeCase>,
     val justiceNote: String?,
     val unverified: List<String>,
+    /** The optional parts of the sheet (`docs/FORMATS.md`, « Champs facultatifs des fiches »): each absent one shows nothing. */
+    val details: PersonDetails = PersonDetails.NONE,
 ) {
     /** The letter of the avatar: no photo is stored. */
     val initial: String get() = name.trim().take(1).uppercase()
 }
 
-class PartyMember(val slug: String, val name: String, val status: CandidacyStatus?)
+class PartyMember(val slug: String, val name: String, val status: CandidacyStatus?, val role: String? = null)
 
-class PartySheet(val slug: String, val name: String, val members: List<PartyMember>, val sources: List<SourceRef>)
+class PartySheet(
+    val slug: String,
+    val name: String,
+    val members: List<PartyMember>,
+    val sources: List<SourceRef>,
+    /** The optional parts of the sheet: each absent one shows nothing. */
+    val details: PartyDetails = PartyDetails.NONE,
+)
 
 /** A file of the directory that was refused, and why: it is never shown half read. */
 data class RefusedFile(val file: String, val reason: String)
@@ -573,6 +592,8 @@ class DeciderData(
                 },
                 justice = o.objects("justice").mapNotNull { j ->
                     JusticeCase(
+                        domain = j.string("domaine"),
+                        alleged = j.string("faits"),
                         title = j.string("affaire") ?: return@mapNotNull null,
                         statusId = j.string("statut") ?: return@mapNotNull null,
                         final = (j["definitive"] as? JsonPrimitive)?.booleanOrNull ?: false,
@@ -591,6 +612,7 @@ class DeciderData(
                 },
                 justiceNote = o.string("justice_note"),
                 unverified = (o["non_verifie"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.trim()?.takeIf { s -> s.isNotEmpty() } },
+                details = PersonDetails.read(o),
             )
         }
 
@@ -622,31 +644,34 @@ class DeciderData(
             slug = o.string("slug")?.takeIf(::isSlug) ?: return null,
             name = o.string("nom") ?: return null,
             members = o.objects("personnes").mapNotNull { m ->
-                PartyMember(m.string("slug")?.takeIf(::isSlug) ?: return@mapNotNull null, m.string("nom") ?: return@mapNotNull null, CandidacyStatus.fromId(m.string("statut")))
+                PartyMember(m.string("slug")?.takeIf(::isSlug) ?: return@mapNotNull null, m.string("nom") ?: return@mapNotNull null, CandidacyStatus.fromId(m.string("statut")), m.string("fonction"))
             },
             sources = o.objects("sources").mapNotNull(::source),
+            details = PartyDetails.read(o),
         )
 
-        /** The source of a sheet: `editeur`, `titre`, `url`, `consulte_le`, `page`. Only a web address is kept. */
-        private fun source(s: JsonObject): SourceRef? {
-            val url = s.string("url")?.takeIf(::isWebAddress) ?: return null
-            val title = s.string("titre") ?: s.string("editeur") ?: return null
-            return SourceRef(title, url, s.string("editeur"), CivilDate.parseIso(s.string("consulte_le")), s.string("page"))
-        }
+        private fun source(s: JsonObject): SourceRef? = sheetSource(s)
     }
 }
 
 private val JSON = Json { ignoreUnknownKeys = true }
 
+/** The source of a sheet: `editeur`, `titre`, `url`, `consulte_le`, `page`. Only a web address is kept. */
+internal fun sheetSource(s: JsonObject): SourceRef? {
+    val url = s.string("url")?.takeIf(::isWebAddress) ?: return null
+    val title = s.string("titre") ?: s.string("editeur") ?: return null
+    return SourceRef(title, url, s.string("editeur"), CivilDate.parseIso(s.string("consulte_le")), s.string("page"))
+}
+
 private fun parseObject(text: String): JsonObject? = runCatching { JSON.parseToJsonElement(text) }.getOrNull() as? JsonObject
 
 /** Only web addresses are followed (no javascript:, data:, file:), without spaces or control characters. */
-private fun isWebAddress(value: String): Boolean =
+internal fun isWebAddress(value: String): Boolean =
     (value.startsWith("https://") || value.startsWith("http://")) && value.length > 8 && value.none { it.isWhitespace() || it.isISOControl() }
 
 /** An identifier that is safe in an address: lower-case letters, digits and hyphens. */
-private fun isSlug(value: String): Boolean = value.isNotEmpty() && value.length <= 120 && value.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
+internal fun isSlug(value: String): Boolean = value.isNotEmpty() && value.length <= 120 && value.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
 
-private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+internal fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
 
-private fun JsonObject.objects(key: String): List<JsonObject> = (this[key] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+internal fun JsonObject.objects(key: String): List<JsonObject> = (this[key] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()

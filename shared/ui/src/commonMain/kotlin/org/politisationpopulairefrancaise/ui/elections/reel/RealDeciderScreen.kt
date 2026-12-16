@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -107,7 +109,9 @@ class RealDeciderSheets(val data: DeciderData, val acts: ActsCatalog) {
  */
 @Composable
 fun rememberRealDeciderSheets(dependencies: AppDependencies): RealDeciderSheets? {
-    val state = produceState<RealDeciderSheets?>(null, dependencies) {
+    // The sheets already read for these dependencies (another space showed them): shown at once, then refreshed.
+    val known = LastRealSheets.of(dependencies)
+    val state = produceState(known, dependencies) {
         val storage = dependencies.database?.let(::DeciderDataStore) ?: InMemoryDeciderDataStorage()
         val sync = DeciderDataSync(storage, ::currentEpochSeconds)
         val local = try {
@@ -118,6 +122,7 @@ fun rememberRealDeciderSheets(dependencies: AppDependencies): RealDeciderSheets?
             null
         }
         value = local?.let(RealDeciderSheets::of)
+        LastRealSheets.keep(dependencies, value)
         if (local != null && dependencies.dataSaver()) return@produceState
         val fresh = try {
             withContext(Dispatchers.Default) { sync.refresh(dependencies.remote) }
@@ -127,8 +132,20 @@ fun rememberRealDeciderSheets(dependencies: AppDependencies): RealDeciderSheets?
             local
         }
         value = fresh?.let(RealDeciderSheets::of)
+        LastRealSheets.keep(dependencies, value)
     }
     return state.value
+}
+
+/** The last sheets read, for the dependencies they were read with only (a test, a preview never sees another's). */
+private object LastRealSheets {
+    private var last: Pair<AppDependencies, RealDeciderSheets?>? = null
+
+    fun of(dependencies: AppDependencies): RealDeciderSheets? = last?.takeIf { it.first === dependencies }?.second
+
+    fun keep(dependencies: AppDependencies, sheets: RealDeciderSheets?) {
+        last = dependencies to sheets
+    }
 }
 
 /** A page above the list of the real sheets. */
@@ -176,11 +193,13 @@ fun RealDeciderScreen(
     SystemBack(enabled = state.stack.isNotEmpty() || state.comparing) { state.back() }
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(RealTags.SCREEN), contentAlignment = Alignment.TopCenter) {
         val page = Modifier.widthIn(max = 760.dp).fillMaxSize()
+        // A sheet may use two columns of reading on a wide window (never wider than two of them).
+        val sheet = Modifier.widthIn(max = 1360.dp).fillMaxSize()
         when (val top = state.stack.lastOrNull()) {
             null -> RealHome(sheets, state, onOpenExamples, page)
             // A sheet the package no longer holds (a newer package was downloaded): back to the page under it.
-            is RealPage.Person -> sheets.data.person(top.slug)?.let { RealPersonPage(sheets, it, state, page) } ?: LaunchedEffect(top) { state.back() }
-            is RealPage.Party -> sheets.data.party(top.slug)?.let { RealPartyPage(sheets.data, it, state, page) } ?: LaunchedEffect(top) { state.back() }
+            is RealPage.Person -> sheets.data.person(top.slug)?.let { RealPersonPage(sheets, it, state, sheet) } ?: LaunchedEffect(top) { state.back() }
+            is RealPage.Party -> sheets.data.party(top.slug)?.let { RealPartyPage(sheets.data, it, state, sheet) } ?: LaunchedEffect(top) { state.back() }
             is RealPage.Acts -> {
                 val person = sheets.data.person(top.person)
                 ActsPage(sheets.acts, ActsCandidate(top.person, person?.name ?: top.person), top.measure, onBack = { state.back() }, modifier = page)
@@ -199,7 +218,7 @@ private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenE
         Column(side.padding(top = 16.dp, bottom = 8.dp)) {
             Text(stringResource(Res.string.reel_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(6.dp))
-            Mention(data)
+            RealMention(data)
         }
         val tabs = listOf(Res.string.reel_tab_persons, Res.string.reel_tab_parties, Res.string.reel_tab_compare)
         PpfTextTabs(tabs = tabs.mapIndexed { index, label -> PpfTextTab(stringResource(label), RealTags.tab(index)) }, selected = state.tab, onSelect = { state.tab = it })
@@ -260,12 +279,6 @@ private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenE
 }
 
 @Composable
-private fun Mention(data: DeciderData) {
-    val text = data.dataDate?.let { stringResource(Res.string.reel_mention_dated, it.toFrench()) } ?: stringResource(Res.string.reel_mention)
-    Text(text, style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted, modifier = Modifier.testTag(RealTags.MENTION))
-}
-
-@Composable
 private fun PartyRow(party: PartySheet, divider: Boolean, onClick: () -> Unit) {
     val count = party.members.size
     PpfListRow(
@@ -277,192 +290,37 @@ private fun PartyRow(party: PartySheet, divider: Boolean, onClick: () -> Unit) {
     )
 }
 
-private fun statusLabel(status: CandidacyStatus): StringResource = when (status) {
-    CandidacyStatus.DECLARED -> Res.string.reel_status_declared
-    CandidacyStatus.MENTIONED -> Res.string.reel_status_mentioned
-    CandidacyStatus.WITHDRAWN -> Res.string.reel_status_withdrawn
-}
-
-private val JUSTICE_LABELS: Map<String, StringResource> = mapOf(
-    "enquete-en-cours" to Res.string.reel_justice_status_enquete_en_cours,
-    "mise-en-examen" to Res.string.reel_justice_status_mise_en_examen,
-    "temoin-assiste" to Res.string.reel_justice_status_temoin_assiste,
-    "renvoi-devant-le-tribunal" to Res.string.reel_justice_status_renvoi,
-    "proces-en-cours" to Res.string.reel_justice_status_proces,
-    "condamnation-en-premiere-instance" to Res.string.reel_justice_status_condamnation_premiere,
-    "appel-en-cours" to Res.string.reel_justice_status_appel,
-    "pourvoi-en-cassation-en-cours" to Res.string.reel_justice_status_cassation,
-    "immunite-non-levee" to Res.string.reel_justice_status_immunite,
-    "relaxe" to Res.string.reel_justice_status_relaxe,
-    "non-lieu" to Res.string.reel_justice_status_non_lieu,
-    "classement-sans-suite" to Res.string.reel_justice_status_classement,
-    "condamnation-definitive" to Res.string.reel_justice_status_condamnation_definitive,
-)
-
-/** The words of the procedure: those of the method M17, the identifier of the file when it is not one of them. */
-@Composable
-private fun justiceStatus(case: JusticeCase): String = JUSTICE_LABELS[case.statusId]?.let { stringResource(it) } ?: case.statusId.replace('-', ' ')
-
-@Composable
-private fun constitutionWords(status: ConstitutionStatus): String = when (status) {
-    is ConstitutionStatus.Signed -> status.on?.let { stringResource(Res.string.reel_constitution_signed_on, it.toFrench()) } ?: stringResource(Res.string.reel_constitution_signed)
-    is ConstitutionStatus.Refused -> status.on?.let { stringResource(Res.string.reel_constitution_refused_on, it.toFrench()) } ?: stringResource(Res.string.reel_constitution_refused)
-    is ConstitutionStatus.NoAnswer -> stringResource(Res.string.reel_constitution_no_answer)
-    ConstitutionStatus.NotContacted -> stringResource(Res.string.reel_constitution_not_contacted)
-}
-
-@Composable
-private fun SourceLink(source: SourceRef, open: (String) -> Unit) {
-    PpfTextLink(
-        text = stringResource(Res.string.reel_source, source.publisher ?: source.title),
-        onClick = { open(source.url) },
-        describe = stringResource(Res.string.reel_source_named, source.title),
-    )
-}
-
-@Composable
-private fun Body(text: String, modifier: Modifier = Modifier, muted: Boolean = false) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = if (muted) PpfTheme.palette.inkMuted else PpfTheme.palette.ink, modifier = modifier)
-}
-
-private fun LazyListScope.section(key: String, title: @Composable () -> String) {
-    item(key) {
-        Spacer(Modifier.height(20.dp))
-        PpfSectionHeader(title())
-        Spacer(Modifier.height(4.dp))
-    }
-}
-
-/** The sheet of one person: candidacy, party, Constitution, programme, acts by measure, contradictions, justice. */
+/** The sheet of one person, in a scrolling page with the way back. */
 @Composable
 private fun RealPersonPage(sheets: RealDeciderSheets, person: PersonSheet, state: RealDeciderState, modifier: Modifier) {
-    val palette = PpfTheme.palette
-    val margin = PpfTheme.spacing.pageMargin
-    val open = rememberOpenUrl()
-    val data = sheets.data
-    Column(modifier.testTag(RealTags.PERSON)) {
-        PpfBackHeader(person.name, stringResource(Res.string.reel_back), { state.back() }, Modifier.padding(horizontal = margin - 12.dp).padding(top = 4.dp))
-        LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(horizontal = margin, vertical = 8.dp)) {
-            item("head") {
-                Mention(data)
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(statusLabel(person.candidacy.status)), style = MaterialTheme.typography.titleMedium, color = palette.ink)
-                person.candidacy.declaredOn?.let { Body(stringResource(Res.string.reel_declared_on, it.toFrench()), muted = true) }
-                person.candidacy.label?.let { Body(stringResource(Res.string.reel_label, it), muted = true) }
-                person.candidacy.sources.forEach { SourceLink(it, open) }
-            }
-            person.party?.let { party ->
-                section("party-title") { stringResource(Res.string.reel_party) }
-                item("party") {
-                    val sheet = data.party(party.slug)
-                    if (sheet != null) {
-                        PpfListRow(party.name, onClick = { state.open(RealPage.Party(party.slug)) }, divider = false, modifier = Modifier.testTag(RealTags.party(party.slug)))
-                    } else {
-                        Body(party.name)
-                    }
-                }
-            }
-            section("constitution-title") { stringResource(Res.string.reel_constitution) }
-            item("constitution") { Body(constitutionWords(data.constitutionStatus(person))) }
-
-            val points = data.programmePoints(person)
-            section("programme-title") { stringResource(Res.string.reel_programme) }
-            if (points.isEmpty()) {
-                item("programme-none") { Body(person.programme.note ?: stringResource(Res.string.reel_programme_none), muted = true) }
-            } else {
-                itemsIndexed(points, key = { index, _ -> "point-$index" }) { _, point ->
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        Text(point.title, style = MaterialTheme.typography.titleSmall, color = palette.ink)
-                        point.detail?.let { Body(it, muted = true) }
-                        SourceLink(point.source, open)
-                    }
-                }
-            }
-
-            val measures = sheets.acts.measures.filter { measure -> sheets.acts.record(person.slug, measure).acts.isNotEmpty() }
-            section("measures-title") { stringResource(Res.string.reel_measures) }
-            if (measures.isEmpty()) {
-                item("measures-none") { Body(stringResource(Res.string.reel_measures_none), muted = true) }
-            } else {
-                itemsIndexed(measures, key = { _, it -> "m-" + it.id }) { index, measure ->
-                    PpfListRow(
-                        title = measure.title,
-                        detail = verdictLabel(sheets.acts.record(person.slug, measure).verdict),
-                        onClick = { state.open(RealPage.Acts(person.slug, measure.id)) },
-                        divider = index < measures.lastIndex,
-                        modifier = Modifier.testTag(RealTags.measure(measure.id)),
-                    )
-                }
-            }
-
-            if (person.contradictedStatements.isNotEmpty()) {
-                section("contradicted-title") { stringResource(Res.string.reel_contradicted) }
-                itemsIndexed(person.contradictedStatements, key = { index, _ -> "contradicted-$index" }) { _, statement ->
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        statement.date?.let { Body(it.toFrench(), muted = true) }
-                        Body(stringResource(Res.string.reel_statement, statement.quote))
-                        Body(stringResource(Res.string.reel_fact, statement.fact))
-                        statement.checkedBy?.let { Body(stringResource(Res.string.reel_checked_by, it), muted = true) }
-                        SourceLink(statement.source, open)
-                    }
-                }
-            }
-
-            section("justice-title") { stringResource(Res.string.reel_justice) }
-            if (person.justice.isEmpty()) {
-                item("justice-none") { Body(person.justiceNote ?: stringResource(Res.string.reel_justice_none), muted = true) }
-            } else {
-                itemsIndexed(person.justice, key = { index, _ -> "justice-$index" }) { _, case ->
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        Text(case.title, style = MaterialTheme.typography.titleSmall, color = palette.ink)
-                        Body(justiceStatus(case) + " · " + stringResource(if (case.final) Res.string.reel_justice_final else Res.string.reel_justice_not_final))
-                        case.presumption?.let { Body(stringResource(Res.string.reel_presumption, it), muted = true) }
-                        case.steps.forEach { step ->
-                            Spacer(Modifier.height(4.dp))
-                            Body(listOfNotNull(step.date?.toFrench(), step.court, step.description).joinToString(" · "), muted = true)
-                            step.source?.let { SourceLink(it, open) }
-                        }
-                    }
-                }
-                person.justiceNote?.let { note -> item("justice-note") { Body(note, muted = true) } }
-            }
-
-            if (person.unverified.isNotEmpty()) {
-                section("unverified-title") { stringResource(Res.string.reel_unverified) }
-                items(person.unverified.size, key = { "unverified-$it" }) { index -> Body(person.unverified[index], Modifier.padding(vertical = 4.dp), muted = true) }
-            }
-            item("bottom") { Spacer(Modifier.height(24.dp)) }
-        }
+    SheetPage(person.name, state, modifier.testTag(RealTags.PERSON)) {
+        RealPersonSheet(
+            sheets.data, sheets.acts, person,
+            RealSheetActions(
+                openPerson = { state.open(RealPage.Person(it)) },
+                openParty = { state.open(RealPage.Party(it)) },
+                openActs = { slug, measure -> state.open(RealPage.Acts(slug, measure)) },
+            ),
+        )
     }
 }
 
-/** The sheet of one party: the persons attached to it and its sources. */
+/** The sheet of one party. */
 @Composable
 private fun RealPartyPage(data: DeciderData, party: PartySheet, state: RealDeciderState, modifier: Modifier) {
+    SheetPage(party.name, state, modifier.testTag(RealTags.PARTY)) {
+        RealPartySheet(data, party, RealSheetActions(openPerson = { state.open(RealPage.Person(it)) }, openParty = { state.open(RealPage.Party(it)) }))
+    }
+}
+
+@Composable
+private fun SheetPage(title: String, state: RealDeciderState, modifier: Modifier, content: @Composable () -> Unit) {
     val margin = PpfTheme.spacing.pageMargin
-    val open = rememberOpenUrl()
-    Column(modifier.testTag(RealTags.PARTY)) {
-        PpfBackHeader(party.name, stringResource(Res.string.reel_back), { state.back() }, Modifier.padding(horizontal = margin - 12.dp).padding(top = 4.dp))
-        LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(horizontal = margin, vertical = 8.dp)) {
-            section("members-title") { stringResource(Res.string.reel_members) }
-            itemsIndexed(party.members, key = { _, it -> "member-" + it.slug }) { index, member ->
-                // Only a person who has a sheet in the package is a link.
-                if (data.person(member.slug) == null) {
-                    Body(listOfNotNull(member.name, member.status?.let { stringResource(statusLabel(it)) }).joinToString(" · "), Modifier.padding(vertical = 12.dp))
-                    return@itemsIndexed
-                }
-                PpfListRow(
-                    title = member.name,
-                    detail = member.status?.let { stringResource(statusLabel(it)) },
-                    onClick = { state.open(RealPage.Person(member.slug)) },
-                    divider = index < party.members.lastIndex,
-                    modifier = Modifier.testTag(RealTags.person(member.slug)),
-                )
-            }
-            if (party.sources.isNotEmpty()) {
-                section("sources-title") { stringResource(Res.string.reel_sources) }
-                items(party.sources.size, key = { "source-$it" }) { index -> SourceLink(party.sources[index], open) }
-            }
+    Column(modifier) {
+        PpfBackHeader(title, stringResource(Res.string.reel_back), { state.back() }, Modifier.padding(horizontal = margin - 12.dp).padding(top = 4.dp))
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = margin, vertical = 8.dp)) {
+            content()
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

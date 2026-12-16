@@ -952,7 +952,7 @@ private fun SpaceContent(
             },
         )
         }
-        Space.VOIR -> VoirScreen(contentLibrary, voirState, windowClass, modifier, onNavigate, requests = voirRequests, parliament = parliamentState)
+        Space.VOIR -> VoirScreen(contentLibrary, voirState, windowClass, modifier, onNavigate, requests = voirRequests, parliament = parliamentState, real = org.politisationpopulairefrancaise.ui.elections.reel.rememberRealDeciderSheets(dependencies))
         Space.COMPRENDRE -> ComprendreScreen(contentLibrary, comprendreLibrary, windowClass, modifier, onNavigate, requestedSection = comprendreSection, onSectionHandled = onComprendreSectionHandled)
         Space.AGIR -> {
             // The verified organisations name the organisers of the agenda and may call for donations.

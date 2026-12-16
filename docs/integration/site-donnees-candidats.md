@@ -44,6 +44,16 @@ L'application télécharge le paquet entier, le garde sur l'appareil et le relit
 quand elle en a déjà une copie. Pour l'activer sur un serveur, il suffit que `PPF_DECIDER_DATA_DIR` soit définie
 (section « Sur le serveur ») et que l'application soit reliée à ce serveur ; rien d'autre à configurer.
 
+## Voir et les champs facultatifs (D-278)
+
+Avec des données réelles, `/voir/partis` et `/voir/personnes` listent les vrais partis et les vraies personnes
+(liens vers `/decider/partis/<slug>` et `/decider/candidats/<slug>`) ; `?demonstration` montre les fiches [EXEMPLE]
+de Voir. Sans données réelles, rien ne change. L'application fait de même dans Voir dès qu'elle a le paquet.
+
+Les fiches peuvent porter des champs facultatifs (dirigeants et dates, instances, élus, comptes et aide publique,
+parcours et mandats, déclarations HATVP, comptes de campagne, faits reprochés) : leur forme exacte est dans
+`docs/FORMATS.md`, « Champs facultatifs des fiches ». Un champ absent n'affiche rien, une ligne sans source est écartée.
+
 ## Vérifier un dossier avant de le déposer
 
 Avec la variable définie dans l'environnement de la commande, le test

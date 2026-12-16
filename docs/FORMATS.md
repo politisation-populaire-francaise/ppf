@@ -1213,6 +1213,42 @@ Servi sans compte par `GET /api/v1/decider/donnees` quand le serveur détient de
   paquet du jeu fictif (`"origine": "exemple"` dans les actes) n'est jamais montré comme de vraies données.
 - Les fiches ne sont pas signées par la plateforme (D-277, limite) : leur intégrité repose sur HTTPS et sur notre serveur.
 
+### Champs facultatifs des fiches (`ppf-decider-reel/1`, D-278)
+
+Tous facultatifs, lus par le lecteur commun (`DeciderSheetDetails.kt`) pour le site et l'application. Un champ absent
+n'affiche rien (jamais de case vide). Chaque ligne d'une liste exige ses champs marqués « requis » et une source
+ouvrable : `source` (un objet) ou `sources` (liste, la première lisible est gardée), de la forme
+`{ editeur, titre, url, consulte_le, page }`. Une ligne incomplète est écartée seule. Dates : `AAAA`, `AAAA-MM` ou
+`AAAA-MM-JJ`. Montants : entiers en euros, jamais négatifs.
+
+Fiche de personne (`personnes/<slug>.json`) :
+
+```
+fonction            texte : la fonction principale aujourd'hui, en une ligne (« Député de la Somme »)
+site_officiel       adresse web
+parcours[]          { fonction (requis), type: mandat | gouvernement | parti | profession | autre, lieu,
+                      debut, fin, en_cours (booléen ; « en cours » seulement s'il est vrai, jamais déduit), source }
+declarations_hatvp[] { type (requis): interets | interets-et-activites | patrimoine | patrimoine-fin-de-mandat,
+                      titre, mandat, deposee_le, publiee_le, source (la page de la HATVP) }
+comptes_campagne[]  { election (requis), annee, depenses_euros, remboursement_euros,
+                      decision: approuve | approuve-apres-reformation | rejete | en-cours, source }
+justice[].domaine   probite | violences | vss | diffamation | autre
+justice[].faits     ce qui est reproché, en mots neutres, jamais plus que la source
+```
+
+Fiche de parti (`partis/<slug>.json`) :
+
+```
+sigle, fonde_le, presentation (texte neutre et court), site_officiel
+dirigeants[]        { nom (requis), slug (si la personne a une fiche), fonction (requis), depuis, jusqu_a
+                      (absent = en fonction aujourd'hui), source }
+instances[]         { nom (requis), role, source }
+elus[]              { mandat (requis, « Députés »), nombre (requis, entier), au (date), groupe, source }
+finances[]          { annee (requis), aide_publique_euros, recettes_euros, depenses_euros, dons_euros,
+                      cotisations_euros (au moins un montant), source (CNCCFP) }
+personnes[].fonction rôle dans le parti (« Présidente », « Porte-parole »)
+```
+
 ## 5. API du serveur (version 1)
 
 Toutes les réponses sont en JSON. Aucune information sur l'expéditeur n'est journalisée.

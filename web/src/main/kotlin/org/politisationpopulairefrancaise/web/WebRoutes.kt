@@ -85,7 +85,7 @@ fun Route.webRoutes(
     // « En direct », AIDE and the spaces that only exist in the application (the shell of the site, D-215).
     shellPages(voir, comprendre, decider, agenda, agirSearch.calls, posts, parliament)
     // The lists of parties and public persons of "Voir", and the search over the whole site.
-    voir?.let { voirListPages(it) }
+    voir?.let { voirListPages(it, candidates) }
     searchPage(voir, comprendre, decider, agirSearch)
     // « Élections »: the list of the ballots and one page per ballot (12 November 2026).
     electionsPages()
