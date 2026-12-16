@@ -36,9 +36,20 @@ object BundledContents {
     /** The example contents of the Agir space, written by the agents of its blocks (absent until then). */
     val AGIR_FILES: List<String> = listOf("agenda.json", "appels.json", "organisations.json")
 
+    /**
+     * Where the tool writes the same bundles with the [EXEMPLE] contents the tests read (content/tests/exemples):
+     * the resources of the tests of shared/ui. The application and the servers never load them.
+     */
+    const val EXAMPLES_DIRECTORY: String = "shared/ui/src/jvmTest/resources/composeResources/org.politisationpopulairefrancaise.ui.resources/files/contents"
+
     /** The authentic events of [file]; empty when the file cannot be found. */
-    fun load(file: String): List<SignedEvent> {
-        val path = listOf(Path.of(DIRECTORY, file), Path.of("..", DIRECTORY, file)).firstOrNull(Files::exists) ?: return emptyList()
+    fun load(file: String): List<SignedEvent> = load(DIRECTORY, file)
+
+    /** [file] with the examples of the tests when it has some, the bundled one otherwise: for the tests only. */
+    fun loadWithExamples(file: String): List<SignedEvent> = load(EXAMPLES_DIRECTORY, file).ifEmpty { load(file) }
+
+    private fun load(directory: String, file: String): List<SignedEvent> {
+        val path = listOf(Path.of(directory, file), Path.of("..", directory, file)).firstOrNull(Files::exists) ?: return emptyList()
         return Json.decodeFromString(ListSerializer(SignedEvent.serializer()), Files.readString(path)).filter { it.verify() }
     }
 

@@ -264,6 +264,15 @@ AG-62 « Et après ? » (conception : `docs/integration/agir-et-apres.md` ; form
 
 Le corps est un texte simple (pas de Markdown), 4 000 caractères au plus. L'outil écrit chaque lien sous la forme d'une adresse complète (`31923:<clé>:<slug>` pour une mobilisation, `30023:<clé>:<slug>` pour le reste) ; n'écrivez jamais l'adresse vous-même. Il refuse un champ inconnu, une suite sans source ou dont une source n'a pas d'adresse, un type ou un statut inconnus, un lien vers un identifiant qui n'existe pas ou du mauvais genre, une réponse d'élu sans `person`. Résultat : `suites.json`.
 
+## Exemples lus par les tests seulement (`tests/exemples/`)
+
+Depuis le 16 décembre 2026, l'application n'embarque plus d'exemples là où du vrai contenu existe. Les exemples [EXEMPLE] de l'agenda, de l'annuaire, des revendications et des suites sont rangés dans `tests/exemples/<rubrique>/`, avec le même format. L'outil signe deux jeux de fichiers :
+
+- le paquet livré (`shared/ui/src/commonMain/composeResources/files/contents/`), fait de `content/` sans `tests/` : uniquement du réel pour ces quatre rubriques ;
+- le paquet des tests (`shared/ui/src/jvmTest/resources/composeResources/org.politisationpopulairefrancaise.ui.resources/files/contents/`), fait de `content/` plus `tests/exemples/` posé par-dessus (un fichier du même nom remplace le fichier réel), pour `agenda.json`, `organisations.json`, `revendications.json`, `suites.json` et `solidarite.json`. Les tests de l'interface lisent ces fichiers à la place des fichiers livrés, parce qu'ils sont au même chemin et passent avant sur leur chemin de classes ; l'application et les serveurs ne les chargent jamais.
+
+Les appels et la solidarité (caisses, missions) restent des exemples livrés : aucun contenu réel n'y est possible aujourd'hui (une vraie caisse demande la vérification de l'équipe, un appel réel vient d'un compte). Les trois caisses d'exemple qui nomment une organisation d'exemple existent en deux versions : la version livrée nomme son gestionnaire par un texte, la version des tests (`tests/exemples/solidarite/caisses/`) garde le lien vers la fiche de l'annuaire.
+
 ## Signer et intégrer les contenus
 
 ```bash

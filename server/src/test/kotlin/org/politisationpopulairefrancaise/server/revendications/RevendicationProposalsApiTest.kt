@@ -212,7 +212,7 @@ class RevendicationProposalsApiTest {
 
     @Test
     fun theBackgroundChecksFindTheDuplicateOfAnExampleDemand() = testApplication {
-        val examples = BundledContents.load("revendications.json")
+        val examples = BundledContents.loadWithExamples("revendications.json")
         assertTrue(examples.size >= 8, "the bundled example demands are found")
         examples.forEach(events::store)
         val cantine = examples.mapNotNull(Article::from).single { it.slug == "cantines-tarif-social" }

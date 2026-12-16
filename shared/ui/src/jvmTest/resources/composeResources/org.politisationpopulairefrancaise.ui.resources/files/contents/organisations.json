@@ -1,0 +1,1712 @@
+[
+    {
+        "id": "95cc9928b291a163dc4b0d40b0a04bf2d8e66294f8dd5155159f26e1cec56ca4",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "amnesty-international-france"
+            ],
+            [
+                "title",
+                "Amnesty International France"
+            ],
+            [
+                "summary",
+                "Association loi 1901 reconnue d'utilité publique. Elle agit pour le respect et la défense des droits humains partout dans le monde."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.amnesty.fr"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 53 38 65 65"
+            ],
+            [
+                "ppf-contact-address",
+                "76 boulevard de la Villette, CS 40088, 75939 Paris Cedex 19"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nAmnesty International France est une association loi 1901 reconnue d'utilité publique (décret paru au Journal officiel du 18 novembre 1987, selon ses mentions légales). Elle dit agir pour « le respect et la défense des droits humains partout dans le monde » et annonce plus de 450 structures militantes en France.\n\n## La contacter\n\n- Téléphone : du lundi au vendredi, de 9 h à 12 h 30 et de 13 h 30 à 17 h. Le site propose aussi un formulaire de contact.\n- Pour agir près de chez vous : page « Agir près de chez soi » (amnesty.fr/agir-avec-nous/agir-pres-de-chez-soi).\n\n## Sources\n\n- Amnesty International France, mentions légales : https://www.amnesty.fr/mentions-legales\n- Amnesty International France, contact : https://www.amnesty.fr/contact\n- Amnesty International France, « Qui sommes-nous » : https://www.amnesty.fr/qui-sommes-nous\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "40fdddba731498fd52b8c03ab39d7cbbe78f5d1b25d51d54dfa21ef7236edf49e7787bfc945624998a3fbff038daf6e058a0b8f2abcc83dd215f96b563ac8e49"
+    },
+    {
+        "id": "16ce6fbe6885f8c185cb601fbfbcab8be58dc99cdcc0091641e857d68a364e9f",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "ateliers-lanterne"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Association fictive Les Ateliers de la Lanterne"
+            ],
+            [
+                "summary",
+                "Éducation populaire : des ateliers ouverts à tous pour comprendre ses droits et préparer une réunion publique."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "Lyon (69)"
+            ],
+            [
+                "ppf-verified",
+                "2026-10-12"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "p",
+                "acfe2b6e1d2fd778464c51b14b0ab41ccc3fe5336728b65582f05245bd5efe97"
+            ],
+            [
+                "r",
+                "https://example.org/ateliers-lanterne"
+            ],
+            [
+                "ppf-contact-phone",
+                "04 65 71 20 14"
+            ],
+            [
+                "ppf-contact-email",
+                "ateliers-lanterne@example.org"
+            ],
+            [
+                "ppf-contact-address",
+                "Adresse fictive de démonstration, Lyon"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait l'association\n\nDans cet exemple, Les Ateliers de la Lanterne font de l'éducation populaire depuis 2014 : on y apprend ensemble, sans professeur ni élève.\n\n- Un atelier « Comprendre sa fiche de paie » le premier mardi du mois.\n- Un atelier « Prendre la parole en réunion » pour celles et ceux qui n'osent pas.\n- Des soirées « Qui décide de ça ? » : un sujet de la vie quotidienne, les textes, les élus concernés.\n- Un prêt de matériel aux collectifs : sono, vidéoprojecteur, barnum.\n\n## Pour qui\n\nPour toute personne, sans condition de diplôme ni d'adhésion. Les ateliers sont gratuits ; chacun donne ce qu'il peut.\n\n## Comment elle fonctionne\n\nQuarante bénévoles, deux salariées, une assemblée générale par an où chaque adhérent a une voix. Les comptes sont affichés dans le local.\n\n## Rejoindre ou aider\n\nOn peut animer un atelier sur ce que l'on sait faire, tenir l'accueil ou prêter une salle. L'adhésion se fait auprès de l'association, jamais sur PPF.\n",
+        "sig": "d403097fbc39a38362c617c7fa8950521e6d6ab4a67d2e9ff5f352bfde12a9e805c0af1eb063e119ae6433368f3718d33efb395112e5787377bfe7206212f962"
+    },
+    {
+        "id": "c947c83f485d7c71f7f9d9565eb4a6ca5bd598c539e22182509ee1a43a0739ba",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "bibliotheque-imaginaire"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Bibliothèque militante imaginaire"
+            ],
+            [
+                "summary",
+                "Une bibliothèque associative imaginaire : livres sur l'histoire des luttes, archives de tracts et lectures publiques."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "Paris (75)"
+            ],
+            [
+                "ppf-verified",
+                "2026-11-02"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://example.org/bibliotheque-imaginaire"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 99 00 25 90"
+            ],
+            [
+                "ppf-contact-address",
+                "Adresse fictive de démonstration, Paris"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que propose la bibliothèque\n\nDans cet exemple, une bibliothèque associative tenue par des bénévoles :\n\n- 6 000 livres sur l'histoire sociale, le droit du travail, les institutions, à lire sur place ou à emprunter ;\n- des archives de tracts, d'affiches et de journaux de grève, de 1936 à aujourd'hui, consultables sur rendez-vous ;\n- une lecture publique le dernier jeudi du mois ;\n- un atelier pour apprendre à archiver les documents de son propre collectif.\n\n## Horaires\n\nLe mercredi et le samedi après-midi. L'inscription est gratuite, sans justificatif.\n\n## Bon à savoir\n\nLa bibliothèque n'appartient à aucun parti et n'en soutient aucun. Elle accepte les dons de livres et de documents, après tri.\n\n## Rejoindre ou aider\n\nOn peut tenir une permanence, numériser des affiches ou réparer des livres. Cette fiche montre aussi un type d'organisation « autre » dans l'annuaire.\n",
+        "sig": "21fd72e3f8eb7101f1d5c69a2713fb384679a1446e1c5219df5ad2e035be27d9099689bf6ddc0c521df74979aa7d4ad7ce957793d3268b90890e0f9aa4313fa3"
+    },
+    {
+        "id": "0b51a0b071a3280d63490a66d23ce47bbebddd21b5a54110a836ce77afb88e69",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "cfdt"
+            ],
+            [
+                "title",
+                "Confédération française démocratique du travail (CFDT)"
+            ],
+            [
+                "summary",
+                "Confédération syndicale. Coordonnées nationales lues sur un site officiel de la CFDT."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.cfdt.fr"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 42 03 80 00"
+            ],
+            [
+                "ppf-contact-address",
+                "4 boulevard de la Villette, 75955 Paris Cedex 19"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa CFDT est une confédération syndicale. Les pages de présentation de cfdt.fr n'ont pas pu être lues le 16 décembre 2026 (accès refusé aux lectures automatiques) : cette fiche ne donne donc que ses coordonnées nationales, lues sur les mentions légales de son site participatif.\n\n## La contacter\n\n- Le site cfdt.fr présente la confédération et ses communiqués.\n\n## Sources\n\n- CFDT, mentions légales du site jeparticipe.cfdt.fr (nom, adresse, téléphone) : https://jeparticipe.cfdt.fr/page/mentions-legales\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "c80231322bf6ed6343b2d70d50e05591b259cf4bdb935cb496620bc6a4acce4381222b5536f3ccd79cd634f4da0e1bce317f277a17df483d8291fb6c7b7f1efe"
+    },
+    {
+        "id": "badab4c7c72bbdda4d0be9ed2d7ecf17c99958d13f0474ca62732d774f76834f",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "cfe-cgc"
+            ],
+            [
+                "title",
+                "Confédération française de l'encadrement-CGC (CFE-CGC)"
+            ],
+            [
+                "summary",
+                "Confédération syndicale qui représente les salariés de l'encadrement. Elle annonce environ 170 000 adhérents en 2024."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.cfecgc.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 55 30 12 12"
+            ],
+            [
+                "ppf-contact-email",
+                "contact@cfecgc.fr"
+            ],
+            [
+                "ppf-contact-address",
+                "Maison de la CFE-CGC, 63 rue du Rocher, 75008 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa CFE-CGC se présente comme une « organisation syndicale qui représente spécifiquement les populations de l'encadrement ».\n\nSelon son site, ses statuts ont été déposés le 15 octobre 1944 sous le nom de Confédération générale des cadres ; elle a pris le nom de CFE-CGC en 1981. Elle annonce environ 170 000 adhérents en 2024 et plus de 10 000 sections syndicales.\n\n## La contacter\n\n- La page « Contacts » du site donne les coordonnées de la confédération et un lien vers son réseau régional.\n\n## Sources\n\n- CFE-CGC, « Qui sommes-nous » : https://www.cfecgc.org/cfe-cgc/qui-sommes-nous\n- CFE-CGC, contacts : https://www.cfecgc.org/contacts\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "edaf0cda04e17e950f6b4423f538267464ba53ae81ed7cae9f3f8406f9e8853ddd1e0249feb8aae601b78564554701e7d003ae9d8933392393c48b765e088009"
+    },
+    {
+        "id": "e856afc0788bb096489bf14aa04458aef87ba56f96b102c0fd41355add8de6df",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "cftc"
+            ],
+            [
+                "title",
+                "Confédération française des travailleurs chrétiens (CFTC)"
+            ],
+            [
+                "summary",
+                "Confédération syndicale fondée en 1919. Son site dit défendre « la qualité de vie au travail et les parcours de vie »."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.cftc.fr"
+            ],
+            [
+                "ppf-contact-address",
+                "45 rue de la Procession, CS 82348, 75739 Paris Cedex 15"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nSelon son site, la CFTC a été fondée les 1er et 2 novembre 1919 à Paris. Elle dit vouloir « défendre la qualité de vie au travail et les parcours de vie ».\n\n## La contacter\n\n- Le site propose une page de contact et une foire aux questions (cftc.fr/contact). Aucun numéro de standard n'a été lu sur les pages consultées.\n\n## Sources\n\n- CFTC, « Notre histoire » : https://www.cftc.fr/notre-histoire\n- CFTC, mentions légales (adresse) : https://www.cftc.fr/mentions-legales\n- CFTC, contact : https://www.cftc.fr/contact\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "499fb479b4fd8c29f03680910172d8594a6df125a7579b56eec675a381e1dcc191aea258b0f0867ce00a3aaedeb35986db31d32f977496e7b4f7f15181fc0fcc"
+    },
+    {
+        "id": "f5a6440a5afe1ad980858d8db04dfb8ef1f99dfcdfac4f3b30c9ae315ccfe900",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "cgt"
+            ],
+            [
+                "title",
+                "Confédération générale du travail (CGT)"
+            ],
+            [
+                "summary",
+                "Confédération syndicale. Son site décrit 805 unions locales, 84 unions départementales et 33 organisations professionnelles nationales."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.cgt.fr"
+            ],
+            [
+                "r",
+                "https://udcgt.fr"
+            ],
+            [
+                "ppf-contact-address",
+                "263 rue de Paris, 93516 Montreuil Cedex"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nSur sa page « Qui sommes-nous », la CGT décrit son organisation : 805 unions locales, 84 unions départementales, 9 comités régionaux et 33 organisations professionnelles nationales.\n\n## La contacter\n\n- Pour trouver la CGT près de chez vous, son site renvoie vers l'annuaire udcgt.fr.\n- Pour écrire à la confédération ou adhérer, le site propose un formulaire de contact (cgt.fr/contact-us). Aucun numéro de standard n'a été lu sur les pages consultées.\n\n## Sources\n\n- CGT, « Qui sommes-nous » : https://www.cgt.fr/qui-sommes-nous\n- CGT, mentions légales (adresse) : https://www.cgt.fr/mentions-legales\n- CGT, contact : https://www.cgt.fr/contact-us\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "5d0f334a4e71009f629713183977a6bcd0c7195f5934220e392cb56ad97b6e1b430d5511f042749e4eb5175ac98219f35ac29deccd0fee05577fee737d4348cd"
+    },
+    {
+        "id": "78340c1573889ffe71e660a49c467525f355a8fd30e95d0f4214b90ade9225a7",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "collectif-tilleuls"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Collectif fictif du quartier des Tilleuls"
+            ],
+            [
+                "summary",
+                "Des habitants qui s'organisent : jardins partagés, entraide entre voisins et réunions publiques sur la vie du quartier."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "collectif"
+            ],
+            [
+                "ppf-territory",
+                "Rennes (35)"
+            ],
+            [
+                "ppf-verified",
+                "2026-10-27"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://example.org/collectif-tilleuls"
+            ],
+            [
+                "ppf-contact-email",
+                "collectif-tilleuls@example.org"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le collectif\n\nDans cet exemple, des habitants du quartier des Tilleuls s'organisent depuis 2021, sans statut d'association :\n\n- un jardin partagé derrière la résidence, ouvert à tous le dimanche ;\n- une entraide entre voisins : courses pour les personnes âgées, garde d'enfants, prêt d'outils ;\n- une assemblée de quartier par mois, où tout se décide à main levée ;\n- un suivi commun des hausses de loyer et des pannes de chauffage, pour écrire au bailleur d'une seule voix.\n\n## Comment il fonctionne\n\nPas de président : trois personnes tirées au sort animent les réunions pendant trois mois, puis passent la main. La caisse commune est comptée à voix haute à chaque assemblée.\n\n## Bon à savoir\n\nUn collectif n'a pas besoin d'être déclaré pour exister. S'il veut ouvrir un compte ou louer une salle, il peut créer une association : voyez la fiche « Créer une association ».\n\n## Rejoindre ou aider\n\nIl suffit de venir à une assemblée. Suivre ce collectif sur PPF reste une information privée, gardée sur votre appareil.\n",
+        "sig": "ab592d9f7a21fadd45a7e69bbd377dc65b71181b1d1f757f06649519b6320577b4c7e121d3aa0a8b58925fae780fec32b6b1a5d2c10bf872d3e5e59fc3f52849"
+    },
+    {
+        "id": "3f3a41f9c72a6e7c87e0ddd64e354082635591b7386d5f6400b1fdd92911f327",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "croix-rouge-francaise"
+            ],
+            [
+                "title",
+                "Croix-Rouge française"
+            ],
+            [
+                "summary",
+                "Association humanitaire loi 1901 reconnue d'utilité publique : urgence, accompagnement au quotidien et soutien aux personnes vulnérables."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.croix-rouge.fr"
+            ],
+            [
+                "r",
+                "https://www.croix-rouge.fr/annuaire"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 44 43 11 00"
+            ],
+            [
+                "ppf-contact-address",
+                "98 rue Didot, 75014 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa Croix-Rouge française est une « association humanitaire régie par la loi de 1901, reconnue d'utilité publique par ordonnance du 27 avril 1945 », selon ses mentions légales. Elle propose des services d'urgence, d'accompagnement au quotidien et de soutien aux personnes vulnérables.\n\n## La contacter\n\n- Ligne nationale d'orientation : 01 44 43 13 00, du lundi au vendredi de 9 h à 18 h.\n- L'annuaire du site permet de chercher une structure par code postal.\n\n## Sources\n\n- Croix-Rouge française, mentions légales : https://www.croix-rouge.fr/mentions-legales\n- Croix-Rouge française, annuaire : https://www.croix-rouge.fr/annuaire\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "6a76a64bc978473803b6d77c83e1be86e383e4647c2e86d847c98646a01d2ee5e01d048803d58e5663e05c93fdd4dc6c223224ca1a2de2d94a8b81a099b4ac9b"
+    },
+    {
+        "id": "9012c59897d06d602d7dc6b8c2ee28dbf5925661381abaf1ddf47af20e50bd36",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "defenseur-des-droits"
+            ],
+            [
+                "title",
+                "Défenseur des droits"
+            ],
+            [
+                "summary",
+                "Institution publique indépendante, inscrite dans la Constitution. Elle étudie gratuitement les réclamations des personnes dont les droits ne sont pas respectés."
+            ],
+            [
+                "published_at",
+                "1797336000"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-15"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.defenseurdesdroits.fr"
+            ],
+            [
+                "r",
+                "https://formulaire.defenseurdesdroits.fr/formulaire_saisine/"
+            ],
+            [
+                "ppf-contact-phone",
+                "09 69 39 00 00"
+            ],
+            [
+                "ppf-contact-address",
+                "Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel defenseurdesdroits.fr, consulté le 15 décembre 2026. Cette fiche décrit une institution publique réelle ; PPF n'a aucun lien avec elle.\n\n## Ce que fait le Défenseur des droits\n\nC'est une autorité administrative indépendante, créée en 2011 et inscrite dans la Constitution (article 71-1 : « Le Défenseur des droits veille au respect des droits et libertés »). La loi lui donne cinq missions :\n\n- défendre les droits des usagers des services publics ;\n- défendre et promouvoir les droits de l'enfant ;\n- lutter contre les discriminations et promouvoir l'égalité ;\n- contrôler le respect de la déontologie par les professionnels de la sécurité (un policier ou un vigile, par exemple) ;\n- orienter et protéger les lanceurs d'alerte.\n\n## Comment le saisir\n\nC'est gratuit.\n\n- En ligne, par le formulaire du site.\n- Par courrier, sans timbre, à l'adresse indiquée sur cette fiche.\n- Par téléphone, du lundi au vendredi de 8 h 30 à 19 h 30 (prix d'un appel local).\n- Auprès d'un délégué près de chez vous : ils reçoivent gratuitement, sur rendez-vous. La carte des délégués est sur le site.\n- Les personnes sourdes ou malentendantes peuvent passer par le service Acceo, indiqué sur le site.\n\n## Bon à savoir\n\nAprès un contrôle d'identité que vous estimez discriminatoire, ou un comportement fautif d'un policier ou d'un gendarme, vous pouvez saisir le Défenseur des droits. Voyez les fiches « Saisir le Défenseur des droits » et « Contrôle d'identité : vos droits ».\n\n## Sources\n\n- Défenseur des droits, page d'accueil : https://www.defenseurdesdroits.fr/\n- Défenseur des droits, « Nous contacter » (page datée du 4 août 2023) : https://www.defenseurdesdroits.fr/nous-contacter-355\n\nPages consultées le 15 décembre 2026.\n",
+        "sig": "65529e9c1e039f6bfa2e358acf37c67f78cfe377a4fdaebe49f89681ccc2ce66b74e78cc811c3b5b9a7bad06a70c1f8088f7458679b6995027ca42e31329b8ea"
+    },
+    {
+        "id": "2e52c0b5871d8cc5edde3c720cf19fb59d5803025279f4f75e8f65f212eeb596",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "droit-au-logement"
+            ],
+            [
+                "title",
+                "Droit au logement (DAL)"
+            ],
+            [
+                "summary",
+                "Organisation de défense des mal-logés et des sans-logis, avec des comités locaux. Son slogan : « Un toit c'est un droit ! »"
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.droitaulogement.org"
+            ],
+            [
+                "r",
+                "https://www.droitaulogement.org/carte-des-comites2/"
+            ],
+            [
+                "ppf-contact-email",
+                "sec@droitaulogement.org"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nDroit au logement (DAL) affiche le slogan « Un toit c'est un droit ! ». Les pages lues le 16 décembre 2026 ne précisent ni sa forme juridique ni son adresse postale : cette fiche ne donne que ce qui a été lu sur son site.\n\n## La contacter\n\n- Le site demande d'écrire à l'adresse de contact en précisant sa ville et son code postal.\n- La carte des comités locaux est sur le site.\n\n## Sources\n\n- Droit au logement, « Nous contacter » : https://www.droitaulogement.org/nous-contacter/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "8212e7f192c677d2b3a0a25fe610477f4287d4169c19deb8716f9db50df0ce4a826813c90c0808bd74e9acf379364090b988efd6006855f17e3a50cb48648015"
+    },
+    {
+        "id": "7c3964e762089ffba3a7b551a126b3942a77df816912e16b57f6ede90d06848a",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "fondation-pour-le-logement"
+            ],
+            [
+                "title",
+                "Fondation pour le Logement des Défavorisés"
+            ],
+            [
+                "summary",
+                "Fondation reconnue d'utilité publique : logements sociaux, lutte contre le mal-logement, accès aux droits."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.fondationpourlelogement.fr"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 55 56 37 00"
+            ],
+            [
+                "ppf-contact-address",
+                "3 rue de Romainville, 75019 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa Fondation pour le Logement des Défavorisés est une fondation reconnue d'utilité publique par un décret du 11 février 1992, selon ses mentions légales. Elle agit pour produire des logements sociaux, lutter contre le mal-logement et aider les personnes à faire valoir leurs droits.\n\n## La contacter\n\n- Accueil téléphonique : du lundi au vendredi, de 8 h 30 à 17 h 30. Le site propose aussi un formulaire de contact.\n- La page de contact indique une ligne « Allô Prévention Expulsion » : 0810 001 505.\n- Agences en région : page « Où nous trouver ».\n\n## Sources\n\n- Fondation pour le Logement des Défavorisés, contact : https://www.fondationpourlelogement.fr/contact/\n- Fondation pour le Logement des Défavorisés, mentions légales : https://www.fondationpourlelogement.fr/mentions-legales/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "54fc455f75b5e4b89d33b3f1d871794c214b4f0f2b8c7b468dfaa0820c6cebefc13a7ede799bd51966bea64f3e65edd7da43fba465ce7a62cbdf061cfeaebc45"
+    },
+    {
+        "id": "e48d4b3ae617be526c9b6e35d8ef319e75b027ef49c3c117e9d5d3a40104ee22",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "force-ouvriere"
+            ],
+            [
+                "title",
+                "Force ouvrière (CGT-FO)"
+            ],
+            [
+                "summary",
+                "Confédération syndicale, de son nom complet Confédération générale du travail Force ouvrière. Coordonnées nationales lues sur son site officiel."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.force-ouvriere.fr"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 40 52 86 01"
+            ],
+            [
+                "ppf-contact-address",
+                "141 avenue du Maine, 75014 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nForce ouvrière est le nom courant de la Confédération générale du travail Force ouvrière (CGT-FO), une confédération syndicale. Les pages de présentation de son site n'ont pas été trouvées le 16 décembre 2026 : cette fiche ne donne que ses coordonnées nationales.\n\n## La contacter\n\n- Le site force-ouvriere.fr publie les communiqués et les articles de la confédération.\n\n## Sources\n\n- Force ouvrière, mentions légales (nom, adresse, téléphone) : https://www.force-ouvriere.fr/mentions-legales\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "3bbc48ebebc8e49673afb434f2a79bf5fc97702509a488c414fab490fc13d68aa95b1487e978621e4d845c3072f1b892d67c3354a37ffb389f8422073b90dbfb"
+    },
+    {
+        "id": "27fa5f592f0649e2d2631f3ed6dbc3bed41ef656fcadc6a823bf704235db0a50",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "fsu"
+            ],
+            [
+                "title",
+                "Fédération syndicale unitaire (FSU)"
+            ],
+            [
+                "summary",
+                "Fédération syndicale de la fonction publique. Coordonnées nationales lues sur son site officiel."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://fsu.fr"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 41 63 27 30"
+            ],
+            [
+                "ppf-contact-address",
+                "22 rue Malmaison, 93170 Bagnolet"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa FSU est une fédération syndicale. Son site porte le slogan « Avec la FSU, pour la Fonction publique ».\n\n## La contacter\n\n- Le site propose un formulaire de contact et une page « La FSU dans les départements » (fsu.fr/contact).\n\n## Sources\n\n- FSU, contact : https://fsu.fr/contact/\n- FSU, mentions légales (adresse, téléphone) : https://fsu.fr/mentions-legales/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "c2b14b10d1b671e1a1c0c7499b03fa2fb53b0cd6e803482cdc1ec80c818419a0f4a1486e6d07b8b7fae364880bdf9e7fd0fb86e7c90a1c803708c788d6c2be97"
+    },
+    {
+        "id": "7b145907626bd27a7df71e86b48f252525be351f8c374d2ba10ddd3f0f17c0e8",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "la-cimade"
+            ],
+            [
+                "title",
+                "La Cimade"
+            ],
+            [
+                "summary",
+                "Association loi 1901 qui accompagne les personnes étrangères : permanences juridiques, présence en prison et en rétention."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.lacimade.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 44 18 60 50"
+            ],
+            [
+                "ppf-contact-email",
+                "infos@lacimade.org"
+            ],
+            [
+                "ppf-contact-address",
+                "91 rue Oberkampf, 75011 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa Cimade (son nom complet : La Cimade, service œcuménique d'entraide) est une association loi 1901. Son site raconte sa création le 18 octobre 1939 ; ses mentions légales donnent la date du 9 mars 1940.\n\nElle tient des permanences juridiques, intervient en prison et dans les centres de rétention, et défend les droits des personnes étrangères auprès des pouvoirs publics.\n\n## La contacter\n\n- Le site propose un formulaire de contact (lacimade.org/contact) et présente ses groupes en région.\n\n## Sources\n\n- La Cimade, mentions légales : https://www.lacimade.org/mentions-legales\n- La Cimade, histoire : https://www.lacimade.org/nous-connaitre/histoire/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "da1f1bfab52de41b1138ce462cbc30e7c304be1c5e8b945229cf8d9457596b7be4ea49fc840cc451ae7824df709430e4c49cc21bf0eced7fb8644bf67a7a55db"
+    },
+    {
+        "id": "f140f1c2f4b642a7812d7480557b29642e6ac37c318f819cbf313c06869b2da2",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "legal-team-nord"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Legal team de démonstration du Nord"
+            ],
+            [
+                "summary",
+                "Observer les manifestations, informer chacun de ses droits et orienter les personnes interpellées vers un avocat."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "legal-team"
+            ],
+            [
+                "ppf-territory",
+                "Nord (59)"
+            ],
+            [
+                "ppf-verified",
+                "2026-10-05"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "p",
+                "d9695c2f8b1da1a9b111c2b9a75b9c593658348e1269ccbc55c3b591787d029c"
+            ],
+            [
+                "ppf-contact-phone",
+                "06 39 98 52 10"
+            ],
+            [
+                "ppf-contact-email",
+                "legal-team-nord@example.org"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait la legal team\n\nDans cet exemple, une équipe de bénévoles, dont des juristes et des étudiants en droit :\n\n- des observateurs juridiques, reconnaissables, présents dans les manifestations déclarées ;\n- un numéro de permanence à noter sur soi avant de partir manifester ;\n- l'orientation des personnes interpellées et de leurs proches vers des avocats ;\n- des ateliers « Connaître ses droits » avant les grandes journées ;\n- le recueil de témoignages après une manifestation, avec l'accord des personnes.\n\n## Ce qu'elle ne fait pas\n\nElle informe et oriente ; elle ne remplace ni un avocat ni les secours. Elle ne donne pas de consigne aux manifestants. En cas d'urgence vitale, appelez le 15 ou le 112.\n\n## Avant de manifester\n\nLisez les fiches « Vos droits en manifestation », « Contrôle d'identité : vos droits » et « Garde à vue : vos droits ».\n\n## Rejoindre ou aider\n\nLa legal team forme ses bénévoles en deux soirées. Elle gère aussi une caisse de solidarité juridique fictive, visible dans « Solidarité ».\n",
+        "sig": "1b36d6ba6b65cacfa90f56f2e5a4a53b23e3e875d4cc82fe89f62b5b0eab2f3e0f6ed803d46ba4f36a307b5cbab0f361d2a56434549965d4991f1c16c58b53b9"
+    },
+    {
+        "id": "beb4a037ed8c40850d014ffdb65d5b2159be1929bf24d80ccbf43882f2011a51",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "ligue-des-droits-de-l-homme"
+            ],
+            [
+                "title",
+                "Ligue des droits de l'Homme (LDH)"
+            ],
+            [
+                "summary",
+                "Association de défense des droits et des libertés, indépendante des partis. Elle tient une permanence juridique gratuite par téléphone."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.ldh-france.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 56 55 51 00"
+            ],
+            [
+                "ppf-contact-email",
+                "ldh@ldh-france.org"
+            ],
+            [
+                "ppf-contact-address",
+                "138 rue Marcadet, 75018 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLa LDH se présente comme une association civique de défense des droits et des libertés, indépendante des partis, des syndicats et des autres associations. Elle agit par ses sections locales.\n\n## La contacter\n\n- Standard : du lundi au vendredi, de 10 h à 13 h et de 14 h à 16 h.\n- Permanence juridique gratuite par téléphone : 01 56 55 50 10, du lundi au vendredi de 10 h à 13 h.\n- La carte des sections locales est sur la page « En région » du site (ldh-france.org/en-region).\n\n## Sources\n\n- LDH, contact (adresse, téléphones, horaires) : https://www.ldh-france.org/contact/\n- LDH, « Missions de la LDH » : https://www.ldh-france.org/missions-de-la-ldh/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "247b5c8ecb43d339b81b05d772bc58d408ecaa9df508f1c68202950ff90258fbeb03cf74abc27dad5f933260b90e43655769e985ae38311f978e7eeef431ee4c"
+    },
+    {
+        "id": "2bebcce4e300e4fe4b99cf109e84569edb4d2504efd4653a538c067c8319e728",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797336000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "points-justice"
+            ],
+            [
+                "title",
+                "Points-justice (permanences juridiques gratuites)"
+            ],
+            [
+                "summary",
+                "Lieux publics d'accès au droit, partout en France, où l'on peut rencontrer gratuitement un professionnel du droit, par exemple un avocat pour une première consultation."
+            ],
+            [
+                "published_at",
+                "1797336000"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-15"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://lannuaire.service-public.gouv.fr/navigation/permanence_juridique"
+            ],
+            [
+                "r",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F20706"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir de la page officielle service-public.gouv.fr « Comment consulter gratuitement un avocat ? » (fiche F20706, vérifiée le 22 juillet 2026), consultée le 15 décembre 2026. Cette fiche décrit un service public réel ; PPF n'a aucun lien avec lui.\n\n## Ce que c'est\n\n« Point-justice » est le nom commun de plusieurs lieux publics (points d'accès au droit, maisons de justice et du droit, par exemple) qui organisent des permanences juridiques gratuites.\n\n## Qui on y rencontre\n\nSelon les lieux : des avocats, des notaires, des conciliateurs de justice, des délégués du Défenseur des droits.\n\n## Bon à savoir\n\n- Avec un avocat, seule la première consultation est gratuite.\n- Pour trouver le point-justice le plus proche et ses horaires, utilisez l'annuaire officiel indiqué sur cette fiche.\n- Pour la suite d'une procédure, voyez la fiche « L'aide juridictionnelle ».\n\n## Sources\n\n- Service-public.gouv.fr, « Comment consulter gratuitement un avocat ? » (F20706, vérifiée le 22 juillet 2026) : https://www.service-public.gouv.fr/particuliers/vosdroits/F20706\n- Annuaire de l'administration, permanences juridiques : https://lannuaire.service-public.gouv.fr/navigation/permanence_juridique\n\nPages consultées le 15 décembre 2026.\n",
+        "sig": "06542882fd5e145f7947e751b50896c24f3512406abc3c4108f80d9481340ca7dd9a3f71a74d9c6f1d0fca230e7edcd92216c5681a8bb4647f344d9f63c30021"
+    },
+    {
+        "id": "ea8a66b29141b342587af428ed0d37085a3b7ad24da68c65a611cd1fef62c696",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "que-choisir-ensemble"
+            ],
+            [
+                "title",
+                "Que Choisir Ensemble (anciennement UFC-Que Choisir)"
+            ],
+            [
+                "summary",
+                "Association à but non lucratif fondée en 1951, qui défend les droits des consommateurs et des usagers."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.quechoisir.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 43 48 55 48"
+            ],
+            [
+                "ppf-contact-address",
+                "233 boulevard Voltaire, 75011 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nQue Choisir Ensemble, anciennement UFC-Que Choisir, est une association à but non lucratif fondée en 1951. Selon ses mentions légales, elle « agit, en toute indépendance, pour défendre les droits des consommateurs et des usagers ».\n\n## La contacter\n\n- Le site propose un formulaire de contact et met en relation avec ses associations locales.\n\n## Sources\n\n- Que Choisir Ensemble, mentions légales : https://www.quechoisir.org/page-que-choisir-ensemble-mentions-legales-n42620/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "bf86f099afcd4484c26b7f9e27433a77524d43f5b6a753ad1aebde2b86f9d6680f153ce304ea8aa652f2ed7ccc06c8f6a9ac6eac77e260a3cac06ef13db19475"
+    },
+    {
+        "id": "91a383eebef064f54f76d1d9007f55f8ad276c49b301b69cc749026e62b929f2",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "reseau-avocats-benevoles"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Réseau fictif d'avocats bénévoles"
+            ],
+            [
+                "summary",
+                "Un réseau imaginaire d'avocats qui conseillent gratuitement les personnes poursuivies après une manifestation."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "avocats-benevoles"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-09-30"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://example.org/avocats-benevoles"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 99 00 77 31"
+            ],
+            [
+                "ppf-contact-email",
+                "avocats-benevoles@example.org"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le réseau\n\nDans cet exemple, une soixantaine d'avocats répartis dans toute la France donnent de leur temps :\n\n- une première consultation gratuite, par téléphone, pour les personnes convoquées ou poursuivies après une manifestation ;\n- la mise en relation avec un avocat proche de chez vous ;\n- une aide pour remplir une demande d'aide juridictionnelle ;\n- des fiches d'information relues chaque année.\n\n## Ce qu'il faut savoir\n\nLa première consultation est gratuite. La suite ne l'est pas toujours : selon vos revenus, l'aide juridictionnelle peut prendre en charge tout ou partie des frais. Voyez la fiche « L'aide juridictionnelle ».\n\nLe réseau ne choisit pas les dossiers selon les opinions des personnes : il défend le droit de chacun à être défendu.\n\n## Dans la vraie vie\n\nPour une consultation gratuite près de chez vous, voyez la fiche réelle « Points-justice » de l'annuaire.\n\n## Rejoindre ou aider\n\nLe réseau accueille des avocats inscrits à un barreau et des étudiants en droit pour la permanence téléphonique.\n",
+        "sig": "be9166c209d213a7c514a604d70d23a448f620f461d9b4ddd843dddc09e7d239063fe70bdb1c3174e46aa1a471ed2882741ddbc80d36e5de1982319789f23bca"
+    },
+    {
+        "id": "0b11960f9985e638662ae308735f03511c903a6545f8b041a1e752de8353b10d",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "restos-du-coeur"
+            ],
+            [
+                "title",
+                "Les Restos du Cœur"
+            ],
+            [
+                "summary",
+                "Association loi 1901 reconnue d'utilité publique, fondée en 1985. Elle lutte contre la pauvreté et l'exclusion, avec plus de 80 000 bénévoles."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.restosducoeur.org"
+            ],
+            [
+                "r",
+                "https://www.restosducoeur.org/associations-departementales/"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 53 32 23 23"
+            ],
+            [
+                "ppf-contact-email",
+                "contact@restosducoeur.org"
+            ],
+            [
+                "ppf-contact-address",
+                "42 rue de Clichy, 75009 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLes Restos du Cœur sont une association loi 1901 reconnue d'utilité publique. Selon leur site, ils ont été fondés en 1985 après l'appel de Coluche, luttent contre la pauvreté et l'exclusion et accueillent sans condition. Le site annonce plus de 80 000 bénévoles réguliers en 2026.\n\n## La contacter\n\n- Pour trouver un centre ou proposer votre aide : page « Où nous trouver ? », qui liste les associations départementales.\n\n## Sources\n\n- Les Restos du Cœur, mentions légales : https://www.restosducoeur.org/mentions-legales/\n- Les Restos du Cœur, « Notre histoire » : https://www.restosducoeur.org/notre-histoire/\n- Les Restos du Cœur, associations départementales : https://www.restosducoeur.org/associations-departementales/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "419dd0369c4c03917dd98f0e26bb11b975bf8ac4329cb67aa0567ba53f0f8d620bcfe9609209f92d5567eca5faec71a46ef07c78d75c3377323632364647f452"
+    },
+    {
+        "id": "f32c5b90472863604505e86f8be8725cbf6d686a970cff5a532030cd420ddb90",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "secours-catholique"
+            ],
+            [
+                "title",
+                "Secours Catholique-Caritas France"
+            ],
+            [
+                "summary",
+                "Association loi 1901 reconnue d'utilité publique, présente dans tous les départements avec 72 délégations."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.secours-catholique.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 45 49 73 00"
+            ],
+            [
+                "ppf-contact-address",
+                "106 rue du Bac, 75341 Paris Cedex 07"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLe Secours Catholique-Caritas France est une association loi 1901 reconnue d'utilité publique. Sa devise : « Ensemble, construire un monde juste et fraternel ». Son site annonce 72 délégations et une présence dans tous les départements.\n\n## La contacter\n\n- Téléphone : du lundi au vendredi, de 9 h à 16 h 30. Le site propose aussi un formulaire de contact.\n- Pour trouver la délégation la plus proche : page « Nos implantations ».\n\n## Sources\n\n- Secours Catholique-Caritas France, contact : https://www.secours-catholique.org/contact\n- Secours Catholique-Caritas France, « Nos implantations » : https://www.secours-catholique.org/qui-sommes-nous/nos-implantations\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "c488f1417a693e27cbb7596ce82ce4a8c1f0c3bfef0341a4f7b02354710f3e3c48e65ae600cc56232ce864673f9cc8f33308384026d78f2094845861d5a77c1d"
+    },
+    {
+        "id": "767eb837e26c93434702ebebeea2afe664d4848b474ad702a369b9900aa68b42",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "secours-populaire-francais"
+            ],
+            [
+                "title",
+                "Secours populaire français"
+            ],
+            [
+                "summary",
+                "Association reconnue d'utilité publique, fondée en 1945. Les demandes d'aide se font auprès de l'antenne la plus proche."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "association"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.secourspopulaire.fr"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 44 78 21 00"
+            ],
+            [
+                "ppf-contact-address",
+                "9/11 rue Froissart, 75003 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLe Secours populaire français se présente comme une association reconnue d'utilité publique, « indépendante et décentralisée », fondée en 1945, qui agit « pour un monde plus juste et plus solidaire ».\n\n## La contacter\n\n- Pour demander de l'aide ou devenir bénévole, adressez-vous à l'implantation locale la plus proche : la page « Nous contacter » du site renvoie vers la liste des implantations.\n\n## Sources\n\n- Secours populaire français, « Qui sommes-nous » : https://www.secourspopulaire.fr/qui-sommes-nous/\n- Secours populaire français, « Nous contacter » : https://www.secourspopulaire.fr/nous-contacter/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "f79e0bd38bb54aab6c37ba35577ab5ce8d1b0fe1a2f35f333370db9f00537b1cc74f9ccdd57110f6be884ca37371cef737764bec30e127d43b68755d4d254d96"
+    },
+    {
+        "id": "feb278a2e5f8ac9d57326b1f66caabb3c147b7ede2ae54419d6832c6d74f71cc",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "solidaires"
+            ],
+            [
+                "title",
+                "Union syndicale Solidaires"
+            ],
+            [
+                "summary",
+                "Union syndicale. Coordonnées nationales lues sur un site officiel de Solidaires."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.solidaires.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 58 39 30 20"
+            ],
+            [
+                "ppf-contact-email",
+                "contact@solidaires.org"
+            ],
+            [
+                "ppf-contact-address",
+                "31 rue de la Grange aux Belles, 75010 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nL'Union syndicale Solidaires est une union de syndicats. Les pages de présentation de solidaires.org n'ont pas pu être lues le 16 décembre 2026 (accès refusé aux lectures automatiques) : cette fiche ne donne que ses coordonnées nationales, lues sur les mentions légales d'un de ses sites.\n\n## La contacter\n\n- Le site solidaires.org présente l'union et ses communiqués.\n\n## Sources\n\n- Union syndicale Solidaires, mentions légales (nom, adresse, téléphone, courriel) : https://interne.solidaires.org/mentions-legales/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "acd0256c5e99f1c2b5823262da20ff5d484a80d53f8c405de9ab520ee54c375f4c73ce56801458d4fe5a5bcc8dbee39ae83094beb7c4c44e43af95cf86c80c1f"
+    },
+    {
+        "id": "fa95a826c9bc530523a1627fb8e787c0997c9df3afd61f0dc07616b515257340",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "street-medics-marseille"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Street medics de démonstration de Marseille"
+            ],
+            [
+                "summary",
+                "Des secouristes bénévoles formés aux premiers secours, présents dans les manifestations pour soigner et orienter."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "street-medics"
+            ],
+            [
+                "ppf-territory",
+                "Marseille (13)"
+            ],
+            [
+                "ppf-verified",
+                "2026-10-18"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://example.org/street-medics-marseille"
+            ],
+            [
+                "ppf-contact-phone",
+                "04 65 71 63 05"
+            ],
+            [
+                "ppf-contact-email",
+                "street-medics-marseille@example.org"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que font les street medics\n\nDans cet exemple, une trentaine de bénévoles formés aux premiers secours, présents dans les manifestations :\n\n- soigner les petites blessures et les malaises, rassurer, mettre à l'abri ;\n- orienter vers les secours et les guider jusqu'à la personne blessée ;\n- distribuer de l'eau et du sérum physiologique ;\n- former les collectifs aux gestes qui sauvent, deux fois par an.\n\n## Ce qu'ils ne font pas\n\nIls ne remplacent pas les secours : pour une urgence vitale, appelez le 15 ou le 112. Ils soignent toute personne blessée, sans demander qui elle est ni de quel côté elle se trouve. Ils ne participent à aucune action.\n\n## Les reconnaître\n\nDans cet exemple, ils portent un brassard et un sac marqués d'une croix, et se déplacent par équipes de trois.\n\n## Après une blessure\n\nFaites constater vos blessures par un médecin et gardez les certificats : voyez la fiche « Après une blessure en manifestation ».\n\n## Rejoindre ou aider\n\nUne formation aux premiers secours est demandée. On peut aussi donner du matériel : compresses, couvertures de survie, sérum physiologique.\n",
+        "sig": "b727296e1e746c6f63abc75fee4a00d1ecfb9df8f483f03707c423fe430582d27dc83b48325b631717c6e594fc316f161a202ef4b8a7c2e2056e87ac8ded315e"
+    },
+    {
+        "id": "f5514c4aa82ea32b03d454f111f01fb6c33d653f7f53ac6b4bd41ca7698bcf08",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "syndicat-des-avocats-de-france"
+            ],
+            [
+                "title",
+                "Syndicat des avocats de France (SAF)"
+            ],
+            [
+                "summary",
+                "Syndicat professionnel d'avocats, organisé en sections locales. Coordonnées nationales lues sur son site officiel."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://lesaf.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 42 82 01 26"
+            ],
+            [
+                "ppf-contact-address",
+                "34 rue Saint-Lazare, 75009 Paris"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nLe Syndicat des avocats de France (SAF) est un syndicat d'avocats. Ses pages de présentation n'ont pas pu être lues le 16 décembre 2026 : cette fiche ne donne que ses coordonnées nationales.\n\nAttention : le SAF est un syndicat professionnel, pas un service de consultation. Pour un conseil juridique gratuit, voyez la fiche « Point-justice » de cet annuaire.\n\n## La contacter\n\n- Le site propose un formulaire de contact et la liste de ses sections locales (lesaf.org/nos-sections).\n\n## Sources\n\n- Syndicat des avocats de France, contact : https://lesaf.org/contact/\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "4393965568b465543714dc84788bf6c68f75656d382207689272bd3f7e40928b5bb42be49dd64420b189259cd956514cb894059926ade53dedfc086f7cbea87b"
+    },
+    {
+        "id": "cc77db6fb75647a7005ea047613c3a0ba8ff1704ff857c1ecd26105d923ac8ba",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "syndicat-livreurs-velo"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Syndicat fictif des livreurs à vélo"
+            ],
+            [
+                "summary",
+                "Défendre les livreurs à vélo partout en France : conditions de travail, rémunération, sécurité sur la route."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-09-28"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "p",
+                "e5669f8eadf6863eca04c146bca494189d1c27e425b3de91c05e21583444773c"
+            ],
+            [
+                "r",
+                "https://example.org/livreurs-velo"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 99 00 41 27"
+            ],
+            [
+                "ppf-contact-email",
+                "livreurs-velo@example.org"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait le syndicat\n\nDans cet exemple, un syndicat né en 2022 dans trois grandes villes, présent aujourd'hui dans dix-sept :\n\n- informer les livreurs de leurs droits, qu'ils soient salariés ou indépendants ;\n- accompagner les démarches devant le conseil de prud'hommes ;\n- négocier avec les plateformes une rémunération minimale par course ;\n- organiser des assemblées générales dans les grandes villes ;\n- tenir une permanence « accident » : que faire après une chute, comment déclarer.\n\n## Ce qu'il demande\n\nDans cet exemple : un revenu minimum par heure connectée, une assurance en cas d'accident, et la fin des désactivations de compte sans explication.\n\n## Sa caisse de grève\n\nLes livreurs ne touchent rien les jours où ils ne roulent pas. Le syndicat gère une caisse de grève fictive, visible dans « Solidarité ».\n\n## Rejoindre ou aider\n\nL'adhésion se fait auprès du syndicat, jamais sur PPF. Suivre ce syndicat sur PPF reste une information privée, gardée sur votre appareil. Pour comprendre le rôle des syndicats, voyez le parcours « Syndicats et négociation ».\n",
+        "sig": "8e6632131cc8f5a7e6baddd841a5df19c6bd8340e6442df6dc37be0bc76ecbffa6cfd365b64ef8ec848c1f74ba1ed7ac598d4f2d6417dd7e59724b059ab380c7"
+    },
+    {
+        "id": "c79da049a54bd80f7328a21d9b93d7d1620b5cf624bafcb7f2eccf25ceccb499",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "union-locale-lille"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Union locale fictive de Lille"
+            ],
+            [
+                "summary",
+                "Une union locale de syndicats imaginaire : permanences juridiques pour les salariés et coordination des grèves locales."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "Lille (59)"
+            ],
+            [
+                "ppf-verified",
+                "2026-10-20"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-contact-phone",
+                "03 53 01 18 62"
+            ],
+            [
+                "ppf-contact-email",
+                "union-lille@example.org"
+            ]
+        ],
+        "content": "**[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**\n\n## Ce que fait l'union locale\n\nDans cet exemple, une union locale regroupe les syndicats d'une même ville, tous métiers confondus :\n\n- une permanence juridique gratuite pour les salariés, le mardi et le jeudi soir, avec ou sans carte syndicale ;\n- un accompagnement aux entretiens préalables à un licenciement ;\n- la coordination des grèves locales et le prêt de matériel : sono, banderoles, barnums ;\n- des formations pour les élus du personnel.\n\n## Pour qui\n\nPour tout salarié, apprenti, intérimaire ou privé d'emploi, y compris dans une entreprise sans syndicat.\n\n## Sa caisse de grève\n\nL'union locale gère la caisse de grève fictive des transports urbains, visible dans « Solidarité » : chaque mois, elle publie le total reçu et le total versé.\n\n## Bon à savoir\n\nPour vos droits, voyez les fiches « Faire grève : vos droits » et « Licenciement et prud'hommes ».\n\n## Rejoindre ou aider\n\nL'adhésion se fait auprès d'un syndicat, jamais sur PPF.\n",
+        "sig": "b48650d5168f4e8a7094a2a2968c2f417128c417841771f96987caababd31c7c43c0aa39dca3789cf89f6887da0360954a0d98dc9580e38ee220a95720ee9892"
+    },
+    {
+        "id": "921478453a5ea6df2635d4f13e3b197232291f505078f49ee60186906d9f4896",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "unsa"
+            ],
+            [
+                "title",
+                "Union nationale des syndicats autonomes (UNSA)"
+            ],
+            [
+                "summary",
+                "Union syndicale créée en 1993. Elle annonce plus de 220 000 adhérents, plus de 1 000 syndicats et 23 fédérations."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "organisation"
+            ],
+            [
+                "ppf-org-type",
+                "syndicat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-verified",
+                "2026-12-16"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "r",
+                "https://www.unsa.org"
+            ],
+            [
+                "ppf-contact-phone",
+                "01 48 18 88 00"
+            ],
+            [
+                "ppf-contact-address",
+                "21 rue Jules Ferry, 93177 Bagnolet Cedex"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir du site officiel de l'organisation, consulté le 16 décembre 2026. Cette fiche décrit une organisation réelle ; PPF n'a aucun lien avec elle et sa présence dans l'annuaire n'est pas un soutien.\n\n## Ce qu'elle dit d'elle-même\n\nSelon son site, l'UNSA a été créée en 1993. Elle annonce plus de 220 000 adhérents, plus de 1 000 syndicats et 23 fédérations, et dit vouloir « bâtir un syndicalisme réformiste fort et uni ».\n\nSes mentions légales la décrivent comme un syndicat régi par la loi du 21 mars 1884.\n\n## La contacter\n\n- La page « Nous contacter » propose un formulaire et la liste des unions régionales et départementales, classées par région.\n\n## Sources\n\n- UNSA, « Qui sommes-nous » : https://www.unsa.org/qui-sommes-nous/\n- UNSA, mentions légales (adresse, téléphone) : https://www.unsa.org/mentions-legales/\n- UNSA, nous contacter : https://www.unsa.org/nous-contacter\n\nPages consultées le 16 décembre 2026.\n",
+        "sig": "dd2fa956b35a1112c10a8455a5b103175c3095b33e79af8ce0a3d31e23a143baf308b7ecb6c718fc71486f98e0c63e1000d6254627fa0180801f42de2afd23bf"
+    }
+]

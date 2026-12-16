@@ -27,7 +27,8 @@ class SolidarityContentTest {
 
     @Test
     fun theExamplesBuildAndReadBackAsTheApplicationReadsThem() {
-        val events = solidarityEvents(root.resolve("content"), author)
+        // The examples of the tests are laid over the bundled contents (content/tests/exemples).
+        val events = solidarityEvents(contentWithExamples(root.resolve("content"))!!, author)
         val signer = LocalEventSigner(keys)
         val signed = events.map { signer.signChecked(it) }
         val funds = signed.mapNotNull { SolidarityFund.parse(it) }

@@ -26,6 +26,22 @@ class NoRegressionTest {
     private fun read(file: String): List<SignedEvent> =
         json.decodeFromString(ListSerializer(SignedEvent.serializer()), bundled.resolve(file).readText())
 
+    /** The rubrics that hold real contents bundle no example: their examples are read by the tests only. */
+    @Test
+    fun theRubricsWithRealContentsBundleNoExample() {
+        for (file in listOf("agenda.json", "organisations.json", "revendications.json", "suites.json")) {
+            val events = read(file)
+            assertTrue(events.isNotEmpty(), "$file: real contents are bundled")
+            val examples = events.filter { it.firstTagValue("title").orEmpty().trimStart().startsWith("[EXEMPLE]") }
+            assertTrue(examples.isEmpty(), "$file: an example is bundled: ${examples.map { it.firstTagValue("d") }}")
+        }
+        // The tests read the same rubrics with their examples, signed apart by the tool.
+        val tests = testBundlesOutput(root.resolve("content"))
+        for (file in listOf("agenda.json", "organisations.json", "revendications.json", "suites.json", "solidarite.json")) {
+            assertTrue(tests.resolve(file).exists(), "$file: the bundle of the tests exists")
+        }
+    }
+
     @Test
     fun rebuildingContentGivesTheBundledEvents() {
         assertTrue(bundled.exists(), "bundled contents not found from $root (the test runs from the repository root)")
