@@ -51,6 +51,16 @@ data class PpfDimens(
     val pageTitleLineHeight: TextUnit = 34.sp,
     /** The inner margin of a card. */
     val cardPadding: Dp = 16.dp,
+    /**
+     * The widest a column of text or a list may be: about 75 characters of body text in Atkinson
+     * Hyperlegible 16 sp, the measure that stays easy to read (owner, 16 December 2026: on the
+     * desktop the lines were « difficilement lisible »). Wider windows centre the column.
+     */
+    val readingWidth: Dp = 720.dp,
+    /** The widest a page of cards may be, on large screens; beyond, it is centred. */
+    val pageMaxWidth: Dp = 1080.dp,
+    /** The narrowest a card of a grid may be: below, the grid has one column fewer. */
+    val gridCellMinWidth: Dp = 360.dp,
 ) {
     companion object {
         /**

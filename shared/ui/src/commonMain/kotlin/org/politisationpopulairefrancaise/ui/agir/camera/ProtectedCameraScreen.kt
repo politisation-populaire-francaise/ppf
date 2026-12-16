@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.camera
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -224,7 +225,7 @@ fun ProtectedCameraScreen(
                 Column(Modifier.weight(1f)) { GalleryBlock(state) }
             }
         } else {
-            Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 TakeBlock(state)
                 GalleryBlock(state)
                 HowBlock()
@@ -374,7 +375,7 @@ private fun PhotoViewer(
     var askSave by remember(id) { mutableStateOf(false) }
     val label = photoLabel(viewing.photo)
     Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(ProtectedCameraTags.VIEWER)) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.camera_view_close), state::closeView, Modifier.testTag(ProtectedCameraTags.VIEW_CLOSE), tint = palette.ink)
             Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             val bitmap = viewing.bitmap

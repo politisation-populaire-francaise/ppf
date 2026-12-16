@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.calls
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -97,26 +98,34 @@ internal fun Wall(
     val padding = if (compact) 16.dp else 24.dp
 
     Column(modifier.background(palette.surface0).testTag(CallTags.WALL)) {
-        Row(Modifier.padding(start = if (onBack != null) 4.dp else padding, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) {
-                PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.appels_back), onBack, Modifier.testTag(CallTags.BACK), tint = palette.ink)
-                Spacer(Modifier.width(4.dp))
-            }
-            Text(stringResource(Res.string.appels_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.weight(1f).semantics { heading() })
+        val launch: @Composable () -> Unit = {
             PpfIconButton(Lucide.Plus, stringResource(Res.string.appels_launch), { library.composer.open = true }, Modifier.testTag(CallTags.LAUNCH), tint = palette.ink)
         }
+        // As the tab « Appels » of « Agir », the tab row of the shell names the page: no way back, no title repeated.
+        if (onBack != null) {
+            Row(Modifier.padding(start = 4.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.appels_back), onBack, Modifier.testTag(CallTags.BACK), tint = palette.ink)
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(Res.string.appels_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.weight(1f).semantics { heading() })
+                launch()
+            }
+        }
         val tabs = CallsTab.entries
-        PpfTabs(
-            labels = tabs.map { stringResource(tabLabel(it)) },
-            selected = tabs.indexOf(tab),
-            onSelect = { library.tab = tabs[it] },
-            // On a narrow phone the three tabs may be wider than the screen: they scroll.
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = padding),
-            tagFor = { CallTags.TAB + tabs[it].name.lowercase() },
-        )
+        Row(Modifier.padding(end = if (onBack == null) 8.dp else 0.dp, top = if (onBack == null) 4.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+            PpfTabs(
+                labels = tabs.map { stringResource(tabLabel(it)) },
+                selected = tabs.indexOf(tab),
+                onSelect = { library.tab = tabs[it] },
+                // On a narrow phone the three tabs may be wider than the screen: they scroll.
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = padding),
+                tagFor = { CallTags.TAB + tabs[it].name.lowercase() },
+            )
+            // Without the title row, « Lancer un appel » sits at the end of the row of its tabs.
+            if (onBack == null) launch()
+        }
         HorizontalDivider(color = palette.border)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = padding, vertical = 12.dp)) {
-            Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (tab == CallsTab.ALL) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val (strong, quiet) = filterLine(library)

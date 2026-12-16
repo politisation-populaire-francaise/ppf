@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.manifestation
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -183,7 +184,7 @@ fun ManifestationScreen(
         return
     }
     Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ManifestationTags.SCREEN)) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.agir_back), onBack, Modifier.testTag(MANIFESTATION_BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

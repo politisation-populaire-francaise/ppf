@@ -189,9 +189,8 @@ class AgirScreenTest {
         onNodeWithTag(AgirTags.BACK).performClick()
         waitForIdle()
         awaitTag(CollectivesTags.DIRECTORY)
-        onNodeWithTag(AgirTags.BACK).performClick()
-        waitForIdle()
-        awaitTag(AgirTags.HOME)
+        // The directory is the tab « Collectifs » of « Ensemble »: the tab names it, it has no way back of its own.
+        onNodeWithTag(AgirTags.BACK).assertDoesNotExist()
     }
 
     @Test

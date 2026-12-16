@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.manifestation
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -395,7 +396,7 @@ internal fun RallyPointBlock(help: HelpState, modifier: Modifier = Modifier) {
 @Composable
 internal fun GuideReader(article: Article?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.testTag(ManifestationTags.GUIDE)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.help_back), onBack, Modifier.testTag(ManifestationTags.GUIDE_BACK), tint = PpfTheme.palette.ink)
             Spacer(Modifier.height(8.dp))
             if (article == null) {

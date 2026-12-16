@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.organisations
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,7 +144,7 @@ fun OrganisationPage(
     val open: (String) -> Unit = { uri -> runCatching { uriHandler.openUri(uri) } }
 
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(OrganisationPageTags.PAGE)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.organisation_back), onBack, Modifier.testTag(OrganisationPageTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

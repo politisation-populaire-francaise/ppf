@@ -12,6 +12,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 - Corrigé : la base locale de bureau prête une seule connexion à un fil à la fois.
 - Corrigé : répertoire temporaire du serveur agrandi (`/tmp` à 384 Mo), le serveur ayant grossi.
 - Documentation interne mise à jour à l'état du 16 décembre.
+- Application sur ordinateur, lisibilité : colonne de lecture centrée (720 dp au plus, `readingWidth()`), onglets alignés dessus, grille de cartes (`PpfCardGrid`, liste de la carte), menu latéral en une seule liste repliable (une rubrique dépliée, « N de plus » au-delà de six lignes), barre du haut allégée ; onglets de premier niveau sans flèche retour ni titre répété (Agenda, Appels, Kits, Collectifs, Pétitions) ; une seule rangée d'onglets dans le fil (filtre « Tout ⌄ ») ; kit contre le harcèlement dans la coque sur tablette et ordinateur ; aperçu « Vidéos » sobre ; tutoriel sombre sur fond sombre ; un seul panneau dans Comprendre et l'Agenda tant que rien n'est ouvert.
 
 Le détail de la refonte (15 et 16 décembre) est dans les entrées ci-dessous.
 

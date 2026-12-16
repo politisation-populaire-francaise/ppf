@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.messages
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -174,7 +175,7 @@ fun PrivatePage(
 private fun Invitation(compact: Boolean, onCreate: (() -> Unit)?) {
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
-        Column(Modifier.widthIn(max = 720.dp).testTag(PrivateTags.INVITATION)) {
+        Column(Modifier.readingWidth().testTag(PrivateTags.INVITATION)) {
             Text(stringResource(Res.string.messages_private_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.messages_private_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)

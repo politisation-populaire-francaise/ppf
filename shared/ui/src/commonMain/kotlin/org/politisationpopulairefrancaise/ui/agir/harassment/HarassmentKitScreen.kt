@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.harassment
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -396,7 +397,7 @@ fun HarassmentKitScreen(
                 }
             }
         } else {
-            Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 DangerBlock()
                 EvidenceBlock(state, chooser, camera, openCamera)
                 ReportsBlock(state, share)
@@ -698,7 +699,7 @@ private fun EvidenceDetail(state: HarassmentKitState, viewing: ViewedEvidence, w
     val (keptDate, keptTime) = EvidenceFormat.dateAndTime(content.keptAt)
     val title = stringResource(Res.string.harcelement_seen, date, time)
     Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(HarassmentTags.DETAIL)) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.harcelement_detail_close), state::closeView, Modifier.testTag(HarassmentTags.DETAIL_CLOSE), tint = palette.ink)
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Text(content.platform.ifBlank { stringResource(Res.string.harcelement_no_platform) }, style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)

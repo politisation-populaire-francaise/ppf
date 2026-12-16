@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Readability of the desktop (owner, 16 December 2026: « trop surchargé, pas assez bien présenté »). -->
+<resources>
+    <string name="feed_filter_description">Afficher : %1$s. Changer de vue</string>
+    <string name="menu_more_lines">%1$d de plus</string>
+    <string name="menu_more_lines_description">Afficher les %1$d autres pages de %2$s</string>
+    <string name="menu_fewer_lines">Moins</string>
+    <string name="menu_fewer_lines_description">Masquer les pages ajoutées de %1$s</string>
+</resources>

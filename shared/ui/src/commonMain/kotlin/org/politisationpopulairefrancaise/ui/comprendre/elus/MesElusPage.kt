@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.comprendre.elus
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -91,7 +92,7 @@ fun MesElusPage(elus: ElusLibrary, onBack: (() -> Unit)?, compact: Boolean, modi
     var confirmForget by remember { mutableStateOf(false) }
     LaunchedEffect(elus) { elus.load() }
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(ElusTags.PAGE)) {
-        Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.elus_back), onBack, Modifier.testTag(ElusTags.PAGE_BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

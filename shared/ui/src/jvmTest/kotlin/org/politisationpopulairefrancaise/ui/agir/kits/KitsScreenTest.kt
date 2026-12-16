@@ -129,8 +129,8 @@ class KitsScreenTest {
                 awaitTag(FedererTags.SCREEN)
                 click(FedererTags.BACK)
                 awaitTag(KitsTags.SCREEN)
-                click(KitsTags.BACK)
-                awaitTag(AgirTags.HOME)
+                // « Kits » is a tab of « Agir »: no way back of its own, the tabs of the rubric lead elsewhere.
+                onNodeWithTag(KitsTags.BACK).assertDoesNotExist()
             }
         }
     }
