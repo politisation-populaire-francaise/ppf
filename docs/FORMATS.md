@@ -1185,7 +1185,7 @@ Le même fichier peut porter, pour la fiche de chaque candidat :
 
 Le bloc en haut de la fiche affiche l'un de ces quatre états, avec les mêmes mots pour tous : « A signé le… » (ou « A signé en partie », avec le nombre de mesures), « A refusé de signer le… », « N'a pas signé » (premier contact, relances, « Sans réponse à ce jour »), « Pas encore de contact ». La réponse publiée comme contenu signé (section 4, `engagement`) passe avant ces dates ; sans elle et sans date, la fiche dit « Pas encore de contact ». Aucune date n'est déduite.
 
-## 4 novodecies. Paquet des fiches de Décider (`ppf-decider-paquet/1`, D-276)
+## 4 novodecies. Paquet des fiches de Décider (`ppf-decider-paquet/1`, D-277)
 
 Servi sans compte par `GET /api/v1/decider/donnees` quand le serveur détient de vraies données
 (`PPF_DECIDER_DATA_DIR`, `docs/integration/site-donnees-candidats.md`) ; `404 decider_data_absent` sinon.
@@ -1211,7 +1211,7 @@ Servi sans compte par `GET /api/v1/decider/donnees` quand le serveur détient de
 - L'application lit le paquet avec le même lecteur que le site (`DeciderData.parse`, `shared/core/.../decider/reel`) :
   un paquet dont l'index ou les actes sont illisibles est ignoré entier, une fiche illisible est écartée seule, et un
   paquet du jeu fictif (`"origine": "exemple"` dans les actes) n'est jamais montré comme de vraies données.
-- Les fiches ne sont pas signées par la plateforme (D-276, limite) : leur intégrité repose sur HTTPS et sur notre serveur.
+- Les fiches ne sont pas signées par la plateforme (D-277, limite) : leur intégrité repose sur HTTPS et sur notre serveur.
 
 ## 5. API du serveur (version 1)
 

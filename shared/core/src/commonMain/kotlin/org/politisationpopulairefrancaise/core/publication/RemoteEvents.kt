@@ -124,7 +124,7 @@ interface RemoteEvents : PublicationPort {
         ElusDownload.Unavailable(UnsupportedOperationException("This source has no directory of elected officials"))
 
     /**
-     * The package of the sheets of Décider (D-276, `GET /api/v1/decider/donnees`): candidates, parties, measures and
+     * The package of the sheets of Décider (D-277, `GET /api/v1/decider/donnees`): candidates, parties, measures and
      * acts, the same for everyone. [etag], the sha256 of the package already on the device, lets the source answer
      * [ElusDownload.NotModified]; [ElusDownload.UnknownPackage] when the server holds no real data. Nothing personal
      * is sent. Sources without it answer [ElusDownload.Unavailable].

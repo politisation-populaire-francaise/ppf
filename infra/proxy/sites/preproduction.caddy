@@ -33,6 +33,10 @@ Disallow: /
 "
 		basic_auth @password {
 			{$PREPROD_BASIC_AUTH_USER} {$PREPROD_BASIC_AUTH_HASH}
+			# A second identifier for the people invited to the demonstration, changed or removed without
+			# touching the team's one (ppf-preprod-access guest-set | guest-remove). Until it is set, its hash
+			# is the one of a random value thrown away at once: nobody can sign in with it.
+			{$PREPROD_GUEST_AUTH_USER} {$PREPROD_GUEST_AUTH_HASH}
 		}
 		reverse_proxy ppf-preprod-server-1:8080 {
 			# The application never sees the client address.

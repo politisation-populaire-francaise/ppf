@@ -119,7 +119,7 @@ class DatabaseMigrationTest {
         // 17: « Mes élus ont voté » and the followed words of Voir (16.sqm).
         // 18: personal reminders, private notes of the letters and requests for documents of Décider (17.sqm).
         // 19: signups to the slots of calls (18.sqm).
-        // 20: package of the sheets of Décider downloaded from the server (19.sqm, D-276).
+        // 20: package of the sheets of Décider downloaded from the server (19.sqm, D-277).
         assertEquals(20L, PpfDatabase.Schema.version)
     }
 

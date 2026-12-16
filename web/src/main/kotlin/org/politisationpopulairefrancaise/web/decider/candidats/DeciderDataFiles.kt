@@ -40,7 +40,7 @@ fun DeciderData.Companion.directoryOf(env: (String) -> String? = System::getenv)
     env(DIRECTORY_VARIABLE)?.trim()?.takeIf { it.isNotEmpty() }?.let { Path.of(it) }
 
 /**
- * The package the application downloads (D-276, [DeciderDataPackage]): the files of [directory] that [data] (read
+ * The package the application downloads (D-277, [DeciderDataPackage]): the files of [directory] that [data] (read
  * from it) accepted, nothing else: no refused sheet, no file the index does not name (`README.md`,
  * `actes-hors-format.json`), no file outside the directory. Null for the fictional set: the application keeps its own.
  */

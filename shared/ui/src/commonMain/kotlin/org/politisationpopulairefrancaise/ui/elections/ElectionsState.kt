@@ -70,7 +70,7 @@ object ElectionsScrutins {
 class ElectionsState {
     val stack = mutableStateListOf<ElectionsDestination>()
 
-    /** Where the reader is in the real sheets of the server (D-276), when the device holds them. */
+    /** Where the reader is in the real sheets of the server (D-277), when the device holds them. */
     val real: org.politisationpopulairefrancaise.ui.elections.reel.RealDeciderState = org.politisationpopulairefrancaise.ui.elections.reel.RealDeciderState()
 
     /** The comparison in progress, the same on the home and above a page ([ElectionsDestination.CompareFrom]). */

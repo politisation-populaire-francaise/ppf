@@ -29,7 +29,7 @@ class DeciderDataServed(text: String) {
 }
 
 /**
- * GET /api/v1/decider/donnees (D-276): the package of the sheets of the candidates, of the parties, of the measures
+ * GET /api/v1/decider/donnees (D-277): the package of the sheets of the candidates, of the parties, of the measures
  * and of the acts ([DeciderDataPackage]), the same for everyone, read without account. The application downloads it
  * whole and reads it on the device: the server never learns which candidate or which measure is looked at.
  *

@@ -8,7 +8,7 @@ import org.politisationpopulairefrancaise.core.publication.RemoteEvents
 /** The package as kept on the device: the exact JSON, its sha256 and when it was downloaded (seconds since 1970). */
 data class StoredDeciderPackage(val sha256: String, val json: String, val downloadedAt: Long)
 
-/** Where the device keeps the package of the sheets of Décider (D-276): one package at most. */
+/** Where the device keeps the package of the sheets of Décider (D-277): one package at most. */
 interface DeciderDataStorage {
     fun stored(): StoredDeciderPackage?
 
@@ -49,7 +49,7 @@ class InMemoryDeciderDataStorage : DeciderDataStorage {
 }
 
 /**
- * The real sheets of Décider on the device (D-276): read from the copy of the device first, so that they show
+ * The real sheets of Décider on the device (D-277): read from the copy of the device first, so that they show
  * without network once downloaded, then brought up to date from the server, which is asked for the whole package
  * only, the same for everyone (`If-None-Match` with the sha256 already held). Nothing about the person or what they
  * look at is sent.

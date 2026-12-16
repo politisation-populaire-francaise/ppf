@@ -33,7 +33,7 @@ import kotlin.test.Test
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * The real sheets of Décider in the application (D-276), from a fake server holding an invented package (every
+ * The real sheets of Décider in the application (D-277), from a fake server holding an invented package (every
  * person and party marked [EXEMPLE], nothing copied from the real files): shown when the server has them, the
  * [EXEMPLE] comparator kept without them, still shown offline once downloaded.
  */

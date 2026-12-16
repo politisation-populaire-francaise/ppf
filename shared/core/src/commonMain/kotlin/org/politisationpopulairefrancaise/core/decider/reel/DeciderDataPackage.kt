@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
 /*
- * The data of the candidates as the server hands them to the application (D-276, `docs/FORMATS.md`, « Paquet des
+ * The data of the candidates as the server hands them to the application (D-277, `docs/FORMATS.md`, « Paquet des
  * fiches de Décider »): one JSON document, the same for everyone, read without account at
  * `GET /api/v1/decider/donnees`. It carries the files of the directory PPF_DECIDER_DATA_DIR that the site itself
  * accepted, under their names, so that the application reads them with exactly the rules of the site

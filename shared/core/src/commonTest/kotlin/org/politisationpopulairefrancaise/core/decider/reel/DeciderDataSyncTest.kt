@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The package of the sheets of Décider on the device (D-276): download, reading offline, the fictional fallback. */
+/** The package of the sheets of Décider on the device (D-277): download, reading offline, the fictional fallback. */
 class DeciderDataSyncTest {
 
     @Test

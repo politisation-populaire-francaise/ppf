@@ -1,4 +1,4 @@
--- The package of the sheets of Décider downloaded from the server (D-276, GET /api/v1/decider/donnees): the
+-- The package of the sheets of Décider downloaded from the server (D-277, GET /api/v1/decider/donnees): the
 -- candidates, the parties, the measures and the acts, the same for everyone. One row (id 0): the exact JSON, its
 -- sha256 (the ETag of the server) and when it was downloaded (seconds since 1970). Nothing personal: which sheet is
 -- read never leaves the device. Added in schema version 20: existing databases get it through migrations/19.sqm,

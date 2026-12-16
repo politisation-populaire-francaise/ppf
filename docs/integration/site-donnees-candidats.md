@@ -33,7 +33,7 @@ Monter le dossier en lecture seule dans le conteneur du serveur et donner son ch
 `/srv/ppf/<environnement>/decider_data` monté sur `/data/decider_data`, avec `PPF_DECIDER_DATA_DIR=/data/decider_data`.
 Un dossier par environnement (préproduction et production séparées).
 
-## Pour l'application (D-276)
+## Pour l'application (D-277)
 
 Le même dossier sert aussi l'application : `GET /api/v1/decider/donnees` renvoie, en un seul paquet JSON
 (`ppf-decider-paquet/1`, `docs/FORMATS.md`, section 4 novodecies), les fichiers que le serveur a acceptés au démarrage

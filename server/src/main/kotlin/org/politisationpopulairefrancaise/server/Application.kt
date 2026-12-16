@@ -371,7 +371,7 @@ fun Application.module(
      */
     candidateData: DeciderData = DeciderData.fromEnvironment(),
     /**
-     * The same data as the package the application downloads (D-276, `GET /api/v1/decider/donnees`): the accepted
+     * The same data as the package the application downloads (D-277, `GET /api/v1/decider/donnees`): the accepted
      * files of PPF_DECIDER_DATA_DIR; null without the variable, and the application keeps its [EXEMPLE] sheets.
      */
     candidatePackage: String? = DeciderData.directoryOf()?.let { DeciderData.packageOf(it, candidateData) },
@@ -685,7 +685,7 @@ fun Application.module(
             )
             tilesRoutes(tiles)
             comparatorPhotosRoutes(ComparatorPhotosConfig.fromEnvironment()) // Official photos of the comparators (DE-16, Q3).
-            deciderDataApi(candidatePackage?.let(::DeciderDataServed)) // The sheets of Décider for the application (D-276).
+            deciderDataApi(candidatePackage?.let(::DeciderDataServed)) // The sheets of Décider for the application (D-277).
             parlementRoutes() // Parliamentary open data, read-only from PPF_OPEN_DATA_DIR (D-064).
             securityPages(securityContact) // security.txt (RFC 9116) and the disclosure policy (S-92).
             // The pages of "Voir" and "Comprendre": contents of the editorial keys only (D-034, D-091).

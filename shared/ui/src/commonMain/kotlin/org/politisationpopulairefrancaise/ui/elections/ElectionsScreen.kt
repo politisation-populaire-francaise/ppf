@@ -64,7 +64,7 @@ fun ElectionsScreen(
     // The caller's modifier may carry its own test tag (the shell's, and the first one wins): the screen's goes on an inner box.
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) { Box(Modifier.fillMaxSize().testTag(ElectionsTags.SCREEN)) {
         val page = Modifier.fillMaxSize()
-        // The real sheets of the server (D-276), when the device holds them: the home of the space, the
+        // The real sheets of the server (D-277), when the device holds them: the home of the space, the
         // demonstration [EXEMPLE] one link away. Without them, the comparator of the examples as before.
         val real = rememberRealDeciderSheets(dependencies)
         if (real != null && state.current == ElectionsDestination.Comparator && !state.real.showExamples) {

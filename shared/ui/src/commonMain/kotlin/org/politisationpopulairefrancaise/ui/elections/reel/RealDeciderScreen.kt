@@ -68,7 +68,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 /*
- * The real sheets of « Décider » (D-276): the candidates, the parties, the measures and the acts that the server
+ * The real sheets of « Décider » (D-277): the candidates, the parties, the measures and the acts that the server
  * holds outside the public repository, downloaded whole and read on the device. Without a server, or when the
  * server holds none, the space shows its [EXEMPLE] sheets as before: nothing disappears. Every page says that the
  * sheets were written by the AI and are being reviewed; the persons keep the order of the server (alphabetical),

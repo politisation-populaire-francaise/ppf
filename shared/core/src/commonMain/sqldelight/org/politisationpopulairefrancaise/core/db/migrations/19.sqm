@@ -1,4 +1,4 @@
--- Schema version 19 to 20 (2026-12-16, D-276): the package of the sheets of Décider downloaded from the server (see
+-- Schema version 19 to 20 (2026-12-16, D-277): the package of the sheets of Décider downloaded from the server (see
 -- DeciderData.sq, the reference for fresh installations; this file must stay identical to its CREATE statement).
 
 CREATE TABLE decider_data_package (
