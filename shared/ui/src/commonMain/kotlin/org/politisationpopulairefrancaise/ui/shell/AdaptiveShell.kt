@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.components.readingFrame
 import org.politisationpopulairefrancaise.ui.feed.VideosScreen
 import org.politisationpopulairefrancaise.ui.agir.MyTerritory
 import org.politisationpopulairefrancaise.core.text.FrenchText
@@ -1151,7 +1152,8 @@ private fun ViewTabs(nav: ShellNav, modifier: Modifier = Modifier) {
             tabs = views.map { view -> PpfTextTab(stringResource(view.label), ShellTags.view(rubric, view), soon.takeIf { view.isSoon }) },
             selected = views.indexOf(nav.view).takeIf { it >= 0 },
             onSelect = { nav.onView(views[it]) },
-            modifier = Modifier.semantics { contentDescription = label }.testTag(ShellTags.VIEW_TABS),
+            // On a wide window the tabs line up with the centred reading column of the page below.
+            modifier = Modifier.readingFrame().semantics { contentDescription = label }.testTag(ShellTags.VIEW_TABS),
         )
         HorizontalDivider(color = palette.border)
     }

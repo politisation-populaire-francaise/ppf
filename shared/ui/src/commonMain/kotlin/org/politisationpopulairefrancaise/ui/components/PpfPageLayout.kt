@@ -41,6 +41,13 @@ fun Modifier.readingWidth(): Modifier = centredAtMost(PpfTheme.dimens.readingWid
 @Composable
 fun Modifier.pageWidth(): Modifier = centredAtMost(PpfTheme.dimens.pageMaxWidth)
 
+/**
+ * A band across the page (the tabs of a rubric, a header) whose content lines up with the reading
+ * columns below it: centred, at most the measure and its two page margins wide.
+ */
+@Composable
+fun Modifier.readingFrame(): Modifier = centredAtMost(PpfTheme.dimens.readingWidth + PpfTheme.spacing.pageMargin * 2)
+
 private fun Modifier.centredAtMost(max: Dp): Modifier =
     this.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = max).fillMaxWidth()
 

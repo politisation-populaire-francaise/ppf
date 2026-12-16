@@ -229,13 +229,14 @@ fun SideBarMenu(place: ShellPlace, currentRubric: Rubric?, onRubric: (Rubric) ->
                     AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
                         val all = item.entries
                         val long = all.size > SIDE_BAR_FIRST_LINES + 2
-                        val showAll = !long || longOpen == rubric.id || (shown != null && all.indexOf(shown) >= SIDE_BAR_FIRST_LINES)
-                        val lines = if (showAll) all else all.take(SIDE_BAR_FIRST_LINES)
+                        val showAll = !long || longOpen == rubric.id
+                        // Folded, the first lines and the current one when it comes later.
+                        val lines = if (showAll) all else all.filterIndexed { index, entry -> index < SIDE_BAR_FIRST_LINES || entry == shown }
                         Column(Modifier.padding(bottom = 6.dp)) {
                             lines.forEach { entry ->
                                 SubRubricRow(stringResource(entry.label), entry == shown, entry.target == MenuTarget.Soon, Modifier.testTag(ShellTags.subItem(entry.id))) { pick(entry) }
                             }
-                            if (long) MoreLinesRow(rubric, hidden = all.size - SIDE_BAR_FIRST_LINES, folded = !showAll) {
+                            if (long) MoreLinesRow(rubric, hidden = all.size - lines.size, folded = !showAll) {
                                 longOpen = if (showAll) null else rubric.id
                             }
                         }

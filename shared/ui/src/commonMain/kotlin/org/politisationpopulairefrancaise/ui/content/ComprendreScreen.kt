@@ -71,7 +71,6 @@ import org.politisationpopulairefrancaise.ui.comprendre.displayTitle
 import org.politisationpopulairefrancaise.ui.comprendre.progressLine
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
-import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
@@ -146,7 +145,6 @@ import org.politisationpopulairefrancaise.ui.resources.content_type_decryptage
 import org.politisationpopulairefrancaise.ui.resources.content_type_dossier
 import org.politisationpopulairefrancaise.ui.resources.content_type_fiche
 import org.politisationpopulairefrancaise.ui.resources.content_updated
-import org.politisationpopulairefrancaise.ui.resources.desc_comprendre
 import org.politisationpopulairefrancaise.ui.resources.glossaire_home_intro
 import org.politisationpopulairefrancaise.ui.resources.glossaire_home_open
 import org.politisationpopulairefrancaise.ui.resources.glossaire_kind
@@ -329,16 +327,12 @@ fun ComprendreScreen(
         when {
             // The full glossary takes the whole space, with its own list and detail (D-048).
             glossary != null && glossary.browsing -> GlossaryScreen(glossary, windowClass, onBack = glossary::stopBrowsing, modifier = Modifier.fillMaxSize())
-            twoPanes -> Row(Modifier.fillMaxSize()) {
+            // Two panes only once something is open: before, the list in a narrow column beside an empty pane was
+            // « pas assez bien présenté » (owner, 16 December 2026); the home then takes the centred reading column.
+            twoPanes && hasDetail -> Row(Modifier.fillMaxSize()) {
                 ComprendreHome(library, comprendre, actions, Modifier.width(400.dp).fillMaxSize(), compact = false, withHeader = false, home = homeState, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
                 VerticalDivider(color = PpfTheme.palette.border)
-                if (hasDetail) {
-                    Detail(onBack = false, detailModifier = Modifier.fillMaxSize())
-                } else {
-                    Column(Modifier.fillMaxSize().padding(24.dp)) {
-                        PageHeader(stringResource(Res.string.space_comprendre), stringResource(Res.string.desc_comprendre))
-                    }
-                }
+                Detail(onBack = false, detailModifier = Modifier.fillMaxSize())
             }
             hasDetail -> Detail(onBack = true, detailModifier = Modifier.fillMaxSize())
             else -> ComprendreHome(library, comprendre, actions, Modifier.fillMaxSize(), compact = compact, withHeader = true, home = homeState, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })

@@ -117,7 +117,7 @@ fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
                         color = palette.ink,
                         modifier = Modifier.semantics { heading() },
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(4.dp))
                     // A plain muted word, not a label shaped like a tag (D-245).
                     Text("· $soon", style = MaterialTheme.typography.titleMedium, color = palette.inkMuted, modifier = Modifier.testTag(VideosTags.SOON))
                 }

@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.ui.agir.agenda
 
 import org.politisationpopulairefrancaise.ui.components.readingWidth
+import org.politisationpopulairefrancaise.ui.components.readingFrame
 import org.politisationpopulairefrancaise.ui.resources.agenda_period_any
 import org.politisationpopulairefrancaise.ui.resources.appels_line_more
 import org.politisationpopulairefrancaise.ui.resources.agenda_propose_link
@@ -84,7 +85,6 @@ import org.politisationpopulairefrancaise.ui.agir.poster.PosterTags
 import org.politisationpopulairefrancaise.ui.agir.poster.rememberPlatformPosterExporter
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
@@ -109,7 +109,6 @@ import org.politisationpopulairefrancaise.ui.resources.agenda_empty_upcoming
 import org.politisationpopulairefrancaise.ui.resources.agenda_filters
 import org.politisationpopulairefrancaise.ui.resources.agenda_filters_active
 import org.politisationpopulairefrancaise.ui.resources.agenda_forget
-import org.politisationpopulairefrancaise.ui.resources.agenda_intro
 import org.politisationpopulairefrancaise.ui.resources.agenda_mine_empty
 import org.politisationpopulairefrancaise.ui.resources.agenda_mine_intro
 import org.politisationpopulairefrancaise.ui.resources.agenda_need_account_mine
@@ -122,7 +121,6 @@ import org.politisationpopulairefrancaise.ui.resources.agenda_range_both
 import org.politisationpopulairefrancaise.ui.resources.agenda_range_since
 import org.politisationpopulairefrancaise.ui.resources.agenda_range_until
 import org.politisationpopulairefrancaise.ui.resources.agenda_refresh
-import org.politisationpopulairefrancaise.ui.resources.agenda_select_hint
 import org.politisationpopulairefrancaise.ui.resources.agenda_state_reason
 import org.politisationpopulairefrancaise.ui.resources.agenda_state_waiting_text
 import org.politisationpopulairefrancaise.ui.resources.agenda_tab_mine
@@ -332,25 +330,12 @@ fun AgendaScreen(
                 )
             }
             when {
-                windowClass.width == WindowWidthClass.EXPANDED -> Row(Modifier.fillMaxSize()) {
+                // Two panes once a mobilization is open: before, the list in a narrow column beside an empty pane and its
+                // introduction was « pas assez bien présenté » (owner, 16 December 2026); the list then takes the reading column.
+                windowClass.width == WindowWidthClass.EXPANDED && selected != null -> Row(Modifier.fillMaxSize()) {
                     list(Modifier.width(420.dp).fillMaxHeight())
                     VerticalDivider(color = PpfTheme.palette.border)
-                    if (selected != null) {
-                        detail(selected, null, Modifier.weight(1f).fillMaxHeight())
-                    } else {
-                        Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                            Column(Modifier.readingWidth()) {
-                                PageHeader(stringResource(Res.string.agenda_title), stringResource(Res.string.agenda_intro))
-                                Spacer(Modifier.height(16.dp))
-                                Text(
-                                    stringResource(Res.string.agenda_select_hint),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = PpfTheme.palette.inkSubtle,
-                                    modifier = Modifier.testTag(AgendaTags.SELECT_HINT),
-                                )
-                            }
-                        }
-                    }
+                    detail(selected, null, Modifier.weight(1f).fillMaxHeight())
                 }
                 selected != null -> detail(selected, agenda::close, Modifier.fillMaxSize())
                 else -> list(Modifier.fillMaxSize())
@@ -434,10 +419,11 @@ private fun AgendaList(
                     labels = tabs.map { stringResource(tabLabel(it)) },
                     selected = tabs.indexOf(agenda.tab).coerceAtLeast(0),
                     onSelect = { agenda.tab = tabs[it] },
-                    modifier = Modifier.padding(horizontal = horizontal),
+                    // On a wide window, in line with the centred column of the list below.
+                    modifier = Modifier.readingFrame().padding(horizontal = horizontal),
                     tagFor = { AgendaTags.TAB + tabs[it].name.lowercase() },
                 )
-                if (agenda.tab != AgendaTab.MINE) AgendaViewChoice(map, Modifier.padding(horizontal = horizontal, vertical = 8.dp))
+                if (agenda.tab != AgendaTab.MINE) AgendaViewChoice(map, Modifier.readingFrame().padding(horizontal = horizontal, vertical = 8.dp))
                 HorizontalDivider(color = palette.border)
             }
         }
