@@ -9,6 +9,8 @@
     <string name="decider_followed">Ce que vous suivez</string>
     <string name="decider_followed_private">Cette liste reste sur votre appareil. Personne d’autre ne la voit.</string>
     <string name="decider_pacte_section">La Constitution Citoyenne et Démocratique</string>
+    <string name="decider_pacte_none">Aucune Constitution Citoyenne et Démocratique n’a encore été envoyée. Ses mesures seront fixées par le vote des citoyens, puis le même texte partira à tous les candidats, avec le même délai. Leurs réponses s’afficheront ici et sur la fiche de chaque candidat.</string>
+    <string name="decider_pacte_row_none">Mesures fixées par le vote des citoyens, puis envoyées à tous les candidats</string>
     <string name="decider_pacte_section_intro">Une courte liste d’engagements précis, envoyée à tous les candidats d’une élection, avec le même texte et le même délai. Leurs réponses sont publiques.</string>
     <string name="decider_petitions_section_count">Pétitions officielles ouvertes (%1$d)</string>
     <string name="decider_petitions_section_intro">PPF relaie les pétitions déposées sur les sites officiels. La signature se fait toujours sur le site officiel, jamais ici.</string>

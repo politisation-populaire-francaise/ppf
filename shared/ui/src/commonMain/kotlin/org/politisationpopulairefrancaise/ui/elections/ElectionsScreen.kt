@@ -3,6 +3,8 @@ package org.politisationpopulairefrancaise.ui.elections
 import org.politisationpopulairefrancaise.ui.elections.actes.ActsCandidate
 import org.politisationpopulairefrancaise.ui.elections.actes.ActsPage
 import org.politisationpopulairefrancaise.ui.elections.actes.rememberActsCatalog
+import org.politisationpopulairefrancaise.ui.elections.reel.RealDeciderState
+import androidx.compose.runtime.LaunchedEffect
 import org.politisationpopulairefrancaise.ui.elections.reel.RealDeciderScreen
 import org.politisationpopulairefrancaise.ui.elections.reel.RealTags
 import org.politisationpopulairefrancaise.ui.components.PpfTextLink
@@ -72,6 +74,13 @@ fun ElectionsScreen(
             // The application bundles no fictional candidate: the demonstration is offered only where examples are read.
             val examples = rememberElectionsComparatorLoader(dependencies).contents?.decider?.comparators?.isNotEmpty() == true
             RealDeciderScreen(real, state.real, onOpenExamples = if (examples) ({ state.real.showExamples = true }) else null, modifier = page)
+            return@Box
+        }
+        // « Comparer les candidats » of the page of a ballot: the comparison of the real sheets when the device holds them.
+        val compareFrom = state.current as? ElectionsDestination.CompareFrom
+        if (real != null && compareFrom != null) {
+            LaunchedEffect(compareFrom) { state.real.tab = RealDeciderState.COMPARE_TAB }
+            RealDeciderScreen(real, state.real, onOpenExamples = null, modifier = page)
             return@Box
         }
         // The demonstration opened from the real sheets: one link, and the back button, lead back to them.

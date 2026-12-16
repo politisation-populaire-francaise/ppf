@@ -163,6 +163,11 @@ class RealDeciderState {
     val stack = mutableStateListOf<RealPage>()
     var tab: Int by mutableStateOf(0)
 
+    companion object {
+        /** The third tab of the home: « Comparer ». */
+        const val COMPARE_TAB: Int = 2
+    }
+
     /** True while the reader looks at the demonstration [EXEMPLE] instead of the real sheets. */
     var showExamples: Boolean by mutableStateOf(false)
 

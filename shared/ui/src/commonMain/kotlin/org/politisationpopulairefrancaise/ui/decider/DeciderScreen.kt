@@ -276,8 +276,11 @@ private fun DeciderHome(
             Spacer(Modifier.height(24.dp))
             Column(Modifier.testTag(DeciderTags.section("outils"))) {
                 PpfSectionHeader(stringResource(Res.string.decider_tools_section))
-                pacteToOpen?.let { pacte ->
-                    PacteRow(catalog.board(pacte, voir, today), onOpen = { state.open(DeciderDestination.Pacte(pacte.address)) }, title = stringResource(Res.string.candidat_constitution))
+                if (pacteToOpen != null) {
+                    PacteRow(catalog.board(pacteToOpen, voir, today), onOpen = { state.open(DeciderDestination.Pacte(pacteToOpen.address)) }, title = stringResource(Res.string.candidat_constitution))
+                } else {
+                    // None sent yet (the application bundles no fictional one, D-279): the entry stays, and says what will come.
+                    SectionRow(DeciderSection.PACTE, state, stringResource(Res.string.candidat_constitution), stringResource(Res.string.decider_pacte_row_none))
                 }
                 SectionRow(DeciderSection.PETITIONS, state, stringResource(Res.string.decider_row_petitions), pluralStringResource(Res.plurals.decider_row_petitions_detail, open.size, open.size))
                 if (deliberations.isNotEmpty()) SectionRow(DeciderSection.DELIBERATION, state, stringResource(Res.string.deliberation_section), stringResource(Res.string.decider_row_deliberation_detail))
@@ -366,7 +369,7 @@ private fun DeciderSectionPage(
                 }
                 DeciderSection.PACTE -> {
                     intro(stringResource(Res.string.decider_pacte_section_intro))
-                    if (catalog.pactes.isEmpty()) none()
+                    if (catalog.pactes.isEmpty()) Text(stringResource(Res.string.decider_pacte_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
                     val current = catalog.currentPacte()
                     (listOfNotNull(current) + catalog.pactes.filter { it != current }).forEach { pacte ->
                         PacteRow(catalog.board(pacte, voir, today), onOpen = { state.open(DeciderDestination.Pacte(pacte.address)) })
