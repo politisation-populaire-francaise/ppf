@@ -13,7 +13,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.identity.InMemoryIdentityStore
@@ -28,9 +28,7 @@ import org.politisationpopulairefrancaise.ui.shell.openSpace
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Not a check: a camera for the real sheets in « Voir » (D-278), from the invented package [RealSheetsFixture]
@@ -66,8 +64,8 @@ class RealVoirScreenshotTest {
     }
 
     private fun capture(width: Int, height: Int, dark: Boolean, prefix: String) =
-        runComposeUiTest(EmptyCoroutineContext, EmptyCoroutineContext, 4.minutes) {
-            if (directory == null) return@runComposeUiTest
+        runDesktopComposeUiTest(width = width, height = height) {
+            if (directory == null) return@runDesktopComposeUiTest
             val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(), JvmDatabase.inMemory(), remote = FakeRealServer(RealSheetsFixture.PACKAGE))
             setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) } } }
             settle()

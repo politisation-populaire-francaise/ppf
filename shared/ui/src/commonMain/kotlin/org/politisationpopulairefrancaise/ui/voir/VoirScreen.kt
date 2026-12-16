@@ -519,12 +519,16 @@ private fun VoirDetail(
                     ExamplesHeader(real, state)
                     PartiesPage(catalog, actions, columns)
                 }
-                is VoirDestination.RealPerson -> real?.data?.person(current.slug)?.let { person ->
-                    RealPersonSheet(real.data, real.acts, person, realActions(state))
-                } ?: Text(stringResource(Res.string.voir_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
-                is VoirDestination.RealParty -> real?.data?.party(current.slug)?.let { party ->
-                    RealPartySheet(real.data, party, realActions(state))
-                } ?: Text(stringResource(Res.string.voir_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
+                is VoirDestination.RealPerson -> {
+                    val person = real?.data?.person(current.slug)
+                    if (real != null && person != null) RealPersonSheet(real.data, real.acts, person, realActions(state))
+                    else Text(stringResource(Res.string.voir_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
+                }
+                is VoirDestination.RealParty -> {
+                    val party = real?.data?.party(current.slug)
+                    if (real != null && party != null) RealPartySheet(real.data, party, realActions(state))
+                    else Text(stringResource(Res.string.voir_empty), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
+                }
                 VoirDestination.Bills -> BillsPage(catalog, actions, columns)
                 VoirDestination.World -> WorldPage(catalog, actions, columns)
                 VoirDestination.Corrections -> CorrectionsPage(catalog, actions)

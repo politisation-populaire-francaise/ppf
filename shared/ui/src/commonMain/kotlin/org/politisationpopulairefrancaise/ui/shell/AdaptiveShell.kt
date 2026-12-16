@@ -1052,6 +1052,7 @@ private fun SpaceContent(
 private fun axisOf(destination: VoirDestination): VoirAxis? = when (destination) {
     VoirDestination.Chronology, VoirDestination.World, VoirDestination.Victories -> VoirAxis.MOUVEMENT
     VoirDestination.People, VoirDestination.Parties, VoirDestination.Bills, VoirDestination.Transparency, VoirDestination.Press -> VoirAxis.POUVOIR
+    is VoirDestination.RealPerson, is VoirDestination.RealParty -> VoirAxis.POUVOIR
     VoirDestination.Liberties -> VoirAxis.LIBERTES
     is VoirDestination.KeyFigures -> destination.axis
     else -> null

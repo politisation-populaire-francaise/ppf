@@ -68,7 +68,7 @@ class RealSheetPagesTest {
         assertTrue(top.contains("[EXEMPLE] Députée de la circonscription d’essai"), top)
         assertTrue(top.contains("href=\"/decider/partis/parti-essai\""), top)
         // Folded sections, readable without script; the first one to read is open.
-        assertTrue(html.contains("<details open=\"open\"><summary><h2>Son programme"))
+        assertTrue(Regex("""<details open="open">\s*<summary>\s*<h2>Son programme""").containsMatchIn(html), html.substringAfter("id=\"programme\"").take(200))
         listOf("parcours", "justice", "argent").forEach { assertTrue(html.contains("id=\"$it\""), it) }
         assertTrue(html.contains("1 étape, dont 1 en cours"), "the line of the career")
         assertFalse(html.contains("[EXEMPLE] Sans source"), "a line without a source is left out")

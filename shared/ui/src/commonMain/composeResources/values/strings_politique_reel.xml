@@ -62,4 +62,6 @@
     <string name="reelf_career_one">1 étape</string>
     <string name="reelf_money_one">1 élément publié</string>
     <string name="reelf_contradicted_one">1 déclaration</string>
+    <string name="reelf_source_one">1 source</string>
+    <string name="reelf_sources_n">%1$d sources</string>
 </resources>

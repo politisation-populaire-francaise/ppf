@@ -1,6 +1,7 @@
 package org.politisationpopulairefrancaise.web.decider.candidats
 
 import kotlinx.html.FlowContent
+import kotlinx.html.UL
 import kotlinx.html.a
 import kotlinx.html.details
 import kotlinx.html.h2
@@ -76,7 +77,7 @@ internal fun FlowContent.sourceNotes(sources: List<SourceRef>) {
 }
 
 /** One fact: its title, its lines, and in quiet words its date and the number of its source. */
-internal fun FlowContent.noteFact(title: String?, lines: List<String?>, source: Int?, quiet: List<String?> = emptyList()) {
+internal fun UL.noteFact(title: String?, lines: List<String?>, source: Int?, quiet: List<String?> = emptyList()) {
     li {
         title?.let { p { strong { +it } } }
         lines.filterNotNull().forEach { p { +it } }

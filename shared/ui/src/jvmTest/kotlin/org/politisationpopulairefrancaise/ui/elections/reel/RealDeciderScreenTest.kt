@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.WindowClass
@@ -115,8 +116,8 @@ class RealDeciderScreenTest {
         waitFor(RealTags.PERSON)
         onNodeWithTag(RealTags.party("parti-essai")).assertExists()
         // The sections are folded: their line says what they hold, one touch unfolds them.
-        onNodeWithTag(RealSheetTags.sectionToggle("mesures")).performClick()
-        onNodeWithTag(RealTags.measure("mesure-essai")).performClick()
+        onNodeWithTag(RealSheetTags.sectionToggle("mesures")).performScrollTo().performClick()
+        onNodeWithTag(RealTags.measure("mesure-essai")).performScrollTo().performClick()
         waitFor(ActsTags.PAGE)
         onNodeWithTag(ActsTags.act("lou-1")).assertExists()
         // The comparison, measure by measure, of the candidates ticked.
@@ -135,7 +136,7 @@ class RealDeciderScreenTest {
 
     private fun ComposeUiTest.sheet(width: Int, content: @androidx.compose.runtime.Composable () -> Unit) {
         setContent {
-            Box(Modifier.requiredSize(width.dp, 3000.dp)) {
+            Box(Modifier.requiredSize(width.dp, 760.dp)) {
                 androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) { content() }
             }
         }
@@ -154,14 +155,14 @@ class RealDeciderScreenTest {
         // Folded: the facts are not shown, the line of the section says what it holds.
         onAllNodesWithText("[EXEMPLE] Conseillère municipale", substring = true).assertCountEquals(0)
         onAllNodesWithText("2 étapes, dont 1 en cours").assertCountEquals(1)
-        onNodeWithTag(RealSheetTags.sectionToggle("parcours")).performClick()
+        onNodeWithTag(RealSheetTags.sectionToggle("parcours")).performScrollTo().performClick()
         onAllNodesWithText("[EXEMPLE] Conseillère municipale", substring = true).assertCountEquals(1)
         // A line without a source is never shown; the sources come together, numbered, at the end of the section.
         onAllNodesWithText("[EXEMPLE] Sans source", substring = true).assertCountEquals(0)
         onAllNodesWithText("Sources (2)").assertCountEquals(1)
-        onNodeWithTag(RealSheetTags.sectionToggle("justice")).performClick()
+        onNodeWithTag(RealSheetTags.sectionToggle("justice")).performScrollTo().performClick()
         onAllNodesWithText("Présomption d’innocence", substring = true).assertCountEquals(1)
-        onNodeWithTag(RealSheetTags.sectionToggle("argent")).performClick()
+        onNodeWithTag(RealSheetTags.sectionToggle("argent")).performScrollTo().performClick()
         onAllNodesWithText("Dépenses : 41\u202F250\u00A0€").assertCountEquals(1)
         onAllNodesWithText("mensonge", substring = true, ignoreCase = true).assertCountEquals(0)
         // A person without the optional parts: no empty box, but justice says that nothing was found.
@@ -184,7 +185,7 @@ class RealDeciderScreenTest {
         onAllNodesWithTag(RealSheetTags.TWO_COLUMNS).assertCountEquals(0)
         onAllNodesWithText("12 députés").assertCountEquals(1)
         // A year of accounts without any amount is left out.
-        onNodeWithTag(RealSheetTags.sectionToggle("finances")).performClick()
+        onNodeWithTag(RealSheetTags.sectionToggle("finances")).performScrollTo().performClick()
         onAllNodesWithText("Exercice 2023").assertCountEquals(0)
         sheet(1280) { RealPartySheet(sheets.data, party, RealSheetActions()) }
         onAllNodesWithTag(RealSheetTags.TWO_COLUMNS).assertCountEquals(1)

@@ -141,6 +141,9 @@ internal fun constitutionShort(status: ConstitutionStatus): String = when (statu
 }
 
 @Composable
+private fun sourceCount(count: Int): String = if (count == 1) stringResource(Res.string.reelf_source_one) else stringResource(Res.string.reelf_sources_n, count)
+
+@Composable
 internal fun RealMention(data: DeciderData, modifier: Modifier = Modifier) {
     val text = data.dataDate?.let { stringResource(Res.string.reel_mention_dated, it.toFrench()) } ?: stringResource(Res.string.reel_mention)
     Text(text, style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted, modifier = modifier.testTag(RealTags.MENTION))
@@ -259,7 +262,7 @@ private fun TwoColumns(first: @Composable ColumnScope.() -> Unit, second: @Compo
 private fun SheetHead(name: String, role: String?, lines: List<String>, extra: @Composable ColumnScope.() -> Unit = {}) {
     val palette = PpfTheme.palette
     Row(Modifier.widthIn(max = READING_WIDTH).fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {
-        PpfInitial(name, size = 56.dp)
+        PpfInitial(name.replace("[EXEMPLE]", "").trim(), size = 56.dp)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
@@ -480,7 +483,7 @@ private fun CandidacySourcesSection(person: PersonSheet) {
         id = "sources",
         title = stringResource(Res.string.reel_sources),
         summary = listOfNotNull(
-            sources.size.takeIf { it > 0 }?.let { stringResource(Res.string.reelf_sources_count, it) },
+            sources.size.takeIf { it > 0 }?.let { sourceCount(it) },
             person.unverified.size.takeIf { it > 0 }?.let { stringResource(Res.string.reel_unverified) + " : " + stringResource(Res.string.reelf_unverified_count, it) },
         ).joinToString(" · "),
         sources = sources,
@@ -526,7 +529,7 @@ fun RealPartySheet(data: DeciderData, party: PartySheet, actions: RealSheetActio
                 FinancesSection(party)
                 BodiesSection(party)
                 if (party.sources.isNotEmpty()) {
-                    FoldSection("parti-sources", stringResource(Res.string.reel_sources), stringResource(Res.string.reelf_sources_count, party.sources.size), groupedSources(party.sources), content = { _ -> })
+                    FoldSection("parti-sources", stringResource(Res.string.reel_sources), sourceCount(party.sources.size), groupedSources(party.sources), content = { _ -> })
                 }
             },
         )
@@ -658,11 +661,15 @@ fun RealPartyList(data: DeciderData, onOpen: (String) -> Unit, modifier: Modifie
         data.parties.forEachIndexed { index, party ->
             val leaders = party.details.currentLeaders.joinToString(", ") { it.name }.ifEmpty { null }
             val count = party.members.size
-            val members = if (count == 1) stringResource(Res.string.reel_party_member) else stringResource(Res.string.reel_party_members, count)
+            val members = when (count) {
+                0 -> null
+                1 -> stringResource(Res.string.reel_party_member)
+                else -> stringResource(Res.string.reel_party_members, count)
+            }
             PpfListRow(
                 title = party.name + (party.details.acronym?.takeIf { it != party.name }?.let { " ($it)" }.orEmpty()),
                 onClick = { onOpen(party.slug) },
-                detail = listOfNotNull(leaders, members).joinToString(" · "),
+                detail = listOfNotNull(leaders, members).joinToString(" · ").ifEmpty { null },
                 divider = index < data.parties.lastIndex,
                 modifier = Modifier.testTag(RealTags.party(party.slug)),
             )

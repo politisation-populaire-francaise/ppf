@@ -79,9 +79,9 @@ fun HTML.realPartiesDocument(data: DeciderData) {
                     }
                     val line = listOfNotNull(
                         party.details.currentLeaders.joinToString(", ") { it.name }.ifEmpty { null }?.let { "Direction : $it" },
-                        if (party.members.size == 1) "1 personne rattachée" else "${party.members.size} personnes rattachées",
+                        when (party.members.size) { 0 -> null; 1 -> "1 personne rattachée"; else -> "${party.members.size} personnes rattachées" },
                     ).joinToString(" · ")
-                    p(classes = "muted") { +line }
+                    if (line.isNotEmpty()) p(classes = "muted") { +line }
                 }
             }
         }

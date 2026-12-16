@@ -283,7 +283,11 @@ private fun PartyRow(party: PartySheet, divider: Boolean, onClick: () -> Unit) {
     val count = party.members.size
     PpfListRow(
         title = party.name,
-        detail = if (count == 1) stringResource(Res.string.reel_party_member) else stringResource(Res.string.reel_party_members, count),
+        detail = when (count) {
+            0 -> null
+            1 -> stringResource(Res.string.reel_party_member)
+            else -> stringResource(Res.string.reel_party_members, count)
+        },
         onClick = onClick,
         divider = divider,
         modifier = Modifier.testTag(RealTags.party(party.slug)),
