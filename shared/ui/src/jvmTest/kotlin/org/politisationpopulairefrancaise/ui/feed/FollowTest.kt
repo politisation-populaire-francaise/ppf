@@ -219,7 +219,7 @@ class FollowTest {
         onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).assertIsSelected()
-        waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "mouvement-carburants-energie") }
+        waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "cars-zone-rurale-trois-passages") }
     }
 
     @Test

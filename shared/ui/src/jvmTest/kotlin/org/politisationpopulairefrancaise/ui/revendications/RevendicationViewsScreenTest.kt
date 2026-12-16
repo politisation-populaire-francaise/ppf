@@ -100,7 +100,11 @@ class RevendicationViewsScreenTest {
         "aides-sociales", "carburants-energie", "demission-du-president", "democratie", "droit-de-manifester", "etudiants",
         "fin-de-parcoursup", "hausse-des-pensions", "hausse-du-smic", "justice-fiscale", "lycees", "negociations-salariales",
         "planification", "point-d-indice", "services-publics",
-    ).map { "mouvement-$it" } + "demission-du-gouvernement"
+    ).map { "mouvement-$it" } + "demission-du-gouvernement" + listOf(
+        // Carried by named organisations, read on their own pages on 16 December 2026.
+        "cars-zone-rurale-trois-passages", "permanence-des-soins-obligation", "plan-national-renovation-ecoles",
+        "declaration-rendez-vous-lobbyistes", "services-publics-sans-ecran", "cantine-pour-tous-les-enfants",
+    )
 
     /**
      * [text] is what the examples alone give ("3 revendications"); the demands of the movement sit beside them.
@@ -235,7 +239,7 @@ class RevendicationViewsScreenTest {
         onNodeWithTag(FilterPanelTags.THEME + "education").performScrollTo().performClick()
         onNodeWithTag(FilterPanelTags.THEME + "education").assertIsOn()
         // The main button counts live.
-        onNodeWithTag(FilterPanelTags.APPLY).assertTextContains("Afficher 6 revendications") // 3 examples, 3 demands of the movement
+        onNodeWithTag(FilterPanelTags.APPLY).assertTextContains("Afficher 8 revendications") // 3 examples, 3 demands of the movement, 2 carried by organisations
         onNodeWithTag(FilterPanelTags.APPLY).performClick()
         closeModal()
         onNodeWithTag(FilterPanelTags.PANEL).assertDoesNotExist()
@@ -304,7 +308,7 @@ class RevendicationViewsScreenTest {
         onNodeWithTag(FilterPanelTags.THEME + "logement").assertIsOff().assertIsNotEnabled()
         // Other criteria stay free: the status narrows the view's demands.
         onNodeWithTag(FilterPanelTags.STATUS + "en-debat").performScrollTo().performClick()
-        onNodeWithTag(FilterPanelTags.APPLY).assertTextContains("Afficher 1 revendication") // the services publics of the movement
+        onNodeWithTag(FilterPanelTags.APPLY).assertTextContains("Afficher 2 revendications") // the services publics of the movement, the out-of-hours care of France Assos Santé
         onNodeWithTag(FilterPanelTags.STATUS + "en-debat").performClick()
         onNodeWithTag(FilterPanelTags.STATUS + "nouvelle").performClick()
         onNodeWithTag(FilterPanelTags.APPLY).performClick()

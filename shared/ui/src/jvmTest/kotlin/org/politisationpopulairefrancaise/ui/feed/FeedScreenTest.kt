@@ -80,9 +80,9 @@ class FeedScreenTest {
         waitForIdle()
         onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).assertIsSelected()
         // Newest first, then by title (the lazy list composes only the first cards).
-        // The real demands of 11 November 2026 (D-152) are the newest: they lead, in the order of their titles.
-        waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "mouvement-carburants-energie") }
-        assertTrue(hasNode(RevendicationTags.CARD + "mouvement-etudiants"))
+        // The real demands of 16 December 2026 are the newest: they lead, in the order of their titles.
+        waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "cars-zone-rurale-trois-passages") }
+        assertTrue(hasNode(RevendicationTags.CARD + "services-publics-sans-ecran"))
         // No composer and no publication on this view, only demands.
         assertTrue(!hasNode(FeedTags.COMPOSER))
         onAllNodesWithTag(RevendicationTags.VOTE_FOR).onFirst().assertIsNotEnabled()

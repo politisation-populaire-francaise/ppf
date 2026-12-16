@@ -31,8 +31,16 @@ object AgirFixtures {
         "reseau-avocats-benevoles", "street-medics-marseille", "syndicat-livreurs-velo", "union-locale-lille",
     )
 
-    /** The real public institutions bundled with the examples (not marked [EXEMPLE], real contacts, no account). */
-    val REAL_INSTITUTIONS = listOf("defenseur-des-droits", "points-justice")
+    /**
+     * The real organisations bundled with the examples (not marked [EXEMPLE], real contacts, no account, all national):
+     * two public institutions, then the unions and associations read on their official sites on 16 December 2026.
+     */
+    val REAL_INSTITUTIONS = listOf(
+        "defenseur-des-droits", "points-justice",
+        "cgt", "cfdt", "force-ouvriere", "cfe-cgc", "cftc", "unsa", "solidaires", "fsu", "syndicat-des-avocats-de-france",
+        "ligue-des-droits-de-l-homme", "amnesty-international-france", "la-cimade", "secours-populaire-francais", "restos-du-coeur",
+        "secours-catholique", "croix-rouge-francaise", "fondation-pour-le-logement", "droit-au-logement", "que-choisir-ensemble",
+    )
 
     /** Everything the application bundles: the examples and the real public institutions. */
     val BUNDLED = EXAMPLES + REAL_INSTITUTIONS

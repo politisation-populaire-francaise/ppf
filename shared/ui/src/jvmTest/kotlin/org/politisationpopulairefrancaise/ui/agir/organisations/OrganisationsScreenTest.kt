@@ -84,23 +84,27 @@ class OrganisationsScreenTest {
     @Test
     fun theDirectoryListsTheExamplesAndFiltersThemByType() = runComposeUiTest {
         openDirectory(AgirHarness())
-        countText("10 organisations")
+        countText("29 organisations")
         AgirFixtures.EXAMPLES.forEach { awaitCard(it) }
 
+        // Two examples and nine real unions.
         tap(OrganisationsTags.TYPE + "syndicat")
         waitForIdle()
-        countText("2 organisations")
+        countText("11 organisations")
         assertEquals(0, count(OrganisationsTags.CARD + "ateliers-lanterne"))
         awaitCard("union-locale-lille")
         awaitCard("syndicat-livreurs-velo")
 
+        // Back to the head of the list first: the list now scrolls, and the chips are in its head.
+        scrollListTo(OrganisationsTags.SEARCH)
         tap(OrganisationsTags.TYPE + "legal-team")
         waitForIdle()
-        countText("3 organisations")
+        countText("12 organisations")
 
+        scrollListTo(OrganisationsTags.SEARCH)
         tap(OrganisationsTags.TYPE + "all")
         waitForIdle()
-        countText("10 organisations")
+        countText("29 organisations")
     }
 
     @Test
@@ -129,7 +133,7 @@ class OrganisationsScreenTest {
         scrollListTo(OrganisationsTags.CLEAR)
         onNodeWithTag(OrganisationsTags.CLEAR).performClick()
         waitForIdle()
-        countText("10 organisations")
+        countText("29 organisations")
     }
 
     @Test
@@ -141,8 +145,8 @@ class OrganisationsScreenTest {
         scrollListTo(OrganisationsTags.NEAR)
         onNodeWithTag(OrganisationsTags.NEAR).performTextInput("59000")
         waitForIdle()
-        // Two local ones, and the national ones: two examples and the two real public institutions.
-        countText("6 organisations")
+        // Two local ones, and the national ones: two examples and the real organisations.
+        countText("25 organisations")
         scrollListTo(OrganisationsTags.NEAR_SECTION)
         awaitCard("legal-team-nord")
         awaitCard("union-locale-lille")
@@ -151,10 +155,10 @@ class OrganisationsScreenTest {
         awaitCard("syndicat-livreurs-velo")
         assertEquals(0, count(OrganisationsTags.CARD + "ateliers-lanterne"))
         // Local ones first, then those that act everywhere in France; each group by name.
-        assertEquals(
-            listOf("legal-team-nord", "union-locale-lille", "defenseur-des-droits", "points-justice", "reseau-avocats-benevoles", "syndicat-livreurs-velo"),
-            harness.organisations.results.map { it.slug },
-        )
+        val results = harness.organisations.results.map { it.slug }
+        assertEquals(listOf("legal-team-nord", "union-locale-lille"), results.take(2))
+        assertEquals((AgirFixtures.REAL_INSTITUTIONS + listOf("reseau-avocats-benevoles", "syndicat-livreurs-velo")).toSet(), results.drop(2).toSet())
+        assertEquals(25, results.size)
         // The territory lives in memory, in the query of the device.
         assertEquals("59000", harness.organisations.query.near)
     }
@@ -283,10 +287,10 @@ class OrganisationsScreenTest {
             )
         }
         openDirectory(harness, width = 700)
-        countText("10 organisations")
+        countText("29 organisations")
         assertEquals(0, count(OrganisationsTags.CARD + "collectif-retire"), "hidden from the list by default")
         tap(OrganisationsTags.INCLUDE_REVOKED)
-        countText("11 organisations")
+        countText("30 organisations")
         awaitCard("collectif-retire")
         onNodeWithTag(OrganisationsTags.REVOKED_BADGE + "collectif-retire", useUnmergedTree = true).assertExists()
         openCard("collectif-retire")

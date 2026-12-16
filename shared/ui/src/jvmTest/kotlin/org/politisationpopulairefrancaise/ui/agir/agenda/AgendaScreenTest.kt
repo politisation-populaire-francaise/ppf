@@ -48,7 +48,7 @@ class AgendaScreenTest {
     private val cancelled = "rassemblement-maternite-seine-saint-denis-2026-12-05"
     private val rennes = "projection-debat-rennes-2026-11-03"
 
-    private fun ComposeUiTest.awaitCards(count: Int = 10) {
+    private fun ComposeUiTest.awaitCards(count: Int = 13) {
         waitUntil(timeoutMillis = 20_000) { cardCount() == count }
     }
 
@@ -67,7 +67,7 @@ class AgendaScreenTest {
         setContent { TestAgenda(AgendaDevice(withAccount = false), 360, 740) }
         awaitCards()
         onNodeWithTag(AgendaTags.TITLE).assertTextContains("Carte et agenda")
-        onNodeWithTag(AgendaTags.COUNT).assertTextContains("10 mobilisations")
+        onNodeWithTag(AgendaTags.COUNT).assertTextContains("13 mobilisations")
         // Saturday 14 is "Demain"; the other days are written out.
         onNodeWithTag(day(2026, 11, 14)).assertTextContains("Demain")
         onNodeWithTag(day(2026, 11, 19)).performScrollTo().assertTextContains("Jeudi 19 novembre")
@@ -93,7 +93,8 @@ class AgendaScreenTest {
         waitForIdle()
         card(rennes).assertExists()
         card(paris).assertDoesNotExist()
-        onNodeWithTag(AgendaTags.COUNT).assertTextContains("1 mobilisation")
+        // The example of Rennes and the real day of 5 November 2026.
+        onNodeWithTag(AgendaTags.COUNT).assertTextContains("2 mobilisations")
         onNodeWithTag(day(2026, 11, 3)).assertTextContains("Mardi 3 novembre")
         onNodeWithTag(AgendaTags.MAP_SOON).assertDoesNotExist()
         // A past event has neither answers nor export.
@@ -117,7 +118,7 @@ class AgendaScreenTest {
         card(strike).assertExists()
         onNodeWithTag(AgendaTags.CHIP + "type:greve").performClick()
         waitForIdle()
-        awaitCards(10)
+        awaitCards(13)
 
         // This week (Monday 9 to Sunday 15 November): the Paris gathering only.
         onNodeWithTag(AgendaTags.FILTERS).performClick()
@@ -129,7 +130,7 @@ class AgendaScreenTest {
         card(paris).assertExists()
         onNodeWithTag(AgendaTags.CHIP + "period").assert(hasContentDescription("Retirer le filtre Cette semaine"))
         onNodeWithTag(AgendaTags.CLEAR_ALL).performClick()
-        awaitCards(10)
+        awaitCards(13)
 
         // Dates chosen by hand, a territory, and words.
         onNodeWithTag(AgendaTags.FILTERS).performClick()
@@ -143,7 +144,7 @@ class AgendaScreenTest {
         awaitCards(1)
         onNodeWithTag(AgendaTags.CHIP + "period").assert(hasContentDescription("Retirer le filtre Du 26/11/2026 au 30/11/2026"))
         onNodeWithTag(AgendaTags.CLEAR_ALL).performClick()
-        awaitCards(10)
+        awaitCards(13)
 
         onNodeWithTag(AgendaTags.FILTERS).performClick()
         waitForIdle()
@@ -160,7 +161,7 @@ class AgendaScreenTest {
         waitForIdle()
         onNodeWithTag(AgendaTags.EMPTY_CLEAR).performClick()
         waitForIdle()
-        awaitCards(1)
+        awaitCards(2)
         card(rennes).assertExists()
     }
 
@@ -271,7 +272,7 @@ class AgendaScreenTest {
             ),
         )
         setContent { TestAgenda(device, 1000, 740, organisationName = { if (it == organisation) "[EXEMPLE] Collectif fictif" else null }) }
-        awaitCards(11)
+        awaitCards(14)
         // Named without their confirmation (D-044): announced, and said so.
         card("co-organise").performScrollTo().assertTextContains("Organisé par [EXEMPLE] Collectif fictif (annoncée, non confirmée), ", substring = true)
         open("co-organise")

@@ -169,8 +169,8 @@ class AgendaMapScreenTest {
         chooseMap()
         onNodeWithTag(AgendaMapTags.VIEW + "map").assertIsSelected()
         onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
-        // The three election dates have no place: counted apart, they stay in the list.
-        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("3 sans lieu placé sur la carte", substring = true)
+        // The three election dates and the three real national days to come have no place: counted apart, they stay in the list.
+        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("6 sans lieu placé sur la carte", substring = true)
         // The zoom controls sit under the lines of the top: they cover none of their words.
         val link = onNodeWithTag(AgendaMapTags.SHOW_LIST).fetchSemanticsNode().boundsInRoot
         val zoom = onNodeWithTag(AgendaMapTags.ZOOM_IN).fetchSemanticsNode().boundsInRoot
@@ -266,10 +266,10 @@ class AgendaMapScreenTest {
         server.seed(kit.mobilization("sans-lieu", "[EXEMPLE] Réunion sans lieu sur la carte", start = AgendaClock.at(2026, 11, 20, 18)))
         val renderer = FakeMapRenderer()
         showMap(renderer, 360, device = MapDevice(server))
-        waitUntil(timeoutMillis = 20_000) { cardCount() >= 11 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() >= 14 }
         chooseMap()
         onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
-        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("4 sans lieu placé sur la carte", substring = true)
+        onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("7 sans lieu placé sur la carte", substring = true)
         onNodeWithTag(AgendaMapTags.SHOW_LIST).performClick()
         waitForIdle()
         onNodeWithTag(AgendaTags.CARD + "sans-lieu").performScrollTo().assertExists()
