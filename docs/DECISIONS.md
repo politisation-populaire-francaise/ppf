@@ -1812,6 +1812,14 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Choix : trois rôles de sessions (maquettes, code, contenus) ; le lanceur `gradle-safe` sert de file d'attente commune, les sessions continuent d'écrire pendant qu'elles attendent et ne demandent que la tâche la plus légère ; la suite complète tourne une fois, à l'assemblage.
 - Vrais contenus : rédigés et sourcés pour la démonstration, étiquetés « Rédigé par l'IA », sans attendre le cadre légal ; la relecture par les avocats se fait sur la démonstration. Choix de la session (protecteur, à confirmer) : les données nominatives sur des personnes réelles restent hors du dépôt public, comme la base des élections, et ne sont intégrées qu'à la version de démonstration ; les contenus généraux entrent dans le dépôt. Une liste « à relire par les avocats » accompagne les contenus.
 
+## D-249 (2026-12-16) Préproduction ouverte par mot de passe pour la démonstration, sans tunnel, non référencée
+
+- Contexte : la propriétaire présente la démonstration aux collectifs et à l'équipe d'avocats sur le site déjà en ligne (la préproduction). Le tunnel WireGuard demande un profil par personne.
+- Mots de la propriétaire, 16 décembre 2026 : « je veux qu'on utilise le site internet déjà en ligne, qu'on enlève la sécu wiregard mais de sorte à pouvoir la remettre rapidement et facilement, et on protège l'accès par un mot de passe, et on ne référence pas », « passe tout en no index no follow pour le moment ».
+- Choix : le site de la préproduction a deux positions, changées par une commande sur le serveur (`ppf-preprod-access open`, `close`, `status`). Fermée (par défaut) : tunnel seul, comme avant. Ouverte : le site répond à toute personne qui donne le mot de passe ; hors du tunnel, l'API demande le mot de passe elle aussi. Le back-office, les pages de signature et le service de notifications restent derrière le tunnel dans les deux positions.
+- Référencement : en-tête `X-Robots-Tag: noindex, nofollow` sur chaque réponse (déjà en place) et `robots.txt` qui refuse tout, servi sans mot de passe. Vérifié le 16 décembre 2026 : le site n'est pas référencé (injoignable hors du tunnel jusqu'ici ; le domaine principal et les cinq extensions affichent la page d'attente de Hostinger, elle-même marquée « noindex »).
+- Limite acceptée : un mot de passe partagé à beaucoup de personnes protège moins que le tunnel. La préproduction ne contient aucune donnée personnelle d'utilisateur réel ; refermer se fait en une commande.
+
 ## D-250 (2026-11-13) Signalements : un élément par contenu, trois origines, masquage sans effacement
 
 - Contexte : demande de la propriétaire du 13 novembre 2026 (« recevoir les alertes des signalements de contenus (que ce soit signalé par l'ia ou un modérateur ou un user) ») ; étape 2 du contrat du back-office (section 9). Choix techniques pris sous autorisation générale, à confirmer.

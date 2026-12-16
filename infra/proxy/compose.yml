@@ -25,6 +25,8 @@ services:
       PPF_DOMAIN: ${PPF_DOMAIN:?}
       PREPROD_BASIC_AUTH_USER: ${PREPROD_BASIC_AUTH_USER:?}
       PREPROD_BASIC_AUTH_HASH: ${PREPROD_BASIC_AUTH_HASH:?}
+      # Who may reach the preproduction site: the tunnel alone unless the owner opens it (D-249).
+      PREPROD_ALLOWED_RANGES: ${PREPROD_ALLOWED_RANGES:-10.8.0.0/24}
     volumes:
       # Caddyfile and the sites actually deployed, copied there by infra/scripts/deploy.sh
       # (a directory, not single files, so that an update is seen by the running container).
