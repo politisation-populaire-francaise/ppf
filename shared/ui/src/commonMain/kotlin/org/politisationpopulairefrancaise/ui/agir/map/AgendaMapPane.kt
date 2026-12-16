@@ -195,37 +195,40 @@ fun AgendaMapPane(
             ),
             modifier = Modifier.fillMaxSize().testTag(AgendaMapTags.MAP),
         )
-        // Over the map: where and how many (it opens the filters), then the quiet words.
-        Column(
-            Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).widthIn(max = 520.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CarteSearchLine(agenda, selection.points.size, onOpenFilters, floating = true)
-            CarteWords(agenda, floating = true, switchLabel = if (standalone) stringResource(Res.string.carte_view_list) else null, onSwitch = { state.view = AgendaView.LIST })
-            if (selection.withoutPosition.isNotEmpty()) {
-                CartePill(floating = true) {
-                    Text(
-                        pluralStringResource(Res.plurals.carte_without_position, selection.withoutPosition.size, selection.withoutPosition.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.inkMuted,
-                        modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp).testTag(AgendaMapTags.WITHOUT_POSITION),
-                    )
-                    PpfLinkWord(stringResource(Res.string.carte_show_list), onClick = { state.view = AgendaView.LIST }, modifier = Modifier.testTag(AgendaMapTags.SHOW_LIST))
+        // The lines of the top, then the controls below them.
+        Column(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Over the map: where and how many (it opens the filters), then the quiet words.
+            Column(
+                Modifier.padding(start = 16.dp, end = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CarteSearchLine(agenda, selection.points.size, onOpenFilters, floating = true)
+                CarteWords(agenda, floating = true, switchLabel = if (standalone) stringResource(Res.string.carte_view_list) else null, onSwitch = { state.view = AgendaView.LIST })
+                if (selection.withoutPosition.isNotEmpty()) {
+                    CartePill(floating = true) {
+                        Text(
+                            pluralStringResource(Res.plurals.carte_without_position, selection.withoutPosition.size, selection.withoutPosition.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.inkMuted,
+                            modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp).testTag(AgendaMapTags.WITHOUT_POSITION),
+                        )
+                        PpfLinkWord(stringResource(Res.string.carte_show_list), onClick = { state.view = AgendaView.LIST }, modifier = Modifier.testTag(AgendaMapTags.SHOW_LIST))
+                    }
                 }
             }
-        }
-        // Controls: zoom and France, always reachable without any gesture on the map (WCAG 2.5.7).
-        Surface(
-            // Under the lines of the top, never under the sheet of the bottom.
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 140.dp, end = 12.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = palette.surface0,
-            shadowElevation = 3.dp,
-        ) {
-            Column {
-                PpfIconButton(Lucide.Plus, stringResource(Res.string.carte_zoom_in), state::zoomIn, Modifier.testTag(AgendaMapTags.ZOOM_IN), tint = palette.ink)
-                PpfIconButton(Lucide.Minus, stringResource(Res.string.carte_zoom_out), state::zoomOut, Modifier.testTag(AgendaMapTags.ZOOM_OUT), tint = palette.ink)
-                PpfIconButton(Lucide.LocateFixed, stringResource(Res.string.carte_recenter), state::recenter, Modifier.testTag(AgendaMapTags.RECENTER), tint = palette.ink)
+            // Controls: zoom and France, always reachable without any gesture on the map (WCAG 2.5.7).
+            Surface(
+                // Under the lines of the top, whatever their height, so that it never covers one of their words.
+                modifier = Modifier.align(Alignment.End).padding(end = 12.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = palette.surface0,
+                shadowElevation = 3.dp,
+            ) {
+                Column {
+                    PpfIconButton(Lucide.Plus, stringResource(Res.string.carte_zoom_in), state::zoomIn, Modifier.testTag(AgendaMapTags.ZOOM_IN), tint = palette.ink)
+                    PpfIconButton(Lucide.Minus, stringResource(Res.string.carte_zoom_out), state::zoomOut, Modifier.testTag(AgendaMapTags.ZOOM_OUT), tint = palette.ink)
+                    PpfIconButton(Lucide.LocateFixed, stringResource(Res.string.carte_recenter), state::recenter, Modifier.testTag(AgendaMapTags.RECENTER), tint = palette.ink)
+                }
             }
         }
         if (selection.points.isEmpty()) {

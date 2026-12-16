@@ -219,6 +219,7 @@ internal fun LazyListScope.whoItems(
  * another page. A ticked card also has a thicker brand rule, beside its ticked box (never the colour alone).
  */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, image: ImageBitmap?, onOpenParty: (ContentAddress) -> Unit, onToggle: () -> Unit) {
     val palette = PpfTheme.palette
     val name = candidate.name.withoutExample()
@@ -235,12 +236,10 @@ private fun CandidateCard(candidate: ComparisonCandidate, checked: Boolean, imag
             Box(Modifier.clearAndSetSemantics { }) { Portrait(image, name, size = PORTRAIT) }
             Spacer(Modifier.width(PORTRAIT_GAP))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
-                    if (candidate.name.isExample()) {
-                        Spacer(Modifier.width(8.dp))
-                        ExampleBadge()
-                    }
+                // The badge goes under the name when both do not fit: in a narrow pane the name was broken letter by letter.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.align(Alignment.CenterVertically))
+                    if (candidate.name.isExample()) Box(Modifier.align(Alignment.CenterVertically)) { ExampleBadge() }
                 }
                 candidate.function?.let { Text(it.withoutExample(), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }
                 // Under the function, with the person: its 48 dp of touch already leave some air under the words.

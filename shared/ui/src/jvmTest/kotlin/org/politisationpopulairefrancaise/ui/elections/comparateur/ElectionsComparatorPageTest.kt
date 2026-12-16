@@ -22,6 +22,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
@@ -265,5 +267,13 @@ class ElectionsComparatorPageTest {
         cells.forEach { onNodeWithTag(it).assertExists() }
         assertEquals(1, cells.map { onNodeWithTag(it).fetchSemanticsNode().positionInRoot.y }.distinct().size)
         save("elections-comparateur-tableau-ordinateur")
+    }
+
+    @Test
+    fun onATabletTheNamesAreNotBrokenInTheNarrowPane() = onScreen(800, 1180) {
+        show(800, 1180, ElectionsComparatorState())
+        // Two lines at most (24 px each): beside the [EXEMPLE] badge the name used to be cut letter by letter, on four.
+        val name = onAllNodesWithText("Camille Exemple", useUnmergedTree = true).onFirst().fetchSemanticsNode()
+        assertTrue(name.size.height <= 48, "name height: ${name.size.height}")
     }
 }

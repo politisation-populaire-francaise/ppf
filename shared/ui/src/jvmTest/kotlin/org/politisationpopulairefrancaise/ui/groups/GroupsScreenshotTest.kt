@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.ui.groups
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ComposeUiTest
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded
 import org.politisationpopulairefrancaise.ui.account.MailboxTags
 import org.politisationpopulairefrancaise.ui.messages.MessagesTags
 import org.politisationpopulairefrancaise.ui.shell.AdaptiveShell
@@ -56,7 +58,11 @@ class GroupsScreenshotTest {
         if (directory == null) return@runComposeUiTest
         val server = RoomsFixtures.server()
         val dependencies = RoomsFixtures.withAccount(server)
-        setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) } } }
+        setContent {
+            CompositionLocalProvider(LocalMySpaceSectionsUnfolded provides true) {
+                Box(Modifier.requiredSize(width.dp, height.dp)) { PpfTheme(darkTheme = dark) { AdaptiveShell(dependencies) } }
+            }
+        }
         openSpace(Space.MESSAGES)
         settle()
         onNodeWithTag(MessagesTags.TAB + "collectifs").performClick()

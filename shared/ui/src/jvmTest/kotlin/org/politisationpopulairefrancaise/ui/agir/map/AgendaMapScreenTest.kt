@@ -171,6 +171,10 @@ class AgendaMapScreenTest {
         onNodeWithTag(AgendaMapTags.COUNT).assertTextContains("7 mobilisations")
         // The three election dates have no place: counted apart, they stay in the list.
         onNodeWithTag(AgendaMapTags.WITHOUT_POSITION).assertTextContains("3 sans lieu placé sur la carte", substring = true)
+        // The zoom controls sit under the lines of the top: they cover none of their words.
+        val link = onNodeWithTag(AgendaMapTags.SHOW_LIST).fetchSemanticsNode().boundsInRoot
+        val zoom = onNodeWithTag(AgendaMapTags.ZOOM_IN).fetchSemanticsNode().boundsInRoot
+        assertTrue(zoom.top >= link.bottom, "zoom controls under « Voir la liste »: $zoom, $link")
         val request = assertNotNull(renderer.last)
         assertEquals(7, request.pointCount)
         // Without server, the bundled background only, and no address of another server.

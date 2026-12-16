@@ -73,7 +73,8 @@ class SiteLayoutTest {
         assertTrue(line.contains("Données du 14 décembre 2026"))
         assertTrue(line.contains("<a href=\"/signaler\">Signaler une erreur</a>"))
         assertTrue(line.contains("[EXEMPLE]"))
-        assertFalse(render().contains("name=\"robots\""))
+        // Every page stays out of the search engines for the moment (16 December 2026).
+        assertTrue(render().contains("<meta name=\"robots\" content=\"noindex, nofollow\">"))
     }
 
     @Test

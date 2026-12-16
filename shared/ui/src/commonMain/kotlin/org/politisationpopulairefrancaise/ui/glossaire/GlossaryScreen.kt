@@ -125,7 +125,8 @@ private fun GlossaryList(state: GlossaryState, selected: String?, onBack: () -> 
                 color = palette.inkSubtle,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
-            if (results.isEmpty()) {
+            // Nothing typed and no word yet (the contents are loading): no sentence about an empty search.
+            if (results.isEmpty() && query.isNotBlank()) {
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(Res.string.glossaire_none, query.trim()), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted, modifier = Modifier.testTag(GlossaryTags.NONE))
             }

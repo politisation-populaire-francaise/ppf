@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.voir.parlement.Chamber
 import org.politisationpopulairefrancaise.core.voir.parlement.GroupPresence
@@ -87,7 +88,7 @@ internal fun PresencePage(snapshot: ParliamentSnapshot, padding: Dp) {
                 Text(stringResource(Res.string.presence_none), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted, modifier = Modifier.testTag(PresenceTags.NONE))
             } else {
                 Text(
-                    stringResource(Res.string.presence_chamber, stringResource(Chamber.AN.label), presence.ballots.size, presence.from?.toFrench().orEmpty(), presence.to?.toFrench().orEmpty()),
+                    pluralStringResource(Res.plurals.presence_chamber, presence.ballots.size, stringResource(Chamber.AN.label), presence.ballots.size, presence.from?.toFrench().orEmpty(), presence.to?.toFrench().orEmpty()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.inkMuted,
                 )
