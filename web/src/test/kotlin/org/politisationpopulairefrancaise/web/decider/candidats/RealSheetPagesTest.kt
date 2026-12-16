@@ -118,4 +118,13 @@ class RealSheetPagesTest {
         assertTrue(persons.contains("href=\"/decider/candidats/noa-maquette\""))
         assertTrue(persons.contains("href=\"/voir/personnes?demonstration\""))
     }
+
+    /** Without the data of the server, no sheet and never fictional ones: the pages say the sheets come from the server (D-279). */
+    @Test
+    fun withoutTheDataOfTheServerThePagesSaySo() {
+        val elections = createHTML().html { electionsDocument(DeciderData.EMPTY) }
+        assertTrue(elections.contains(NO_SHEETS_YET), "the empty state is said")
+        assertFalse(elections.contains("[EXEMPLE]"), "no fictional sheet")
+        assertTrue(createHTML().html { realPartiesDocument(DeciderData.EMPTY) }.contains("Aucune fiche de parti publiée"))
+    }
 }

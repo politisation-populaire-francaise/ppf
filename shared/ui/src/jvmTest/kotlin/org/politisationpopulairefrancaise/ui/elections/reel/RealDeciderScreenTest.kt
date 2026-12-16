@@ -213,7 +213,7 @@ class RealDeciderScreenTest {
     }
 
     @Test
-    fun theSheetsStayOfflineOnceReadAndTheExamplesRemainOneLinkAway() = realTest {
+    fun theSheetsStayOfflineOnceReadAndNoDemonstrationWithoutExamples() = realTest {
         val database = JvmDatabase.inMemory()
         val server = Server(packageText)
         show(dependencies(database, server))
@@ -224,10 +224,8 @@ class RealDeciderScreenTest {
         show(dependencies(database, server), state)
         waitFor(RealTags.SCREEN)
         onNodeWithTag(RealTags.person("noa-maquette")).assertExists()
-        // The demonstration [EXEMPLE] is one link away, and one link brings the real sheets back.
-        onNodeWithTag(RealTags.EXAMPLES).performClick()
-        waitFor(RealTags.BACK_TO_REAL)
-        onNodeWithTag(RealTags.BACK_TO_REAL).performClick()
-        waitFor(RealTags.SCREEN)
+        // No fictional candidate on this device (the application bundles none, D-279): no link to a demonstration.
+        waitForIdle()
+        onNodeWithTag(RealTags.EXAMPLES).assertDoesNotExist()
     }
 }

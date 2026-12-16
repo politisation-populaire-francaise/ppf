@@ -20,7 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The pages of "Décider" rendered from fictional contents: the pact of the examples bundled with the applications, and
+ * The pages of "Décider" rendered from fictional contents: the pact of the examples signed for the tests, and
  * the fictional petitions of the tests (`content/tests/decider`); the real petitions the applications bundle are left out.
  */
 class DeciderPagesTest {
@@ -29,7 +29,8 @@ class DeciderPagesTest {
         return Json.decodeFromString(ListSerializer(SignedEvent.serializer()), Files.readString(path))
     }
     private val catalog = run {
-        val bundled = read(DIRECTORY, FILE).mapNotNull(Article::from).filter { it.type !in FIXTURE_TYPES }
+        // The pact, the answers and the comparator of the examples are signed for the tests only (D-279).
+        val bundled = read(EXAMPLES_DIRECTORY, FILE).mapNotNull(Article::from).filter { it.type !in FIXTURE_TYPES }
         val fixtures = read(TESTS_DIRECTORY, TESTS_FILE).mapNotNull(Article::from)
         DeciderCatalog.from((bundled + fixtures).filter { it.event.pubkey == EditorialTrust.EXAMPLE_EDITOR })
     }
