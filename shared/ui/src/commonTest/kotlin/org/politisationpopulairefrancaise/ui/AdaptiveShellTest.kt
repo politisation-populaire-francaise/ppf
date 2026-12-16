@@ -29,6 +29,7 @@ import org.politisationpopulairefrancaise.ui.content.ComprendreTags
 import org.politisationpopulairefrancaise.ui.decider.DeciderTags
 import org.politisationpopulairefrancaise.ui.endirect.EnDirectTags
 import org.politisationpopulairefrancaise.ui.shell.FullMenu
+import org.politisationpopulairefrancaise.ui.shell.sideBarMoreTag
 import org.politisationpopulairefrancaise.ui.shell.Rubric
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import org.politisationpopulairefrancaise.ui.shell.openMenuLine
@@ -225,11 +226,16 @@ class AdaptiveShellTest {
     fun aRubricOfTheMenuUnfoldsItsLinesThenFoldsThem() = runComposeUiTest {
         setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp() } }
         // The rubric of the current screen is unfolded, the others stay folded until they are touched.
-        onNodeWithTag(ShellTags.subItem("cap")).assertExists()
+        onNodeWithTag(ShellTags.subItem("en-direct")).assertExists()
         onNodeWithTag(ShellTags.subItem("constitution")).assertDoesNotExist()
+        // A long rubric of the side bar shows its first lines, then « N de plus » for the others.
+        onNodeWithTag(ShellTags.subItem("cap")).assertDoesNotExist()
+        onNodeWithTag(sideBarMoreTag(Rubric.INFORMER)).performClick()
+        waitForIdle()
+        onNodeWithTag(ShellTags.subItem("cap")).assertExists()
         toggleMenuRubric(Rubric.DECIDER)
         onNodeWithTag(ShellTags.subItem("constitution")).assertExists()
-        onNodeWithTag(ShellTags.subItem("cap")).assertDoesNotExist()
+        onNodeWithTag(ShellTags.subItem("en-direct")).assertDoesNotExist()
         toggleMenuRubric(Rubric.DECIDER)
         onNodeWithTag(ShellTags.subItem("constitution")).assertDoesNotExist()
         // A line opens its page, and its rubric is then the current one.

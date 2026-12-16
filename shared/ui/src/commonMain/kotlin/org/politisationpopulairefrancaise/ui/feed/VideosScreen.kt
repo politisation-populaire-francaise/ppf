@@ -1,6 +1,5 @@
 package org.politisationpopulairefrancaise.ui.feed
 
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import androidx.compose.foundation.background
@@ -125,30 +124,34 @@ fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
                 Text(stringResource(Res.string.ensemble_videos_soon_detail), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
                 Spacer(Modifier.height(PpfTheme.spacing.md))
             }
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.widthIn(max = 440.dp).fillMaxHeight().aspectRatio(9f / 16f, matchHeightConstraintsFirst = true).clip(RoundedCornerShape(16.dp))) {
-                    VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize().testTag(VideosTags.PAGER)) { page ->
-                        VideoPage(videos[page], page, videos.size, soon)
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                // The shape of a phone (9:16), as high as the page allows, never wider than 440 dp.
+                val playerWidth = minOf(440.dp, maxHeight * 9f / 16f, maxWidth - 60.dp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(playerWidth, playerWidth * 16f / 9f).clip(RoundedCornerShape(16.dp))) {
+                        VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize().testTag(VideosTags.PAGER)) { page ->
+                            VideoPage(videos[page], page, videos.size, soon)
+                        }
                     }
-                }
-                // With a mouse or a keyboard nothing swipes: two plain arrows, in the colours of the page.
-                Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PpfIconButton(
-                        icon = Lucide.ChevronUp,
-                        contentDescription = stringResource(Res.string.ensemble_videos_previous),
-                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-                        enabled = pagerState.currentPage > 0,
-                        tint = palette.ink,
-                        modifier = Modifier.testTag(VideosTags.PREVIOUS),
-                    )
-                    PpfIconButton(
-                        icon = Lucide.ChevronDown,
-                        contentDescription = stringResource(Res.string.ensemble_videos_next),
-                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
-                        enabled = pagerState.currentPage < videos.lastIndex,
-                        tint = palette.ink,
-                        modifier = Modifier.testTag(VideosTags.NEXT),
-                    )
+                    // With a mouse or a keyboard nothing swipes: two plain arrows, in the colours of the page.
+                    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PpfIconButton(
+                            icon = Lucide.ChevronUp,
+                            contentDescription = stringResource(Res.string.ensemble_videos_previous),
+                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                            enabled = pagerState.currentPage > 0,
+                            tint = palette.ink,
+                            modifier = Modifier.testTag(VideosTags.PREVIOUS),
+                        )
+                        PpfIconButton(
+                            icon = Lucide.ChevronDown,
+                            contentDescription = stringResource(Res.string.ensemble_videos_next),
+                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+                            enabled = pagerState.currentPage < videos.lastIndex,
+                            tint = palette.ink,
+                            modifier = Modifier.testTag(VideosTags.NEXT),
+                        )
+                    }
                 }
             }
         }

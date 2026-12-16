@@ -60,7 +60,7 @@ data class PpfDimens(
     /** The widest a page of cards may be, on large screens; beyond, it is centred. */
     val pageMaxWidth: Dp = 1080.dp,
     /** The narrowest a card of a grid may be: below, the grid has one column fewer. */
-    val gridCellMinWidth: Dp = 300.dp,
+    val gridCellMinWidth: Dp = 360.dp,
 ) {
     companion object {
         /**
