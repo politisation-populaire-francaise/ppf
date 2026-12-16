@@ -9,7 +9,7 @@ Légende : ✅ fait, 🔄 en cours, ⏳ à faire, ⛔ bloqué (décision ou acti
 | Élément | État | Détail |
 |---|---|---|
 | Vérification de l'environnement de la propriétaire | ✅ | 5 novembre 2026 : Windows 11, Git, JDK 21, SDK Android, GitHub CLI installés. |
-| Dépôt GitHub public, branche principale protégée | 🔄 | Décision du 5 novembre 2026 : public dès le premier commit. 7 novembre 2026 : guide `docs/guides/liaison-github.md` (double authentification, organisation `politisation-populaire-francaise` à valider, connexion de GitHub CLI) ; l'adresse d'auteur des commits appartient à un inconnu sur GitHub : réécriture de tous les commits avant le premier envoi, en accord avec les sessions en cours. Attend la propriétaire. |
+| Dépôt GitHub public, branche principale protégée | 🔄 | Dépôt public `politisation-populaire-francaise/ppf`, en ligne. Vérifié le 16 décembre 2026 : la branche `main` refuse le push forcé et la suppression ; elle n'exige encore ni relecture, ni contrôles au vert, ni commits signés. |
 | Squelette Kotlin Multiplatform et Compose Multiplatform (Android, ordinateur, iOS déclaré) | 🔄 | Modules `shared/core`, `shared/ui`, `android`, `desktop`, `ios` (non compilé). |
 | Premier écran adaptatif (téléphone, tablette, ordinateur) | 🔄 | Coquille de navigation adaptée aux trois largeurs, tests automatiques des trois dispositions. |
 | Squelette du serveur Ktor avec `/health` | 🔄 | Module `server`, en-têtes de sécurité, aucune journalisation d'adresse IP. |
@@ -20,9 +20,20 @@ Légende : ✅ fait, 🔄 en cours, ⏳ à faire, ⛔ bloqué (décision ou acti
 | Documents techniques | 🔄 | ROADMAP, DECISIONS, THREAT_MODEL, REGISTRE_DONNEES, GUIDE_PROPRIETAIRE, CHANGELOG. |
 | Guide d'achat des noms de domaine | ✅ | `docs/guides/achat-domaines-hostinger.md` ; six domaines achetés le 5 novembre 2026. |
 | Guide du serveur KVM 1 (premier déploiement) | ✅ | `docs/guides/serveur-hostinger-kvm1.md`, deuxième version (7 novembre 2026) : prix « Black Friday » relevé (131,76 € HT pour 24 mois), clé SSH déjà créée, enregistrement DNS `preprod` ; guide `docs/guides/wireguard-preproduction.md`. |
-| Mise en ligne de la préproduction | ⛔ | Tout est prêt dans le code (7 novembre 2026). Attend : l'accord de la propriétaire sur l'achat du serveur (brainstorming du cahier des charges, entrée « Serveur de la préproduction : achat »), la liaison GitHub, puis l'enregistrement DNS `preprod`. L'APK d'essai sera alors relié à la préproduction. |
+| Mise en ligne de la préproduction | ✅ | Serveur Hostinger loué et configuré depuis novembre 2026 ; préproduction en ligne sur `preprod.politisation-populaire-francaise.org` (tunnel WireGuard et mot de passe), installée toute seule depuis l'image signée que l'intégration continue fabrique à partir de `main`. État non revérifié sur le serveur le 16 décembre lors de cette mise à jour. |
 | Modèles juridiques (mentions légales, confidentialité, CGU, charte, DSA) | 🔄 | Brouillons de la bêta faits le 11 novembre 2026 dans `content/legal/`, servis sur le site (`/mentions-legales`, `/confidentialite`, `/conditions-utilisation`, `/charte`, `/signaler`) (mentions légales, politique de confidentialité, conditions d'utilisation, charte de contenu, procédure de signalement), marqués « PROJET, À FAIRE RELIRE PAR UN AVOCAT », avec la liste des blancs que seule la propriétaire peut remplir et les questions pour l'avocat ; reste : remplir les blancs, relecture par un avocat. À relire aussi : les licences des contenus et des données (D-103, `LICENSE-CONTENUS.md`), en particulier les types dont le texte reste à son auteur et la reprise des citations de presse. |
 | Découpage de la phase 1 en MVP | ⏳ | Après la version 2.0 du cahier fonctionnel (brainstorming). |
+
+## Au 16 décembre 2026
+
+| Élément | État | Détail |
+|---|---|---|
+| Refonte de la navigation, application (D-242 à D-247) | ✅ | Entrée dans `main` le 16 décembre 2026 (PR 21) : S'informer, Agir, Carte, Décider, Ensemble. |
+| Refonte du site web (D-242 à D-248) | ✅ | Entrée dans `main` avec la même PR : même navigation, vue « Élections », comparateur et fiches de candidats, lus dans le dossier de `PPF_DECIDER_DATA_DIR` (jeu fictif [EXEMPLE] sinon). |
+| Préproduction ouvrable par mot de passe seul (D-249) | 🔄 | Code dans `main` (PR 20 et 21). Reste : installer la commande `ppf-preprod-access` sur le serveur (script de préparation à relancer), puis `ppf-preprod-access open` au moment voulu. |
+| Revue écran par écran de la refonte | 🔄 | En cours. |
+| Vraies données des candidats sur le site de la préproduction (D-276) | ⏳ | Fichiers prêts hors du dépôt, sur l'ordinateur de la propriétaire (`C:\Users\clair\.ppf\donnees\decider-reel`) ; restent à déposer sur le serveur (`/srv/ppf/preproduction/decider_data`) et à activer. |
+| Vraies données des candidats dans l'application | 🔄 | En cours. Dans `main`, l'application ne lit pas ces fichiers. |
 
 ## Phase 1 : fondations techniques obligatoires (cahier des charges, section 3.2)
 

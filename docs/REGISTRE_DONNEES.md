@@ -202,7 +202,11 @@ La clé publique est un pseudonyme : elle ne contient aucune information sur la 
 
 ## 4. Préproduction
 
-La préproduction ne contient jamais de données réelles : uniquement des données fictives marquées [EXEMPLE].
+La préproduction ne contient jamais de données personnelles réelles d'utilisateurs ou de particuliers. Elle peut contenir de vrais contenus publics sur des personnalités politiques et des partis (D-276), et des exemples marqués [EXEMPLE]. Ce que saisit un visiteur de la démonstration ouverte (D-249) est traité comme ce que saisit un utilisateur.
+
+| Donnée | Finalité | Où | Durée | Accès |
+|---|---|---|---|---|
+| Données publiques sur des candidats nommés et leurs partis (candidature, programme, votes, paroles, justice, argent déclaré), avec leurs sources ; opinions politiques de personnalités (RGPD, article 9) | Informer avant une élection (comparateur, fiches) ; base juridique à confirmer par un avocat | Hors du dépôt : ordinateur de la propriétaire (`C:\Users\clair\.ppf\donnees\decider-reel`), puis `/srv/ppf/preproduction/decider_data`, monté en lecture seule (`PPF_DECIDER_DATA_DIR`) | Le temps de la démonstration puis de l'élection ; à fixer avant l'ouverture publique | Lecture : personnes ayant le tunnel ou le mot de passe ; dépôt des fichiers : administrateur du serveur |
 
 ### Données techniques du serveur (depuis le 7 novembre 2026, D-070 à D-074)
 
