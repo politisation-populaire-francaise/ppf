@@ -62,7 +62,7 @@ class VerifyPagesTest {
     @BeforeTest
     fun storeTheContents() {
         TestDatabase.reset()
-        BundledContents.load(BundledContents.VOIR_FILE).forEach(events::store)
+        BundledContents.loadWithExamples(BundledContents.VOIR_FILE).forEach(events::store)
         old = fact(team, "[EXEMPLE] Première version", 1_794_000_000)
         current = fact(team, "[EXEMPLE] Version corrigée", 1_794_100_000)
         strangers = fact(stranger, "[EXEMPLE] Faux fait de PPF", 1_794_100_000)

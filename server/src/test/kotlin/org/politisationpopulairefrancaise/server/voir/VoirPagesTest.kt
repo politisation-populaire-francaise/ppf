@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
  */
 class VoirPagesTest {
     private val examples = VoirCatalog.from(
-        BundledContents.load(BundledContents.VOIR_FILE).filter { it.pubkey == EditorialTrust.EXAMPLE_EDITOR }.mapNotNull(Article::from),
+        BundledContents.loadWithExamples(BundledContents.VOIR_FILE).filter { it.pubkey == EditorialTrust.EXAMPLE_EDITOR }.mapNotNull(Article::from),
     )
 
     private fun ApplicationTestBuilder.start() {

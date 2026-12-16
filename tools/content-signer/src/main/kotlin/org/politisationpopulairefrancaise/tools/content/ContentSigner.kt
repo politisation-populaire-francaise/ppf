@@ -93,7 +93,7 @@ fun main(args: Array<String>) {
 internal const val EXAMPLES_DIRECTORY: String = "tests/exemples"
 
 /** The bundles the examples of [EXAMPLES_DIRECTORY] belong to, among those of [prepareBundles]. */
-internal val EXAMPLE_BUNDLES: Set<String> = setOf("revendications.json", "organisations.json")
+internal val EXAMPLE_BUNDLES: Set<String> = setOf("revendications.json", "organisations.json", VOIR_BUNDLE)
 
 /**
  * Where the bundles with the examples go: the resources of the tests of shared/ui, at the very path the
@@ -120,8 +120,22 @@ internal fun contentWithExamples(content: Path): Path? {
     }
     lay(content, content.resolve("tests"))
     lay(examples, null)
+    // The tests of « Voir » were written on its fictional set alone: its real blocks stay out of their bundle.
+    EXAMPLES_ONLY_DIRECTORIES.map(copy::resolve).filter { it.isDirectory() }.forEach { directory ->
+        Files.walk(directory).use { paths -> paths.filter { it.name.endsWith(".md") }.toList() }
+            .filterNot { file -> file.readText().lineSequence().any { it.startsWith("title: $EXAMPLE_TITLE_MARK") } }
+            .forEach(Files::delete)
+    }
     return copy
 }
+
+/**
+ * The rubrics whose bundle of the tests holds the examples only, not the real contents beside them: the real
+ * blocks of « Voir » are checked by the editorial engine when they are signed and by the no-regression test.
+ */
+internal val EXAMPLES_ONLY_DIRECTORIES: List<String> = listOf("voir")
+
+private const val EXAMPLE_TITLE_MARK: String = "[EXEMPLE]"
 
 /** Signs the bundles of the tests: the real contents and the examples of [EXAMPLES_DIRECTORY] together. */
 internal fun signTestBundles(content: Path, keys: IdentityKeys) {

@@ -1,0 +1,5107 @@
+[
+    {
+        "id": "7ff22970158ccee439c65318a1b1de9a7a90a88624284d81e5d36777e3d33f82",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "communique-ouverture-plateforme"
+            ],
+            [
+                "title",
+                "[EXEMPLE] La plateforme ouvre sa version d'essai"
+            ],
+            [
+                "summary",
+                "Communiqué de démonstration : les citoyens peuvent tester la plateforme et nous dire ce qui manque."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "communique"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-date",
+                "2026-11-09"
+            ]
+        ],
+        "content": "Contenu de démonstration : ce communiqué est fictif.\n\nLa version d'essai de la plateforme est ouverte aux tests. Elle ne contient que des contenus marqués [EXEMPLE].\n\n## Contact presse\n\nPar le formulaire de contact de PPF, en choisissant « Journaliste ».\n",
+        "sig": "796e4cd9c9c78c323cb5c00ff4294d7a3e31ec3222a3f4ace6fce130aa4f444f584e67c603ec56c1bddea82908f8006a3054d9bfa6a12a0cc4cfe4083f393c8d"
+    },
+    {
+        "id": "3ad6cb8635d0857b039334f18e9f7413a7bc7d6e2f0401b05bd63ebc3d3401ce",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1792497600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "dossier-independance-parquet"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Qui nomme les procureurs ? L'indépendance du parquet en questions"
+            ],
+            [
+                "summary",
+                "Les procureurs dépendent du ministre de la Justice pour leur carrière : ce que cela change, et les réformes proposées."
+            ],
+            [
+                "published_at",
+                "1792497600"
+            ],
+            [
+                "ppf-type",
+                "dossier"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "justice"
+            ],
+            [
+                "t",
+                "contre-pouvoirs"
+            ],
+            [
+                "ppf-axis",
+                "libertes"
+            ]
+        ],
+        "content": "::: en-bref\n- Les juges du siège et les magistrats du parquet (les procureurs) forment ensemble l'autorité judiciaire.\n- Les procureurs sont nommés sur proposition du ministre de la Justice, après un avis simple du Conseil supérieur de la magistrature : le ministre n'est pas obligé de le suivre.\n- Une réforme pour rendre cet avis obligatoire est discutée depuis des années sans avoir abouti.\n:::\n\n**[EXEMPLE] Brouillon de démonstration, à faire relire avant toute publication.**\n\n## Ce que dit la Constitution\n\nLe président de la République est garant de l'indépendance de l'autorité judiciaire, assisté par le Conseil supérieur de la magistrature (Constitution, articles 64 et 65). Pour les magistrats du parquet, le Conseil donne un avis sur les nominations proposées par le ministre ; pour la plupart des juges du siège, son avis s'impose.\n\n## Pourquoi c'est débattu\n\nEn 2010, la Cour européenne des droits de l'homme a jugé que les procureurs français ne remplissaient pas les conditions d'indépendance à l'égard de l'exécutif pour être qualifiés d'« autorité judiciaire » au sens de la Convention (arrêt Moulin contre France).\n\n## Et maintenant ?\n\nLes réformes proposées et leur sort seront suivis dans le législomètre.\n",
+        "sig": "f2f05f94996b220c73785e52cb6f26af744ee6f3c3334b04c6ff600dffcf2362566bb7df2cb4027e9a6ff043b5789c28c0f4074ea047cf7d5ee00f92326ac3db"
+    },
+    {
+        "id": "ed41e222a6fb8486cb2f3c5604a0e27481796d6a6c4f9cf613436370e42e3a98",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1792929600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "dossier-proprietaires-medias"
+            ],
+            [
+                "title",
+                "[EXEMPLE] À qui appartiennent les médias ?"
+            ],
+            [
+                "summary",
+                "Les grands groupes qui possèdent les journaux, les radios et les chaînes, leurs autres activités et la méthode pour analyser les lignes éditoriales."
+            ],
+            [
+                "published_at",
+                "1792929600"
+            ],
+            [
+                "ppf-type",
+                "dossier"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "medias"
+            ],
+            [
+                "t",
+                "contre-pouvoirs"
+            ],
+            [
+                "ppf-axis",
+                "libertes"
+            ]
+        ],
+        "content": "::: en-bref\n- Une poignée de groupes possède la plupart des médias nationaux.\n- Leurs propriétaires ont souvent d'autres activités (industrie, banque, télécommunications) qui dépendent de décisions publiques.\n- PPF analyse les lignes éditoriales selon une méthode publique et chiffrée, jamais par simple appréciation.\n:::\n\n**[EXEMPLE] Brouillon de démonstration : les groupes cités sont fictifs.**\n\n## Les groupes (exemple)\n\n- **Groupe Exemple Médias** : un quotidien national, deux radios, une chaîne d'information ; son actionnaire principal est aussi présent dans la construction.\n- **Modèle Presse** : une vingtaine de titres régionaux ; il appartient à une banque.\n\n## La méthode\n\nPour chaque média : temps de parole par sujet, choix des sujets, invités. Les relevés sont publiés avec leurs données, pour que chacun puisse les refaire.\n",
+        "sig": "8fd7bcad052d27c888592914b7b25cd66a3c961c25d02e67cb4845f3b2e239f9cfc5917f68f32f6389dc6dfdaefb58f45ec7ed80863e98521973f87dc990390b"
+    },
+    {
+        "id": "6cfea4eaab31af80f58ae9d77f2de61c6f4487aa89bafa9658343e759efe7e04",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "affaire-alex-relaxe"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Relaxe dans une affaire de prise illégale d'intérêts"
+            ],
+            [
+                "summary",
+                "Poursuivi pour la vente d'un terrain communal à une société dirigée par un proche, l'ancien maire est relaxé par le tribunal correctionnel ; le parquet n'a pas fait appel."
+            ],
+            [
+                "published_at",
+                "1765368000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "affaire"
+            ],
+            [
+                "ppf-date",
+                "2025-12-10"
+            ],
+            [
+                "ppf-place",
+                "Exempleville"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-procedure",
+                "relaxe"
+            ],
+            [
+                "ppf-justice-domain",
+                "probite"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-source",
+                "justice",
+                "Jugement du tribunal correctionnel (exemple)",
+                "https://example.org/exemple/jugement-relaxe",
+                "2025-12-10"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe tribunal a jugé que l'élément intentionnel n'était pas établi. La relaxe est définitive.\n",
+        "sig": "0d8166a1885fa34bf915976364307101cc02fe1183ca1651eb8ccd18910eec7f654e63ae7116641badb4fcaebe2324877b6109478e35be7ea0716df2deed76d7"
+    },
+    {
+        "id": "a9c65611d2dd83649e2936930c3c6e27b6a41adddb921fefad511f4dbc3ab483",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1780660800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "affaire-dominique-marche-public"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Enquête préliminaire sur l'attribution d'un marché public"
+            ],
+            [
+                "summary",
+                "Le parquet a ouvert une enquête préliminaire pour favoritisme présumé dans l'attribution d'un marché de la ville de Modèle-sur-Mer en 2016."
+            ],
+            [
+                "published_at",
+                "1780488000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "affaire"
+            ],
+            [
+                "ppf-date",
+                "2026-06-03"
+            ],
+            [
+                "ppf-place",
+                "Modèle-sur-Mer"
+            ],
+            [
+                "ppf-fact-status",
+                "enquete"
+            ],
+            [
+                "ppf-procedure",
+                "enquete"
+            ],
+            [
+                "ppf-justice-domain",
+                "probite"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-source",
+                "justice",
+                "Communiqué du parquet (exemple)",
+                "https://example.org/exemple/parquet-communique",
+                "2026-06-03"
+            ],
+            [
+                "ppf-source",
+                "enquete-presse",
+                "Enquête d'un hebdomadaire (exemple)",
+                "https://example.org/exemple/hebdomadaire-enquete",
+                "2026-05-28"
+            ],
+            [
+                "ppf-correction",
+                "2026-06-05",
+                "Le statut indiquait par erreur une mise en examen : il s'agit d'une enquête préliminaire."
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nAucune poursuite n'a été engagée à ce stade. Dominique Fictif conteste les faits ; sa réponse est publiée ci-dessous.\n",
+        "sig": "9cf5176f6871e196a9b631735b28ea8937d1fd9c66d744cec3e7fd9cfc5debd7c8afa7a8708c7a45c3f37a0fcb1ab3d3038fd117504899db660d6d075dd27f41"
+    },
+    {
+        "id": "90f2aad72aaf880959cd00c9767467cbd672db3445fd1957b7c614cdf95b45b4",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "affaire-parti-b-comptes"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Enquête sur les comptes de campagne d'un parti"
+            ],
+            [
+                "summary",
+                "Le parquet a ouvert une enquête préliminaire sur des dépenses de campagne du Parti d'exemple B, en tant que personne morale."
+            ],
+            [
+                "published_at",
+                "1776168000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "affaire"
+            ],
+            [
+                "ppf-date",
+                "2026-04-14"
+            ],
+            [
+                "ppf-fact-status",
+                "enquete"
+            ],
+            [
+                "ppf-procedure",
+                "enquete"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-b",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-source",
+                "justice",
+                "Communiqué du parquet (exemple)",
+                "https://example.org/exemple/parquet-peb",
+                "2026-04-14"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Décision de la commission des comptes de campagne (exemple)",
+                "https://example.org/exemple/cnccfp-peb",
+                "2026-01-20"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nL'enquête porte sur le parti lui-même et non sur une personne. Aucune poursuite n'a été engagée à ce stade ; le parti conteste les faits.\n",
+        "sig": "c94c396292045997d568a9e3f203ff22441f7f7a102db77f3a306b0006dd516bf87700e97d692ce7889bea9b7f55db2e78390d0a3b282bc9da19499e83500042"
+    },
+    {
+        "id": "afb061719e810393c8fee9d18e8df86330a6d41567336bd8d2b5a24840924e5d",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "argent-public-exempleville"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Irrégularités relevées dans la gestion d'Exempleville"
+            ],
+            [
+                "summary",
+                "La chambre régionale des comptes relève des subventions versées sans convention entre 2018 et 2022 et recommande d'y mettre fin."
+            ],
+            [
+                "published_at",
+                "1770811200"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "argent-public"
+            ],
+            [
+                "ppf-date",
+                "2026-02-11"
+            ],
+            [
+                "ppf-place",
+                "Exempleville"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Rapport d'observations définitives de la chambre régionale des comptes (exemple)",
+                "https://example.org/exemple/crc-exempleville",
+                "2026-02-11"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Suites données** : la commune indique avoir signé des conventions depuis 2023.\n",
+        "sig": "325800f1035b72541d41c6a7e8aefe9193b1caf52007ed8282c9db29d2996ab5723ec68c709a47c3d74db7a7ff2fc277e15109e1e05de9d95bf263470daa1698"
+    },
+    {
+        "id": "1f1dc7e7fc84e9d9fbcc7d45876c057bb23245839ef83ef6cebd70422227fb15",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-49-3-ordre-public"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Article 49.3 sur le projet de loi relatif à l'ordre public"
+            ],
+            [
+                "summary",
+                "Le gouvernement engage sa responsabilité à l'Assemblée nationale ; la motion de censure déposée est rejetée."
+            ],
+            [
+                "published_at",
+                "1792584000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "decision-officielle"
+            ],
+            [
+                "ppf-date",
+                "2026-10-21"
+            ],
+            [
+                "ppf-place",
+                "Assemblée nationale"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Compte rendu de la séance (exemple)",
+                "https://example.org/exemple/seance-21-10",
+                "2026-10-21"
+            ],
+            [
+                "ppf-next",
+                "Suivre le texte au Sénat",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa motion de censure a obtenu 241 voix, il en fallait 289.\n",
+        "sig": "4ce9f5c632e9bf3be528572d175afe4d139dca5cc155ea66864221b1a574e2ae31f5bb86e4b1b8fc90ce6185d7041881c00a225da07d4445a285ffd53486e01f"
+    },
+    {
+        "id": "79080b83ea192a8e133ac5b476453212e63d266685a5ffe0d0145d5aece03303",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-arrete-drones"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Drones autorisés au-dessus des cortèges à Modèle-sur-Mer"
+            ],
+            [
+                "summary",
+                "Un arrêté préfectoral autorise la captation d'images par drone pendant la manifestation ; deux associations ont déposé un recours."
+            ],
+            [
+                "published_at",
+                "1793102400"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "decision-officielle"
+            ],
+            [
+                "ppf-date",
+                "2026-10-27"
+            ],
+            [
+                "ppf-place",
+                "Modèle-sur-Mer"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-liberty",
+                "surveillance"
+            ],
+            [
+                "ppf-recourse",
+                "en-cours"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Recueil des actes administratifs de la préfecture (exemple)",
+                "https://example.org/exemple/raa-drones",
+                "2026-10-26"
+            ],
+            [
+                "ppf-archive",
+                "b7403b29de0568eaa0dacc8f862032fa931d7b12b170187af77feb8e4964c638",
+                "opentimestamps",
+                "https://example.org/exemple/archive/arrete-drones",
+                "2026-10-26"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nL'arrêté est contesté devant le tribunal administratif ; l'audience n'a pas encore eu lieu.\n",
+        "sig": "8607a00297b9911b224ae55d4709c53d694fb081cbdd5c5f52117613d07dccb5630733aa657742605a1f239e94fa64907c1e99e1abd94a69e623799d40321823"
+    },
+    {
+        "id": "34875d7525e8f6a9036e50c8842b417783424c3b87437fca9cec44c4aa91aca3",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-arrete-interdiction-exempleville"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Arrêté interdisant toute manifestation dans le centre d'Exempleville"
+            ],
+            [
+                "summary",
+                "Le préfet interdit tout rassemblement dans un périmètre de 2 km pendant trois jours ; le tribunal administratif suspend l'arrêté le lendemain."
+            ],
+            [
+                "published_at",
+                "1790942400"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "decision-officielle"
+            ],
+            [
+                "ppf-date",
+                "2026-10-02"
+            ],
+            [
+                "ppf-place",
+                "Exempleville"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-liberty",
+                "interdiction-manifester"
+            ],
+            [
+                "ppf-recourse",
+                "suspendu"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Recueil des actes administratifs de la préfecture (exemple)",
+                "https://example.org/exemple/raa-arrete-02-10",
+                "2026-10-01"
+            ],
+            [
+                "ppf-source",
+                "justice",
+                "Ordonnance du tribunal administratif (exemple)",
+                "https://example.org/exemple/ordonnance-ta",
+                "2026-10-03"
+            ],
+            [
+                "ppf-archive",
+                "95e736e3ff28b3fce550cbe4af937d9a109f02eefdcbafd16dee296c8d6b2b37",
+                "opentimestamps",
+                "https://example.org/exemple/archive/arrete-02-10",
+                "2026-10-01"
+            ],
+            [
+                "ppf-next",
+                "Vos droits en manifestation",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nSaisi en référé-liberté par deux associations, le tribunal a jugé l'interdiction disproportionnée et l'a suspendue.\n",
+        "sig": "d7fa15594e04a891293bdae92a4cc1be053acf34ec0fc2b7f18294dc1e67ac2941e29a6e45c0f38939c8765b367c7a3339a35a77aa00fe97c4e0b1a265bf5165"
+    },
+    {
+        "id": "1630d8ff16c2d5a190fe210f044f5233ab0f080de11689f4360d099d5b1ab77d",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-concertation"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Le gouvernement ouvre une concertation avec les syndicats"
+            ],
+            [
+                "summary",
+                "Une première réunion se tient au ministère du Travail ; l'intersyndicale demande le retrait préalable de la réforme."
+            ],
+            [
+                "published_at",
+                "1792065600"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "reponse-gouvernement"
+            ],
+            [
+                "ppf-date",
+                "2026-10-15"
+            ],
+            [
+                "ppf-place",
+                "France"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Communiqué du ministère du Travail (exemple)",
+                "https://example.org/exemple/communique-15-10",
+                "2026-10-15"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Communiqué de l'intersyndicale (exemple)",
+                "https://example.org/exemple/intersyndicale-15-10",
+                "2026-10-15"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLes deux communiqués sont publiés côte à côte.\n",
+        "sig": "2789b05ed5c7c6bbc72d7d0aa1065e1959d69572990ff6045e40bda076bb7e34baf728e4ee19730570a66eb6c5c8ccd69cbeba11a1387589d17d4461d07846ba"
+    },
+    {
+        "id": "17e863aa9a99a346b4026df5477bc7aa8df03f06cf26215328e3927cfaec8a7d",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-declaration-premier-ministre"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Le Premier ministre annonce qu'il n'y aura « aucun recul »"
+            ],
+            [
+                "summary",
+                "Au journal du soir, le Premier ministre écarte tout retrait de la réforme."
+            ],
+            [
+                "published_at",
+                "1790251200"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "declaration-officielle"
+            ],
+            [
+                "ppf-date",
+                "2026-09-24"
+            ],
+            [
+                "ppf-place",
+                "France"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-quote",
+                "Il n'y aura aucun recul : la réforme ira à son terme."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Entretien télévisé (exemple)",
+                "https://example.org/exemple/entretien-24-09",
+                "2026-09-24"
+            ],
+            [
+                "ppf-archive",
+                "1493639f8f78f1a9cedcbabb5a09c0cb0182fa55399dd6ace45ef4dc02f1f0d4",
+                "opentimestamps",
+                "https://example.org/exemple/archive/entretien-24-09",
+                "2026-09-24"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa déclaration est archivée avec son empreinte et son horodatage.\n",
+        "sig": "8b36d28a4732b01ebcf8ee0153e50bea14dca874b44555b812d77ad2ba388df971c585608cc83cbcd28ddea3c6642f51044ddef3dbb26693bc49a12816727572"
+    },
+    {
+        "id": "d6f1dc03119964101e3da3a63fefc59b2bd2e32159b5415ce230efe7a93120a8",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-premiere-journee"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Première journée nationale de mobilisation"
+            ],
+            [
+                "summary",
+                "Des cortèges dans plus de 200 villes à l'appel de l'intersyndicale et de 34 organisations."
+            ],
+            [
+                "published_at",
+                "1789732800"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "mobilisation"
+            ],
+            [
+                "ppf-date",
+                "2026-09-18"
+            ],
+            [
+                "ppf-place",
+                "France"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Appel de l'intersyndicale (exemple)",
+                "https://example.org/exemple/appel",
+                "2026-09-10"
+            ],
+            [
+                "ppf-source",
+                "medias",
+                "Compte rendu d'un quotidien national (exemple)",
+                "https://example.org/exemple/quotidien-18-09",
+                "2026-09-18"
+            ],
+            [
+                "ppf-next",
+                "Voir les chiffres de la journée",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:manifestants-journees"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLes chiffres de participation de chaque source sont dans l'observatoire.\n",
+        "sig": "ca3ab167219c8d4cbcbee7d4d24fde61fc8dd6786d8301120cbe3077519f8b96d7abc25b37f44c707c6c061ede45996c0fb8519650e66db3f9e09665f6c18de2"
+    },
+    {
+        "id": "90807a88d4bcf35dd93994902833b207ee3af8d4c5ea1cd0b1d4cb778f5fdd01",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "chrono-quatrieme-journee"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Quatrième journée nationale, la plus suivie depuis septembre"
+            ],
+            [
+                "summary",
+                "Les trois sources relèvent une participation en hausse par rapport au 16 octobre."
+            ],
+            [
+                "published_at",
+                "1793880000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "mobilisation"
+            ],
+            [
+                "ppf-date",
+                "2026-11-05"
+            ],
+            [
+                "ppf-place",
+                "France"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "medias",
+                "Compte rendu d'un quotidien national (exemple)",
+                "https://example.org/exemple/quotidien-05-11",
+                "2026-11-05"
+            ],
+            [
+                "ppf-next",
+                "Voir les chiffres de la journée",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:manifestants-journees"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nProchaine journée annoncée par l'intersyndicale : le 19 novembre.\n",
+        "sig": "e647e00ba6d47aa29669dbc7588c21c63e83ce2c161cc7bd42cdd7ba38a1043f2e95f52ac8a5cf1273178f8e8f0f10ffc4d97ea3666902cdc1c04cea5df4ff0f"
+    },
+    {
+        "id": "464fa36f83da24451105bb105d0df3704c252312cf5b887e52aca3a857c4e579",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "declaration-contredite-sacha"
+            ],
+            [
+                "title",
+                "[EXEMPLE] « Le chômage des jeunes a baissé de moitié en un an »"
+            ],
+            [
+                "summary",
+                "Selon l'institut statistique, le taux de chômage des 15-24 ans a baissé de 1,1 point en un an, soit environ 6 %, et non de moitié."
+            ],
+            [
+                "published_at",
+                "1790769600"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "declaration-contredite"
+            ],
+            [
+                "ppf-date",
+                "2026-09-30"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-quote",
+                "Le chômage des jeunes a baissé de moitié en un an."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Débat télévisé (exemple)",
+                "https://example.org/exemple/debat-sacha",
+                "2026-09-30"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Note trimestrielle de l'institut statistique (exemple)",
+                "https://example.org/exemple/note-chomage",
+                "2026-08-14"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Ce que disent les chiffres** : 18,2 % au deuxième trimestre 2025, 17,1 % au deuxième trimestre 2026 (exemple).\n",
+        "sig": "09e40f5b7a309246f389f79bcb3b5a023fb6f38cf311089c1f06efbb353bb06f97e42198ee589b8ef51db9b0cd585d015d8e8bf5055e16e5a714104c5bc51582"
+    },
+    {
+        "id": "413844b488df10c7e1a05cae8a2cee337581542d74fbdfab139d5b65f817fc93",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "discours-vote-alex-retraites"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Défendre « le pouvoir d'achat des retraités », puis voter contre leur revalorisation"
+            ],
+            [
+                "summary",
+                "Deux semaines après cette déclaration, le sénateur vote contre l'amendement revalorisant les petites retraites."
+            ],
+            [
+                "published_at",
+                "1772452800"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "discours-vote"
+            ],
+            [
+                "ppf-date",
+                "2026-03-02"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-vote",
+                "contre"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-quote",
+                "Le pouvoir d'achat des retraités est ma priorité."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Entretien à la radio locale (exemple)",
+                "https://example.org/exemple/radio-alex",
+                "2026-03-02"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Scrutin public du Sénat n° 87 (exemple)",
+                "https://example.org/exemple/senat-scrutin-87",
+                "2026-03-15"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe sénateur a expliqué son vote par le coût de la mesure, évalué à 2 milliards d'euros par an.\n",
+        "sig": "3ae9be6afe5dba274b5e26dc61040d688232382e812bef6e399394cdcdb1d7fd66178733acd8f709a182e7c5f17a5da44c11bd549147b2835a33b1cece3cb4e5"
+    },
+    {
+        "id": "2e2f1eb57104387ff1c35e319f86c7f93c423b8fe1153e6bad720ef2ad0b5a32",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "influence-pjl-ordre-public"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Rencontre avec la Fédération d'exemple de la sécurité privée"
+            ],
+            [
+                "summary",
+                "Le cabinet du ministre a reçu la fédération à deux reprises pendant la préparation du projet de loi."
+            ],
+            [
+                "published_at",
+                "1789473600"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "influence"
+            ],
+            [
+                "ppf-date",
+                "2026-09-15"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "personne"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Répertoire des représentants d'intérêts (exemple)",
+                "https://example.org/exemple/repertoire-federation",
+                "2026-10-31"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa fédération déclare avoir demandé l'extension des périmètres de sécurité, reprise à l'article 3.\n",
+        "sig": "c0e0a617f8e4b049dbeed3f4332f2f3548e3049603932587058226cea79a7eb46fc64457f44d4a9b48957ca560b71a1325bd71bddd7113a43e322ace1825f80d"
+    },
+    {
+        "id": "90be8fb22798778fcc1b0e3b17a427ea4a67623a4c797fd5edb7d1dfd0f30f11",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "interets-sacha"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Ancienne consultante pour un groupe de l'industrie chimique"
+            ],
+            [
+                "summary",
+                "La déclaration d'intérêts mentionne une activité de conseil jusqu'en 2024 pour un groupe dont les produits relèvent de la commission où elle siège."
+            ],
+            [
+                "published_at",
+                "1725278400"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "interets"
+            ],
+            [
+                "ppf-date",
+                "2024-09-02"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Déclaration d'intérêts publiée (exemple)",
+                "https://example.org/exemple/declaration-interets-sacha",
+                "2024-09-02"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa déclaration est publique ; elle ne constitue en elle-même aucune infraction.\n",
+        "sig": "23631d8ee88ecf06da532ee6e7714c19756e5ec3c17d2e0ccccb336a737cf13e874596a6933d5466cbcf398ee47c0495117959b7e974cca018da4ab1053e6950"
+    },
+    {
+        "id": "9d0168a7c2cada5dcd01ebd0ced0d9927eb7aed07891ecb3f3c225b2ca9f9f73",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "liberte-dissolution-collectif"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Dissolution du Collectif d'exemple pour le logement"
+            ],
+            [
+                "summary",
+                "Le collectif est dissous par décret pour « provocation à des agissements violents » ; le Conseil d'État rejette le recours."
+            ],
+            [
+                "published_at",
+                "1791547200"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "liberte"
+            ],
+            [
+                "ppf-date",
+                "2026-10-09"
+            ],
+            [
+                "ppf-place",
+                "France"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-liberty",
+                "dissolution"
+            ],
+            [
+                "ppf-recourse",
+                "rejete"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret de dissolution au Journal officiel (exemple)",
+                "https://example.org/exemple/jo-dissolution",
+                "2026-10-09"
+            ],
+            [
+                "ppf-source",
+                "justice",
+                "Décision du Conseil d'État (exemple)",
+                "https://example.org/exemple/ce-dissolution",
+                "2026-10-30"
+            ],
+            [
+                "ppf-archive",
+                "771f0116299a5dfae07b63ae8aa1a93418e262ddb193307511e291bbf7fbd405",
+                "opentimestamps",
+                "https://example.org/exemple/archive/decret-dissolution",
+                "2026-10-09"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe collectif conteste les faits retenus par le décret ; le Conseil d'État a estimé la dissolution justifiée.\n",
+        "sig": "6028c872f37ea0d95f553a2588432595c83a05f672b5f14401e243a0b25ea9ced09e69939ceb777dd40625b336ccea4d69f9eb844f6ee4bc6d88aa3abf613d8b"
+    },
+    {
+        "id": "2420625bcda58ea4b035d45b5416b65cd6ce70da98c7705b890cc5c4a5bc3c33",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "liberte-loi-ordre-public"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Interdictions de paraître étendues à trente jours"
+            ],
+            [
+                "summary",
+                "Le projet de loi relatif à l'ordre public, adopté par l'Assemblée nationale, multiplie par trente la durée possible d'une interdiction de paraître."
+            ],
+            [
+                "published_at",
+                "1792584000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "liberte"
+            ],
+            [
+                "ppf-date",
+                "2026-10-21"
+            ],
+            [
+                "ppf-place",
+                "France"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-liberty",
+                "loi-restrictive"
+            ],
+            [
+                "ppf-recourse",
+                "aucun"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Texte adopté par l'Assemblée nationale (exemple)",
+                "https://example.org/exemple/texte-adopte",
+                "2026-10-21"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nUn recours devant le Conseil constitutionnel sera possible après l'adoption définitive.\n",
+        "sig": "1ca270f2daefe1ff26fa79b6f44841d32e3599546d79875fc0b41091270f41ae322b68b200c59fb19b1d025705c85dc96672a545945c17b895dc8cc4562d4fd9"
+    },
+    {
+        "id": "b30006e44554f3b33afa4346c94b9d8604eeeeb056eb540b527875a6259e1d9c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "promesse-alex-maternite"
+            ],
+            [
+                "title",
+                "[EXEMPLE] « La maternité d'Exempleville restera ouverte »"
+            ],
+            [
+                "summary",
+                "Engagement de la campagne sénatoriale de 2023."
+            ],
+            [
+                "published_at",
+                "1694520000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "promesse"
+            ],
+            [
+                "ppf-date",
+                "2023-09-12"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-promise",
+                "en-cours"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-quote",
+                "Je me battrai pour que la maternité d'Exempleville reste ouverte."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Tract de campagne sénatoriale (exemple)",
+                "https://example.org/exemple/tract-alex",
+                "2023-09-12"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Avis de l'agence régionale de santé (exemple)",
+                "https://example.org/exemple/ars-avis",
+                "2026-06-01"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : l'agence régionale de santé étudie une fermeture la nuit ; la décision est attendue en 2027.\n",
+        "sig": "14f6c41c3baa79c5a90a1cbaaecda43e7a520b03982b3236d32d62e356aef582c5f623661e943d3a0ffddecd054daa68eef7a72431cc455f7fba392748421101"
+    },
+    {
+        "id": "492d3248905f6d7427660e874a7abc9547b6e2c01a742cb5eaf72fb26bbc19fa",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "promesse-camille-droit-manifester"
+            ],
+            [
+                "title",
+                "[EXEMPLE] « Je m'opposerai à toute restriction du droit de manifester »"
+            ],
+            [
+                "summary",
+                "Engagement pris dans la profession de foi des élections législatives de 2024."
+            ],
+            [
+                "published_at",
+                "1719230400"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "promesse"
+            ],
+            [
+                "ppf-date",
+                "2024-06-24"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-promise",
+                "tenue"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-quote",
+                "Je m'opposerai à toute restriction du droit de manifester."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Profession de foi des législatives 2024 (exemple)",
+                "https://example.org/exemple/profession-de-foi-camille",
+                "2024-06-24"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Scrutin public n° 1234 (exemple)",
+                "https://example.org/exemple/scrutin-1234",
+                "2026-10-16"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Acte correspondant** : vote pour l'amendement n° 112 qui supprimait les périmètres de sécurité autour des cortèges.\n",
+        "sig": "03ca2cdc137162c7c75b4beae857ed527eabd9cc4a5e12a09d96834078614e5fc49ce6260524608bc3084876c9976b849f087a9c68df0a48a064ae78be1c87cb"
+    },
+    {
+        "id": "1fb0765f2d6926c1eae5e9efce71665a2ad13cd6c577023410fe9cbd378cbc25",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "promesse-dominique-concertation"
+            ],
+            [
+                "title",
+                "[EXEMPLE] « Aucune réforme sans concertation préalable avec les syndicats »"
+            ],
+            [
+                "summary",
+                "Engagement pris lors de la passation de pouvoirs au ministère."
+            ],
+            [
+                "published_at",
+                "1760356800"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "promesse"
+            ],
+            [
+                "ppf-date",
+                "2025-10-13"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-promise",
+                "contraire"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "personne"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-quote",
+                "Aucune réforme ne se fera sans concertation préalable avec les syndicats."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Discours de passation de pouvoirs (exemple)",
+                "https://example.org/exemple/passation",
+                "2025-10-13"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Lettre de l'intersyndicale au ministre (exemple)",
+                "https://example.org/exemple/lettre-intersyndicale",
+                "2026-09-30"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Acte correspondant** : le projet de loi a été déposé le 29 septembre 2026 sans réunion préalable avec les syndicats, selon la lettre de l'intersyndicale ; le ministère n'a pas contesté ce point.\n",
+        "sig": "8ec147b441cb54678c35ba74b77acc06c000167d295c8a623568ca784d81a39f8afa25827bb08e209ebadbfdd8592319b7eae7ba6f7b6af2f3d70c785fd33d63"
+    },
+    {
+        "id": "087e83aa146fe1677c0814039927281f277a1015a1d7d0d5c931b8c975ad712c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "promesse-parti-a-smic"
+            ],
+            [
+                "title",
+                "[EXEMPLE] « Le salaire minimum sera indexé sur les prix »"
+            ],
+            [
+                "summary",
+                "Engagement du programme du Parti d'exemple A pour les élections législatives de 2024."
+            ],
+            [
+                "published_at",
+                "1718884800"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "promesse"
+            ],
+            [
+                "ppf-date",
+                "2024-06-20"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-promise",
+                "en-cours"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-a",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-quote",
+                "Nous indexerons le salaire minimum sur l'évolution des prix."
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:ppl-indexation-salaires",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Programme législatif du parti (exemple)",
+                "https://example.org/exemple/pea-programme",
+                "2024-06-20"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Dépôt de la proposition de loi (exemple)",
+                "https://example.org/exemple/ppl-indexation",
+                "2026-09-30"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : une proposition de loi a été déposée ; elle n'a pas encore été examinée en séance.\n",
+        "sig": "7654d5a17bd23c1205f1314cd0becb6f776da890646d736d90195aaa29692c30eb9da3b93e1b681619b9f0f1e1c942b9a0cd27e52a4ee76d8beaa4677ec37da9"
+    },
+    {
+        "id": "996731a2fb4d9ddfbca600fa0ca92af3152ce83eb89e47d27e51eadd278c964b",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "promesse-parti-d-referendum"
+            ],
+            [
+                "title",
+                "[EXEMPLE] « Un référendum d'initiative citoyenne dès la première année »"
+            ],
+            [
+                "summary",
+                "Engagement du programme du Parti d'exemple D pour les élections européennes de 2024."
+            ],
+            [
+                "published_at",
+                "1714651200"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "promesse"
+            ],
+            [
+                "ppf-date",
+                "2024-05-02"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-promise",
+                "abandonnee"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-d",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-quote",
+                "Nous proposerons un référendum d'initiative citoyenne dès la première année."
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Programme européen du parti (exemple)",
+                "https://example.org/exemple/ped-programme",
+                "2024-05-02"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Entretien de la direction du parti (exemple)",
+                "https://example.org/exemple/ped-entretien",
+                "2026-02-11"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : en février 2026, la direction du parti a déclaré renoncer à cette proposition.\n",
+        "sig": "f24eb543511a4e8729511dcd4e0952b0f746ba1f3224cc0e0d25a1137a949b37d78cc4130ea9c21d65eb5a9f9dcbfe66eb991d3baa18da5ccc7e283e0bceb639"
+    },
+    {
+        "id": "1351d1eb73566a1ab483020512ac4eaa5981c5059582590228ec1d1f2552fa12",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "vote-alex-revalorisation"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Amendement revalorisant les petites retraites au niveau des prix"
+            ],
+            [
+                "summary",
+                "Le Sénat rejette l'amendement qui alignait les pensions inférieures à 1 500 euros sur la hausse des prix."
+            ],
+            [
+                "published_at",
+                "1773576000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "vote"
+            ],
+            [
+                "ppf-date",
+                "2026-03-15"
+            ],
+            [
+                "ppf-place",
+                "Sénat"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-vote",
+                "contre"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Scrutin public du Sénat n° 87 (exemple)",
+                "https://example.org/exemple/senat-scrutin-87",
+                "2026-03-15"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du scrutin : 104 pour, 221 contre.\n",
+        "sig": "8e52e80ff233d6cc931ff9fe3dcc87a3c2441519f402698dc22135cda5c929119ce269335ebde598fcff8d040a94fafd7bb01aefcaf77a7c36cf8638a119966a"
+    },
+    {
+        "id": "1ca45110aeb63dba568cee433ace2f843ece65b48ab913249dd02ee86cede7a8",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "vote-camille-amendement-112"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Amendement n° 112 supprimant l'article 3 du projet de loi relatif à l'ordre public"
+            ],
+            [
+                "summary",
+                "L'amendement visait à supprimer les nouveaux périmètres de sécurité autour des cortèges ; il a été rejeté."
+            ],
+            [
+                "published_at",
+                "1792152000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "vote"
+            ],
+            [
+                "ppf-date",
+                "2026-10-16"
+            ],
+            [
+                "ppf-place",
+                "Assemblée nationale"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-vote",
+                "pour"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "texte"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Scrutin public n° 1234 (exemple)",
+                "https://example.org/exemple/scrutin-1234",
+                "2026-10-16"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du scrutin : 198 pour, 251 contre, 12 abstentions.\n",
+        "sig": "91b90d34840a8154d11bff22f42ad5ca2b768005904d624d870a831113bf3ec25237a423c4fa3334671d8f8faf09ddfd2b8e2517a48c94d196352512c052fb08"
+    },
+    {
+        "id": "15d5291f89b5d9e50ec73d8a2fefb20affa794af0bf100a015d4c3fefe83fbf5",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "vote-sacha-devoir-vigilance"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Directive européenne sur le devoir de vigilance des entreprises"
+            ],
+            [
+                "summary",
+                "Le Parlement européen adopte une directive obligeant les grandes entreprises à prévenir les atteintes aux droits humains chez leurs fournisseurs."
+            ],
+            [
+                "published_at",
+                "1777032000"
+            ],
+            [
+                "ppf-type",
+                "fait"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-fact",
+                "vote"
+            ],
+            [
+                "ppf-date",
+                "2026-04-24"
+            ],
+            [
+                "ppf-place",
+                "Parlement européen"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-vote",
+                "pour"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Vote par appel nominal du Parlement européen (exemple)",
+                "https://example.org/exemple/pe-vote-vigilance",
+                "2026-04-24"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du vote : 374 pour, 235 contre, 19 abstentions.\n",
+        "sig": "966b0804c342773919615c070d62f2afed1bb6fc4c23caa4f52d40d57da7265adca3fd8fc6ae1f46b2b237aff5dfa8960773063782d65aeb5d188c5ff68419a0"
+    },
+    {
+        "id": "36f083e44a7dc8c9fc799e1b7cde3d425356ccae4355bd139101b1e3edf03e61",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1791547200,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "associations-dissoutes"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Associations et groupements dissous par décret"
+            ],
+            [
+                "summary",
+                "Dissolutions administratives prononcées en conseil des ministres depuis le début de l'année."
+            ],
+            [
+                "published_at",
+                "1782820800"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "libertes"
+            ],
+            [
+                "ppf-unit",
+                "dissolutions"
+            ],
+            [
+                "ppf-rank",
+                "3"
+            ],
+            [
+                "ppf-accepted-source",
+                "texte-officiel"
+            ],
+            [
+                "ppf-measure",
+                "d1",
+                "2026-06-30",
+                "1",
+                "texte-officiel",
+                "Journal officiel (exemple)",
+                "https://example.org/exemple/jo-dissolutions",
+                "elevee"
+            ],
+            [
+                "ppf-measure",
+                "d2",
+                "2026-10-09",
+                "2",
+                "texte-officiel",
+                "Journal officiel (exemple)",
+                "https://example.org/exemple/jo-dissolutions",
+                "elevee"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe chiffre est cumulé depuis le 1er janvier. Chaque décret est lié à sa fiche dans l'observatoire des libertés publiques, avec les recours engagés.\n",
+        "sig": "9c180a8e2dd0f68c17cf4e6efe4a476ea27af2b0eaade7df81563a5a8cb777ff9bb507e69de23eb2c7ba5b1dcd7d1d0247eecbaa9a5817facc5be617603864d4"
+    },
+    {
+        "id": "98cd6485da257d54fc8546ff043683c40cc6ffcc399cfa2b13030cc80fe95095",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "blesses-manifestants"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Manifestants blessés"
+            ],
+            [
+                "summary",
+                "Personnes blessées parmi les manifestants lors des journées nationales, dont les mineurs."
+            ],
+            [
+                "published_at",
+                "1792238400"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "personnes"
+            ],
+            [
+                "ppf-rank",
+                "4"
+            ],
+            [
+                "ppf-breakdown",
+                "dont mineurs"
+            ],
+            [
+                "ppf-accepted-source",
+                "autorites"
+            ],
+            [
+                "ppf-accepted-source",
+                "comptage-independant"
+            ],
+            [
+                "ppf-measure",
+                "w1-aut",
+                "2026-10-16",
+                "38",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-blesses-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France",
+                "3"
+            ],
+            [
+                "ppf-measure",
+                "w1-sm",
+                "2026-10-16",
+                "112",
+                "comptage-independant",
+                "Coordination des street medics (exemple)",
+                "https://example.org/exemple/street-medics-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France",
+                "9"
+            ],
+            [
+                "ppf-measure",
+                "w2-aut",
+                "2026-11-05",
+                "44",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-blesses-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France",
+                "5"
+            ],
+            [
+                "ppf-measure",
+                "w2-sm",
+                "2026-11-05",
+                "136",
+                "comptage-independant",
+                "Coordination des street medics (exemple)",
+                "https://example.org/exemple/street-medics-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France",
+                "12"
+            ],
+            [
+                "ppf-next",
+                "Premiers réflexes et vos droits",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nLes manifestants pris en charge par des secours (pompiers, Samu, street medics) pour une blessure survenue pendant la manifestation. Les blessés parmi les forces de l'ordre font l'objet d'un indicateur distinct.\n\n## Gravité\n\nL'indice de gravité des violences policières prévu par le cahier fonctionnel attend la validation de sa grille : il n'est pas encore affiché.\n",
+        "sig": "0f3404e79855bc84f23903002547d63842e383e5099e270e2307d3437b6305c6f0209ac3263973c487c201f8ac2a41d3fa5d35f5d6cae78027bbe891fe2639ef"
+    },
+    {
+        "id": "4998cfbea94d7fec09e03c312136303037edab58aab826a397413d7483c2fdfa",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "commerces-degrades"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Vitrines et commerces dégradés"
+            ],
+            [
+                "summary",
+                "Commerces dont la vitrine ou les locaux ont été dégradés ou pillés en marge des journées nationales."
+            ],
+            [
+                "published_at",
+                "1792238400"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "commerces"
+            ],
+            [
+                "ppf-rank",
+                "6"
+            ],
+            [
+                "ppf-accepted-source",
+                "autorites"
+            ],
+            [
+                "ppf-accepted-source",
+                "medias"
+            ],
+            [
+                "ppf-measure",
+                "c1-aut",
+                "2026-10-16",
+                "27",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-degradations-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "c1-med",
+                "2026-10-16",
+                "19",
+                "medias",
+                "Recensement de la presse (exemple)",
+                "https://example.org/exemple/presse-degradations-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "c2-aut",
+                "2026-11-05",
+                "15",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-degradations-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "c2-med",
+                "2026-11-05",
+                "12",
+                "medias",
+                "Recensement de la presse (exemple)",
+                "https://example.org/exemple/presse-degradations-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nCet indicateur est publié comme les autres : PPF montre tous les faits, y compris ceux qui ne servent pas le mouvement.\n",
+        "sig": "b78244ed694057016dec5d264ecd7e21f3843fefe0feb7d1ba7de2f974a8bc73582230636b52efb5ce157f0b33a798da6f9f5dd5c0ba839e44082b587f0ff078"
+    },
+    {
+        "id": "18a14f811a54b0276d571d23fd1556e0ad58b775de1cc4cf9ae2129acf564193",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "etablissements-bloques"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Lycées et universités bloqués"
+            ],
+            [
+                "summary",
+                "Établissements d'enseignement bloqués ou fermés à cause de la mobilisation, actualisé chaque jour."
+            ],
+            [
+                "published_at",
+                "1792497600"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "établissements"
+            ],
+            [
+                "ppf-rank",
+                "2"
+            ],
+            [
+                "ppf-breakdown",
+                "dont universités"
+            ],
+            [
+                "ppf-accepted-source",
+                "autorites"
+            ],
+            [
+                "ppf-accepted-source",
+                "signalements"
+            ],
+            [
+                "ppf-measure",
+                "b1-aut",
+                "2026-10-20",
+                "22",
+                "autorites",
+                "Rectorats (exemple)",
+                "https://example.org/exemple/rectorats-20-10",
+                "moyenne",
+                "20 octobre",
+                "France",
+                "4"
+            ],
+            [
+                "ppf-measure",
+                "b1-sig",
+                "2026-10-20",
+                "35",
+                "signalements",
+                "Signalements vérifiés des utilisateurs (exemple)",
+                "",
+                "moyenne",
+                "20 octobre",
+                "France",
+                "6"
+            ],
+            [
+                "ppf-measure",
+                "b2-aut",
+                "2026-10-27",
+                "31",
+                "autorites",
+                "Rectorats (exemple)",
+                "https://example.org/exemple/rectorats-27-10",
+                "moyenne",
+                "27 octobre",
+                "France",
+                "6"
+            ],
+            [
+                "ppf-measure",
+                "b2-sig",
+                "2026-10-27",
+                "48",
+                "signalements",
+                "Signalements vérifiés des utilisateurs (exemple)",
+                "",
+                "moyenne",
+                "27 octobre",
+                "France",
+                "9"
+            ],
+            [
+                "ppf-measure",
+                "b3-aut",
+                "2026-11-03",
+                "27",
+                "autorites",
+                "Rectorats (exemple)",
+                "https://example.org/exemple/rectorats-03-11",
+                "moyenne",
+                "3 novembre",
+                "France",
+                "5"
+            ],
+            [
+                "ppf-measure",
+                "b3-sig",
+                "2026-11-03",
+                "41",
+                "signalements",
+                "Signalements vérifiés des utilisateurs (exemple)",
+                "",
+                "moyenne",
+                "3 novembre",
+                "France",
+                "8"
+            ],
+            [
+                "ppf-measure",
+                "b4-aut",
+                "2026-11-06",
+                "38",
+                "autorites",
+                "Rectorats (exemple)",
+                "https://example.org/exemple/rectorats-06-11",
+                "moyenne",
+                "6 novembre",
+                "France",
+                "7"
+            ],
+            [
+                "ppf-measure",
+                "b4-sig",
+                "2026-11-06",
+                "57",
+                "signalements",
+                "Signalements vérifiés des utilisateurs (exemple)",
+                "",
+                "moyenne",
+                "6 novembre",
+                "France",
+                "11"
+            ],
+            [
+                "ppf-next",
+                "Proposer une revendication sur l'éducation",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nUn lycée ou une université est compté lorsqu'au moins une entrée principale est bloquée ou que l'établissement est fermé par sa direction à cause de la mobilisation, pendant au moins une demi-journée.\n\n## Comment\n\n- Les **rectorats** publient un relevé quotidien.\n- Les **signalements des utilisateurs** ne comptent qu'après vérification par l'équipe (photo datée, deux signalements concordants ou confirmation par un média) ; un compte ne peut signaler un établissement qu'une fois par jour.\n",
+        "sig": "489edd4f1207cd7f4fef85a15ddb07c233972c22040ae150f922b852bc97bdbba525abbc640b8ee2951a69f4507b0c8285ed525eac5ccca96451aa4324ac96c6"
+    },
+    {
+        "id": "87defb99142cb1c28cd00e414d223d8fdd9996aa54f547d0521195c863075b2c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "interdictions-manifester"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Arrêtés d'interdiction de manifester"
+            ],
+            [
+                "summary",
+                "Arrêtés préfectoraux interdisant une manifestation ou tout rassemblement dans un périmètre, publiés chaque mois."
+            ],
+            [
+                "published_at",
+                "1790769600"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "libertes"
+            ],
+            [
+                "ppf-unit",
+                "arrêtés"
+            ],
+            [
+                "ppf-rank",
+                "2"
+            ],
+            [
+                "ppf-accepted-source",
+                "texte-officiel"
+            ],
+            [
+                "ppf-measure",
+                "a1",
+                "2026-09-30",
+                "4",
+                "texte-officiel",
+                "Recueils des actes administratifs des préfectures (exemple)",
+                "https://example.org/exemple/raa-septembre",
+                "elevee",
+                "Septembre 2026",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "a2",
+                "2026-10-31",
+                "11",
+                "texte-officiel",
+                "Recueils des actes administratifs des préfectures (exemple)",
+                "https://example.org/exemple/raa-octobre",
+                "elevee",
+                "Octobre 2026",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "a3",
+                "2026-11-06",
+                "6",
+                "texte-officiel",
+                "Recueils des actes administratifs des préfectures (exemple)",
+                "https://example.org/exemple/raa-novembre",
+                "elevee",
+                "Novembre 2026 (en cours)",
+                "France"
+            ],
+            [
+                "ppf-next",
+                "Vos droits en manifestation",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nChaque arrêté est archivé avec son empreinte et sa date de publication ; ceux qui font l'objet d'un recours apparaissent aussi dans l'observatoire des libertés publiques.\n",
+        "sig": "72b2543b49f38b3d761021e50252bb73636cb0a07734ffb6abac2500c443d2fa163423c688825b8f9e109ea4aba26c3380fec3149f3d7d3fc4befd64c0462a0d"
+    },
+    {
+        "id": "c9f7161821f6f78df77f86439e5139b9b65fbc8a21ffa1299873792712fde662",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "interpellations"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Interpellations lors des journées nationales"
+            ],
+            [
+                "summary",
+                "Personnes interpellées en France pendant chaque journée nationale de mobilisation, et parmi elles celles placées en garde à vue."
+            ],
+            [
+                "published_at",
+                "1789819200"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "interpellations"
+            ],
+            [
+                "ppf-rank",
+                "3"
+            ],
+            [
+                "ppf-breakdown",
+                "dont gardes à vue"
+            ],
+            [
+                "ppf-accepted-source",
+                "autorites"
+            ],
+            [
+                "ppf-accepted-source",
+                "comptage-independant"
+            ],
+            [
+                "ppf-measure",
+                "i1-aut",
+                "2026-09-18",
+                "142",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-i-18-09",
+                "elevee",
+                "Journée du 18 septembre",
+                "France",
+                "98"
+            ],
+            [
+                "ppf-measure",
+                "i1-lt",
+                "2026-09-18",
+                "171",
+                "comptage-independant",
+                "Legal team nationale (exemple)",
+                "https://example.org/exemple/legal-team-18-09",
+                "moyenne",
+                "Journée du 18 septembre",
+                "France",
+                "104"
+            ],
+            [
+                "ppf-measure",
+                "i2-aut",
+                "2026-10-02",
+                "96",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-i-02-10",
+                "elevee",
+                "Journée du 2 octobre",
+                "France",
+                "61"
+            ],
+            [
+                "ppf-measure",
+                "i2-lt",
+                "2026-10-02",
+                "118",
+                "comptage-independant",
+                "Legal team nationale (exemple)",
+                "https://example.org/exemple/legal-team-02-10",
+                "moyenne",
+                "Journée du 2 octobre",
+                "France",
+                "70"
+            ],
+            [
+                "ppf-measure",
+                "i3-aut",
+                "2026-10-16",
+                "187",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-i-16-10",
+                "elevee",
+                "Journée du 16 octobre",
+                "France",
+                "133"
+            ],
+            [
+                "ppf-measure",
+                "i3-lt",
+                "2026-10-16",
+                "240",
+                "comptage-independant",
+                "Legal team nationale (exemple)",
+                "https://example.org/exemple/legal-team-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France",
+                "151"
+            ],
+            [
+                "ppf-measure",
+                "i4-aut",
+                "2026-11-05",
+                "211",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-i-05-11",
+                "elevee",
+                "Journée du 5 novembre",
+                "France",
+                "160"
+            ],
+            [
+                "ppf-measure",
+                "i4-lt",
+                "2026-11-05",
+                "263",
+                "comptage-independant",
+                "Legal team nationale (exemple)",
+                "https://example.org/exemple/legal-team-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France",
+                "172"
+            ],
+            [
+                "ppf-next",
+                "Que faire en garde à vue",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:garde-a-vue"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nToute personne conduite au poste par les forces de l'ordre pendant la journée de mobilisation ou dans la soirée qui suit, qu'elle soit ensuite placée en garde à vue, verbalisée ou relâchée.\n\n## Pourquoi les chiffres diffèrent\n\nLa legal team compte les appels reçus et les personnes suivies par ses avocats, y compris les retenues pour vérification d'identité, que les chiffres officiels ne comptent pas toujours comme des interpellations.\n",
+        "sig": "50c67491d4f94fe160839b4820d23b630c50dd3839fd80ae5a8c69335ac9b54e69127acf22b7db37abfed86b4d7948c83ecd724d8decb68eb06e2fcca1c9ea07"
+    },
+    {
+        "id": "d6f406142df2051a27aa0b8e9b2991f6fddb0e30eae221998965cbe777919b5f",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "manifestants-journees"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Manifestants lors des journées nationales"
+            ],
+            [
+                "summary",
+                "Nombre de personnes ayant manifesté en France lors de chaque journée nationale de mobilisation, selon chaque source."
+            ],
+            [
+                "published_at",
+                "1789819200"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "personnes"
+            ],
+            [
+                "ppf-rank",
+                "1"
+            ],
+            [
+                "ppf-accepted-source",
+                "autorites"
+            ],
+            [
+                "ppf-accepted-source",
+                "organisateurs"
+            ],
+            [
+                "ppf-accepted-source",
+                "comptage-independant"
+            ],
+            [
+                "ppf-measure",
+                "j1-aut",
+                "2026-09-18",
+                "312000",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-18-09",
+                "moyenne",
+                "Journée du 18 septembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j1-org",
+                "2026-09-18",
+                "1050000",
+                "organisateurs",
+                "Intersyndicale (exemple)",
+                "https://example.org/exemple/intersyndicale-18-09",
+                "moyenne",
+                "Journée du 18 septembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j1-ind",
+                "2026-09-18",
+                "455000",
+                "comptage-independant",
+                "Collectif de comptage indépendant (exemple)",
+                "https://example.org/exemple/comptage-18-09",
+                "elevee",
+                "Journée du 18 septembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j2-aut",
+                "2026-10-02",
+                "268000",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-02-10",
+                "moyenne",
+                "Journée du 2 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j2-org",
+                "2026-10-02",
+                "900000",
+                "organisateurs",
+                "Intersyndicale (exemple)",
+                "https://example.org/exemple/intersyndicale-02-10",
+                "moyenne",
+                "Journée du 2 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j2-ind",
+                "2026-10-02",
+                "390000",
+                "comptage-independant",
+                "Collectif de comptage indépendant (exemple)",
+                "https://example.org/exemple/comptage-02-10",
+                "elevee",
+                "Journée du 2 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j3-aut",
+                "2026-10-16",
+                "341000",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j3-org",
+                "2026-10-16",
+                "1200000",
+                "organisateurs",
+                "Intersyndicale (exemple)",
+                "https://example.org/exemple/intersyndicale-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j3-ind",
+                "2026-10-16",
+                "512000",
+                "comptage-independant",
+                "Collectif de comptage indépendant (exemple)",
+                "https://example.org/exemple/comptage-16-10",
+                "elevee",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j4-aut",
+                "2026-11-05",
+                "405000",
+                "autorites",
+                "Ministère de l'Intérieur (exemple)",
+                "https://example.org/exemple/interieur-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j4-org",
+                "2026-11-05",
+                "1400000",
+                "organisateurs",
+                "Intersyndicale (exemple)",
+                "https://example.org/exemple/intersyndicale-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "j4-ind",
+                "2026-11-05",
+                "598000",
+                "comptage-independant",
+                "Collectif de comptage indépendant (exemple)",
+                "https://example.org/exemple/comptage-05-11",
+                "elevee",
+                "Journée du 5 novembre",
+                "France"
+            ],
+            [
+                "ppf-correction",
+                "2026-10-18",
+                "Les chiffres des organisateurs du 2 et du 16 octobre avaient été inversés."
+            ],
+            [
+                "ppf-next",
+                "Connaître vos droits en manifestation",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ],
+            [
+                "ppf-next",
+                "Trouver la prochaine mobilisation",
+                "space:carte"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nLe nombre de personnes présentes dans les cortèges et les rassemblements déclarés, sur toute la France, pendant une journée nationale de mobilisation.\n\n## Pourquoi les chiffres diffèrent\n\n- **Les autorités** comptent à des points de passage fixes, à un moment donné : les personnes arrivées plus tard ou parties plus tôt ne sont pas toujours comptées.\n- **Les organisateurs** additionnent les estimations de chaque ville, souvent sur toute la durée de la journée.\n- **Le comptage indépendant** applique une méthode publique (comptage par images et par capteurs dans plusieurs villes, puis extrapolation) et publie sa marge d'erreur.\n\nLes trois chiffres sont toujours affichés côte à côte, jamais fusionnés en un seul.\n\n## Niveau de fiabilité\n\n- **Élevée** : la méthode est publique et vérifiable.\n- **Moyenne** : la source est connue, sa méthode n'est que partiellement publiée.\n",
+        "sig": "a6ee93b75b78b38ea743d1d08cbaa34cc0abfd732c031a91179c512b72c85ed93acae1cbd9dfb243bd21907794b95c4f29c8618cc6fd63e4fdbbb6a788ae8580"
+    },
+    {
+        "id": "22462eb7865bb0c21be209d93e24c17c4c8a3b3cf7399a0b6b58a0e8eaabcb3a",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "nasses"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Nasses signalées"
+            ],
+            [
+                "summary",
+                "Encerclements de manifestants par les forces de l'ordre, empêchant toute sortie, documentés pendant les journées nationales."
+            ],
+            [
+                "published_at",
+                "1792238400"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "nasses"
+            ],
+            [
+                "ppf-rank",
+                "5"
+            ],
+            [
+                "ppf-accepted-source",
+                "signalements"
+            ],
+            [
+                "ppf-accepted-source",
+                "medias"
+            ],
+            [
+                "ppf-measure",
+                "n1-sig",
+                "2026-10-16",
+                "9",
+                "signalements",
+                "Signalements vérifiés des utilisateurs (exemple)",
+                "",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "n1-med",
+                "2026-10-16",
+                "6",
+                "medias",
+                "Recensement de la presse (exemple)",
+                "https://example.org/exemple/presse-nasses-16-10",
+                "moyenne",
+                "Journée du 16 octobre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "n2-sig",
+                "2026-11-05",
+                "14",
+                "signalements",
+                "Signalements vérifiés des utilisateurs (exemple)",
+                "",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France"
+            ],
+            [
+                "ppf-measure",
+                "n2-med",
+                "2026-11-05",
+                "11",
+                "medias",
+                "Recensement de la presse (exemple)",
+                "https://example.org/exemple/presse-nasses-05-11",
+                "moyenne",
+                "Journée du 5 novembre",
+                "France"
+            ],
+            [
+                "ppf-next",
+                "Ce que dit le droit sur les nasses",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que l'on compte\n\nUne nasse est comptée lorsqu'un groupe de manifestants est encerclé pendant au moins quinze minutes sans possibilité de sortie, et que l'encerclement est documenté par au moins deux sources (photo ou vidéo datée et localisée, signalement concordant, article de presse).\n",
+        "sig": "2f7ee04536cb2acdee4d203547482dcb6e9614beb75c8078e9ef2b6b6b8d498ede5fea1a0308900e830d17377165f62df7d0484615a0d204361c78ea7698ffb1"
+    },
+    {
+        "id": "e6018295038aef5889d452eec70bd19e7c16663609756b50d4f4bdfd6991bee0",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793534400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "organisations-membres"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Syndicats et associations membres du mouvement"
+            ],
+            [
+                "summary",
+                "Organisations ayant signé l'appel commun à la mobilisation."
+            ],
+            [
+                "published_at",
+                "1789041600"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "organisations"
+            ],
+            [
+                "ppf-rank",
+                "7"
+            ],
+            [
+                "ppf-accepted-source",
+                "organisateurs"
+            ],
+            [
+                "ppf-measure",
+                "o1",
+                "2026-09-10",
+                "34",
+                "organisateurs",
+                "Liste des signataires de l'appel (exemple)",
+                "https://example.org/exemple/appel-signataires",
+                "elevee"
+            ],
+            [
+                "ppf-measure",
+                "o2",
+                "2026-10-01",
+                "61",
+                "organisateurs",
+                "Liste des signataires de l'appel (exemple)",
+                "https://example.org/exemple/appel-signataires",
+                "elevee"
+            ],
+            [
+                "ppf-measure",
+                "o3",
+                "2026-11-01",
+                "88",
+                "organisateurs",
+                "Liste des signataires de l'appel (exemple)",
+                "https://example.org/exemple/appel-signataires",
+                "elevee"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nChaque organisation est comptée une fois, à la date de sa signature. La liste complète des signataires est publiée par les organisateurs.\n",
+        "sig": "5d0fe0764c17ffe0d5c158f4cab7e51a6ba923c02e5eb9c3a1339ee3ff0404b8637ff01c6562cba0db3f161eb7ccfe2838fce64670a9204ed5f464fd17e23587"
+    },
+    {
+        "id": "5de75c761f09d72ffdedb46928f787b8b6b1eaa491dcf23551efbd05a0e51934",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1769947200,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "recommandations-suivies"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Recommandations d'autorités indépendantes suivies d'effet"
+            ],
+            [
+                "summary",
+                "Part des recommandations adressées au gouvernement par les autorités administratives indépendantes qui ont été appliquées dans l'année."
+            ],
+            [
+                "published_at",
+                "1769947200"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "libertes"
+            ],
+            [
+                "ppf-unit",
+                "%"
+            ],
+            [
+                "ppf-rank",
+                "4"
+            ],
+            [
+                "ppf-accepted-source",
+                "rapport"
+            ],
+            [
+                "ppf-measure",
+                "p1",
+                "2024-12-31",
+                "31",
+                "rapport",
+                "Rapports annuels des autorités (exemple)",
+                "https://example.org/exemple/rapports-2024",
+                "moyenne",
+                "Année 2024"
+            ],
+            [
+                "ppf-measure",
+                "p2",
+                "2025-12-31",
+                "24",
+                "rapport",
+                "Rapports annuels des autorités (exemple)",
+                "https://example.org/exemple/rapports-2025",
+                "moyenne",
+                "Année 2025"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe calcul reprend, autorité par autorité, les suites que chacune déclare dans son rapport annuel.\n",
+        "sig": "5ec0e81b37fb4e9ca587b0e2ed84fc6691fe50f96e0a71a8638aa6f5ba9e7b2571f54906df6ab9b0bcc233e25f06f04b8da8fa0c44bcc0972f1983d2fcd28e51"
+    },
+    {
+        "id": "ccdb227d669beeadd9f2d862abc3c30a89cb5732c48bf6a3ce5ee36fe2a4ab1b",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793793600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "recours-49-3"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Recours à l'article 49.3 depuis le début de la législature"
+            ],
+            [
+                "summary",
+                "Nombre de fois où le gouvernement a engagé sa responsabilité sur un texte, qui est alors adopté sans vote sauf si une motion de censure est votée."
+            ],
+            [
+                "published_at",
+                "1790769600"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "libertes"
+            ],
+            [
+                "ppf-unit",
+                "recours"
+            ],
+            [
+                "ppf-rank",
+                "1"
+            ],
+            [
+                "ppf-accepted-source",
+                "parlement"
+            ],
+            [
+                "ppf-measure",
+                "r1",
+                "2026-09-30",
+                "9",
+                "parlement",
+                "Assemblée nationale, comptes rendus (exemple)",
+                "https://example.org/exemple/an-49-3",
+                "elevee"
+            ],
+            [
+                "ppf-measure",
+                "r2",
+                "2026-10-21",
+                "10",
+                "parlement",
+                "Assemblée nationale, comptes rendus (exemple)",
+                "https://example.org/exemple/an-49-3",
+                "elevee"
+            ],
+            [
+                "ppf-measure",
+                "r3",
+                "2026-10-29",
+                "11",
+                "parlement",
+                "Assemblée nationale, comptes rendus (exemple)",
+                "https://example.org/exemple/an-49-3",
+                "elevee"
+            ],
+            [
+                "ppf-measure",
+                "r4",
+                "2026-11-04",
+                "12",
+                "parlement",
+                "Assemblée nationale, comptes rendus (exemple)",
+                "https://example.org/exemple/an-49-3",
+                "elevee"
+            ],
+            [
+                "ppf-next",
+                "Voir les textes en discussion",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations"
+            ],
+            [
+                "ppf-next",
+                "Interpeller vos élus",
+                "space:decider"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que dit la Constitution\n\nL'article 49, alinéa 3, de la Constitution permet au Premier ministre d'engager la responsabilité du gouvernement sur le vote d'un projet de loi de finances ou de financement de la sécurité sociale, et sur un autre texte par session. Le texte est considéré comme adopté, sauf si une motion de censure est déposée dans les vingt-quatre heures et votée.\n\nLe chiffre compte chaque engagement de responsabilité, texte par texte et lecture par lecture.\n",
+        "sig": "f99b63978d81c8f46af42d85edbd18d9f6489c5515ce5f32bc63fd3ca909802688e2496b603bfdbca0f4abb0570cf21de7c2d46d5ddf7eabaf31033cd9fa1185"
+    },
+    {
+        "id": "ebf7ca203256bac265e03b1752967461f40e8b11bdf2d763820657b283926223",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793534400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "shadowban-declare"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Comptes déclarant une visibilité réduite sur les réseaux sociaux"
+            ],
+            [
+                "summary",
+                "Comptes de réseaux sociaux dont les titulaires déclarent une baisse soudaine de visibilité (« shadowban ») après avoir parlé du mouvement."
+            ],
+            [
+                "published_at",
+                "1792065600"
+            ],
+            [
+                "ppf-type",
+                "indicateur"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-axis",
+                "mouvement"
+            ],
+            [
+                "ppf-unit",
+                "comptes"
+            ],
+            [
+                "ppf-rank",
+                "8"
+            ],
+            [
+                "ppf-declarative",
+                "true"
+            ],
+            [
+                "ppf-accepted-source",
+                "signalements"
+            ],
+            [
+                "ppf-measure",
+                "s1",
+                "2026-10-15",
+                "1240",
+                "signalements",
+                "Déclarations des utilisateurs (exemple)",
+                "",
+                "faible"
+            ],
+            [
+                "ppf-measure",
+                "s2",
+                "2026-11-01",
+                "2310",
+                "signalements",
+                "Déclarations des utilisateurs (exemple)",
+                "",
+                "faible"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Un indicateur déclaratif\n\nCe chiffre additionne des déclarations : PPF ne peut pas vérifier ce que font les algorithmes des réseaux sociaux. Il est publié comme tel, avec une fiabilité faible, pour mesurer un ressenti largement partagé, pas pour prouver une censure.\n",
+        "sig": "5125761c97ee642068fb3df6ca4db9cf1742971bd2560577859b9c5577d777cc45648e24ff17e93357e423cd206d7e087ee0cf79df402b54913e8ae1ca016d34"
+    },
+    {
+        "id": "a81f851ab92afedfc447ebe61bec83aec5ea2e71050e795333df6274132db738",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1790856000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "monde-pays-a-vie-chere"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Mouvement contre la vie chère au Pays A"
+            ],
+            [
+                "summary",
+                "Six mois de manifestations après une hausse de 40 % du prix de l'énergie."
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "mouvement"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-country",
+                "Pays A (exemple)"
+            ],
+            [
+                "ppf-period",
+                "2025-03-01",
+                "2025-09-30"
+            ],
+            [
+                "ppf-claim",
+                "Gel du prix de l'énergie"
+            ],
+            [
+                "ppf-claim",
+                "Hausse des salaires les plus bas"
+            ],
+            [
+                "ppf-claim",
+                "Référendum sur la réforme fiscale"
+            ],
+            [
+                "ppf-result",
+                "Gel du prix de l'énergie pendant un an"
+            ],
+            [
+                "ppf-result",
+                "Démission du gouvernement en septembre 2025"
+            ],
+            [
+                "ppf-source",
+                "medias",
+                "Dossier d'une agence de presse (exemple)",
+                "https://example.org/exemple/agence-pays-a",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nParti de grèves dans les transports, le mouvement s'est étendu aux enseignants puis aux agriculteurs. Les assemblées locales ont rédigé une liste commune de revendications.\n",
+        "sig": "0b399a5b1c5de7a2cbc0a79736b335d1a568dfd1ed48544bfc0b1b58e22ad6f22aa5360afccf7484b871049f80cefb047248bfb0fafe9365cb7fb3168948b489"
+    },
+    {
+        "id": "8300e940c8ff79286e67ec9eca1f61546b3dab36556ced5452b8d63b6aeaab33",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1790856000,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "monde-pays-b-assemblee-citoyenne"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Mobilisation pour une assemblée citoyenne au Pays B"
+            ],
+            [
+                "summary",
+                "Des pétitions puis des rassemblements obtiennent une convention de citoyens tirés au sort."
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "mouvement"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-country",
+                "Pays B (exemple)"
+            ],
+            [
+                "ppf-period",
+                "2024-10-01",
+                "2025-05-31"
+            ],
+            [
+                "ppf-claim",
+                "Une assemblée de citoyens tirés au sort"
+            ],
+            [
+                "ppf-claim",
+                "Un référendum sur ses propositions"
+            ],
+            [
+                "ppf-result",
+                "Convention de 150 citoyens tirés au sort"
+            ],
+            [
+                "ppf-result",
+                "Référendum sur ses propositions, rejeté à 52 %"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Rapport d'un centre de recherche (exemple)",
+                "https://example.org/exemple/recherche-pays-b",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe mouvement a combiné une pétition nationale, des rassemblements hebdomadaires et une campagne auprès des élus locaux.\n",
+        "sig": "a7fdfdb350ff985c9008c1443f5fd5045fbbd6b858105ff725e9c7c2a740205a800c8137878ed1eddeb95a25118d26a797b55df8d597a11ac982069d8ed0d5f4"
+    },
+    {
+        "id": "e799b6ae93e820571af07bcc2f7d59b56e7abac8b3282e0fecf079409fd1fd5b",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793534400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "monde-pays-c-greve-salaires"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Grève générale pour les salaires au Pays C"
+            ],
+            [
+                "summary",
+                "Une grève reconductible soutenue par la majorité des syndicats, toujours en cours."
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "mouvement"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-country",
+                "Pays C (exemple)"
+            ],
+            [
+                "ppf-period",
+                "2026-01-15",
+                ""
+            ],
+            [
+                "ppf-claim",
+                "Hausse de 10 % du salaire minimum"
+            ],
+            [
+                "ppf-claim",
+                "Indexation des salaires sur les prix"
+            ],
+            [
+                "ppf-result",
+                "Hausse de 8 % du salaire minimum obtenue en mars 2026"
+            ],
+            [
+                "ppf-source",
+                "medias",
+                "Reportage d'une radio publique (exemple)",
+                "https://example.org/exemple/radio-pays-c",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLes caisses de grève, alimentées par des dons, ont permis de tenir plusieurs semaines.\n",
+        "sig": "f1573e447492170e525f65fe4556f53d65c7bd77a2a51ef0d167a49af823991e294af0a8d52bbc693027c4e835d763f162623fa1e36c90721364aa675070d25d"
+    },
+    {
+        "id": "9076425e7acc511f1dba02202db9e5ace50973a2b3e9c748af7b076ea595e726",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "parti-exemple-a"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Parti d'exemple A"
+            ],
+            [
+                "summary",
+                "Parti fictif, présent à l'Assemblée nationale, au Sénat et au Parlement européen."
+            ],
+            [
+                "published_at",
+                "1794052800"
+            ],
+            [
+                "ppf-type",
+                "parti"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-acronym",
+                "PEA"
+            ],
+            [
+                "ppf-founded",
+                "2009-05-16"
+            ],
+            [
+                "ppf-financing",
+                "association-de-financement",
+                "Agrément CNCCFP n° 0000-A (exemple)",
+                "2009-07-02",
+                "texte-officiel",
+                "Journal officiel, avis d’agrément (exemple)",
+                "https://example.org/exemple/jo-agrement-pea"
+            ],
+            [
+                "ppf-public-funding",
+                "2026",
+                "4 210 345,60",
+                "Décret de répartition de l’aide publique pour 2026 (exemple)",
+                "https://example.org/exemple/decret-aide-2026"
+            ],
+            [
+                "ppf-public-funding",
+                "2025",
+                "4 105 120,00",
+                "Décret de répartition de l’aide publique pour 2025 (exemple)",
+                "https://example.org/exemple/decret-aide-2025"
+            ],
+            [
+                "ppf-european-party",
+                "Parti européen d’exemple 1"
+            ],
+            [
+                "ppf-european-group",
+                "Groupe européen d’exemple"
+            ],
+            [
+                "ppf-seats",
+                "assemblee",
+                "120",
+                "2026-10-01",
+                "parlement",
+                "Assemblée nationale, composition des groupes (exemple)",
+                "https://example.org/exemple/an-groupes"
+            ],
+            [
+                "ppf-seats",
+                "assemblee",
+                "124",
+                "2026-10-01",
+                "declaration",
+                "Communiqué du parti, apparentés compris (exemple)",
+                "https://example.org/exemple/pea-communique"
+            ],
+            [
+                "ppf-seats",
+                "senat",
+                "40",
+                "2026-10-01",
+                "parlement",
+                "Sénat, composition des groupes (exemple)",
+                "https://example.org/exemple/senat-groupes"
+            ],
+            [
+                "ppf-seats",
+                "parlement-europeen",
+                "12",
+                "2024-07-16",
+                "parlement",
+                "Parlement européen, liste des députés français (exemple)",
+                "https://example.org/exemple/pe-deputes"
+            ],
+            [
+                "ppf-website",
+                "https://example.org/exemple/parti-a"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Statuts déposés en préfecture (exemple)",
+                "https://example.org/exemple/pea-statuts",
+                "2009-05-16"
+            ],
+            [
+                "ppf-source",
+                "rapport",
+                "Avis de la commission des comptes de campagne (exemple)",
+                "https://example.org/exemple/cnccfp-pea",
+                "2026-03-01"
+            ],
+            [
+                "ppf-next",
+                "Comparer avec les revendications des citoyens",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple A a été fondé en 2009. Ses statuts prévoient un congrès tous les trois ans, qui élit la direction et adopte le programme.\n",
+        "sig": "09257286ae2cdf62dc6233ac88bc1b2f0e91ce21fffd515cd7ad64475259421b9f9763106ca1c5c16b68b4506ec342328800c5c2d56a04e61231c27186ad9901"
+    },
+    {
+        "id": "f55b31fc0c63f226324a1919ca971b5bf448b903af476344b0c9e68d2bcaa1dd",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "parti-exemple-b"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Parti d'exemple B"
+            ],
+            [
+                "summary",
+                "Parti fictif, membre de la coalition gouvernementale d'exemple."
+            ],
+            [
+                "published_at",
+                "1794052800"
+            ],
+            [
+                "ppf-type",
+                "parti"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-acronym",
+                "PEB"
+            ],
+            [
+                "ppf-founded",
+                "2016-04-06"
+            ],
+            [
+                "ppf-financing",
+                "association-de-financement",
+                "Agrément CNCCFP n° 0000-B (exemple)",
+                "2016-06-10",
+                "texte-officiel",
+                "Journal officiel, avis d’agrément (exemple)",
+                "https://example.org/exemple/jo-agrement-peb"
+            ],
+            [
+                "ppf-public-funding",
+                "2026",
+                "3 580 900,00",
+                "Décret de répartition de l’aide publique pour 2026 (exemple)",
+                "https://example.org/exemple/decret-aide-2026"
+            ],
+            [
+                "ppf-european-party",
+                "Parti européen d’exemple 2"
+            ],
+            [
+                "ppf-european-group",
+                "Groupe européen d’exemple 2"
+            ],
+            [
+                "ppf-seats",
+                "assemblee",
+                "95",
+                "2026-10-01",
+                "parlement",
+                "Assemblée nationale, composition des groupes (exemple)",
+                "https://example.org/exemple/an-groupes"
+            ],
+            [
+                "ppf-seats",
+                "senat",
+                "60",
+                "2026-10-01",
+                "parlement",
+                "Sénat, composition des groupes (exemple)",
+                "https://example.org/exemple/senat-groupes"
+            ],
+            [
+                "ppf-seats",
+                "parlement-europeen",
+                "10",
+                "2024-07-16",
+                "parlement",
+                "Parlement européen, liste des députés français (exemple)",
+                "https://example.org/exemple/pe-deputes"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "responsable"
+            ],
+            [
+                "ppf-website",
+                "https://example.org/exemple/parti-b"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Statuts déposés en préfecture (exemple)",
+                "https://example.org/exemple/peb-statuts",
+                "2016-04-06"
+            ],
+            [
+                "ppf-next",
+                "Comparer avec les revendications des citoyens",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple B a été fondé en 2016. Plusieurs de ses membres font partie du gouvernement d'exemple.\n",
+        "sig": "13be31a775e39a2cca458d24bd920cac6a56854f09eef0e1d1e4c99455624bc000454c4eeb924b32c5744c36a793978bc7ee12860c1edec88420225c1e1ed19f"
+    },
+    {
+        "id": "2b3fca511bcc181c7a60cf9eba61c239a568a125272e0dfa093da33f50f3a5ec",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "parti-exemple-c"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Parti d'exemple C"
+            ],
+            [
+                "summary",
+                "Parti fictif, surtout implanté dans les collectivités locales et au Sénat."
+            ],
+            [
+                "published_at",
+                "1794052800"
+            ],
+            [
+                "ppf-type",
+                "parti"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-acronym",
+                "PEC"
+            ],
+            [
+                "ppf-founded",
+                "1998-11-21"
+            ],
+            [
+                "ppf-financing",
+                "mandataire-financier",
+                "",
+                "1998-12-15",
+                "texte-officiel",
+                "Récépissé de déclaration en préfecture (exemple)",
+                "https://example.org/exemple/prefecture-pec"
+            ],
+            [
+                "ppf-public-funding",
+                "2026",
+                "2 950 000,00",
+                "Décret de répartition de l’aide publique pour 2026 (exemple)",
+                "https://example.org/exemple/decret-aide-2026"
+            ],
+            [
+                "ppf-seats",
+                "assemblee",
+                "40",
+                "2026-10-01",
+                "parlement",
+                "Assemblée nationale, composition des groupes (exemple)",
+                "https://example.org/exemple/an-groupes"
+            ],
+            [
+                "ppf-seats",
+                "senat",
+                "85",
+                "2026-10-01",
+                "parlement",
+                "Sénat, composition des groupes (exemple)",
+                "https://example.org/exemple/senat-groupes"
+            ],
+            [
+                "ppf-seats",
+                "parlement-europeen",
+                "5",
+                "2024-07-16",
+                "parlement",
+                "Parlement européen, liste des députés français (exemple)",
+                "https://example.org/exemple/pe-deputes"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "responsable"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Statuts déposés en préfecture (exemple)",
+                "https://example.org/exemple/pec-statuts",
+                "1998-11-21"
+            ],
+            [
+                "ppf-correction",
+                "2026-11-07",
+                "Le nombre de sénateurs indiquait 58 : c'était le chiffre de 2020, remplacé par celui du renouvellement de 2026."
+            ],
+            [
+                "ppf-next",
+                "Comparer avec les revendications des citoyens",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple C a été fondé en 1998. Il compte de nombreux maires et conseillers départementaux.\n",
+        "sig": "612fbb43a0322c28aefba6de968df44945754c1a508ce5ba90957279c6cbd939a608ae567634e8a1589f1aa560872cbec2bfdc98bbd2cfde2b56d23741d4b250"
+    },
+    {
+        "id": "119af711298b4a781cb25205568ef83700cdf4cbdd5bc2d7b51836cb377b6f49",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "parti-exemple-d"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Parti d'exemple D"
+            ],
+            [
+                "summary",
+                "Parti fictif, représenté surtout au Parlement européen."
+            ],
+            [
+                "published_at",
+                "1794052800"
+            ],
+            [
+                "ppf-type",
+                "parti"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-acronym",
+                "PED"
+            ],
+            [
+                "ppf-founded",
+                "2019-02-02"
+            ],
+            [
+                "ppf-financing",
+                "association-de-financement",
+                "Agrément CNCCFP n° 0000-D (exemple)",
+                "2019-03-20",
+                "texte-officiel",
+                "Journal officiel, avis d’agrément (exemple)",
+                "https://example.org/exemple/jo-agrement-ped"
+            ],
+            [
+                "ppf-european-group",
+                "Groupe européen d’exemple"
+            ],
+            [
+                "ppf-seats",
+                "assemblee",
+                "12",
+                "2026-10-01",
+                "parlement",
+                "Assemblée nationale, composition des groupes (exemple)",
+                "https://example.org/exemple/an-groupes"
+            ],
+            [
+                "ppf-seats",
+                "parlement-europeen",
+                "9",
+                "2024-07-16",
+                "parlement",
+                "Parlement européen, liste des députés français (exemple)",
+                "https://example.org/exemple/pe-deputes"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "responsable"
+            ],
+            [
+                "ppf-website",
+                "https://example.org/exemple/parti-d"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Statuts déposés en préfecture (exemple)",
+                "https://example.org/exemple/ped-statuts",
+                "2019-02-02"
+            ],
+            [
+                "ppf-next",
+                "Comparer avec les revendications des citoyens",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple D a été fondé en 2019, quelques mois avant des élections européennes.\n",
+        "sig": "1076ba05f3460ec7c6bc57491793ecd76fa4652bde4c0129bdf45475713c815a5b6c81a6455fd71e66da7f6c38f4a95c550a411526fa5fd54d3d5bd861526a5f"
+    },
+    {
+        "id": "9313ed77ba3e291e9698f9e0f8d256f62a1904619f65a43f677e26b75351249c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "alex-modele"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Alex Modèle"
+            ],
+            [
+                "summary",
+                "Sénateur du département d'exemple"
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "personne"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-role",
+                "senateur"
+            ],
+            [
+                "ppf-role",
+                "elu-local"
+            ],
+            [
+                "ppf-group",
+                "Groupe d'exemple C"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-c",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-territory",
+                "Département d'exemple"
+            ],
+            [
+                "ppf-mandate",
+                "Sénateur",
+                "Département d'exemple",
+                "2023-10-01",
+                ""
+            ],
+            [
+                "ppf-mandate",
+                "Maire",
+                "Exempleville",
+                "2014-03-30",
+                "2023-10-01"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Sénat, fiche du sénateur (exemple)",
+                "https://example.org/exemple/senat-alex-modele",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nAlex Modèle a été maire d'Exempleville pendant neuf ans avant d'être élu au Sénat.\n",
+        "sig": "f9539379ee1f2e36628f122b4bcde7d6cb7e2af5afaaf82f21beede8995f54ad3d4548bbe8780ef1feb59f0c18b9565d90f293fd641360a16178fd413256cfe3"
+    },
+    {
+        "id": "1de4883ccf7e5c49312149b499e8e29d6a9c6857fdfc8a3d48049ad26e86f8e0",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "camille-exemple"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Camille Exemple"
+            ],
+            [
+                "summary",
+                "Députée de la 1re circonscription d'Exempleville"
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "personne"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-role",
+                "depute"
+            ],
+            [
+                "ppf-group",
+                "Groupe d'exemple A"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-a",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-territory",
+                "Exempleville"
+            ],
+            [
+                "ppf-mandate",
+                "Députée",
+                "1re circonscription d'Exempleville",
+                "2024-07-18",
+                ""
+            ],
+            [
+                "ppf-mandate",
+                "Conseillère municipale",
+                "Exempleville",
+                "2020-07-03",
+                "2024-07-18"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Assemblée nationale, fiche de la députée (exemple)",
+                "https://example.org/exemple/an-camille-exemple",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nCamille Exemple siège à la commission des affaires sociales. Avant son élection, elle était infirmière à l'hôpital d'Exempleville.\n",
+        "sig": "3e9c11e6adfcc691f626fd18a43d80ba6614682e8ecb15bedc2335c8c3208eda5604d1875f21475042ab9666871edb10368dfaa2acf7a897c13a71607a583c43"
+    },
+    {
+        "id": "1cd47c6c32deebb8ec5fcbc7c4fcb7a931c213cd27a0e67dec49d5743163ba8c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "dominique-fictif"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Dominique Fictif"
+            ],
+            [
+                "summary",
+                "Ministre chargé de l'Ordre public"
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "personne"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-role",
+                "ministre"
+            ],
+            [
+                "ppf-group",
+                "Gouvernement d'exemple"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-b",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-mandate",
+                "Ministre chargé de l'Ordre public",
+                "",
+                "2025-10-12",
+                ""
+            ],
+            [
+                "ppf-mandate",
+                "Député",
+                "3e circonscription de Modèle-sur-Mer",
+                "2017-06-21",
+                "2025-10-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret de nomination au Journal officiel (exemple)",
+                "https://example.org/exemple/jo-nomination",
+                "2025-10-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nDominique Fictif porte le projet de loi relatif à l'ordre public lors des manifestations.\n",
+        "sig": "289392417d63fb74265cd658d1718774daa0cbadbbf2e610caa67ca36f456e6bdae3254bef991e2f01d05132be896faa54377b60e3dfab74b9c0cae193d5fa51"
+    },
+    {
+        "id": "d075b0d32bae1578e85959b6124f46e0666e22b079bad9cc63a595a9b9b611d4",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794052800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "sacha-temoin"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Sacha Témoin"
+            ],
+            [
+                "summary",
+                "Députée européenne"
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "personne"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-role",
+                "eurodepute"
+            ],
+            [
+                "ppf-group",
+                "Groupe européen d'exemple"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-d",
+                "",
+                "parti"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-mandate",
+                "Députée européenne",
+                "France",
+                "2024-07-16",
+                ""
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Parlement européen, fiche de la députée (exemple)",
+                "https://example.org/exemple/pe-sacha-temoin",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nSacha Témoin siège à la commission de l'emploi et des affaires sociales du Parlement européen.\n",
+        "sig": "7fa335926ef706b12ed26b2c0759826f14941e1c4b4d616435abb7fcdbd161e1fea17c421ad45f9844ab7716ec02ccbf198fc9acf39a4639e41c4513f0902b93"
+    },
+    {
+        "id": "93916a6415595e595fd4ac129df31dc948800680fdbf838685bccd7fc2b20cb4",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1780833600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "reponse-dominique-affaire"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Droit de réponse de Dominique Fictif"
+            ],
+            [
+                "published_at",
+                "1780833600"
+            ],
+            [
+                "ppf-type",
+                "reponse"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-respondent",
+                "[EXEMPLE] Dominique Fictif"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:affaire-dominique-marche-public",
+                "",
+                "cible"
+            ]
+        ],
+        "content": "[EXEMPLE] Je conteste fermement avoir favorisé quiconque dans l'attribution de ce marché, passé selon les règles en vigueur et contrôlé à l'époque par la préfecture. Je me tiens à la disposition de la justice.\n",
+        "sig": "565cd71c76eb5e845bb05e372b6e84f2265fbfdded7ba887fa1c513c821b321c979c1b72921829991d27ca448851d921eecb47e08bc96691816cc0ac1906b41d"
+    },
+    {
+        "id": "68c6422f054401709136ae24e8cb5644ca071cf823dc57895de2d903a24e95b6",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "loi-logement-abordable"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Loi relative au logement abordable"
+            ],
+            [
+                "summary",
+                "Plafonne les loyers des logements dits abordables et confie aux communes volontaires leur contrôle."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "texte"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-text-kind",
+                "projet"
+            ],
+            [
+                "ppf-stage",
+                "promulgue"
+            ],
+            [
+                "ppf-stage-history",
+                "depot",
+                "2026-06-02"
+            ],
+            [
+                "ppf-stage-history",
+                "assemblee",
+                "2026-09-29"
+            ],
+            [
+                "ppf-stage-history",
+                "senat",
+                "2026-10-08"
+            ],
+            [
+                "ppf-stage-history",
+                "promulgue",
+                "2026-10-20"
+            ],
+            [
+                "ppf-official-id",
+                "an-dossier:DLR5L17N90001"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Dossier législatif à l'Assemblée nationale (exemple)",
+                "https://example.org/exemple/dossier-logement-abordable",
+                ""
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Loi publiée au Journal officiel (exemple)",
+                "https://example.org/exemple/jo-logement-abordable",
+                "2026-10-20"
+            ]
+        ],
+        "content": "Contenu de démonstration : le texte, les dates et les chiffres sont fictifs.\n\n## Ce que prévoit la loi\n\n- Article 1er : un plafond de loyer pour les logements abordables.\n- Article 5 : les communes volontaires contrôlent les loyers.\n\n## Son application\n\nPlusieurs décrets d'application sont attendus : l'Applicomètre de « Voir » montre lesquels sont publiés.\n",
+        "sig": "b839b73298f59ace46a15275e064b32785205ba7aeddcd36935629132c886cfd69d97c71db6096aade1bec12d09bfafcf6e4b8b47df62a763e6d2f51a80fb44f"
+    },
+    {
+        "id": "c9dd495245b5fee58dcafd0e462cb15243d75cbaf83e5a0b167834e53af81f9f",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "pjl-ordre-public-manifestations"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Projet de loi relatif à l'ordre public lors des manifestations"
+            ],
+            [
+                "summary",
+                "Étend les interdictions de paraître en manifestation, crée de nouveaux périmètres de sécurité et autorise de nouveaux moyens de surveillance."
+            ],
+            [
+                "published_at",
+                "1790683200"
+            ],
+            [
+                "ppf-type",
+                "texte"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-text-kind",
+                "projet"
+            ],
+            [
+                "ppf-stage",
+                "senat"
+            ],
+            [
+                "ppf-stage-history",
+                "depot",
+                "2026-09-29"
+            ],
+            [
+                "ppf-stage-history",
+                "commission",
+                "2026-10-06"
+            ],
+            [
+                "ppf-stage-history",
+                "assemblee",
+                "2026-10-14"
+            ],
+            [
+                "ppf-stage-history",
+                "senat",
+                "2026-10-28"
+            ],
+            [
+                "ppf-493",
+                "2026-10-21"
+            ],
+            [
+                "ppf-next-vote",
+                "2026-11-18",
+                "Vote solennel au Sénat"
+            ],
+            [
+                "ppf-impact",
+                "Personnes qui manifestent",
+                "perd",
+                "Une interdiction de paraître peut durer jusqu'à trente jours, contre un jour aujourd'hui.",
+                "Étude d'impact du projet de loi (exemple)",
+                "https://example.org/exemple/etude-impact-ordre-public"
+            ],
+            [
+                "ppf-impact",
+                "Commerçants des centres-villes",
+                "mitige",
+                "Moins de dégradations attendues, mais des périmètres fermés plus souvent les jours de mobilisation.",
+                "Avis de la chambre de commerce (exemple)",
+                "https://example.org/exemple/avis-cci"
+            ],
+            [
+                "ppf-impact",
+                "Forces de l'ordre",
+                "gagne",
+                "Nouveaux moyens de surveillance et procédure simplifiée pour les interdictions.",
+                "Étude d'impact du projet de loi (exemple)",
+                "https://example.org/exemple/etude-impact-ordre-public"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Dossier législatif à l'Assemblée nationale (exemple)",
+                "https://example.org/exemple/dossier-ordre-public",
+                ""
+            ],
+            [
+                "ppf-next",
+                "Interpeller vos élus avant le vote",
+                "space:decider"
+            ],
+            [
+                "ppf-next",
+                "Vos droits en manifestation",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que prévoit le texte\n\n- Article 1 : les interdictions de paraître dans une manifestation peuvent durer jusqu'à trente jours.\n- Article 3 : le préfet peut créer un périmètre de sécurité autour d'un cortège, avec fouille à l'entrée.\n- Article 5 : les drones peuvent filmer les manifestations sur simple autorisation du préfet.\n\n## Où il en est\n\nAdopté par l'Assemblée nationale après le recours à l'article 49.3, il est examiné par le Sénat.\n",
+        "sig": "8f7a226e92a3a2f569b59c8d862944a42329f8b54b475e14ab5d84cff38b4e085f76719d69da3860ba3c3afba1ea015064bdfbd5c7db03bc6ca2b1aa54605be0"
+    },
+    {
+        "id": "1b064f7311d09f3d260f891635a6aaa955181a6e691cc1c2ad9f62a8625b8bb9",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "plf-2027"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Projet de loi de finances pour 2027"
+            ],
+            [
+                "summary",
+                "Le budget de l'État pour l'année 2027 : recettes, dépenses et mesures fiscales."
+            ],
+            [
+                "published_at",
+                "1790856000"
+            ],
+            [
+                "ppf-type",
+                "texte"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-text-kind",
+                "projet"
+            ],
+            [
+                "ppf-stage",
+                "assemblee"
+            ],
+            [
+                "ppf-stage-history",
+                "depot",
+                "2026-10-01"
+            ],
+            [
+                "ppf-stage-history",
+                "commission",
+                "2026-10-10"
+            ],
+            [
+                "ppf-stage-history",
+                "assemblee",
+                "2026-10-20"
+            ],
+            [
+                "ppf-493",
+                "2026-10-29"
+            ],
+            [
+                "ppf-493",
+                "2026-11-04"
+            ],
+            [
+                "ppf-next-vote",
+                "2026-11-12",
+                "Vote sur une motion de censure"
+            ],
+            [
+                "ppf-impact",
+                "10 % des ménages les plus modestes",
+                "perd",
+                "Revenu disponible en baisse de 0,4 % (gel de prestations).",
+                "Évaluation d'un institut public (exemple)",
+                "https://example.org/exemple/evaluation-budget"
+            ],
+            [
+                "ppf-impact",
+                "Classes moyennes",
+                "mitige",
+                "Revenu disponible stable : baisse d'impôt compensée par la hausse de taxes.",
+                "Évaluation d'un institut public (exemple)",
+                "https://example.org/exemple/evaluation-budget"
+            ],
+            [
+                "ppf-impact",
+                "10 % des ménages les plus aisés",
+                "gagne",
+                "Revenu disponible en hausse de 0,6 % (baisse de la fiscalité du capital).",
+                "Évaluation d'un institut public (exemple)",
+                "https://example.org/exemple/evaluation-budget"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Dossier législatif du budget (exemple)",
+                "https://example.org/exemple/dossier-budget",
+                ""
+            ],
+            [
+                "ppf-next",
+                "Interpeller vos élus avant le vote",
+                "space:decider"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe gouvernement a engagé deux fois sa responsabilité sur ce texte. Une motion de censure sera votée le 12 novembre.\n",
+        "sig": "08b1f61f2188723fcb58ea1fc703ade2d628cb866739da73c26e32840bfeec3276f55b950c6484a2ad197b7ea9f260f5450caad833f96f861b3e6a51f0ca329d"
+    },
+    {
+        "id": "efc31beafb82c7eead6504fb1ccb5a174db3779601a27e4b8616a7aad12ba9e6",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1793966400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "ppl-indexation-salaires"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Proposition de loi indexant les salaires sur les prix"
+            ],
+            [
+                "summary",
+                "Revaloriser automatiquement les salaires inférieurs à deux fois le Smic au même rythme que les prix."
+            ],
+            [
+                "published_at",
+                "1791547200"
+            ],
+            [
+                "ppf-type",
+                "texte"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-text-kind",
+                "proposition"
+            ],
+            [
+                "ppf-stage",
+                "commission"
+            ],
+            [
+                "ppf-stage-history",
+                "depot",
+                "2026-10-09"
+            ],
+            [
+                "ppf-stage-history",
+                "commission",
+                "2026-10-30"
+            ],
+            [
+                "ppf-next-vote",
+                "2026-11-24",
+                "Examen en séance à l'Assemblée nationale"
+            ],
+            [
+                "ppf-impact",
+                "Salariés payés moins de deux Smic",
+                "gagne",
+                "Leur salaire suivrait les prix chaque trimestre.",
+                "Évaluation d'un institut de recherche (exemple)",
+                "https://example.org/exemple/evaluation-indexation"
+            ],
+            [
+                "ppf-impact",
+                "Très petites entreprises",
+                "mitige",
+                "Hausse du coût du travail, en partie compensée par une aide prévue à l'article 4.",
+                "Évaluation d'un institut de recherche (exemple)",
+                "https://example.org/exemple/evaluation-indexation"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Texte déposé à l'Assemblée nationale (exemple)",
+                "https://example.org/exemple/ppl-indexation",
+                ""
+            ],
+            [
+                "ppf-next",
+                "Soutenir une revendication sur les salaires",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nDéposée par des députés de plusieurs groupes, la proposition est examinée en commission.\n",
+        "sig": "0a4a4f244049e18c360bfc5b1cea9d6f1e35f25d8c84884d5f0417dd434efa39635de8137d9904c0afeb3d9f7098556d3d013f7b7739bcd63801fa89828cb166"
+    },
+    {
+        "id": "c359ca5abe12086c905001bc3d320163f5936203cf76e2cf52ba8517325c90c2",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "transparence-comptes-2026"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Comptes de l'exercice 2026"
+            ],
+            [
+                "summary",
+                "Le premier exercice : les dépenses de mise en route."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "transparence"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-rubric",
+                "comptes"
+            ],
+            [
+                "ppf-year",
+                "2026"
+            ],
+            [
+                "ppf-account-line",
+                "produit",
+                "Dons de mise en route",
+                "300,00"
+            ],
+            [
+                "ppf-account-line",
+                "charge",
+                "Noms de domaine",
+                "72,40"
+            ],
+            [
+                "ppf-account-line",
+                "charge",
+                "Serveur payé pour 24 mois",
+                "150,00"
+            ],
+            [
+                "ppf-account-line",
+                "charge",
+                "Sauvegardes hors site",
+                "40,00"
+            ],
+            [
+                "ppf-archive",
+                "0000000000000000000000000000000000000000000000000000000000000002",
+                "opentimestamps",
+                "https://example.org/exemple/comptes-2026",
+                "2027-01-16"
+            ]
+        ],
+        "content": "Contenu de démonstration : les montants sont fictifs.\n\nLes comptes ne sont pas encore approuvés par l'assemblée générale. Le résultat est calculé à partir des lignes ci-dessus.\n",
+        "sig": "4eedb9af59f0f296ac3f70351417362d16303983dcdd6f4651629f98bc1eea05fe3f41461c80ee750efd5144402aedecd214abd6b34786522c66cce103a7b80e"
+    },
+    {
+        "id": "f8a22f917c82504d50490ce2e6754da097f61a6829391529add0ba313fddc901",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "transparence-decision-charte"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Adoption de la charte de contenu"
+            ],
+            [
+                "summary",
+                "L'assemblée générale adopte la charte de contenu de la plateforme."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "transparence"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-rubric",
+                "decision"
+            ],
+            [
+                "ppf-instance",
+                "assemblee-generale"
+            ],
+            [
+                "ppf-date",
+                "2027-01-15"
+            ],
+            [
+                "ppf-tally",
+                "41",
+                "3",
+                "2"
+            ],
+            [
+                "ppf-archive",
+                "0000000000000000000000000000000000000000000000000000000000000001",
+                "opentimestamps",
+                "https://example.org/exemple/pv-ag-2027-01-15",
+                "2027-01-16"
+            ]
+        ],
+        "content": "Contenu de démonstration : la décision, le vote et le procès-verbal sont fictifs.\n\n## Ce qui a été décidé\n\nLa charte de contenu s'applique à tout ce qui est publié sur la plateforme. Elle peut être modifiée par une nouvelle assemblée générale.\n",
+        "sig": "ab9071ad3800d92c49b39bca4d8e391cf237c205b53663bce685243214fb38b103560df4d7b3894332145c88f71e299faee45a84b7fb85a1049e68b3e982246d"
+    },
+    {
+        "id": "365a75b85c3e231b59f40d62458a875d33cc99f5a480cc9fd30df41f98948a1e",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "transparence-assemblee-generale"
+            ],
+            [
+                "title",
+                "[EXEMPLE] L'assemblée générale"
+            ],
+            [
+                "summary",
+                "Tous les adhérents, une voix chacun ; elle vote les comptes, les statuts et la charte."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "transparence"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-rubric",
+                "instance"
+            ],
+            [
+                "ppf-instance",
+                "assemblee-generale"
+            ],
+            [
+                "ppf-seat",
+                "Adhérents à jour de cotisation",
+                "",
+                "",
+                "une voix chacun"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Statuts de l'association, article 8 (exemple)",
+                "https://example.org/exemple/statuts",
+                "2027-01-15"
+            ]
+        ],
+        "content": "Contenu de démonstration : l'association n'existe pas encore, les règles ci-dessous sont fictives.\n\n## Fonctionnement\n\n- Elle se réunit au moins une fois par an, en présentiel et en ligne.\n- Elle approuve les comptes de l'exercice, élit le conseil d'administration et vote les changements de statuts et de charte.\n- Le procès-verbal de chaque réunion est publié dans « Les décisions importantes ».\n",
+        "sig": "8d0df0367408b266ebff52570f767b264da2c18d1bafa78d69e036f4b899772ed1ad8d0c382467b94d864201487784401fe65c264f5df7d44d1ebc2829ff0db9"
+    },
+    {
+        "id": "fc0910b3630a805c33338a73a9056253f343242df386d1baa17215cde7368ca1",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "transparence-bureau"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Le bureau"
+            ],
+            [
+                "summary",
+                "Trois fonctions, élues par le conseil d'administration pour un an."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "transparence"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-rubric",
+                "instance"
+            ],
+            [
+                "ppf-instance",
+                "bureau"
+            ],
+            [
+                "ppf-seat",
+                "Présidence",
+                "[EXEMPLE] Camille Exemple",
+                "2027-01-15",
+                "élue par le conseil d'administration"
+            ],
+            [
+                "ppf-seat",
+                "Trésorerie",
+                "[EXEMPLE] Dominique Exemple",
+                "2027-01-15",
+                "élue par le conseil d'administration"
+            ],
+            [
+                "ppf-seat",
+                "Secrétariat",
+                "[EXEMPLE] Alex Exemple",
+                "2027-01-15",
+                "élue par le conseil d'administration"
+            ]
+        ],
+        "content": "Contenu de démonstration : l'association n'existe pas encore, les noms sont fictifs.\n\nLes membres du bureau sont nommés, avec leur fonction seulement, comme dans la déclaration de l'association en préfecture ; chacun en est informé avant la publication. Le bureau prépare les réunions du conseil d'administration et tient la trésorerie ; chaque mouvement d'argent est validé par deux personnes.\n",
+        "sig": "7f883b88b5a3866e67f62e4b5a9d90e65718f134553cda91d157aa5eee0e88e242695e80b682cae29a0fdd1f4c2c435662ba8c0a770d4ea179208274df9b775f"
+    },
+    {
+        "id": "f64896901ed35fe9052e6bf899957a93f645f146d726f69fb470614400be36ce",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "transparence-rapport-2026"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Rapport de modération et de réclamations 2026"
+            ],
+            [
+                "summary",
+                "Les nombres de la première période, sans aucun contenu ni aucun compte."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "transparence"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-rubric",
+                "rapport"
+            ],
+            [
+                "ppf-period",
+                "2026-11-01",
+                "2026-12-31"
+            ],
+            [
+                "ppf-figure",
+                "signalements-recus",
+                "120"
+            ],
+            [
+                "ppf-figure",
+                "decisions-sur-signalement",
+                "87"
+            ],
+            [
+                "ppf-figure",
+                "decisions-initiative",
+                "12"
+            ],
+            [
+                "ppf-figure",
+                "delai-median-heures",
+                "36"
+            ],
+            [
+                "ppf-figure",
+                "recours-internes",
+                "9"
+            ],
+            [
+                "ppf-figure",
+                "decisions-modifiees",
+                "2"
+            ],
+            [
+                "ppf-figure",
+                "transmissions-autorites",
+                "1"
+            ],
+            [
+                "ppf-figure",
+                "reclamations-recues",
+                "14"
+            ],
+            [
+                "ppf-figure",
+                "reclamations-hors-delai",
+                "0"
+            ],
+            [
+                "ppf-figure",
+                "droits-donnees",
+                "3"
+            ]
+        ],
+        "content": "Contenu de démonstration : les nombres sont fictifs.\n\n## Méthode\n\nLes nombres viennent du journal du back-office. Un nombre absent n'a pas été mesuré pendant la période ; il n'est jamais remplacé par zéro.\n",
+        "sig": "85808bdbb27158f315c13a8d3645cc78e4c527853fd780433495aad535f6a61f6fa5ea63e23e9dc690d0ee8c7249f426fb0e853bc06690932d6ebbcaa72cde6b"
+    },
+    {
+        "id": "b99739185e9d410eba88dfa6fe3855ed848a1c70375cadef0d92f60aedd3d34d",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "victoire-droit-manifester"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Une promesse tenue sur le droit de manifester"
+            ],
+            [
+                "summary",
+                "La députée a voté contre l'extension des interdictions de paraître, comme elle s'y était engagée."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "victoire"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-victory",
+                "engagement-tenu"
+            ],
+            [
+                "ppf-date",
+                "2026-10-14"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:promesse-camille-droit-manifester",
+                "",
+                "lie"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
+                "",
+                "lie"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Scrutin public de l'Assemblée nationale (exemple)",
+                "https://example.org/exemple/scrutin-ordre-public",
+                "2026-10-14"
+            ],
+            [
+                "ppf-next",
+                "Vos droits en manifestation",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
+            ]
+        ],
+        "content": "Contenu de démonstration : la victoire, les personnes et les dates sont fictives.\n\n## Ce qui a été obtenu\n\nL'engagement pris pendant la campagne a été tenu au moment du vote. Le texte poursuit son chemin au Sénat. Cette victoire est celle de toutes les personnes qui ont demandé cet engagement : PPF n'en revendique aucune part à elle seule.\n",
+        "sig": "5cbdc698e0a372031c9b6d06ccb238a5621cbc9dcb43fac9edf1c537664f8b7b15e664808e5cc8958796d5e599a51a6bb88e9070dc02f5d2f9d38101f87e8efb"
+    },
+    {
+        "id": "137598349f1ac31e034527a332c26585805aac09e4de2834dcaf3c78420688d0",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "victoire-indexation-salaires"
+            ],
+            [
+                "title",
+                "[EXEMPLE] L'indexation des salaires examinée par l'Assemblée"
+            ],
+            [
+                "summary",
+                "Une étape franchie : la proposition de loi portée par la revendication est inscrite à l'ordre du jour."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "victoire"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "ppf-victory",
+                "autre"
+            ],
+            [
+                "ppf-date",
+                "2026-10-30"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:ppl-indexation-salaires",
+                "",
+                "lie"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Ordre du jour de l'Assemblée nationale (exemple)",
+                "https://example.org/exemple/ordre-du-jour",
+                "2026-10-30"
+            ],
+            [
+                "ppf-next",
+                "Soutenir une revendication sur les salaires",
+                "space:revendications"
+            ]
+        ],
+        "content": "Contenu de démonstration : la victoire et les dates sont fictives.\n\n## Ce qui a été obtenu\n\nLa proposition de loi sera examinée en séance. Ce n'est pas encore une revendication satisfaite : la page le dira quand la loi sera publiée.\n",
+        "sig": "c20e45ff238cc61618e10f324907d002d5e1ce9c344ead91d5125b164f36b8652b07a4384ff0682aa3874b56ee74f5a8f5123e0df1bbb7163bcb6e4eb6e90e9e"
+    }
+]
