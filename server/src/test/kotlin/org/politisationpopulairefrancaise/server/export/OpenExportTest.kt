@@ -42,7 +42,8 @@ import kotlin.time.Duration
 /** The open export (M34, S-48) on the real PostgreSQL of the tests, from the example contents. */
 class OpenExportTest {
     private val events = EventRepository(TestDatabase.dataSource)
-    private val examples = BundledContents.FILES.flatMap(BundledContents::load)
+    // The examples of the tests (content/tests/exemples): the bundle holds no fictional party since D-279.
+    private val examples = BundledContents.FILES.flatMap(BundledContents::loadWithExamples)
     private val team = LocalEventSigner(IdentityKeys.generate())
     private val stranger = LocalEventSigner(IdentityKeys.generate())
     private val policy = PublicationPolicy(setOf(EditorialTrust.EXAMPLE_EDITOR, team.publicKey.hex))
