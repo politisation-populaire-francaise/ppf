@@ -88,6 +88,8 @@ guest_set() {
     local password hash
     # Read here, never given as an argument: an argument shows in the list of processes.
     IFS= read -r password || true
+    # Sent from Windows, the line ends with a carriage return that is not part of the password.
+    password="${password%$'\r'}"
     [ "${#password}" -ge 12 ] || fail "the guests' password needs at least 12 characters"
     hash="$(printf '%s' "$password" | docker exec -i ppf-proxy-caddy-1 caddy hash-password | tail -n 1)"
     password=""
