@@ -72,6 +72,8 @@ kotlin {
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)
         }
+        // The fictional data of the candidates of the tests (shared/core/src/exampleFixtures), never bundled.
+        jvmTest { kotlin.srcDir("../core/src/exampleFixtures/kotlin") }
     }
 }
 

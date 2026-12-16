@@ -10,7 +10,7 @@ import org.politisationpopulairefrancaise.core.voir.SourceKind
 
 /**
  * [EXEMPLE] Fictional results of a fictional past election, for the four fictional candidates of the example
- * comparator (`content/decider/comparateur/comparateur-election-exemple.md`) and one candidate without a sheet in
+ * comparator (`content/tests/exemples/decider/comparateur/comparateur-election-exemple.md`) and one candidate without a sheet in
  * « Voir ». For the tests and the previews of the « Élections » rubric only: the application itself reads the same
  * numbers from the signed content `content/decider/elections/resultats-election-exemple-precedente.md`, which this
  * object mirrors line by line. No real person, no real party, no real count.

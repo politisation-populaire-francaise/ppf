@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,8 @@ import org.politisationpopulairefrancaise.ui.resources.reelf_demo
 import org.politisationpopulairefrancaise.ui.resources.reelf_list_parties
 import org.politisationpopulairefrancaise.ui.resources.reelf_list_people
 import org.politisationpopulairefrancaise.ui.resources.reelf_list_rule
+import org.politisationpopulairefrancaise.ui.resources.reelf_server_only
+import org.politisationpopulairefrancaise.ui.resources.reelf_server_only_title
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /*
@@ -38,6 +41,7 @@ object RealVoirTags {
     const val PEOPLE = "voir-real-people"
     const val DEMO = "voir-real-demo"
     const val BACK_TO_REAL = "voir-real-back"
+    const val SERVER_ONLY = "voir-real-server-only"
 }
 
 /** What a real sheet opened in "Voir" can open: other real sheets, in the stack of "Voir". */
@@ -59,28 +63,43 @@ private fun RealListHead(title: String, real: RealDeciderSheets) {
 }
 
 @Composable
-private fun RealListFoot(state: VoirState) {
-    Column(Modifier.widthIn(max = 640.dp).padding(top = 16.dp)) {
+private fun RealListFoot(state: VoirState, examples: Boolean) {
+    Column(Modifier.readingWidth().padding(top = 16.dp)) {
         Text(stringResource(Res.string.reelf_list_rule), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkMuted)
-        PpfTextLink(stringResource(Res.string.reelf_demo), { state.showExampleSheets = true }, Modifier.testTag(RealVoirTags.DEMO))
+        // The application bundles no fictional sheet: the demonstration exists only where examples are read (tests).
+        if (examples) PpfTextLink(stringResource(Res.string.reelf_demo), { state.showExampleSheets = true }, Modifier.testTag(RealVoirTags.DEMO))
     }
 }
 
 @Composable
-internal fun RealPartiesPage(real: RealDeciderSheets, state: VoirState) {
+internal fun RealPartiesPage(real: RealDeciderSheets, state: VoirState, examples: Boolean = false) {
     Column(Modifier.testTag(RealVoirTags.PARTIES)) {
         RealListHead(stringResource(Res.string.reelf_list_parties), real)
         RealPartyList(real.data, onOpen = { state.open(VoirDestination.RealParty(it)) })
-        RealListFoot(state)
+        RealListFoot(state, examples)
     }
 }
 
 @Composable
-internal fun RealPeoplePage(real: RealDeciderSheets, state: VoirState) {
+internal fun RealPeoplePage(real: RealDeciderSheets, state: VoirState, examples: Boolean = false) {
     Column(Modifier.testTag(RealVoirTags.PEOPLE)) {
         RealListHead(stringResource(Res.string.reelf_list_people), real)
         RealPersonList(real.data, onOpen = { state.open(VoirDestination.RealPerson(it)) })
-        RealListFoot(state)
+        RealListFoot(state, examples)
+    }
+}
+
+/**
+ * Without the sheets of the server and without any example (the application bundles none): said plainly, never an
+ * empty list nor fictional persons in their place.
+ */
+@Composable
+internal fun ServerOnlySheets(title: String) {
+    Column(Modifier.testTag(RealVoirTags.SERVER_ONLY)) {
+        ListIntro(title, "")
+        Text(stringResource(Res.string.reelf_server_only_title), style = MaterialTheme.typography.titleMedium, color = PpfTheme.palette.ink)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(Res.string.reelf_server_only), style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
     }
 }
 

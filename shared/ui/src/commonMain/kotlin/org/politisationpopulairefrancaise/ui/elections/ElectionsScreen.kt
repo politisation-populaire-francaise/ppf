@@ -30,6 +30,7 @@ import org.politisationpopulairefrancaise.ui.AppDependencies
 import org.politisationpopulairefrancaise.ui.components.SystemBack
 import org.politisationpopulairefrancaise.ui.elections.candidat.CandidatePage
 import org.politisationpopulairefrancaise.ui.elections.comparateur.ElectionsComparatorPage
+import org.politisationpopulairefrancaise.ui.elections.comparateur.rememberElectionsComparatorLoader
 import org.politisationpopulairefrancaise.ui.elections.scrutin.ScrutinContentsLoader
 import org.politisationpopulairefrancaise.ui.elections.scrutin.ScrutinPage
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -64,11 +65,13 @@ fun ElectionsScreen(
     // The caller's modifier may carry its own test tag (the shell's, and the first one wins): the screen's goes on an inner box.
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) { Box(Modifier.fillMaxSize().testTag(ElectionsTags.SCREEN)) {
         val page = Modifier.fillMaxSize()
-        // The real sheets of the server (D-277), when the device holds them: the home of the space, the
-        // demonstration [EXEMPLE] one link away. Without them, the comparator of the examples as before.
+        // The real sheets of the server (D-277), when the device holds them: the home of the space. Without them, the
+        // comparator says the sheets come from the server (no fictional candidate is bundled with the application).
         val real = rememberRealDeciderSheets(dependencies)
         if (real != null && state.current == ElectionsDestination.Comparator && !state.real.showExamples) {
-            RealDeciderScreen(real, state.real, onOpenExamples = { state.real.showExamples = true }, modifier = page)
+            // The application bundles no fictional candidate: the demonstration is offered only where examples are read.
+            val examples = rememberElectionsComparatorLoader(dependencies).contents?.decider?.comparators?.isNotEmpty() == true
+            RealDeciderScreen(real, state.real, onOpenExamples = if (examples) ({ state.real.showExamples = true }) else null, modifier = page)
             return@Box
         }
         // The demonstration opened from the real sheets: one link, and the back button, lead back to them.

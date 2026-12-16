@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.elections.reel
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -187,14 +189,15 @@ class RealDeciderState {
 fun RealDeciderScreen(
     sheets: RealDeciderSheets,
     state: RealDeciderState,
-    onOpenExamples: () -> Unit,
+    /** Opens the demonstration [EXEMPLE]; null where there is none (the application bundles no fictional candidate). */
+    onOpenExamples: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     SystemBack(enabled = state.stack.isNotEmpty() || state.comparing) { state.back() }
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(RealTags.SCREEN), contentAlignment = Alignment.TopCenter) {
-        val page = Modifier.widthIn(max = 760.dp).fillMaxSize()
+        val page = Modifier.readingWidth().fillMaxSize()
         // A sheet may use two columns of reading on a wide window (never wider than two of them).
-        val sheet = Modifier.widthIn(max = 1360.dp).fillMaxSize()
+        val sheet = Modifier.pageWidth().fillMaxSize()
         when (val top = state.stack.lastOrNull()) {
             null -> RealHome(sheets, state, onOpenExamples, page)
             // A sheet the package no longer holds (a newer package was downloaded): back to the page under it.
@@ -209,7 +212,7 @@ fun RealDeciderScreen(
 }
 
 @Composable
-private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenExamples: () -> Unit, modifier: Modifier) {
+private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenExamples: (() -> Unit)?, modifier: Modifier) {
     val palette = PpfTheme.palette
     val margin = PpfTheme.spacing.pageMargin
     val side = Modifier.padding(horizontal = margin)
@@ -272,7 +275,7 @@ private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenE
             item("foot") {
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(Res.string.reel_rule), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-                PpfTextLink(stringResource(Res.string.reel_examples), onOpenExamples, Modifier.testTag(RealTags.EXAMPLES))
+                if (onOpenExamples != null) PpfTextLink(stringResource(Res.string.reel_examples), onOpenExamples, Modifier.testTag(RealTags.EXAMPLES))
             }
         }
     }

@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,7 +88,7 @@ internal fun SponsorshipsPage(state: ParliamentState, snapshot: ParliamentSnapsh
     LaunchedEffect(snapshot) { sponsorships.refresh(snapshot); state.myVotes.load() }
     val catalog = sponsorships.holding?.catalog
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(SponsorshipsTags.PAGE)) {
-        Column(Modifier.widthIn(max = 860.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.pageWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(Res.string.spons_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             InfoBox(Lucide.Landmark) {
                 Text(stringResource(Res.string.spons_law), style = MaterialTheme.typography.bodyMedium)
@@ -190,7 +191,7 @@ private fun DepartmentSection(state: ParliamentState, catalog: SponsorshipsCatal
 internal fun SponsorshipsOfCandidatePage(state: ParliamentState, candidate: String, padding: Dp) {
     val catalog = state.sponsorships.holding?.catalog
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(SponsorshipsTags.CANDIDATE_PAGE)) {
-        Column(Modifier.widthIn(max = 860.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.pageWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.spons_candidate_title, candidate.withoutExample()), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             val list = catalog?.of(candidate).orEmpty()
             var lastDepartment: String? = null

@@ -7,7 +7,7 @@ import org.politisationpopulairefrancaise.core.time.CivilDate
 
 /**
  * [EXEMPLE] Two fictional polls of two fictional institutes about the fictional election of the example comparator
- * (`content/decider/comparateur/comparateur-election-exemple.md`), for the tests and the previews of the « Élections »
+ * (`content/tests/exemples/decider/comparateur/comparateur-election-exemple.md`), for the tests and the previews of the « Élections »
  * rubric only. No real institute, no real medium, no real person, no real figure. The application itself reads polls
  * from signed contents (`ppf-type` = `sondage`).
  */

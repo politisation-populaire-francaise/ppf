@@ -35,7 +35,7 @@
             ]
         ],
         "content": "Contenu de démonstration : ce communiqué est fictif.\n\nLa version d'essai de la plateforme est ouverte aux tests. Elle ne contient que des contenus marqués [EXEMPLE].\n\n## Contact presse\n\nPar le formulaire de contact de PPF, en choisissant « Journaliste ».\n",
-        "sig": "142142ba7168fa762b5f0401dbb71e04bac5152efe0d606c20efbed62237f5c0fecbcb7f41a85eb6c59fc5fc362d5b5afe89beea00bd4218db56108a4005e0f1"
+        "sig": "42a3b5d83f87ad11aef2cb2d4797753d2d3fe947452d8dff351a2e993e11fc1e0141617a2d8f4ab45f277a21af2ed5933f7c72e6d80b863b1ae795b972d26d49"
     },
     {
         "id": "32e50ee040e03407dd06a97bf45d2c7389cf24197dfd1dac8da730d766f6edb5",
@@ -81,7 +81,7 @@
             ]
         ],
         "content": "::: en-bref\n- Les procureurs décident des poursuites. Ils forment le parquet.\n- Pour les nommer, le Conseil supérieur de la magistrature donne seulement un avis.\n- Selon LCP, une réforme pour renforcer cet avis a été votée en 2016 par les deux chambres. Elle n'a pas été soumise au Congrès.\n:::\n\n## Ce que dit la Constitution\n\nL'article 64 fait du président de la République le garant de l'indépendance de l'autorité judiciaire. Il est assisté par le Conseil supérieur de la magistrature.\n\nL'article 65 prévoit que, pour les procureurs, la formation compétente du Conseil supérieur de la magistrature donne son avis sur les nominations et sur les sanctions.\n\n## La réforme en attente\n\nSelon LCP, une réforme constitutionnelle adoptée dans les mêmes termes par l'Assemblée nationale et le Sénat en 2016 n'a jamais été soumise au Congrès, c'est-à-dire aux deux chambres réunies. En janvier 2026, la présidente de l'Assemblée nationale a demandé la réunion d'un Congrès pour la faire appliquer.\n\nNous n'avons trouvé aucune convocation du Congrès depuis.\n\n## Ce qui manque\n\nCe dossier ne traite pas encore des arrêts de la Cour européenne des droits de l'homme sur le statut du parquet français : nous n'avons pas pu les relire.\n\n## Sources\n\n- Constitution du 4 octobre 1958, articles 64 et 65, sur le site du Conseil constitutionnel : https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur, consulté le 2026-12-16\n- LCP, « Indépendance de la justice : Yaël Braun-Pivet veut un Congrès », 13 janvier 2026 : https://lcp.fr/actualites/independance-de-la-justice-yael-braun-pivet-veut-un-congres-pour-faire-appliquer-une, consulté le 2026-12-16\n",
-        "sig": "0e469e8b7a4473c58dc86a133f44c91391459f3fe6f74d440e95b40f8e6807d5f0770b703477605724c6bc8b404caba4833c75fa07dcf15d5e46c08a365f1a4c"
+        "sig": "8c338e477f4fff8be73eced55ee2bc083daf0bdb54aecc98d7319968119c79f24f5c390ae491f6e77e926158b5f9c7b0df94708713327e4e9873d5c771821050"
     },
     {
         "id": "2cf9e497d9740fdde80bb7e4c560e3d17375227bb0c83824686320f0cc657437",
@@ -127,294 +127,7 @@
             ]
         ],
         "content": "::: en-bref\n- En mars 2022, une commission d'enquête du Sénat a rendu un rapport sur la concentration des médias.\n- Elle formule 32 propositions, classées en onze thèmes.\n- Ce dossier ne dit pas encore qui possède quel média : nous n'avons pas relu de source officielle qui le liste.\n:::\n\n## Le rapport du Sénat\n\nLe rapport n° 593 a été déposé le 29 mars 2022 par la commission d'enquête sur la concentration des médias en France. Ses 32 propositions portent notamment sur l'indépendance et l'éthique, les conflits d'intérêts, l'autorité du régulateur, les aides à la presse et la réforme de la loi du 30 septembre 1986.\n\nLe rapport chiffre les aides à la presse à 420 millions d'euros en 2022.\n\n## Ce qui manque\n\nLa liste des propriétaires des grands médias, les seuils de concentration fixés par la loi et les suites données aux propositions ne figurent pas encore ici. Ils seront ajoutés quand ils auront été vérifiés sur des sources officielles.\n\n## Sources\n\n- Sénat, rapport n° 593 (2021-2022) de la commission d'enquête sur la concentration des médias en France : https://www.senat.fr/rap/r21-593-1/r21-593-1.html, consulté le 2026-12-16\n",
-        "sig": "eec88a169720867ef8b2d2df0ff633d304ed092eb7ad7a975a7aea113a022c9100a79cbc7743b254a66ca18ee4a25e10bdb36e191069cb7592fb3ac63e7804e7"
-    },
-    {
-        "id": "6cfea4eaab31af80f58ae9d77f2de61c6f4487aa89bafa9658343e759efe7e04",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "affaire-alex-relaxe"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Relaxe dans une affaire de prise illégale d'intérêts"
-            ],
-            [
-                "summary",
-                "Poursuivi pour la vente d'un terrain communal à une société dirigée par un proche, l'ancien maire est relaxé par le tribunal correctionnel ; le parquet n'a pas fait appel."
-            ],
-            [
-                "published_at",
-                "1765368000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "affaire"
-            ],
-            [
-                "ppf-date",
-                "2025-12-10"
-            ],
-            [
-                "ppf-place",
-                "Exempleville"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-procedure",
-                "relaxe"
-            ],
-            [
-                "ppf-justice-domain",
-                "probite"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-source",
-                "justice",
-                "Jugement du tribunal correctionnel (exemple)",
-                "https://example.org/exemple/jugement-relaxe",
-                "2025-12-10"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe tribunal a jugé que l'élément intentionnel n'était pas établi. La relaxe est définitive.\n",
-        "sig": "33a6ff26c7412139643d0656988caed4af30ef9662ec94e8ef308452652534aac85e701ba92c05f15650d17d02e525966349ad314aa7a5f49157526a3c2fe716"
-    },
-    {
-        "id": "a9c65611d2dd83649e2936930c3c6e27b6a41adddb921fefad511f4dbc3ab483",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1780660800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "affaire-dominique-marche-public"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Enquête préliminaire sur l'attribution d'un marché public"
-            ],
-            [
-                "summary",
-                "Le parquet a ouvert une enquête préliminaire pour favoritisme présumé dans l'attribution d'un marché de la ville de Modèle-sur-Mer en 2016."
-            ],
-            [
-                "published_at",
-                "1780488000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "affaire"
-            ],
-            [
-                "ppf-date",
-                "2026-06-03"
-            ],
-            [
-                "ppf-place",
-                "Modèle-sur-Mer"
-            ],
-            [
-                "ppf-fact-status",
-                "enquete"
-            ],
-            [
-                "ppf-procedure",
-                "enquete"
-            ],
-            [
-                "ppf-justice-domain",
-                "probite"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-source",
-                "justice",
-                "Communiqué du parquet (exemple)",
-                "https://example.org/exemple/parquet-communique",
-                "2026-06-03"
-            ],
-            [
-                "ppf-source",
-                "enquete-presse",
-                "Enquête d'un hebdomadaire (exemple)",
-                "https://example.org/exemple/hebdomadaire-enquete",
-                "2026-05-28"
-            ],
-            [
-                "ppf-correction",
-                "2026-06-05",
-                "Le statut indiquait par erreur une mise en examen : il s'agit d'une enquête préliminaire."
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nAucune poursuite n'a été engagée à ce stade. Dominique Fictif conteste les faits ; sa réponse est publiée ci-dessous.\n",
-        "sig": "9ee8886bbbf346119fd66c985fb4ec7823f5816260964b3ca430ed1f95b70120c817ee13a5970f438ad2ebdcd3df6ba4b1dce7205970f641df306664a0abdda5"
-    },
-    {
-        "id": "90f2aad72aaf880959cd00c9767467cbd672db3445fd1957b7c614cdf95b45b4",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "affaire-parti-b-comptes"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Enquête sur les comptes de campagne d'un parti"
-            ],
-            [
-                "summary",
-                "Le parquet a ouvert une enquête préliminaire sur des dépenses de campagne du Parti d'exemple B, en tant que personne morale."
-            ],
-            [
-                "published_at",
-                "1776168000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "affaire"
-            ],
-            [
-                "ppf-date",
-                "2026-04-14"
-            ],
-            [
-                "ppf-fact-status",
-                "enquete"
-            ],
-            [
-                "ppf-procedure",
-                "enquete"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-b",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-source",
-                "justice",
-                "Communiqué du parquet (exemple)",
-                "https://example.org/exemple/parquet-peb",
-                "2026-04-14"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Décision de la commission des comptes de campagne (exemple)",
-                "https://example.org/exemple/cnccfp-peb",
-                "2026-01-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nL'enquête porte sur le parti lui-même et non sur une personne. Aucune poursuite n'a été engagée à ce stade ; le parti conteste les faits.\n",
-        "sig": "bc932a8aea9db049f0cbfbbe517536f2ca61cca9269b37f0e29d41478aae8db37134d3dc29ea917de2897a98751fca4a096cbba00140dfc52d7f12600b1f0843"
-    },
-    {
-        "id": "afb061719e810393c8fee9d18e8df86330a6d41567336bd8d2b5a24840924e5d",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "argent-public-exempleville"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Irrégularités relevées dans la gestion d'Exempleville"
-            ],
-            [
-                "summary",
-                "La chambre régionale des comptes relève des subventions versées sans convention entre 2018 et 2022 et recommande d'y mettre fin."
-            ],
-            [
-                "published_at",
-                "1770811200"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "argent-public"
-            ],
-            [
-                "ppf-date",
-                "2026-02-11"
-            ],
-            [
-                "ppf-place",
-                "Exempleville"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Rapport d'observations définitives de la chambre régionale des comptes (exemple)",
-                "https://example.org/exemple/crc-exempleville",
-                "2026-02-11"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Suites données** : la commune indique avoir signé des conventions depuis 2023.\n",
-        "sig": "467de25b8cf886e33ff9ba5939db619b4ce3fc34b6a2c880d83818bbd01b3af5e3c130586ab0f972b6b9a66049fc1a9c0cd6a924f3f8ca74337aca2325dc9fa0"
+        "sig": "53bfc07d6cb469d7c078f61677626c6b3ac565fe0354fba210144c8194f05cae81d7bd1b944905024e0084aac5c25051ef11a778a45bd56d6d8d48e7e4904641"
     },
     {
         "id": "11cdfb1607d46b97592af52da7f71a74414f149823ec41723bccb36d05759c41",
@@ -476,7 +189,7 @@
             ]
         ],
         "content": "Le 30 septembre 2026, le ministre de l'Intérieur fait état de 625 interpellations et de 83 policiers et gendarmes blessés depuis le début des blocages de lycées. Le ministre de l'Éducation nationale compte 119 élèves et personnels blessés, dont 34 personnels de l'éducation.\n\nLes lycéens demandent le remplacement des enseignants absents, des moyens et la rénovation des bâtiments.\n\n## Sources\n\n- Euronews avec l'AFP, « Blocage des lycées : 625 interpellations et 119 blessés depuis le début de la contestation », 30 septembre 2026 : https://fr.euronews.com/2026/09/30/blocage-des-lycees-625-interpellations-et-119-blesses-depuis-le-debut-de-la-contestation, consulté le 2026-12-16\n",
-        "sig": "2677164881f29486bdcbf0c2bf6c220831f0c3943a7e2f315fecc5382d84a5cf3aa031170aa8942e01d9dd5385fd1f1c5d9790bfed2995cc39ce756544cec149"
+        "sig": "6e49ad96b8dac5ead90fe1dc3b021d803297fa74511171ff8656f98e263c6ea83af3dc45457c61c950dbe3c84e0af42038f64f4316c799316ed21984257b9801"
     },
     {
         "id": "165f11b0ed68c08739a20632cc56bf4544ca4efc80ff75a0ba6fdc155e9a395d",
@@ -544,7 +257,7 @@
             ]
         ],
         "content": "Le bilan du ministère de la Justice, arrêté au 8 octobre 2026, compte 6 877 gardes à vue depuis le début du mouvement lycéen. 5 890 concernent des mineurs, soit 86 %. 2 376 personnes sont poursuivies, dont 1 923 mineurs.\n\nUne garde à vue n'est pas une condamnation : chaque personne reste présumée innocente.\n\n## Sources\n\n- Public Sénat, 12 octobre 2026 : https://www.publicsenat.fr/actualites/politique/mobilisation-lyceenne-le-recours-aux-gardes-a-vue-est-il-justifie, consulté le 2026-12-16\n",
-        "sig": "7ffcf29700157f786fb4e1be165866b0c75317c90f3678625c7aca77e973c5725e86c07a56a59b3b58be796348ea8f923dd1e2e49bba933e3b980161f3edcd4d"
+        "sig": "662a81af5e69984e3f6a6e812b2ff71e03ee02b62f0ce7c0792769fbb48a895e79213078006c138aabaca69b903bbbbdb7eee6de180507e91ba10091a9f7e80d"
     },
     {
         "id": "fb07ab76540d7f73394dbf677520d6de258d855a56c61a7bf5ac266bed80a894",
@@ -618,7 +331,7 @@
             ]
         ],
         "content": "Le samedi 17 octobre 2026, 550 000 personnes manifestent en France selon le ministère de l'Intérieur, 800 000 selon les organisateurs.\n\nLe ministère compte 2 628 interpellations ce jour-là. Une interpellation n'est pas une condamnation.\n\nCes chiffres sont ceux que France 24 rappelle dans son bilan de la journée suivante, le 24 octobre.\n\n## Sources\n\n- France 24, 25 octobre 2026 : https://www.france24.com/fr/france/20261025-mobilisation-du-24-octobre-plus-de-1-300-interpellations-une-cinquantaine-de-policiers-bless%C3%A9s, consulté le 2026-12-16\n",
-        "sig": "d676e1e6403902d8df2d27fd6a47f6e023a996eede373af688aefb8020d5d7e18b11b2dfdb1172abc708fa0c4420b7ffb552eb88fb8f8b7352bb01fa2a957b6c"
+        "sig": "11b09bdfb82d120dd52a4553f93ac80d18b598952f76cd215d447355f77de8182013971ab3d0c9980202f48b786de509021bf30c3bd628cbe7974b2a1a5b7e3e"
     },
     {
         "id": "07ffaa8516172d4349ffaed14d50807c6bbb9dcda460ecf0b4b40a98a7607502",
@@ -680,7 +393,7 @@
             ]
         ],
         "content": "D'après l'hebdomadaire Politis, une vingtaine d'arrêtés sont pris avant la journée du 24 octobre 2026 : à Paris, le parcours Bastille-Opéra est interdit et des couvre-feux nocturnes sont décidés autour de la place de la République et des Halles ; des interdictions sont prises à Lyon, à Montpellier et dans les Bouches-du-Rhône, où celle de Marseille est en partie levée. Un arrêté autorise 14 caméras sur drones à Paris.\n\nLe ministre de l'Intérieur annonce 70 000 policiers et gendarmes pour la journée.\n\nCe recensement est celui d'un journal : nous n'avons pas relu chaque arrêté.\n\n## Sources\n\n- Politis, « Manifestations du 24 octobre : l'exécutif déploie son arsenal sécuritaire », 23 octobre 2026 : https://www.politis.fr/articles/2026/10/mobilisation-manifestations-du-24-octobre-lexecutif-deploie-son-arsenal-securitaire/, consulté le 2026-12-16\n",
-        "sig": "a3b0efb4434340c6469b2263faf5be48cdf9fbb75fc6de6286f99538b0341a22fd8b70d0af31208e1e8bb7380713602a9b7704bdfbfafc693b2398252da09e58"
+        "sig": "aca179d3d7d0e113de35c7d81c465008096b335e4f8c152657021eea83223dc504ada3b8eadbfddc6bfacac28def7729121ee0cc463dba85d2ec3ab040a97cc2"
     },
     {
         "id": "055c6afc3f22960c743d6c0353cc0c2ddac9e4966ef412e5caeab46ff9eb24b1",
@@ -754,7 +467,7 @@
             ]
         ],
         "content": "Le samedi 24 octobre 2026, 410 000 personnes manifestent en France selon le bilan provisoire du ministère de l'Intérieur, dont 110 000 à Paris. La CGT en compte 800 000, dont 250 000 à Paris.\n\nLe ministère recense 289 actions, 1 314 interpellations et 53 policiers et gendarmes blessés. Le ministre de l'Intérieur déclare que les cortèges « se sont bien passés ».\n\n## Sources\n\n- France 24, 25 octobre 2026 : https://www.france24.com/fr/france/20261025-mobilisation-du-24-octobre-plus-de-1-300-interpellations-une-cinquantaine-de-policiers-bless%C3%A9s, consulté le 2026-12-16\n",
-        "sig": "a1c75cab3d783b7e55ac1e16af10e95d0e829ebb3019ea859222a1ab16734d12e93a0ed063a7046118e362d8c5448f1918cac2af71b2e83b85ef92b9d505c0ba"
+        "sig": "3114fe19e7eb01d10806baaf7193801fa5e18d4d168780c9b68e1c16f12592421760ca60591a4b3614d9f39ed596afeb327e5707be36b48a199d3dce91a38667"
     },
     {
         "id": "77f97d7405067e160f012e8b398d814461f40909e9f1ce7a5c4e8959929d1ecb",
@@ -828,7 +541,7 @@
             ]
         ],
         "content": "Le jeudi 5 novembre 2026, jour de grève interprofessionnelle, le ministère de l'Intérieur compte environ 575 000 manifestants, dont 65 000 à Paris. La CGT en compte environ 1,6 million, dont 350 000 à Paris.\n\nÀ midi, 9,89 % des agents de la fonction publique d'État sont en grève, 4,60 % dans la fonction publique territoriale et 3,93 % dans la fonction publique hospitalière.\n\nLe bilan provisoire de 18 heures fait état de 448 interpellations et de 53 policiers et gendarmes blessés. Le ministère juge que les cortèges déclarés se sont « globalement bien » déroulés.\n\nLe Premier ministre annonce une conférence sociale sur le pouvoir d'achat et les salaires.\n\n## Sources\n\n- franceinfo, direct du 5 novembre 2026 : https://www.franceinfo.fr/societe/manifestations/direct-greve-du-5-novembre-plus-de-250-actions-annoncees-dans-toute-la-france-selon-une-carte-de-la-ggt_8268827.html, consulté le 2026-12-16\n",
-        "sig": "54bf99ec0c547aec5cbd59e7bd296a4faa29fa84c68e5525826c600356939b47f97397c74df62fe250b06a29837fd052f86937541da37c91a3cafe090c0840bd"
+        "sig": "f1b6abd9779cf7d8d898249ccdc11e1e0a9124e31173377f8b89c6f85b201ec1ec099a2e9671e695dce3d249e7b9a29961fd3578f28d58289c220a79d0b3eeca"
     },
     {
         "id": "85c5ea6af6eaeba18b4714cfe6d167dbcf7a0c28993cea7f6760e1955fe188f3",
@@ -908,7 +621,7 @@
             ]
         ],
         "content": "Le 9 novembre 2026, à l'issue d'une conférence sociale, le Premier ministre annonce que le SMIC augmentera de 1,6 % dès le 1er décembre, au lieu du 1er janvier. Il passe à 1 502 euros net par mois. Les aides aux entreprises seront conditionnées à l'ouverture de négociations dans les branches.\n\nLa secrétaire générale de la CGT parle de « miettes » et appelle à la grève le 17 novembre. La secrétaire générale de la CFDT juge la hausse « insuffisante ».\n\nLe décret du 25 novembre 2026 fixe le SMIC horaire brut à 12,51 euros au 1er décembre.\n\n## Sources\n\n- Public Sénat, 9 novembre 2026 : https://www.publicsenat.fr/actualites/politique/hausse-du-smic-les-syndicats-jugent-la-reponse-insuffisante-et-la-cgt-appelle-a-la-greve-le-17-novembre, consulté le 2026-12-16\n- Service-public.gouv.fr : https://www.service-public.gouv.fr/particuliers/actualites/A15811, consulté le 2026-12-16\n",
-        "sig": "dada65920192fb84082139dc0715ce23868f84e8d98a3d0362aae69f2bfaf9c1acf1a1a954ef217584969a36b9542bec207818d86bf27a3d16eb697a6faa9d5f"
+        "sig": "919e576bf57d74d3c55901c8b35fe98e8cde6b822df029a6e74ef871907bd8459ab5d23709e83b04396901de13e413eded65db356e3ff8f33a862008d3fb5443"
     },
     {
         "id": "a1d8b8cce3bf03d495cc8be73d44dfab9acb03df82b33dd12e8f21806baa6bbd",
@@ -970,7 +683,7 @@
             ]
         ],
         "content": "Le 13 novembre 2026, le Premier ministre reçoit les syndicats de la fonction publique. Selon Brut, c'est la première rencontre de ce type depuis près de vingt ans. Le gouvernement exclut de revaloriser le point d'indice en 2027.\n\nLe point d'indice sert à calculer le salaire des agents publics. Une nouvelle rencontre est annoncée pour le 11 décembre ; nous n'avons pas trouvé son résultat.\n\n## Sources\n\n- Brut, « Nouvel appel à la grève dans la fonction publique le 1er décembre », 27 novembre 2026 : https://www.brut.media/fr/articles/nouvel-appel-a-la-greve-dans-la-fonction-publique-le-1er-decembre, consulté le 2026-12-16\n",
-        "sig": "4c7bcd2359b4579fdb079f9c58a8aaf5c94e55d5077834963a658d93bc0b7bfb2317e105f5124a5c63da48eda6739061c6eb5cf73452b7992232383f96195cc5"
+        "sig": "8d94b4f711c556e2b010fc00e010dd0507fa9897fd4dab71503798d5ddd4586e6627651633a08ee7bd2115d25ea36424f434379c027673d184f059ffa07c6f33"
     },
     {
         "id": "647fed870f1280cc3cdf04c3915ef4ba05a9a7874ff6976d0ead8460c245cd71",
@@ -1027,7 +740,7 @@
             ]
         ],
         "content": "Selon l'AFP, les ministres de l'Éducation nationale et de l'Intérieur demandent aux recteurs et aux préfets de systématiser les sanctions contre les blocages d'établissements.\n\nÀ Paris, un arrêté de la préfecture de police interdit pour la semaine les rassemblements non déclarés à moins de 100 mètres de dix lycées et de cinq sites universitaires. La vente de mortiers d'artifice est interdite jusqu'au 27 novembre.\n\nNous n'avons pas relu le texte des arrêtés.\n\n## Sources\n\n- AFP, reprise par La Dernière Heure, 16 novembre 2026 : https://www.dhnet.be/dernieres-depeches/2026/11/16/contestation-de-la-jeunesse-le-gouvernement-durcit-le-ton-face-aux-violences-B52IKJDFPBCHBKZFWFBI2SQ2SM/, consulté le 2026-12-16\n",
-        "sig": "63d83ff80e9ba519b8f02aeda6d5043b95b80fa188d02a90891654e30b2cbb5a4040e787321e79b1f76df437e04a423ec93794b432bcacbbedc6b0b56ae30538"
+        "sig": "fde10871781db01b5503aace573b203ac0f442f557bb7a9dc9879864ec3df1b7228f3896b2efbca16a0303e0d1f5c1d743e0ecb4a48dc75ec6a0c57838ca2b60"
     },
     {
         "id": "ea249ded8f80752e34acb465f29a0b1099ee75d5bb4b4a91c455cf9c74d95c43",
@@ -1094,7 +807,7 @@
             ]
         ],
         "content": "Le 18 novembre 2026, le Défenseur des droits déclare : « Ce matin, c'est 106 saisines relatives aux manifestations compte tenu du maintien de l'ordre. » Il ajoute : « Il faut se reposer la question du maintien de l'ordre. »\n\nSelon Public Sénat, 39 des saisines comptées la semaine précédente portaient sur des violences avec armes.\n\nUne saisine est une réclamation, pas un constat de faute.\n\n## Sources\n\n- Public Sénat, 18 novembre 2026 : https://www.publicsenat.fr/actualites/societe/mobilisation-sociale-le-nouveau-defenseur-des-droits-francois-noel-buffet-declare-avoir-recu-106-saisines-relatives-au-maintien-de-lordre-lors-de-manifestations, consulté le 2026-12-16\n",
-        "sig": "31f1de863799f35b4e02b3a83fed67b753d0e7ed65a6eadeb5aa6708a39a6298e8b1023e2275a3ec27e8e97e52a4066b5596eded394036c564eba02680672afa"
+        "sig": "9ccd7d2302bd4b115b79cf8c9c88ee95b77cfc87400512ca6dca0921609fd1cb3b1bc6d4f135d289f03ee4aae651c5f5ce955cea3878beecb1ce1015cc6a3259"
     },
     {
         "id": "3933274847024d678fb277155b37d9841fa36997c863f65f394309ec3402708a",
@@ -1151,7 +864,7 @@
             ]
         ],
         "content": "La CGT, FO, la CFDT, l'Unsa, la FSU, Solidaires, la CFE-CGC et la FA-FP appellent les 5,8 millions d'agents publics à la grève le 1er décembre 2026. Ils demandent le dégel du point d'indice, son indexation sur les prix et la refonte des grilles de salaires.\n\nNous ne donnons pas de chiffre de participation : aucune source fiable n'a pu être relue.\n\n## Sources\n\n- Brut, 27 novembre 2026 : https://www.brut.media/fr/articles/nouvel-appel-a-la-greve-dans-la-fonction-publique-le-1er-decembre, consulté le 2026-12-16\n",
-        "sig": "f4db809a829e673d59f8e5a6f4e394fa6af4b00c4c5a04135ceab27db6dd7b1ea9ae6b6e9c2301d63fc16c518085439a0e8e8c12c834c8913b0656c8daba8643"
+        "sig": "8cf960050a3653728cbcb2a9a5db4b78a0f173dfc6a877ccf08b98a1b383c18e219e69bd71cca8981ad3284e61d247fa5eb5bc5c7c9b5eaee1a20bf5b260051c"
     },
     {
         "id": "ff1ba3ba2c47ac8b101619dc86bed049495bffeaec0928fc76159019a5a837aa",
@@ -1237,275 +950,7 @@
             ]
         ],
         "content": "En nouvelle lecture, le Premier ministre engage la responsabilité du gouvernement :\n\n- sur le projet de loi de financement de la sécurité sociale, les 8, 11 et 14 décembre 2026 ;\n- sur le projet de loi de finances, les 11 et 14 décembre.\n\nLes motions de censure déposées le 8 et le 11 décembre sont rejetées. Les deux textes sont considérés comme adoptés par l'Assemblée le 16 décembre.\n\nL'article 49.3 permet de faire adopter un texte sans vote, sauf si une motion de censure est votée.\n\n## Sources\n\n- Assemblée nationale, dossier législatif : https://www.assemblee-nationale.fr/dyn/17/dossiers/plf_2027, consulté le 2026-12-16\n- Assemblée nationale, dossier législatif : https://www.assemblee-nationale.fr/dyn/17/dossiers/plfss_2027, consulté le 2026-12-16\n",
-        "sig": "36e395f115daf510930c950dfd5b7b181cd232361aab34646c73c328fd97552754370ac7cc6b059c4ad127441b1b4420044d7bd9bce904a1cbdffb945610f6ef"
-    },
-    {
-        "id": "464fa36f83da24451105bb105d0df3704c252312cf5b887e52aca3a857c4e579",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "declaration-contredite-sacha"
-            ],
-            [
-                "title",
-                "[EXEMPLE] « Le chômage des jeunes a baissé de moitié en un an »"
-            ],
-            [
-                "summary",
-                "Selon l'institut statistique, le taux de chômage des 15-24 ans a baissé de 1,1 point en un an, soit environ 6 %, et non de moitié."
-            ],
-            [
-                "published_at",
-                "1790769600"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "declaration-contredite"
-            ],
-            [
-                "ppf-date",
-                "2026-09-30"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-quote",
-                "Le chômage des jeunes a baissé de moitié en un an."
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Débat télévisé (exemple)",
-                "https://example.org/exemple/debat-sacha",
-                "2026-09-30"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Note trimestrielle de l'institut statistique (exemple)",
-                "https://example.org/exemple/note-chomage",
-                "2026-08-14"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Ce que disent les chiffres** : 18,2 % au deuxième trimestre 2025, 17,1 % au deuxième trimestre 2026 (exemple).\n",
-        "sig": "0091cc12e351707a0ddb08fcdc3def66f01557fee9d883847f34b05f441419e8ea7f30b1e6dc9f6e0c2786e23850883f132b0ac4e20f10ae5f7b53e87dec3403"
-    },
-    {
-        "id": "413844b488df10c7e1a05cae8a2cee337581542d74fbdfab139d5b65f817fc93",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "discours-vote-alex-retraites"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Défendre « le pouvoir d'achat des retraités », puis voter contre leur revalorisation"
-            ],
-            [
-                "summary",
-                "Deux semaines après cette déclaration, le sénateur vote contre l'amendement revalorisant les petites retraites."
-            ],
-            [
-                "published_at",
-                "1772452800"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "discours-vote"
-            ],
-            [
-                "ppf-date",
-                "2026-03-02"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-vote",
-                "contre"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-quote",
-                "Le pouvoir d'achat des retraités est ma priorité."
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Entretien à la radio locale (exemple)",
-                "https://example.org/exemple/radio-alex",
-                "2026-03-02"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Scrutin public du Sénat n° 87 (exemple)",
-                "https://example.org/exemple/senat-scrutin-87",
-                "2026-03-15"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe sénateur a expliqué son vote par le coût de la mesure, évalué à 2 milliards d'euros par an.\n",
-        "sig": "f8da17fdba01f54555348a850c51c8f96b30b7c18f5d6ee59da0b3dd1e90844594e2e5a50bbb962d18597da0ae96b369fa588f00ac59c93e1b23278653b3c4e5"
-    },
-    {
-        "id": "2e2f1eb57104387ff1c35e319f86c7f93c423b8fe1153e6bad720ef2ad0b5a32",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "influence-pjl-ordre-public"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Rencontre avec la Fédération d'exemple de la sécurité privée"
-            ],
-            [
-                "summary",
-                "Le cabinet du ministre a reçu la fédération à deux reprises pendant la préparation du projet de loi."
-            ],
-            [
-                "published_at",
-                "1789473600"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "influence"
-            ],
-            [
-                "ppf-date",
-                "2026-09-15"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "personne"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
-                "",
-                "texte"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Répertoire des représentants d'intérêts (exemple)",
-                "https://example.org/exemple/repertoire-federation",
-                "2026-10-31"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa fédération déclare avoir demandé l'extension des périmètres de sécurité, reprise à l'article 3.\n",
-        "sig": "de9471e3b0c6feca5c87f1295c3e2ef310e6a8a2b350eb24bef485583a89e9a9117a7d3a13b654869679b80ca8e14df0dc152263bfbb73f99a7c2ba4a48e5809"
-    },
-    {
-        "id": "90be8fb22798778fcc1b0e3b17a427ea4a67623a4c797fd5edb7d1dfd0f30f11",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "interets-sacha"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Ancienne consultante pour un groupe de l'industrie chimique"
-            ],
-            [
-                "summary",
-                "La déclaration d'intérêts mentionne une activité de conseil jusqu'en 2024 pour un groupe dont les produits relèvent de la commission où elle siège."
-            ],
-            [
-                "published_at",
-                "1725278400"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "interets"
-            ],
-            [
-                "ppf-date",
-                "2024-09-02"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Déclaration d'intérêts publiée (exemple)",
-                "https://example.org/exemple/declaration-interets-sacha",
-                "2024-09-02"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLa déclaration est publique ; elle ne constitue en elle-même aucune infraction.\n",
-        "sig": "601c302928b9616d2406f7249061e68f4a99b7ab08137f0e8184ba31409a5996dd057ff57f7a10b9ff5bbd7f2e18277ee7713d267edef36710389fa977bf9180"
+        "sig": "0ab26f7857008c5f0ff59d08fc525a929f6a8a23c2fe17fd0e4962f0e65140cc0bf90aed4831081c9434b38179034306eaf7e4887c433e67f59162d37628d5bc"
     },
     {
         "id": "866fd2c051fdbfce07e958337cb65ebaf9ea99e0f08dcd59c88b60ef12a1417d",
@@ -1570,7 +1015,7 @@
             ]
         ],
         "content": "Le 4 avril 2019, le Conseil constitutionnel censure l'article 3 de la loi visant à renforcer le maintien de l'ordre public lors des manifestations. Cet article permettait à un préfet d'interdire à une personne de participer à une manifestation, sans décision d'un juge.\n\nLe reste de la loi est jugé conforme, notamment les fouilles aux abords des manifestations, le délit de dissimulation du visage et l'interdiction de manifester prononcée dans le cadre d'un contrôle judiciaire.\n\nLe recours indiqué ici porte sur le seul article 3.\n\n## Sources\n\n- Conseil constitutionnel, décision n° 2019-780 DC du 4 avril 2019 : https://www.conseil-constitutionnel.fr/decision/2019/2019780DC.htm, consulté le 2026-12-16\n",
-        "sig": "557a31ae029ec1714f657b9ac8f0d99a9d33f4d421e4b8b080c93e75a6e6a4fe4f0b308264ff60ede2658608664bad26f01ae649b17677e48a622341f81f8c07"
+        "sig": "444c904992a114dcf2715bd45b6018e4b49e6b7d0fca88fcc593db273988a5d6637f9d09eb570b8e8da231e2472ec447374a289eef77c9bd567ac10d262d72f1"
     },
     {
         "id": "9472d07f659e6a7135fe38d629f647dc1e203935867431fd131cd5ffd42744f6",
@@ -1642,7 +1087,7 @@
             ]
         ],
         "content": "Le 20 mai 2021, le Conseil constitutionnel censure plusieurs articles de la loi pour une sécurité globale préservant les libertés :\n\n- l'essentiel de l'article sur l'usage des drones par les forces de l'ordre, jugé contraire au droit au respect de la vie privée ;\n- l'article sur les caméras embarquées dans les véhicules ;\n- le délit de provocation à l'identification d'un policier ou d'un gendarme, l'ancien article 24, jugé trop imprécis.\n\nLe recours indiqué ici porte sur ces articles, pas sur toute la loi. Une loi du 24 janvier 2022 a ensuite fixé un nouveau cadre pour les drones, que le Conseil constitutionnel a validé.\n\n## Sources\n\n- Conseil constitutionnel, décision n° 2021-817 DC du 20 mai 2021 : https://www.conseil-constitutionnel.fr/decision/2021/2021817DC.htm, consulté le 2026-12-16\n- Conseil d'État, communiqué du 24 mai 2023 sur l'emploi de drones : https://conseil-etat.fr/site/actualites/emploi-de-drones-a-des-fins-de-maintien-de-l-ordre-le-conseil-d-etat-rejette-la-demande-de-suspension-du-decret-du-gouvernement, consulté le 2026-12-16\n",
-        "sig": "255e28ab15a9fae4499fd5a969474f2d3ad329980639c5bdaf3bad76ead6e4ead50373832e1a70b0637387c6def52006c9edd42541995959b3384c29b545c1bc"
+        "sig": "dfc5970da3948673c6f438f1fabeed3d78ac37003e0a5da69981017ab2a6e4ef5a9f38c1193efcce3243687e03ee52f6735aa2eb724e8c27d52f668646dded7e"
     },
     {
         "id": "190012c0ee67a221713213279438d699355ee16464be18be2088f0891cfd22fb",
@@ -1714,7 +1159,7 @@
             ]
         ],
         "content": "Le 10 juin 2021, le Conseil d'État annule quatre points du schéma national du maintien de l'ordre, le document qui fixe la doctrine des forces de l'ordre en manifestation :\n\n- l'encerclement des manifestants, appelé aussi « nasse » ;\n- l'obligation faite aux journalistes de quitter les lieux lors d'une dispersion ;\n- les limites posées au port d'équipements de protection par les journalistes ;\n- l'accréditation exigée des journalistes.\n\nUn nouveau schéma a été publié en décembre 2021. Le 29 décembre 2023, le Conseil d'État en a annulé un point, en tant qu'il écartait les observateurs indépendants.\n\n## Sources\n\n- Conseil d'État, communiqué du 10 juin 2021 : https://conseil-etat.fr/actualites/manaeuvre-d-encerclement-accreditation-des-journalistes-le-conseil-d-etat-annule-plusieurs-points-du-schema-du-maintien-de-l-ordre, consulté le 2026-12-16\n- Conseil d'État, décision n° 461513 du 29 décembre 2023 : https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2023-12-29/461513, consulté le 2026-12-16\n",
-        "sig": "3a7143ef55482f26bb438ef02128324951dd66b64746a5ddf56fdf561d8f4725653e433a83df87776ce2392e23268a840f450f03de25b6a52e32351aeab88de2"
+        "sig": "da19d19b2e7b7860e5f5ad7ab584a396df3c5b2a278d082f1fd9a8952c73198088e1c04d4b1c69b9e11ae851a002537e1b11d5e840ce7f41079560bbce880cae"
     },
     {
         "id": "4adb14f76fd6e8fd9ede4ac6220fbbfe35e1dc42495e6b2ebd6b744fe440b65a",
@@ -1779,7 +1224,7 @@
             ]
         ],
         "content": "Le 9 novembre 2023, le Conseil d'État annule le décret du 21 juin 2023 qui dissolvait Les Soulèvements de la Terre. Il juge la dissolution disproportionnée : il ne retient aucune provocation à des violences contre les personnes.\n\nLe même jour, il rejette les recours de trois autres groupements dissous : le Groupe antifasciste Lyon et environs, l'Alvarium et la Coordination contre le racisme et l'islamophobie.\n\nPar ces quatre décisions, le Conseil d'État précise les critères qui justifient la dissolution d'une association ou d'un groupement.\n\n## Sources\n\n- Conseil d'État, communiqué du 9 novembre 2023 : https://conseil-etat.fr/actualites/soulevements-de-la-terre-gale-alvarium-cri-le-conseil-d-etat-precise-les-criteres-justifiant-la-dissolution-d-une-association-ou-d-un-groupement, consulté le 2026-12-16\n",
-        "sig": "a5936141f1864b2226499b0eec7a169be33943052c97fffd552e00fb3180bcb1381c8c649ccc49109bf351fc7d2824f48842cc45fe4317b640f13cce9135ea25"
+        "sig": "695899fe08ebf5c07e61a338919d5280659d83876b5870a165355f580d0ea837af9cbc83f2bb0fc27e7d04a75d5de01499cfd08466d7392c6b417980ac5618ff"
     },
     {
         "id": "de99d5eaca33550d5b40cded9d2dd5c2c172e04db250288c262415ab0441083d",
@@ -1844,7 +1289,7 @@
             ]
         ],
         "content": "Par un arrêté du 30 octobre 2026, le préfet de police interdit la manifestation de la CGT prévue le lendemain entre Bastille et Nation, et autorise à la place un rassemblement entre la porte de Bagnolet et la porte de Charenton.\n\nLe tribunal administratif de Paris suspend d'abord cet arrêté. Saisi par le ministre de l'Intérieur, le juge des référés du Conseil d'État annule cette suspension le 31 octobre : l'interdiction est maintenue. Il retient un risque très élevé de troubles graves, après les violences des semaines précédentes.\n\nL'ordonnance rappelle qu'une mesure d'interdiction « ne peut être prise qu'en dernier recours ».\n\n## Sources\n\n- Conseil d'État, ordonnance du 31 octobre 2026, n° 521001 : https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2026-10-31/521001, consulté le 2026-12-16\n",
-        "sig": "2e4da136ccce8f4c706c806e0b29c2649e9366ccba4338ac313998553df122952b0e5d41bcc6f5fc4d11505942fe62762d9003fac1cbd4d45c041e2fd22a40a1"
+        "sig": "7c776e8eb9d7e4c30667066b4646c712fbd0bf27cf79f1140d980283bc867bff9198129ac67633a67f28e9559327c1f41552a27a94f4814fdf42b08e56292088"
     },
     {
         "id": "fbc592e985163aa59104819d45ec899cf0f0a11b866504fafb053b2f51848d97",
@@ -1909,602 +1354,7 @@
             ]
         ],
         "content": "Le 4 novembre 2026, la préfecture de l'Isère interdit tout rassemblement dans un large périmètre du centre-ville de Grenoble et aux abords de trois centres commerciaux.\n\nLe 5 novembre, saisi en urgence par la CGT de l'Isère et d'autres organisations, le tribunal administratif de Grenoble suspend en partie l'arrêté. Il y voit une « atteinte grave et manifestement illégale à la liberté de manifester ». La suspension vaut pour la manifestation déclarée le 29 octobre, qui peut suivre son parcours prévu.\n\n## Sources\n\n- France 3 Auvergne-Rhône-Alpes, 5 novembre 2026 : https://france3-regions.franceinfo.fr/auvergne-rhone-alpes/isere/grenoble/manifestation-du-5-novembre-a-grenoble-le-tribunal-administratif-suspend-l-interdiction-de-manifester-dans-le-centre-ville-3444849.html, consulté le 2026-12-16\n",
-        "sig": "326b474325cc5c88fc0edcc34a7967f9395ad02aa619975946a335d67d50921e4ea264810e928d3655572e3088321b91430e325ae9b5959367ceb280d7371aaf"
-    },
-    {
-        "id": "b30006e44554f3b33afa4346c94b9d8604eeeeb056eb540b527875a6259e1d9c",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "promesse-alex-maternite"
-            ],
-            [
-                "title",
-                "[EXEMPLE] « La maternité d'Exempleville restera ouverte »"
-            ],
-            [
-                "summary",
-                "Engagement de la campagne sénatoriale de 2023."
-            ],
-            [
-                "published_at",
-                "1694520000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "promesse"
-            ],
-            [
-                "ppf-date",
-                "2023-09-12"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-promise",
-                "en-cours"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-quote",
-                "Je me battrai pour que la maternité d'Exempleville reste ouverte."
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Tract de campagne sénatoriale (exemple)",
-                "https://example.org/exemple/tract-alex",
-                "2023-09-12"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Avis de l'agence régionale de santé (exemple)",
-                "https://example.org/exemple/ars-avis",
-                "2026-06-01"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : l'agence régionale de santé étudie une fermeture la nuit ; la décision est attendue en 2027.\n",
-        "sig": "1c235011c15c65b4be33910097ff58c1eb61f74d922c97cd0c90abab8b298df4b708c90c78d9517d9024c7364db6118b59a48899bfc4db8d774ca0f11ca9f76c"
-    },
-    {
-        "id": "492d3248905f6d7427660e874a7abc9547b6e2c01a742cb5eaf72fb26bbc19fa",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "promesse-camille-droit-manifester"
-            ],
-            [
-                "title",
-                "[EXEMPLE] « Je m'opposerai à toute restriction du droit de manifester »"
-            ],
-            [
-                "summary",
-                "Engagement pris dans la profession de foi des élections législatives de 2024."
-            ],
-            [
-                "published_at",
-                "1719230400"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "promesse"
-            ],
-            [
-                "ppf-date",
-                "2024-06-24"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-promise",
-                "tenue"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "personne"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
-                "",
-                "texte"
-            ],
-            [
-                "ppf-quote",
-                "Je m'opposerai à toute restriction du droit de manifester."
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Profession de foi des législatives 2024 (exemple)",
-                "https://example.org/exemple/profession-de-foi-camille",
-                "2024-06-24"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Scrutin public n° 1234 (exemple)",
-                "https://example.org/exemple/scrutin-1234",
-                "2026-10-16"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Acte correspondant** : vote pour l'amendement n° 112 qui supprimait les périmètres de sécurité autour des cortèges.\n",
-        "sig": "272997368c729a645fd057a773c0cc6c5e7f1ce1baa11e6a1efbe019f1e1464f149c0df410f0a9000f295d9bb9cb37d35635bd298e6c5a038a19532caeb4238a"
-    },
-    {
-        "id": "1fb0765f2d6926c1eae5e9efce71665a2ad13cd6c577023410fe9cbd378cbc25",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "promesse-dominique-concertation"
-            ],
-            [
-                "title",
-                "[EXEMPLE] « Aucune réforme sans concertation préalable avec les syndicats »"
-            ],
-            [
-                "summary",
-                "Engagement pris lors de la passation de pouvoirs au ministère."
-            ],
-            [
-                "published_at",
-                "1760356800"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "promesse"
-            ],
-            [
-                "ppf-date",
-                "2025-10-13"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-promise",
-                "contraire"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "personne"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
-                "",
-                "texte"
-            ],
-            [
-                "ppf-quote",
-                "Aucune réforme ne se fera sans concertation préalable avec les syndicats."
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Discours de passation de pouvoirs (exemple)",
-                "https://example.org/exemple/passation",
-                "2025-10-13"
-            ],
-            [
-                "ppf-source",
-                "organisateurs",
-                "Lettre de l'intersyndicale au ministre (exemple)",
-                "https://example.org/exemple/lettre-intersyndicale",
-                "2026-09-30"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Acte correspondant** : le projet de loi a été déposé le 29 septembre 2026 sans réunion préalable avec les syndicats, selon la lettre de l'intersyndicale ; le ministère n'a pas contesté ce point.\n",
-        "sig": "ace1b20b7db7abd066931b778c5c30a173c2dfce8d884a8ce426a513cb2f031f4b85f94fc8eaa381aca179dab489954b7a2e68b2166523a58044201ef274ebec"
-    },
-    {
-        "id": "087e83aa146fe1677c0814039927281f277a1015a1d7d0d5c931b8c975ad712c",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "promesse-parti-a-smic"
-            ],
-            [
-                "title",
-                "[EXEMPLE] « Le salaire minimum sera indexé sur les prix »"
-            ],
-            [
-                "summary",
-                "Engagement du programme du Parti d'exemple A pour les élections législatives de 2024."
-            ],
-            [
-                "published_at",
-                "1718884800"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "promesse"
-            ],
-            [
-                "ppf-date",
-                "2024-06-20"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-promise",
-                "en-cours"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-a",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-quote",
-                "Nous indexerons le salaire minimum sur l'évolution des prix."
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:ppl-indexation-salaires",
-                "",
-                "texte"
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Programme législatif du parti (exemple)",
-                "https://example.org/exemple/pea-programme",
-                "2024-06-20"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Dépôt de la proposition de loi (exemple)",
-                "https://example.org/exemple/ppl-indexation",
-                "2026-09-30"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : une proposition de loi a été déposée ; elle n'a pas encore été examinée en séance.\n",
-        "sig": "2b1658673d864c1adcb742e18df4de5158f5522c0feb085ee0fc875a9e619a70ac33ea4b163b9808affa435e3ff15b5e8bc27c10a5aa32d4f4086263d1e80928"
-    },
-    {
-        "id": "996731a2fb4d9ddfbca600fa0ca92af3152ce83eb89e47d27e51eadd278c964b",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "promesse-parti-d-referendum"
-            ],
-            [
-                "title",
-                "[EXEMPLE] « Un référendum d'initiative citoyenne dès la première année »"
-            ],
-            [
-                "summary",
-                "Engagement du programme du Parti d'exemple D pour les élections européennes de 2024."
-            ],
-            [
-                "published_at",
-                "1714651200"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "promesse"
-            ],
-            [
-                "ppf-date",
-                "2024-05-02"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-promise",
-                "abandonnee"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-d",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-quote",
-                "Nous proposerons un référendum d'initiative citoyenne dès la première année."
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Programme européen du parti (exemple)",
-                "https://example.org/exemple/ped-programme",
-                "2024-05-02"
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Entretien de la direction du parti (exemple)",
-                "https://example.org/exemple/ped-entretien",
-                "2026-02-11"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n**Où en est-on** : en février 2026, la direction du parti a déclaré renoncer à cette proposition.\n",
-        "sig": "b574c4d03db0fbd3cd9a78b5cf06c3489827ad9eb7be3dcd50a13f153e81d305e51fdfe394c91fefe5bca1e99037e71ad5a00cbef8e1897e6d4810260b679e1d"
-    },
-    {
-        "id": "1351d1eb73566a1ab483020512ac4eaa5981c5059582590228ec1d1f2552fa12",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "vote-alex-revalorisation"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Amendement revalorisant les petites retraites au niveau des prix"
-            ],
-            [
-                "summary",
-                "Le Sénat rejette l'amendement qui alignait les pensions inférieures à 1 500 euros sur la hausse des prix."
-            ],
-            [
-                "published_at",
-                "1773576000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "vote"
-            ],
-            [
-                "ppf-date",
-                "2026-03-15"
-            ],
-            [
-                "ppf-place",
-                "Sénat"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-vote",
-                "contre"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Scrutin public du Sénat n° 87 (exemple)",
-                "https://example.org/exemple/senat-scrutin-87",
-                "2026-03-15"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du scrutin : 104 pour, 221 contre.\n",
-        "sig": "6b2b66e5c086a654a658bd9a35a200d4c210fa0e3f726e3ce83d99e9a0f8fd9abf4678d415df212b50a225e973b5592634fdcbc0bf5cb2c26e19ad1dffbae1b0"
-    },
-    {
-        "id": "1ca45110aeb63dba568cee433ace2f843ece65b48ab913249dd02ee86cede7a8",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "vote-camille-amendement-112"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Amendement n° 112 supprimant l'article 3 du projet de loi relatif à l'ordre public"
-            ],
-            [
-                "summary",
-                "L'amendement visait à supprimer les nouveaux périmètres de sécurité autour des cortèges ; il a été rejeté."
-            ],
-            [
-                "published_at",
-                "1792152000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "vote"
-            ],
-            [
-                "ppf-date",
-                "2026-10-16"
-            ],
-            [
-                "ppf-place",
-                "Assemblée nationale"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-vote",
-                "pour"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "personne"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pjl-ordre-public-manifestations",
-                "",
-                "texte"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Scrutin public n° 1234 (exemple)",
-                "https://example.org/exemple/scrutin-1234",
-                "2026-10-16"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du scrutin : 198 pour, 251 contre, 12 abstentions.\n",
-        "sig": "a9c0c169ae09b126d627f0f9751b4c25c051b0c9ffe29b169086343b426eb7a18a210e9f91a03210a736a96bd08c259f1fd6621a0d3fc0f3bcfe2ccdc3292cf6"
-    },
-    {
-        "id": "15d5291f89b5d9e50ec73d8a2fefb20affa794af0bf100a015d4c3fefe83fbf5",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "vote-sacha-devoir-vigilance"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Directive européenne sur le devoir de vigilance des entreprises"
-            ],
-            [
-                "summary",
-                "Le Parlement européen adopte une directive obligeant les grandes entreprises à prévenir les atteintes aux droits humains chez leurs fournisseurs."
-            ],
-            [
-                "published_at",
-                "1777032000"
-            ],
-            [
-                "ppf-type",
-                "fait"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-fact",
-                "vote"
-            ],
-            [
-                "ppf-date",
-                "2026-04-24"
-            ],
-            [
-                "ppf-place",
-                "Parlement européen"
-            ],
-            [
-                "ppf-fact-status",
-                "etabli"
-            ],
-            [
-                "ppf-vote",
-                "pour"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "personne"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Vote par appel nominal du Parlement européen (exemple)",
-                "https://example.org/exemple/pe-vote-vigilance",
-                "2026-04-24"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nRésultat du vote : 374 pour, 235 contre, 19 abstentions.\n",
-        "sig": "a64ea4f1b0ead5265b6695f9a4a9f851e88a72fdfd75f20dedc632f2c32269702ae1c5d62429f33ed735148e90f6931b72f9298935750ca7e75c3b07668eec3c"
+        "sig": "b1acf783e3759f7caf7717f232b8484503b8f3284d03b523a51b61c91c18724f411bcfa69009ca405941acbb3d719e7f610dbb2b7e0b30dc09ede111209ee02c"
     },
     {
         "id": "69c4bbc7688955088c5a79e92ced657a626d88f5393c786462207f43fa0dd48a",
@@ -2576,7 +1426,7 @@
             ]
         ],
         "content": "Au 8 octobre 2026, le ministère de la Justice comptait 6 877 gardes à vue depuis le début du mouvement lycéen, dont 5 890 de mineurs, soit 86 %. 2 376 personnes étaient poursuivies, dont 1 923 mineurs.\n\nUne garde à vue n'est pas une condamnation. Toute personne gardée à vue est présumée innocente.\n\n## Ce qui manque\n\nCe bilan n'a pas été mis à jour par le ministère depuis, à notre connaissance. Il ne couvre pas les journées nationales d'octobre et de novembre.\n\n## Sources\n\n- Public Sénat, « Mobilisation lycéenne : le recours aux gardes à vue est-il justifié ? », 12 octobre 2026 : https://www.publicsenat.fr/actualites/politique/mobilisation-lyceenne-le-recours-aux-gardes-a-vue-est-il-justifie, consulté le 2026-12-16\n",
-        "sig": "8db03f1053de32de9357e8f1ce4a45d9b53cbba7d94cc58a4029f616903029a9f4b2a545fa4aae97298168f7c772043eb5da0d502265f1ca8fb818ac22b44139"
+        "sig": "f431a66791855a8a0cad84c87c45aab3bc595102c3539e0a509bf1a81a037eed91526a4741e82c104905f3af5fbead4b8b6420730a4d5f61b577fd1505418954"
     },
     {
         "id": "6d6fa8c391e8e02766ca80df36d40ad4e2c1ed7b6b743c7a34881a3b58176b18",
@@ -2761,7 +1611,7 @@
             ]
         ],
         "content": "Ce chiffre dit de combien les prix à la consommation ont augmenté en un an. En novembre 2026, ils étaient 2,9 % plus élevés qu'en novembre 2025.\n\n## Ce qui est compté\n\nL'indice des prix à la consommation de l'Insee, en glissement annuel : le niveau des prix d'un mois comparé à celui du même mois un an plus tôt.\n\n## Ce qui manque\n\nLe chiffre de novembre 2026 est une estimation provisoire, publiée le 27 novembre. L'Insee annonçait le chiffre définitif pour le 11 décembre ; nous ne l'avons pas relu.\n\n## Sources\n\n- Insee, Informations rapides n° 295, 27 novembre 2026 : https://www.insee.fr/fr/statistiques/9161375, consulté le 2026-12-16\n",
-        "sig": "30db6d13187d1ec863df7e575b0ed435c4a569c9b89b022ed6e841e74f30319d993aa84c856126933bb4b0f66244bdbcb43692b827d3c543df38af37c85dda37"
+        "sig": "48d84b8208dff3904dcd1091e3a9d7eab49f33e06dd24bd2d6ee5a5715228025d22a02534f2ac5268672d86ecf1bd174fee42fb2811d64d13ec5528d2617ad86"
     },
     {
         "id": "631abd4eb35ad8ee417c1033892cd273ba8db441225734d0c7f037883a6ca6dd",
@@ -2857,7 +1707,7 @@
             ]
         ],
         "content": "Une interpellation n'est pas une condamnation : la personne interpellée est présumée innocente, et beaucoup d'interpellations ne débouchent sur aucune poursuite.\n\n## Ce qui est compté\n\nLe nombre d'interpellations annoncé par le ministère de l'Intérieur pour toute la France, journée par journée. Les chiffres du 24 octobre et du 5 novembre sont des bilans provisoires, arrêtés le lendemain matin pour le premier, à 18 heures pour le second.\n\n## Ce qui manque\n\nLe ministère est la seule source : aucun décompte indépendant n'existe. Ses pages refusent la lecture automatique, les chiffres sont donc repris tels que la presse les cite.\n\n## Sources\n\n- France 24, 25 octobre 2026 : https://www.france24.com/fr/france/20261025-mobilisation-du-24-octobre-plus-de-1-300-interpellations-une-cinquantaine-de-policiers-bless%C3%A9s, consulté le 2026-12-16\n- franceinfo, direct du 5 novembre 2026 : https://www.franceinfo.fr/societe/manifestations/direct-greve-du-5-novembre-plus-de-250-actions-annoncees-dans-toute-la-france-selon-une-carte-de-la-ggt_8268827.html, consulté le 2026-12-16\n",
-        "sig": "c179c0bc02fdb00bd53e89c2b594a075d415abd18d7b8ee6915ef6f441f7854ba811a22a3c1cb6c520238eda28aee343dc87b5d98258aa3b1fa2ee8110f9b68f"
+        "sig": "b06a77f748753a887963f3e067f331f5643dd8213c8ccbad5985d8ea1d89be69312dfd4dc7eb53eecaac378e2e33b63788233c1408e6a220061075d609b57c4b"
     },
     {
         "id": "d198b8c6f6e605479382eec70a90e40189dfb6ae4ea88351868a09d2c8005fbe",
@@ -3017,7 +1867,7 @@
             ]
         ],
         "content": "Ce chiffre compare, pour chaque journée nationale, le comptage des autorités et celui des organisateurs. Les deux sont donnés côte à côte : aucun n'est présenté comme le vrai.\n\n## Ce qui est compté\n\n- Les autorités : le total national annoncé par le ministère de l'Intérieur. Le chiffre du 24 octobre est un bilan provisoire.\n- Les organisateurs : le total annoncé par la CGT ou par les organisateurs de la journée.\n\n## Ce qui manque\n\nLes pages du ministère de l'Intérieur refusent la lecture automatique : ses chiffres sont repris ici tels que France 24 et franceinfo les citent. Les journées du 29 septembre, du 31 octobre, du 17 novembre et du 1er décembre ne figurent pas ici, faute d'une source relue le jour de la rédaction. Aucun comptage indépendant n'a été trouvé.\n\n## Sources\n\n- Euronews, 8 novembre 2026 : https://fr.euronews.com/2026/11/08/faire-acte-de-presence-dans-la-rue-un-manifestant-raconte-sa-journee-de-mobilisation-du-7-, consulté le 2026-12-16\n- France 24, « Mobilisation du 24 octobre : plus de 1 300 interpellations, une cinquantaine de policiers blessés », 25 octobre 2026 : https://www.france24.com/fr/france/20261025-mobilisation-du-24-octobre-plus-de-1-300-interpellations-une-cinquantaine-de-policiers-bless%C3%A9s, consulté le 2026-12-16\n- franceinfo, direct de la grève du 5 novembre 2026 : https://www.franceinfo.fr/societe/manifestations/direct-greve-du-5-novembre-plus-de-250-actions-annoncees-dans-toute-la-france-selon-une-carte-de-la-ggt_8268827.html, consulté le 2026-12-16\n",
-        "sig": "c14c84187edf80915c49c9bea5f05eb5ac7d00443d753c22ab3fadc6081f07d70b0f5ead8d260e3920e04e593071322e7660a904404730e131501b24d44fb200"
+        "sig": "e3276e27477a58bca46549ab10e337d0b90702066c95bb2baaef615903339510645b8b7d857795995987ed58e19f5894280f02d99dc182f859d3094f2ce8f534"
     },
     {
         "id": "7c5f47a02e08fdd9ab8a151511e5e6e6d8537d756e4a1ff66a70b3b93b6a1abb",
@@ -3121,7 +1971,7 @@
             ]
         ],
         "content": "L'article 49, alinéa 3, de la Constitution permet au Premier ministre d'engager la responsabilité du gouvernement sur un texte. Le texte est alors considéré comme adopté sans vote, sauf si une motion de censure est déposée puis votée.\n\n## Ce qui est compté\n\nLe nombre d'engagements de responsabilité par législature, tel que l'écrit la fiche de synthèse n° 64 de l'Assemblée nationale. Chaque point est daté de la fin de la législature. La fiche ne donne ce nombre que pour ces quatre législatures.\n\n## Ce qui manque\n\nLa fiche date de 2024 : elle ne donne pas le total de la législature en cours, ouverte en juillet 2024. Nous ne l'affichons donc pas. Les recours de décembre 2026 sur le budget sont datés dans les fiches du projet de loi de finances et du projet de loi de financement de la sécurité sociale pour 2027.\n\n## Sources\n\n- Assemblée nationale, fiche de synthèse n° 64, « La mise en cause de la responsabilité du Gouvernement » : https://www.assemblee-nationale.fr/dyn/synthese/fonctionnement-assemblee-nationale/evaluation-politiques-publiques-controle-gouvernement/la-mise-en-cause-de-la-responsabilite-du-gouvernement, consulté le 2026-12-16\n",
-        "sig": "ec31ad3878d4959b2d9b7093db18994c5cd7b2b4ca21703006fb8b3a12fa5da4ae1757693a9743f93863702e691c06f2d3e00ff0062ae578db89377d2199900a"
+        "sig": "4f2735c2ace2b847a318fda3815c3d7cc53e29a32ff2dba00144afbca8088830c8ab1f57b5cf1b28af3ebc37ed33100a30a3686e7dcef93d95b3efe8a14bc095"
     },
     {
         "id": "7bd703a7dbca0c816c1a7536f8d4b2af2fbe6e9727b87a0d76966736df5fe361",
@@ -3188,7 +2038,7 @@
             ]
         ],
         "content": "Le 18 novembre 2026, le Défenseur des droits a déclaré avoir reçu 106 saisines relatives au maintien de l'ordre lors des manifestations. Selon Public Sénat, 39 des saisines comptées la semaine précédente portaient sur des violences avec armes.\n\nUne saisine est une réclamation : elle ne dit pas, à elle seule, qu'une faute a été commise. Le Défenseur des droits instruit chaque dossier.\n\nToute personne peut le saisir gratuitement si elle estime qu'un policier ou un gendarme a manqué à ses règles de déontologie.\n\n## Sources\n\n- Public Sénat, 18 novembre 2026 : https://www.publicsenat.fr/actualites/societe/mobilisation-sociale-le-nouveau-defenseur-des-droits-francois-noel-buffet-declare-avoir-recu-106-saisines-relatives-au-maintien-de-lordre-lors-de-manifestations, consulté le 2026-12-16\n",
-        "sig": "b5b4c9a99c3db6f2d81904a8df316fb6c7ce4445625dace196515533a12e6f7ff37f28acc81f2ec74f6860f99ec4f5b9f59dfa55714fcb5f549419cec9c35668"
+        "sig": "ccb6f992b44461cf4bdaa7b13d746278ed07a96d5d2957f2cb2c9fa81ead0b241df605375a38bcc1f1858a5d9e3e5512833745ede976aa606a754062909f10c9"
     },
     {
         "id": "f7033f963aea4639a7b31e3e267354798ed7e9a10b17de0115570a0b39ad02b4",
@@ -3298,7 +2148,7 @@
             ]
         ],
         "content": "Le SMIC est le salaire horaire en dessous duquel aucun salarié ne peut être payé. Les montants sont ceux de la France hors Mayotte.\n\nPour 35 heures par semaine, le SMIC mensuel brut est de 1 897,35 euros depuis le 1er décembre 2026, contre 1 766,92 euros au 1er janvier 2024.\n\n## Les dernières hausses\n\n- 1er juin 2026 : hausse automatique de 2,41 %, déclenchée parce que les prix avaient augmenté d'au moins 2 % depuis la dernière revalorisation.\n- 1er décembre 2026 : hausse de 1,6 %, annoncée le 9 novembre après la conférence sociale et avancée d'un mois.\n\nIl n'y a pas eu de revalorisation au 1er janvier 2025 : celle de novembre 2024 l'avait remplacée.\n\n## Sources\n\n- Insee, « Salaire minimum interprofessionnel de croissance (Smic) » : https://www.insee.fr/fr/statistiques/1375188, consulté le 2026-12-16\n- Service-public.gouv.fr, actualité sur le SMIC au 1er décembre 2026 : https://www.service-public.gouv.fr/particuliers/actualites/A15811, consulté le 2026-12-16\n",
-        "sig": "9db3f9cf6e2817fd10fc31dbec13c5d5654881c3224a22f67ccbdc7f3516f676dde078a6bbcae48e77415ac4656c2f4200131eecab158e67f7c062a2ec20ea17"
+        "sig": "aedcdf284f902eb3866e423e010cd14d3b90b6ad37df292d5cb1c3680ae341a65552ea659045f431d3b0179afb14dd33f4370e9fb53a06f4e8cf588554e0afa5"
     },
     {
         "id": "85ee473401ee348a99b826aeb1c07c3d276cca51ae873b36c2cc5977a6b05fc1",
@@ -3428,7 +2278,7 @@
             ]
         ],
         "content": "Au troisième trimestre 2026, le taux de chômage était de 8,2 % en France hors Mayotte : 0,1 point de moins qu'au trimestre précédent, 0,4 point de plus qu'un an plus tôt.\n\n## Ce qui est compté\n\nLe chômage au sens du Bureau international du travail : être sans emploi, disponible et en recherche active. Chaque point est daté de la fin du trimestre.\n\n## Ce qui manque\n\nLes valeurs antérieures au troisième trimestre 2026 viennent d'une page de l'Insee publiée en août 2026 : l'Insee peut les avoir révisées depuis. La prochaine publication est annoncée pour le 16 février 2027.\n\n## Sources\n\n- Insee, Informations rapides n° 270, 10 novembre 2026 : https://www.insee.fr/fr/statistiques/9118603, consulté le 2026-12-16\n- Insee, série du taux de chômage : https://www.insee.fr/fr/statistiques/4805248, consulté le 2026-12-16\n",
-        "sig": "2286a5f314115dcf8190466db6cceb5be3186b0395e2d4f91be79399e2784301446a0f5cb0d8dd587d804e88184980bd661da5c4bf6e25968335849834e0409d"
+        "sig": "6fd8ee9ef08d263567979ee1a0eaf5df07d34f729df3dddd66c671b38e093cefcbb240d521613408e8bd93164b0e0ecc4f2cb43fa4ca1cc82cccd53da169eb00"
     },
     {
         "id": "d53c4d33b266869c02ded0a16d0525da420a183f250aff42fd41df4d5d481a3e",
@@ -3528,7 +2378,7 @@
             ]
         ],
         "content": "En 2024, dernière année publiée, 15,4 % des habitants de France métropolitaine vivaient sous le seuil de pauvreté.\n\n## Ce qui est compté\n\nUne personne est comptée comme pauvre quand son niveau de vie est inférieur à 60 % du niveau de vie médian, celui qui partage la population en deux moitiés. Chaque point est daté de la fin de l'année.\n\n## Ce qui manque\n\nL'Insee signale que le chiffre de 2020 est fragile. Les chiffres portent sur la France métropolitaine seulement.\n\n## Sources\n\n- Insee, « Taux de pauvreté selon le seuil » : https://www.insee.fr/fr/statistiques/2408282, consulté le 2026-12-16\n",
-        "sig": "ae6502e556dd226d0022f428a010dbce0331863ec5bef75f66eca6b5613e089d3761b8a474438715a12a91aab589243eca906fb211b902774976c38b30fdbf77"
+        "sig": "da23a72cbb47ceaa769c9fca02efaf61d72d6b3b695a64e04e7f2eac7179f136582e826e0b8cefda13ceab2cbf669d6bd7afab3480dd0111658f5b756104bb6c"
     },
     {
         "id": "cdf946e32a40cf4fc79fdb9f67ca809540154db1dd61a3a5f56aab0d3937be63",
@@ -3590,7 +2440,7 @@
             ]
         ],
         "content": "Le 25 mai 2018, 2 159 655 personnes votent, sur 3 367 556 inscrits : une participation de 64,13 %. 1 429 981 votent pour l'amendement, 723 632 contre.\n\n## Ce qu'il faut savoir\n\nCette fiche ne donne que le résultat officiel du référendum. Nous n'avons pas pu relire les documents officiels sur ce qui l'a précédé, notamment l'assemblée de citoyens qui avait étudié la question.\n\n## Sources\n\n- Referendum.ie, archive du référendum du 25 mai 2018 : https://www.referendum.ie/archive/referendum-on-the-regulation-of-termination-of-pregnancy-thirty-sixth-amendment-of-the-constitution-bill-2018/, consulté le 2026-12-16\n",
-        "sig": "71776a5f04fd6c08db378c5b4baa0cf099ea8ed6a14220dffc93cc98a6d1dc27d7950eb5e92dfa6246a52a7c34e8ebc7049d5a4ef0f1efab90a9cd15b3a04c4a"
+        "sig": "ef011daa45bda6eb5ba8cfb0c323d0c02b5ca6c39b0281ffdebf1414347019bf3a4276732d3cefdc448dcf44def23f4c779cadbd464b4cf70aec111c2abc6997"
     },
     {
         "id": "29cc4b82c3699be49906ecc9cbcc9009ee164495d096d8a844b2548296244f25",
@@ -3652,894 +2502,7 @@
             ]
         ],
         "content": "Le 20 octobre 2012, les Islandais votent par référendum. La première question demande si les propositions du Conseil constitutionnel doivent servir de base à un nouveau projet de constitution.\n\n73 408 personnes répondent oui, soit 64,2 %, et 36 252 répondent non, soit 31,7 %. 115 980 personnes ont voté, sur 236 903 inscrits. 1 493 bulletins sont nuls, dont 661 blancs.\n\n## Ce qu'il faut savoir\n\nCette fiche ne raconte ni ce qui a précédé ce vote ni ce qui l'a suivi : nous n'avons relu, pour l'instant, que le résultat officiel.\n\n## Sources\n\n- Gouvernement islandais, « Outcome of the counting of votes cast in the referendum on 20 October 2012 », 24 octobre 2012 : https://www.stjornarradid.is/raduneyti/utanrikisraduneytid/utanrikisradherra/stok-raeda-utanrikirradherra/2012-10-24-Outcome-of-the-counting-of-votes-cast-in-the-referendum-on-20-October-2012, consulté le 2026-12-16\n",
-        "sig": "a23cf8ed33a4c3d8fa3e41f45ec7cbef8d6892fbd299bf340281d7ecae230def4c2fe34f1fbf1cc1e7e61ff4410f862342cf4cca964c29620a0e93b95523cfc7"
-    },
-    {
-        "id": "9076425e7acc511f1dba02202db9e5ace50973a2b3e9c748af7b076ea595e726",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "parti-exemple-a"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Parti d'exemple A"
-            ],
-            [
-                "summary",
-                "Parti fictif, présent à l'Assemblée nationale, au Sénat et au Parlement européen."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "parti"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-acronym",
-                "PEA"
-            ],
-            [
-                "ppf-founded",
-                "2009-05-16"
-            ],
-            [
-                "ppf-financing",
-                "association-de-financement",
-                "Agrément CNCCFP n° 0000-A (exemple)",
-                "2009-07-02",
-                "texte-officiel",
-                "Journal officiel, avis d’agrément (exemple)",
-                "https://example.org/exemple/jo-agrement-pea"
-            ],
-            [
-                "ppf-public-funding",
-                "2026",
-                "4 210 345,60",
-                "Décret de répartition de l’aide publique pour 2026 (exemple)",
-                "https://example.org/exemple/decret-aide-2026"
-            ],
-            [
-                "ppf-public-funding",
-                "2025",
-                "4 105 120,00",
-                "Décret de répartition de l’aide publique pour 2025 (exemple)",
-                "https://example.org/exemple/decret-aide-2025"
-            ],
-            [
-                "ppf-european-party",
-                "Parti européen d’exemple 1"
-            ],
-            [
-                "ppf-european-group",
-                "Groupe européen d’exemple"
-            ],
-            [
-                "ppf-seats",
-                "assemblee",
-                "120",
-                "2026-10-01",
-                "parlement",
-                "Assemblée nationale, composition des groupes (exemple)",
-                "https://example.org/exemple/an-groupes"
-            ],
-            [
-                "ppf-seats",
-                "assemblee",
-                "124",
-                "2026-10-01",
-                "declaration",
-                "Communiqué du parti, apparentés compris (exemple)",
-                "https://example.org/exemple/pea-communique"
-            ],
-            [
-                "ppf-seats",
-                "senat",
-                "40",
-                "2026-10-01",
-                "parlement",
-                "Sénat, composition des groupes (exemple)",
-                "https://example.org/exemple/senat-groupes"
-            ],
-            [
-                "ppf-seats",
-                "parlement-europeen",
-                "12",
-                "2024-07-16",
-                "parlement",
-                "Parlement européen, liste des députés français (exemple)",
-                "https://example.org/exemple/pe-deputes"
-            ],
-            [
-                "ppf-website",
-                "https://example.org/exemple/parti-a"
-            ],
-            [
-                "ppf-source",
-                "texte-officiel",
-                "Statuts déposés en préfecture (exemple)",
-                "https://example.org/exemple/pea-statuts",
-                "2009-05-16"
-            ],
-            [
-                "ppf-source",
-                "rapport",
-                "Avis de la commission des comptes de campagne (exemple)",
-                "https://example.org/exemple/cnccfp-pea",
-                "2026-03-01"
-            ],
-            [
-                "ppf-next",
-                "Comparer avec les revendications des citoyens",
-                "space:revendications"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple A a été fondé en 2009. Ses statuts prévoient un congrès tous les trois ans, qui élit la direction et adopte le programme.\n",
-        "sig": "d9bbfb727209ae1b3b60647ba007d69dfeca0678dbc8bcf28af2b709b945b575d2853a39b2aceabf1951d2e91b74dbf3240c9c823707bfa3936101cfea7932ec"
-    },
-    {
-        "id": "f55b31fc0c63f226324a1919ca971b5bf448b903af476344b0c9e68d2bcaa1dd",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "parti-exemple-b"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Parti d'exemple B"
-            ],
-            [
-                "summary",
-                "Parti fictif, membre de la coalition gouvernementale d'exemple."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "parti"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-acronym",
-                "PEB"
-            ],
-            [
-                "ppf-founded",
-                "2016-04-06"
-            ],
-            [
-                "ppf-financing",
-                "association-de-financement",
-                "Agrément CNCCFP n° 0000-B (exemple)",
-                "2016-06-10",
-                "texte-officiel",
-                "Journal officiel, avis d’agrément (exemple)",
-                "https://example.org/exemple/jo-agrement-peb"
-            ],
-            [
-                "ppf-public-funding",
-                "2026",
-                "3 580 900,00",
-                "Décret de répartition de l’aide publique pour 2026 (exemple)",
-                "https://example.org/exemple/decret-aide-2026"
-            ],
-            [
-                "ppf-european-party",
-                "Parti européen d’exemple 2"
-            ],
-            [
-                "ppf-european-group",
-                "Groupe européen d’exemple 2"
-            ],
-            [
-                "ppf-seats",
-                "assemblee",
-                "95",
-                "2026-10-01",
-                "parlement",
-                "Assemblée nationale, composition des groupes (exemple)",
-                "https://example.org/exemple/an-groupes"
-            ],
-            [
-                "ppf-seats",
-                "senat",
-                "60",
-                "2026-10-01",
-                "parlement",
-                "Sénat, composition des groupes (exemple)",
-                "https://example.org/exemple/senat-groupes"
-            ],
-            [
-                "ppf-seats",
-                "parlement-europeen",
-                "10",
-                "2024-07-16",
-                "parlement",
-                "Parlement européen, liste des députés français (exemple)",
-                "https://example.org/exemple/pe-deputes"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "responsable"
-            ],
-            [
-                "ppf-website",
-                "https://example.org/exemple/parti-b"
-            ],
-            [
-                "ppf-source",
-                "texte-officiel",
-                "Statuts déposés en préfecture (exemple)",
-                "https://example.org/exemple/peb-statuts",
-                "2016-04-06"
-            ],
-            [
-                "ppf-next",
-                "Comparer avec les revendications des citoyens",
-                "space:revendications"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple B a été fondé en 2016. Plusieurs de ses membres font partie du gouvernement d'exemple.\n",
-        "sig": "6ce267f466b974f80635d55f39876fe1929568497d98bac9391e81822fbd8f52ef7f1fb9ca4d2e6dbbc06a941f756867ab3fdb04efc9c382e413e0553d24d58b"
-    },
-    {
-        "id": "2b3fca511bcc181c7a60cf9eba61c239a568a125272e0dfa093da33f50f3a5ec",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "parti-exemple-c"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Parti d'exemple C"
-            ],
-            [
-                "summary",
-                "Parti fictif, surtout implanté dans les collectivités locales et au Sénat."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "parti"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-acronym",
-                "PEC"
-            ],
-            [
-                "ppf-founded",
-                "1998-11-21"
-            ],
-            [
-                "ppf-financing",
-                "mandataire-financier",
-                "",
-                "1998-12-15",
-                "texte-officiel",
-                "Récépissé de déclaration en préfecture (exemple)",
-                "https://example.org/exemple/prefecture-pec"
-            ],
-            [
-                "ppf-public-funding",
-                "2026",
-                "2 950 000,00",
-                "Décret de répartition de l’aide publique pour 2026 (exemple)",
-                "https://example.org/exemple/decret-aide-2026"
-            ],
-            [
-                "ppf-seats",
-                "assemblee",
-                "40",
-                "2026-10-01",
-                "parlement",
-                "Assemblée nationale, composition des groupes (exemple)",
-                "https://example.org/exemple/an-groupes"
-            ],
-            [
-                "ppf-seats",
-                "senat",
-                "85",
-                "2026-10-01",
-                "parlement",
-                "Sénat, composition des groupes (exemple)",
-                "https://example.org/exemple/senat-groupes"
-            ],
-            [
-                "ppf-seats",
-                "parlement-europeen",
-                "5",
-                "2024-07-16",
-                "parlement",
-                "Parlement européen, liste des députés français (exemple)",
-                "https://example.org/exemple/pe-deputes"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "responsable"
-            ],
-            [
-                "ppf-source",
-                "texte-officiel",
-                "Statuts déposés en préfecture (exemple)",
-                "https://example.org/exemple/pec-statuts",
-                "1998-11-21"
-            ],
-            [
-                "ppf-correction",
-                "2026-11-07",
-                "Le nombre de sénateurs indiquait 58 : c'était le chiffre de 2020, remplacé par celui du renouvellement de 2026."
-            ],
-            [
-                "ppf-next",
-                "Comparer avec les revendications des citoyens",
-                "space:revendications"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple C a été fondé en 1998. Il compte de nombreux maires et conseillers départementaux.\n",
-        "sig": "172ba5e014a6d960ffcb7ff355562b2bfc5ce7b871524fa08c6606005571a65f56af0f6ab5f79ae279d29bd6cf0428556c585be9674f8103b026d833cd057779"
-    },
-    {
-        "id": "119af711298b4a781cb25205568ef83700cdf4cbdd5bc2d7b51836cb377b6f49",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "parti-exemple-d"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Parti d'exemple D"
-            ],
-            [
-                "summary",
-                "Parti fictif, représenté surtout au Parlement européen."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "parti"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-acronym",
-                "PED"
-            ],
-            [
-                "ppf-founded",
-                "2019-02-02"
-            ],
-            [
-                "ppf-financing",
-                "association-de-financement",
-                "Agrément CNCCFP n° 0000-D (exemple)",
-                "2019-03-20",
-                "texte-officiel",
-                "Journal officiel, avis d’agrément (exemple)",
-                "https://example.org/exemple/jo-agrement-ped"
-            ],
-            [
-                "ppf-european-group",
-                "Groupe européen d’exemple"
-            ],
-            [
-                "ppf-seats",
-                "assemblee",
-                "12",
-                "2026-10-01",
-                "parlement",
-                "Assemblée nationale, composition des groupes (exemple)",
-                "https://example.org/exemple/an-groupes"
-            ],
-            [
-                "ppf-seats",
-                "parlement-europeen",
-                "9",
-                "2024-07-16",
-                "parlement",
-                "Parlement européen, liste des députés français (exemple)",
-                "https://example.org/exemple/pe-deputes"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "responsable"
-            ],
-            [
-                "ppf-website",
-                "https://example.org/exemple/parti-d"
-            ],
-            [
-                "ppf-source",
-                "texte-officiel",
-                "Statuts déposés en préfecture (exemple)",
-                "https://example.org/exemple/ped-statuts",
-                "2019-02-02"
-            ],
-            [
-                "ppf-next",
-                "Comparer avec les revendications des citoyens",
-                "space:revendications"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nLe Parti d'exemple D a été fondé en 2019, quelques mois avant des élections européennes.\n",
-        "sig": "e9c13e1c8ffc319aa74e2ee57759858d17c9cee7966f169bee4f3eff9e337ba75710886c024e8305bd5e3f365342be7fabce40d69ae9f1a5ab0efe870b92b59d"
-    },
-    {
-        "id": "9313ed77ba3e291e9698f9e0f8d256f62a1904619f65a43f677e26b75351249c",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "alex-modele"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Alex Modèle"
-            ],
-            [
-                "summary",
-                "Sénateur du département d'exemple"
-            ],
-            [
-                "published_at",
-                "1790856000"
-            ],
-            [
-                "ppf-type",
-                "personne"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-role",
-                "senateur"
-            ],
-            [
-                "ppf-role",
-                "elu-local"
-            ],
-            [
-                "ppf-group",
-                "Groupe d'exemple C"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-c",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-territory",
-                "Département d'exemple"
-            ],
-            [
-                "ppf-mandate",
-                "Sénateur",
-                "Département d'exemple",
-                "2023-10-01",
-                ""
-            ],
-            [
-                "ppf-mandate",
-                "Maire",
-                "Exempleville",
-                "2014-03-30",
-                "2023-10-01"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Sénat, fiche du sénateur (exemple)",
-                "https://example.org/exemple/senat-alex-modele",
-                ""
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nAlex Modèle a été maire d'Exempleville pendant neuf ans avant d'être élu au Sénat.\n",
-        "sig": "1c5a015075426b777b9988725c9430b8e99cd5da7d718ede4c625ad199ea56710f0346f0356a212f69e7cc97fe6b80d600267cb516e6322ffc373da6946ae26e"
-    },
-    {
-        "id": "1de4883ccf7e5c49312149b499e8e29d6a9c6857fdfc8a3d48049ad26e86f8e0",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "camille-exemple"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Camille Exemple"
-            ],
-            [
-                "summary",
-                "Députée de la 1re circonscription d'Exempleville"
-            ],
-            [
-                "published_at",
-                "1790856000"
-            ],
-            [
-                "ppf-type",
-                "personne"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-role",
-                "depute"
-            ],
-            [
-                "ppf-group",
-                "Groupe d'exemple A"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-a",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-territory",
-                "Exempleville"
-            ],
-            [
-                "ppf-mandate",
-                "Députée",
-                "1re circonscription d'Exempleville",
-                "2024-07-18",
-                ""
-            ],
-            [
-                "ppf-mandate",
-                "Conseillère municipale",
-                "Exempleville",
-                "2020-07-03",
-                "2024-07-18"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Assemblée nationale, fiche de la députée (exemple)",
-                "https://example.org/exemple/an-camille-exemple",
-                ""
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nCamille Exemple siège à la commission des affaires sociales. Avant son élection, elle était infirmière à l'hôpital d'Exempleville.\n",
-        "sig": "201077247e14ee88018af578991febfbc9a0d86fab5640fffb3f960c311a664a86b078ead632a7012c513d45bfc7d80f8c5ace13b5b7254586bbc098c5c6a510"
-    },
-    {
-        "id": "1cd47c6c32deebb8ec5fcbc7c4fcb7a931c213cd27a0e67dec49d5743163ba8c",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "dominique-fictif"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Dominique Fictif"
-            ],
-            [
-                "summary",
-                "Ministre chargé de l'Ordre public"
-            ],
-            [
-                "published_at",
-                "1790856000"
-            ],
-            [
-                "ppf-type",
-                "personne"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-role",
-                "ministre"
-            ],
-            [
-                "ppf-group",
-                "Gouvernement d'exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-b",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-mandate",
-                "Ministre chargé de l'Ordre public",
-                "",
-                "2025-10-12",
-                ""
-            ],
-            [
-                "ppf-mandate",
-                "Député",
-                "3e circonscription de Modèle-sur-Mer",
-                "2017-06-21",
-                "2025-10-12"
-            ],
-            [
-                "ppf-source",
-                "texte-officiel",
-                "Décret de nomination au Journal officiel (exemple)",
-                "https://example.org/exemple/jo-nomination",
-                "2025-10-12"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nDominique Fictif porte le projet de loi relatif à l'ordre public lors des manifestations.\n",
-        "sig": "734202236ca7d2d8e3b56dad5542366779448f24215e9abf53a87e9af51127977fa46d89ef0d73f80b3fbe80fff3a4eb61900ca0b1b196b5888a3ffbb63fda13"
-    },
-    {
-        "id": "d075b0d32bae1578e85959b6124f46e0666e22b079bad9cc63a595a9b9b611d4",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "sacha-temoin"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Sacha Témoin"
-            ],
-            [
-                "summary",
-                "Députée européenne"
-            ],
-            [
-                "published_at",
-                "1790856000"
-            ],
-            [
-                "ppf-type",
-                "personne"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-role",
-                "eurodepute"
-            ],
-            [
-                "ppf-group",
-                "Groupe européen d'exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:parti-exemple-d",
-                "",
-                "parti"
-            ],
-            [
-                "ppf-territory",
-                "France"
-            ],
-            [
-                "ppf-mandate",
-                "Députée européenne",
-                "France",
-                "2024-07-16",
-                ""
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Parlement européen, fiche de la députée (exemple)",
-                "https://example.org/exemple/pe-sacha-temoin",
-                ""
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nSacha Témoin siège à la commission de l'emploi et des affaires sociales du Parlement européen.\n",
-        "sig": "9b09a89a207d96228630bf8ea5f7026d241aaf6a46de5ff2e83493b914f462dc496a419b70565c3d3de12b3461b121b55c3865af4142c00be0dcb2ac02dd0b72"
-    },
-    {
-        "id": "93916a6415595e595fd4ac129df31dc948800680fdbf838685bccd7fc2b20cb4",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1780833600,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "reponse-dominique-affaire"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Droit de réponse de Dominique Fictif"
-            ],
-            [
-                "published_at",
-                "1780833600"
-            ],
-            [
-                "ppf-type",
-                "reponse"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-respondent",
-                "[EXEMPLE] Dominique Fictif"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:affaire-dominique-marche-public",
-                "",
-                "cible"
-            ]
-        ],
-        "content": "[EXEMPLE] Je conteste fermement avoir favorisé quiconque dans l'attribution de ce marché, passé selon les règles en vigueur et contrôlé à l'époque par la préfecture. Je me tiens à la disposition de la justice.\n",
-        "sig": "8c67330bde6c206c763841cc7ca917640f9c640e3c546bb5157de907e2e57e0a282685b5e3239f168cbfdf229fb3602d058baddbec5ca96bfe23d39d8061972d"
-    },
-    {
-        "id": "c9dd495245b5fee58dcafd0e462cb15243d75cbaf83e5a0b167834e53af81f9f",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "pjl-ordre-public-manifestations"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Projet de loi relatif à l'ordre public lors des manifestations"
-            ],
-            [
-                "summary",
-                "Étend les interdictions de paraître en manifestation, crée de nouveaux périmètres de sécurité et autorise de nouveaux moyens de surveillance."
-            ],
-            [
-                "published_at",
-                "1790683200"
-            ],
-            [
-                "ppf-type",
-                "texte"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-text-kind",
-                "projet"
-            ],
-            [
-                "ppf-stage",
-                "senat"
-            ],
-            [
-                "ppf-stage-history",
-                "depot",
-                "2026-09-29"
-            ],
-            [
-                "ppf-stage-history",
-                "commission",
-                "2026-10-06"
-            ],
-            [
-                "ppf-stage-history",
-                "assemblee",
-                "2026-10-14"
-            ],
-            [
-                "ppf-stage-history",
-                "senat",
-                "2026-10-28"
-            ],
-            [
-                "ppf-493",
-                "2026-10-21"
-            ],
-            [
-                "ppf-next-vote",
-                "2026-11-18",
-                "Vote solennel au Sénat"
-            ],
-            [
-                "ppf-impact",
-                "Personnes qui manifestent",
-                "perd",
-                "Une interdiction de paraître peut durer jusqu'à trente jours, contre un jour aujourd'hui.",
-                "Étude d'impact du projet de loi (exemple)",
-                "https://example.org/exemple/etude-impact-ordre-public"
-            ],
-            [
-                "ppf-impact",
-                "Commerçants des centres-villes",
-                "mitige",
-                "Moins de dégradations attendues, mais des périmètres fermés plus souvent les jours de mobilisation.",
-                "Avis de la chambre de commerce (exemple)",
-                "https://example.org/exemple/avis-cci"
-            ],
-            [
-                "ppf-impact",
-                "Forces de l'ordre",
-                "gagne",
-                "Nouveaux moyens de surveillance et procédure simplifiée pour les interdictions.",
-                "Étude d'impact du projet de loi (exemple)",
-                "https://example.org/exemple/etude-impact-ordre-public"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Dossier législatif à l'Assemblée nationale (exemple)",
-                "https://example.org/exemple/dossier-ordre-public",
-                ""
-            ],
-            [
-                "ppf-next",
-                "Interpeller vos élus avant le vote",
-                "space:decider"
-            ],
-            [
-                "ppf-next",
-                "Vos droits en manifestation",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:droits-en-manifestation"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\n## Ce que prévoit le texte\n\n- Article 1 : les interdictions de paraître dans une manifestation peuvent durer jusqu'à trente jours.\n- Article 3 : le préfet peut créer un périmètre de sécurité autour d'un cortège, avec fouille à l'entrée.\n- Article 5 : les drones peuvent filmer les manifestations sur simple autorisation du préfet.\n\n## Où il en est\n\nAdopté par l'Assemblée nationale après le recours à l'article 49.3, il est examiné par le Sénat.\n",
-        "sig": "98fb6b653c4429d8b83c037690b2f7d8dfc8cd85b74eb4657bf45bb0b58eaf96e6468853fbb9693a405a929ea7baddb57877715e89848d674b23d0c0e9cc7174"
+        "sig": "984d733d3c0c37886c21fa693d9d44a37c178f188fd08f47e3dc68991c722b6751d59e7304e22765ad8acda3f71a305d6c47c247d9d339313d78cfe8a185dc18"
     },
     {
         "id": "81c582351445a9ed38a6e2c888d986519d55e8ed4ae4613f8025be1ea753ab2e",
@@ -4608,7 +2571,7 @@
             ]
         ],
         "content": "## Où en est le texte\n\n- 8 juillet 2026 : le Sénat adopte le texte en première lecture.\n- 24 novembre : l'Assemblée nationale l'adopte à son tour, après un examen en séance ouvert le 16 novembre.\n- 26 novembre : la commission mixte paritaire ne trouve pas d'accord.\n- 15 décembre : l'Assemblée examine le texte en nouvelle lecture.\n\n## Ce qui manque\n\nLe résultat de la nouvelle lecture n'était pas indiqué sur le dossier le jour de la rédaction. Cette fiche ne résume pas encore le contenu du texte : nous ne l'avons pas lu en entier.\n\n## Sources\n\n- Assemblée nationale, dossier législatif : https://www.assemblee-nationale.fr/dyn/17/dossiers/PJL_relance_decentralisation_logement_2, consulté le 2026-12-16\n",
-        "sig": "5216bcf116319dbcb3e58d1f34b2f316fbe661822936b549cdf69472915f39cab0d255616414a6a80b9d7bbcc77380bcde4e3b4fdd4d85afd273623ed61274b4"
+        "sig": "5108c56eb54c989485e8921922393feb315ad6dda06ec9523707f9076971d728f0a90bd30d36f6067bd31e181b0566c63d000ad0922ba4770a8920849b41c7da"
     },
     {
         "id": "dbea181143a1140fcfcf878c0fb37183a9f1ae1bc57718e52ab4ed2a3d1a9ea6",
@@ -4702,7 +2665,7 @@
             ]
         ],
         "content": "Le projet de loi de finances fixe les recettes et les dépenses de l'État pour l'année. Il porte le numéro 3210.\n\n## Où en est le texte\n\n- 1er octobre 2026 : dépôt à l'Assemblée nationale.\n- 4 novembre : l'Assemblée rejette le texte en première lecture.\n- 9 décembre : le Sénat l'adopte. Le même jour, la commission mixte paritaire, qui réunit sept députés et sept sénateurs, ne trouve pas d'accord.\n- 11 et 14 décembre : en nouvelle lecture à l'Assemblée, le Premier ministre engage la responsabilité du gouvernement sur la première partie, puis sur la seconde (article 49.3).\n- 14 décembre : deux motions de censure sont rejetées.\n- 16 décembre : le texte est considéré comme adopté par l'Assemblée en nouvelle lecture. Le Sénat l'examine à son tour.\n\nL'étape affichée est la dernière de la liste commune à tous les textes : la nouvelle lecture, qui suit l'échec de la commission mixte paritaire, n'y figure pas.\n\n## Ce qui manque\n\nNous n'avons trouvé aucune évaluation officielle disant qui gagne et qui perd avec ce budget, par niveau de revenu. La suite (lecture définitive, Conseil constitutionnel, promulgation) n'était pas publiée le jour de la rédaction.\n\n## Sources\n\n- Assemblée nationale, dossier législatif du projet de loi de finances pour 2027 : https://www.assemblee-nationale.fr/dyn/17/dossiers/plf_2027, consulté le 2026-12-16\n- Sénat, dossier législatif (mis à jour le 16 décembre 2026) : https://www.senat.fr/dossier-legislatif/pjlf2027.html, consulté le 2026-12-16\n",
-        "sig": "18bd57cece47b2813e55d2742d78b2c5c61b2ef356c5e1dfc070eb407966dc28262a16f7793813c995251cc2b7cad037b6f1f596b905fb2a8a7d3dc7c7f7f529"
+        "sig": "167bf36d3db99e478abc21315497b26d09d9cc59f140f4dfbcf3a05b3a7d2bb2febdd3c66cc4bb0f458abf6db71e94213116540320cee571a9c83bbc3335e2e8"
     },
     {
         "id": "c6e8136245f64172fb66a235efc0b90d242e6f9c66710e27c26c2ef65fda1a64",
@@ -4800,92 +2763,7 @@
             ]
         ],
         "content": "Le projet de loi de financement de la sécurité sociale fixe les recettes et les dépenses de l'assurance maladie, des retraites, de la famille et des accidents du travail. Il porte le numéro 3211.\n\n## Où en est le texte\n\n- 1er octobre 2026 : dépôt à l'Assemblée nationale.\n- 23 octobre : l'Assemblée rejette le texte en première lecture.\n- 18 novembre : le Sénat l'adopte.\n- 26 novembre : la commission mixte paritaire ne trouve pas d'accord.\n- 8, 11 et 14 décembre : en nouvelle lecture, le Premier ministre engage trois fois la responsabilité du gouvernement, une fois par partie du texte (article 49.3). Les motions de censure déposées le 8 et le 11 décembre sont rejetées.\n- 16 décembre : le texte est considéré comme adopté par l'Assemblée. Le Sénat le rejette le même jour. Il revient à l'Assemblée pour la lecture définitive.\n\n## Ce qui manque\n\nLe résultat des motions de censure déposées le 14 décembre et la date du dernier vote n'étaient pas indiqués sur le dossier le jour de la rédaction.\n\n## Sources\n\n- Assemblée nationale, dossier législatif : https://www.assemblee-nationale.fr/dyn/17/dossiers/plfss_2027, consulté le 2026-12-16\n- Sénat, dossier législatif : https://www.senat.fr/dossier-legislatif/plfss2027.html, consulté le 2026-12-16\n",
-        "sig": "1f7c1c4d554d22ec7777ddbc484db506487d4fd8944d18ecea66a639d798f5c359adbb60d0cf2031d4fa8accd849c06ecafd8910cc0028ccd3a22062ee3b4a4d"
-    },
-    {
-        "id": "efc31beafb82c7eead6504fb1ccb5a174db3779601a27e4b8616a7aad12ba9e6",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "ppl-indexation-salaires"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Proposition de loi indexant les salaires sur les prix"
-            ],
-            [
-                "summary",
-                "Revaloriser automatiquement les salaires inférieurs à deux fois le Smic au même rythme que les prix."
-            ],
-            [
-                "published_at",
-                "1791547200"
-            ],
-            [
-                "ppf-type",
-                "texte"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-text-kind",
-                "proposition"
-            ],
-            [
-                "ppf-stage",
-                "commission"
-            ],
-            [
-                "ppf-stage-history",
-                "depot",
-                "2026-10-09"
-            ],
-            [
-                "ppf-stage-history",
-                "commission",
-                "2026-10-30"
-            ],
-            [
-                "ppf-next-vote",
-                "2026-11-24",
-                "Examen en séance à l'Assemblée nationale"
-            ],
-            [
-                "ppf-impact",
-                "Salariés payés moins de deux Smic",
-                "gagne",
-                "Leur salaire suivrait les prix chaque trimestre.",
-                "Évaluation d'un institut de recherche (exemple)",
-                "https://example.org/exemple/evaluation-indexation"
-            ],
-            [
-                "ppf-impact",
-                "Très petites entreprises",
-                "mitige",
-                "Hausse du coût du travail, en partie compensée par une aide prévue à l'article 4.",
-                "Évaluation d'un institut de recherche (exemple)",
-                "https://example.org/exemple/evaluation-indexation"
-            ],
-            [
-                "ppf-source",
-                "parlement",
-                "Texte déposé à l'Assemblée nationale (exemple)",
-                "https://example.org/exemple/ppl-indexation",
-                ""
-            ],
-            [
-                "ppf-next",
-                "Soutenir une revendication sur les salaires",
-                "space:revendications"
-            ]
-        ],
-        "content": "Contenu de démonstration : les personnes, les organisations et les chiffres sont fictifs.\n\nDéposée par des députés de plusieurs groupes, la proposition est examinée en commission.\n",
-        "sig": "03964aa5c7f095887607a71074b20eab779f93a65ef6df83777308524e9d647b45c45b97462be11b58c17253fda0705f897b76598cd2a10697395653ec91ffb6"
+        "sig": "7ab466d72b263894dce040e4b4ac536d3f04bc799a31bc5b5ec929bb43db72572f866b5fc77fa295a8fdf6e2e930ca5db7204928a198855b87daa6788ce9698f"
     },
     {
         "id": "00347c5b18891cb6ee5ad7117487e421b0e0ea107592fe23a3659ec36af58b90",
@@ -4954,7 +2832,7 @@
             ]
         ],
         "content": "Cette proposition de loi porte le numéro 3176. Une proposition de loi est déposée par des parlementaires, un projet de loi par le gouvernement.\n\n## Où en est le texte\n\n- 15 septembre 2026 : enregistrement à l'Assemblée nationale.\n- 19 octobre : la commission des affaires sociales rend son rapport, numéro 3350.\n\n## Ce qui manque\n\nNous n'avons trouvé aucune date d'examen en séance. Cette fiche ne résume pas encore le contenu du texte.\n\n## Sources\n\n- Assemblée nationale, rapport n° 3350 : https://www.assemblee-nationale.fr/dyn/opendata/RAPPANR5L17B3350.html, consulté le 2026-12-16\n",
-        "sig": "74bc178c84964d9ab4cfc749aa20c3111cd68fb20b7ca7921a96e1ccd897083021cd224f51001d7c7fb88f0a8ad471a3686f945668fe408eb398cfb28ed816fc"
+        "sig": "e4c34025c6f3ae1415641ba330fb3d8ade3f9cab373f9ceda73c4e9c13237178d06974cf08eac6c693e7ec7fd6d56ba59d60bc45dc3c068ca3f805c241b3b0b5"
     },
     {
         "id": "c359ca5abe12086c905001bc3d320163f5936203cf76e2cf52ba8517325c90c2",
@@ -5027,7 +2905,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les montants sont fictifs.\n\nLes comptes ne sont pas encore approuvés par l'assemblée générale. Le résultat est calculé à partir des lignes ci-dessus.\n",
-        "sig": "113062e7c4ce40bc278d523ebbc97d3da86d29b3dfbf5a623daf9e8f89db4acb898397cd201adf31b5c48240a76939bc52d9a958968b22119fc2e5acae4d1e27"
+        "sig": "0adb3c65143a838a961a0b168636a8944a62e2bf2aee2d0aa2ac8380e448daccc2463ac6db1162218fb5c93682edf11e7ae0d28138f704af5779b4fc8cc1c50f"
     },
     {
         "id": "f8a22f917c82504d50490ce2e6754da097f61a6829391529add0ba313fddc901",
@@ -5086,7 +2964,7 @@
             ]
         ],
         "content": "Contenu de démonstration : la décision, le vote et le procès-verbal sont fictifs.\n\n## Ce qui a été décidé\n\nLa charte de contenu s'applique à tout ce qui est publié sur la plateforme. Elle peut être modifiée par une nouvelle assemblée générale.\n",
-        "sig": "9f3e026bcd64b290305de84dbf78b30cf8820e158afec3be8c3a8f538c5bb6261832ec53b27473c0f2780e6212b8d0beacfeab436f64a0fde79197f3e5e4c1d1"
+        "sig": "0ab088c07d1d3c23e55852b6d1aebbfbbb69d559b2fd9399c6cc478c7adc895b522e6c547722ed295e5423d3b617acec08ba1bdb5cc52b058ec1fbd4713ef65e"
     },
     {
         "id": "365a75b85c3e231b59f40d62458a875d33cc99f5a480cc9fd30df41f98948a1e",
@@ -5142,7 +3020,7 @@
             ]
         ],
         "content": "Contenu de démonstration : l'association n'existe pas encore, les règles ci-dessous sont fictives.\n\n## Fonctionnement\n\n- Elle se réunit au moins une fois par an, en présentiel et en ligne.\n- Elle approuve les comptes de l'exercice, élit le conseil d'administration et vote les changements de statuts et de charte.\n- Le procès-verbal de chaque réunion est publié dans « Les décisions importantes ».\n",
-        "sig": "0da0520b12184a456b62d03f86dd2938c487b96ee3d51cc1b74b6c95c05c441ff648318977d081e72b4f5f912b53a58c5bbf4c805be45956ab3e24e0d0378d9e"
+        "sig": "357c2482c933eedfbabb877d0ac2625d17c77f1d6a7ee9e696bd91fc35a3821674c6784244cb5afa5fa17bb07497acccd123bbc7d907629ea56d4fa8de6e4d5d"
     },
     {
         "id": "fc0910b3630a805c33338a73a9056253f343242df386d1baa17215cde7368ca1",
@@ -5205,7 +3083,7 @@
             ]
         ],
         "content": "Contenu de démonstration : l'association n'existe pas encore, les noms sont fictifs.\n\nLes membres du bureau sont nommés, avec leur fonction seulement, comme dans la déclaration de l'association en préfecture ; chacun en est informé avant la publication. Le bureau prépare les réunions du conseil d'administration et tient la trésorerie ; chaque mouvement d'argent est validé par deux personnes.\n",
-        "sig": "1911060010d0641ecfd28a6fa5c75f667f4d93ca39a93025da8aed9a5ecfd5d2f2e844ae3131e45d6070e5a303de97b8d303778bb907052440d0dcc445349873"
+        "sig": "5837e99791a06abff4d6f450ee7261ba2d398fb5c9beb8492a1a2e91a8bba2fa6b32231bf41f68f3e9845c2022c7f8fa6ac0dcfecfe575d2e876fde16e4ae0d3"
     },
     {
         "id": "f64896901ed35fe9052e6bf899957a93f645f146d726f69fb470614400be36ce",
@@ -5298,7 +3176,7 @@
             ]
         ],
         "content": "Contenu de démonstration : les nombres sont fictifs.\n\n## Méthode\n\nLes nombres viennent du journal du back-office. Un nombre absent n'a pas été mesuré pendant la période ; il n'est jamais remplacé par zéro.\n",
-        "sig": "c61ed8c7d20a3996c33bc00e21ea7b60063801447cd64f5089664e8b6f1e1d626be6293710e863cc2d146ac12265cb402adfa8207b65223e512c0cd2eb7437fe"
+        "sig": "2a1e7e76dcd928216d60ce518ca7bc246125b37c9db2b21642178e6018dfc47ef077b41b73e3f03e40b28584ca893649b6d0067bbdf91c5b0ad774f4a0d108aa"
     },
     {
         "id": "7e594c60c3de81fc4a4ccc7048198a1eb99f346ad8741e1605e7e26acef8ce9d",
@@ -5366,7 +3244,7 @@
             ]
         ],
         "content": "## Ce qui a été obtenu\n\nLa pétition « Non à la loi Duplomb », déposée en juillet 2025 sur la plateforme de l'Assemblée nationale, affiche 2 131 368 signatures. Au-delà de 500 000 signatures, la Conférence des présidents peut organiser un débat en séance : il a eu lieu le mercredi 11 février 2026.\n\n## Ses limites\n\nCe débat est sans vote. La loi n'a pas été abrogée : aucune pétition ne peut abroger une loi.\n\nPar ailleurs, le 7 août 2025, le Conseil constitutionnel a censuré la disposition qui permettait de déroger à l'interdiction de pesticides néonicotinoïdes. Le Conseil constitutionnel n'est pas saisi par une pétition : cette censure n'en est pas un effet direct.\n\nCette victoire est celle des personnes qui ont signé. PPF n'en revendique aucune part.\n\n## Sources\n\n- Assemblée nationale, pétition n° 3014 : https://petitions.assemblee-nationale.fr/initiatives/i-3014, consulté le 2026-12-16\n- Assemblée nationale, annonce du débat du 11 février 2026 : https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/debat-sur-le-rapport-relatif-a-la-petition-intitulee-non-a-la-loi-duplomb, consulté le 2026-12-16\n- Conseil constitutionnel, décision n° 2025-891 DC du 7 août 2025 : https://www.conseil-constitutionnel.fr/decision/2025/2025891DC.htm, consulté le 2026-12-16\n",
-        "sig": "3725021c12ac1076095b8a2c1f1c8f9a3771079e11623c58540901ff1c3bcc6b516c65d9b230cf47de80ebdc4d21099cea545d3eb4eb8502207e7d6026b7dc8b"
+        "sig": "3fa19d743180440f6e0dd3ea814f789e0f1d3f8035f9d4d82218ee33c11a3ac68e210354778885bceb3fad19c9332d2c9b8f71abfe7ddcec8248fe374fdd4605"
     },
     {
         "id": "ac2a48b4cfefad0aa967236784940ef3a40a2196d9dddab99214860c49b4a9ee",
@@ -5445,6 +3323,6 @@
             ]
         ],
         "content": "## Ce qui a été obtenu\n\nLe soir de la grève du 5 novembre 2026, le Premier ministre annonce une conférence sociale. Le 9 novembre, il annonce que le SMIC augmentera de 1,6 % dès le 1er décembre, au lieu du 1er janvier. Le SMIC horaire brut passe de 12,31 à 12,51 euros.\n\n## Ses limites\n\nLes syndicats jugent la réponse insuffisante : la CGT parle de « miettes », la CFDT d'une hausse « insuffisante ». Dans la fonction publique, le gouvernement a écarté toute hausse du point d'indice en 2027.\n\nCette victoire est celle des personnes qui se sont mobilisées. PPF n'en revendique aucune part.\n\n## Sources\n\n- Public Sénat, 9 novembre 2026 : https://www.publicsenat.fr/actualites/politique/hausse-du-smic-les-syndicats-jugent-la-reponse-insuffisante-et-la-cgt-appelle-a-la-greve-le-17-novembre, consulté le 2026-12-16\n- Insee, montants du SMIC : https://www.insee.fr/fr/statistiques/1375188, consulté le 2026-12-16\n",
-        "sig": "a7d80e8f2bbda9952b5695ab60a8422ced15bff218056c1f1728c583ed5607172c687c2cf833178a3ad239abb644131838ba2d3860a7dda1ffac4c294724e98f"
+        "sig": "4e05ae5847c167663cc01dbaaa9cae12c9145d71c0e4ff32badfb8e173b7298bf409a3ec788bca600bf492c30a47e79c59307d3ceb8eab91d3e4bf9bdc7f0d86"
     }
 ]

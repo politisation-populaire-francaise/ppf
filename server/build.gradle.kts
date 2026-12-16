@@ -86,3 +86,6 @@ dependencies {
     testImplementation(libs.zonky.embedded.postgres)
     testImplementation(enforcedPlatform(libs.zonky.postgres.binaries.bom))
 }
+
+// The fictional set of candidates of the tests of the site (content/tests/decider-reel), on the classpath of the tests only.
+sourceSets.test { resources.srcDir(rootProject.layout.projectDirectory.dir("content/tests/decider-reel")) }

@@ -509,6 +509,12 @@ class DeciderData(
     companion object {
         const val SCHEMA: String = "ppf-decider-reel/1"
 
+        /**
+         * No sheet at all: what the site shows when the server names no directory of data. Never fictional persons
+         * in their place: the fictional set is read by the tests only (content/tests/decider-reel).
+         */
+        val EMPTY: DeciderData = DeciderData(emptyList(), emptyList(), ActsCatalog.EMPTY, emptyMap(), null, isExample = false)
+
         /** The name of the environment variable that gives the directory of the data. */
         const val DIRECTORY_VARIABLE: String = "PPF_DECIDER_DATA_DIR"
 

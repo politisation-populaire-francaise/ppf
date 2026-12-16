@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 /**
  * D-264 (« tous les candidats déclarés publiquement jusqu'à la liste officielle »): before the official list, a
  * candidate of a comparator needs a published candidacy of status « déclarée » to the same election, or a request (the
- * former rule). Runs on a copy of content/ in a temporary directory, with a fresh key: needs no secret.
+ * former rule). Runs on a copy of content/, its examples laid over it, in a temporary directory, with a fresh key: needs no secret.
  */
 class ComparatorEntryTest {
     private val root = Path.of("").toAbsolutePath()
@@ -23,7 +23,8 @@ class ComparatorEntryTest {
     private fun contentWithoutRequests(): Path {
         val base = Files.createTempDirectory("ppf-comparateur")
         val content = base.resolve("content")
-        val source = root.resolve("content")
+        // The fictional candidates and their comparator are examples of the tests (content/tests/exemples).
+        val source = contentWithExamples(root.resolve("content"))!!
         Files.walk(source).use { paths ->
             paths.forEach { path ->
                 val target = content.resolve(source.relativize(path).toString())

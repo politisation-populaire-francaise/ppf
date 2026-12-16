@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.elections.candidat
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -199,7 +200,7 @@ internal fun CandidateSummary(
         Spacer(Modifier.height(12.dp))
         CandidateDashboard(profile, state, actions, portrait, columns, kinds = listOf(CandidateWidget.IDENTITY), compareInIdentity = false, footnote = false)
         Spacer(Modifier.height(8.dp))
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             ProgrammeRow(profile, state, acts?.programmes?.get(id).orEmpty())
             PpfListRow(
                 stringResource(Res.string.cand_row_votes),

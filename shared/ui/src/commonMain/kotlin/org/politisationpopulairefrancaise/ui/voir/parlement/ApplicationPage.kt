@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -109,7 +110,7 @@ internal fun ApplicationPage(state: ParliamentState, snapshot: ParliamentSnapsho
     val laws = catalog?.search(application.query, application.legislature, application.pendingOnly).orEmpty()
     LazyColumn(Modifier.fillMaxSize().testTag(ApplicationTags.PAGE), contentPadding = PaddingValues(padding)) {
         item(key = "head") {
-            Column(Modifier.widthIn(max = 860.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.pageWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.appl_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                 Text(stringResource(Res.string.appl_intro), style = MaterialTheme.typography.bodyMedium)
                 InfoBox(Lucide.Info) { Text(stringResource(Res.string.appl_method), style = MaterialTheme.typography.bodyMedium) }
@@ -171,9 +172,9 @@ internal fun ApplicationPage(state: ParliamentState, snapshot: ParliamentSnapsho
                 }
             }
         }
-        items(laws, key = { it.id }) { law -> LawCard(state, law, today, Modifier.widthIn(max = 860.dp).padding(top = 8.dp)) }
+        items(laws, key = { it.id }) { law -> LawCard(state, law, today, Modifier.pageWidth().padding(top = 8.dp)) }
         item(key = "source") {
-            Column(Modifier.widthIn(max = 860.dp).padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.pageWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(Res.string.appl_source), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
                 catalog?.updatedOn?.let { Text(stringResource(Res.string.appl_updated, day(it)), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle) }
             }
@@ -219,7 +220,7 @@ internal fun LawApplicationPage(state: ParliamentState, snapshot: ParliamentSnap
     val today = state.today
     val law = application.holding?.catalog?.law(id)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(ApplicationTags.LAW_PAGE)) {
-        Column(Modifier.widthIn(max = 860.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.pageWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (law == null) {
                 Text(stringResource(Res.string.appl_nothing_found), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
                 return@Column

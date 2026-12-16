@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +46,7 @@ object TransparencyTags {
 @Composable
 internal fun TransparencyPage(pages: TransparencyPages, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    Column(modifier.fillMaxWidth().widthIn(max = 860.dp).testTag(TransparencyTags.PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.readingWidth().testTag(TransparencyTags.PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(Res.string.transp_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text(stringResource(Res.string.transp_intro), style = MaterialTheme.typography.bodyMedium)
         val all = pages.instances + pages.decisions + pages.accounts + pages.reports

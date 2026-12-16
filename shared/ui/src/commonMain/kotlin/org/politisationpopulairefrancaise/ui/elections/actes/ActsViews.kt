@@ -75,7 +75,7 @@ object ActsTags {
     fun filter(id: String) = "acts-filter-$id"
 }
 
-/** The bundled file of the acts; the demonstration build replaces it with the real one, kept out of the repository. */
+/** The file of the acts on the device: none is bundled (the fictional one is read by the tests only); the demonstration build adds the real one, kept out of the repository. */
 internal const val ACTS_FILE: String = "files/actes/actes.json"
 
 /** The acts on the device; null while they are being read, [ActsCatalog.EMPTY] when there is none. */

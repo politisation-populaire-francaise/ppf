@@ -59,6 +59,9 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
+        // The fictional candidates' polls, results, money, justice and words (ExamplePolls…): read by the tests only,
+        // never bundled with the application; the interface tests read them too (shared/ui, jvmTest).
+        commonTest { kotlin.srcDir("src/exampleFixtures/kotlin") }
     }
 }
 

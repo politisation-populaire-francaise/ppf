@@ -28,7 +28,7 @@ import kotlin.test.assertNotNull
  */
 @OptIn(ExperimentalTestApi::class)
 class ActsViewsTest {
-    private val catalog = assertNotNull(ActsCatalog.parse(File("src/commonMain/composeResources/files/actes/actes.json").readText()))
+    private val catalog = assertNotNull(ActsCatalog.parse(File("src/jvmTest/resources/composeResources/org.politisationpopulairefrancaise.ui.resources/files/actes/actes.json").readText()))
     private val candidates = listOf(
         ActsCandidate("alex-modele", "Alex Modèle"),
         ActsCandidate("camille-exemple", "Camille Exemple"),

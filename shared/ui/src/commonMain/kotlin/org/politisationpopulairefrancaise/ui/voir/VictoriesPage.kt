@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -53,7 +54,7 @@ internal fun VictoriesPage(catalog: VoirCatalog, onOpen: (ContentAddress) -> Uni
     val palette = PpfTheme.palette
     var kind by remember { mutableStateOf<VictoryKind?>(null) }
     val shown = catalog.victories.filter { kind == null || it.kind == kind }
-    Column(modifier.fillMaxWidth().widthIn(max = 860.dp).testTag(VictoriesTags.PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.readingWidth().testTag(VictoriesTags.PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(Res.string.victories_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text(stringResource(Res.string.victories_intro), style = MaterialTheme.typography.bodyMedium)
         if (catalog.victories.any { it.title.startsWith(VoirCatalog.EXAMPLE_MARKER) }) {
