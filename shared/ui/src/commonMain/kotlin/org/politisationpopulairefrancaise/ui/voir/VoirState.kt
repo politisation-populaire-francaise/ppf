@@ -51,6 +51,12 @@ sealed interface VoirDestination {
 
     /** « Espace presse » (M34, PP-04): press releases, media kit, reusable figures, press contact. */
     data object Press : VoirDestination
+
+    /** The real sheet of a person of the package of the server (D-277, D-278), by its slug. */
+    data class RealPerson(val slug: String) : VoirDestination
+
+    /** The real sheet of a party of the package of the server, by its slug. */
+    data class RealParty(val slug: String) : VoirDestination
 }
 
 /**
@@ -77,6 +83,15 @@ class VoirState(private val follows: ContentFollowStore?, private val scope: Cor
     var libertyFilter: LibertyCategory? by mutableStateOf(null)
     var roleFilter: PublicRole? by mutableStateOf(null)
     var partyFilter: ContentAddress? by mutableStateOf(null)
+
+    /**
+     * True while the lists of parties and persons show the demonstration [EXEMPLE] instead of the real sheets of
+     * the server; without real sheets, the [EXEMPLE] lists are shown whatever its value.
+     */
+    var showExampleSheets: Boolean by mutableStateOf(false)
+
+    /** The party chosen to filter the real persons, by slug. */
+    var realPartyFilter: String? by mutableStateOf(null)
 
     /** The followed contents, most recently followed first. */
     var followed: List<ContentAddress> by mutableStateOf(emptyList())

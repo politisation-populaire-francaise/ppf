@@ -463,9 +463,16 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
     val points = data.programmePoints(person)
     val votes = person.acts.filter { it.kind == ActKind.VOTE }
     val words = person.acts.filter { it.kind != ActKind.VOTE && it.kind != ActKind.PROGRAMME }
+    val details = person.details
     siteLayout(pageTitle = person.name, currentSpace = Space.DECIDER, currentPath = CandidateLinks.ELECTIONS, personData = notice(data, person)) {
         p { a(href = CandidateLinks.ELECTIONS) { +"Tous les candidats" } }
-        personHead(person, level = 1, line = listOfNotNull(person.candidacy.label, person.candidacy.status.label + (person.candidacy.declaredOn?.let { " le ${it.toFrench()}" } ?: "")).joinToString(" · "), link = false)
+        // The essential at the top: name, role, party, candidacy and its date.
+        val statusLine = person.candidacy.status.label + (person.candidacy.declaredOn?.let { " le ${it.toFrench()}" } ?: "")
+        personHead(person, level = 1, line = listOfNotNull(details.headline ?: person.candidacy.label, statusLine).joinToString(" · "), link = false)
+        person.party?.let { party ->
+            p { +"Parti : "; if (data.party(party.slug) != null) a(href = CandidateLinks.party(party.slug)) { +party.name } else +party.name }
+        }
+        details.website?.let { p { externalLink(it, "Site officiel") } }
         // The answer to the Constitution, very visible, with the same words for everyone.
         section(classes = if (status is ConstitutionStatus.Signed) "constitution-status is-signed" else "constitution-status") {
             id = "constitution"
@@ -474,17 +481,8 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
             status.detail?.let { p { +it } }
             p { a(href = "/decider#pacte") { +"Lire la Constitution Citoyenne et Démocratique" } }
         }
-        nav(classes = "sub-tabs") {
-            attributes["aria-label"] = "Parties de la fiche"
-            ul {
-                listOf("programme" to "Programme", "votes" to "Votes", "paroles" to "Paroles", "justice" to "Justice", "argent" to "Argent", "parti" to "Parti").forEach { (anchor, label) ->
-                    li { a(href = "#$anchor") { +label } }
-                }
-            }
-        }
-        section {
-            id = "programme"
-            h2 { +(if (points.size >= Programme.MIN_POINTS) "Son programme en ${points.size} points" else "Son programme") }
+        val programmeLine = if (points.isEmpty()) "aucun point relevé à ce jour" else plural(points.size, "point relevé", "points relevés")
+        foldSection("programme", if (points.size >= Programme.MIN_POINTS) "Son programme en ${points.size} points" else "Son programme", programmeLine, groupedSources(points.map { it.source }), open = true) { notes ->
             if (points.size < Programme.MIN_POINTS) p(classes = "notice") { +(PROGRAMME_WORDS[person.programme.statusId] ?: "Moins de dix points relevés à ce jour.") }
             person.programme.note?.let { p(classes = "muted") { +it } }
             if (points.isNotEmpty()) {
@@ -494,27 +492,28 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
                             p { point.theme?.let { span(classes = "muted") { +"$it · " } }; strong { +point.title } }
                             point.detail?.let { p { +it } }
                             point.quote?.let { blockQuote { +quoted(it) } }
-                            sourceLine(point.source)
+                            notes.of(point.source)?.let { p(classes = "muted") { +"source $it" } }
                         }
                     }
                 }
             }
         }
-        section {
-            id = "votes"
-            h2 { +"Ses votes au Parlement" }
+        foldSection("votes", "Ses votes au Parlement", if (votes.isEmpty()) "aucun vote relevé" else plural(votes.size, "vote relevé", "votes relevés")) { _ ->
             if (votes.isEmpty()) p(classes = "muted") { +"Aucun vote relevé à ce jour. Sans mandat parlementaire, il n’y a pas de vote à relever." }
             ul(classes = "act-list") { votes.forEach { act -> li { personActRow(act, data) } } }
         }
-        section {
-            id = "paroles"
-            h2 { +"Paroles et actes" }
+        val contradictedMeasures = data.acts.measures.filter { measure -> data.acts.record(person.slug, measure).let { it.verdict == MeasureVerdict.CONTRADICTED } }
+        val wordsLine = listOfNotNull(
+            if (words.isEmpty()) "aucune déclaration relevée" else plural(words.size, "déclaration ou acte", "déclarations ou actes"),
+            contradictedMeasures.size.takeIf { it > 0 }?.let { "s’est contredit sur " + plural(it, "mesure", "mesures") },
+            person.contradictedStatements.size.takeIf { it > 0 }?.let { plural(it, "déclaration contredite par les faits", "déclarations contredites par les faits") },
+        ).joinToString(" · ")
+        foldSection("paroles", "Paroles et actes", wordsLine) { _ ->
             if (words.isEmpty() && person.contradictedStatements.isEmpty()) p(classes = "muted") { +"Aucune déclaration relevée à ce jour." }
             ul(classes = "act-list") { words.forEach { act -> li { personActRow(act, data) } } }
-            val measures = data.acts.measures.filter { measure -> data.acts.record(person.slug, measure).let { it.verdict == MeasureVerdict.CONTRADICTED } }
-            if (measures.isNotEmpty()) {
-                h3 { +"S’est contredit sur ${plural(measures.size, "mesure", "mesures")}" }
-                ul(classes = "row-list") { measures.forEach { measure -> li { a(href = CandidateLinks.acts(person.slug, measure.id)) { +measure.title } } } }
+            if (contradictedMeasures.isNotEmpty()) {
+                h3 { +"S’est contredit sur ${plural(contradictedMeasures.size, "mesure", "mesures")}" }
+                ul(classes = "row-list") { contradictedMeasures.forEach { measure -> li { a(href = CandidateLinks.acts(person.slug, measure.id)) { +measure.title } } } }
             }
             person.contradictedStatements.forEach { statement ->
                 article(classes = "tint") {
@@ -527,21 +526,24 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
                 }
             }
         }
-        section {
-            id = "justice"
-            h2 { +"Justice" }
+        careerSection(person)
+        val justiceLine = when {
+            person.justice.isEmpty() -> "aucune procédure relevée"
+            else -> plural(person.justice.size, "procédure", "procédures") + person.justice.count { !it.final }.takeIf { it > 0 }?.let { ", dont $it non définitive" + if (it > 1) "s" else "" }.orEmpty()
+        }
+        foldSection("justice", "Justice", justiceLine, groupedSources(person.justice.flatMap { c -> c.steps.map { it.source } })) { notes ->
             if (person.justice.isEmpty()) p(classes = "muted") { +"Aucune procédure relevée à ce jour dans les décisions et communiqués officiels." }
             person.justice.forEach { case ->
                 article(classes = "justice-case") {
                     h3 { +case.title }
                     p { strong { +"Statut de la procédure : " }; +case.statusLabel; +(if (case.final) " · décision définitive" else " · décision non définitive") }
+                    case.alleged?.let { p { strong { +"Faits reprochés : " }; +it } }
                     if (!case.final) p(classes = "notice presumption") { strong { +"Présomption d’innocence. " }; +(case.presumption ?: "Aucune décision définitive n’a été rendue : la personne est présumée innocente.") }
                     ol(classes = "act-list") {
                         case.steps.forEach { step ->
                             li {
-                                p(classes = "act-meta") { actDate(step.date); step.court?.let { +" · $it" }; if (step.official) +" · source officielle" }
+                                p(classes = "act-meta") { actDate(step.date); step.court?.let { +" · $it" }; if (step.official) +" · source officielle"; notes.of(step.source)?.let { +" · source $it" } }
                                 p(classes = "act-text") { +step.description }
-                                step.source?.let { sourceLine(it) }
                             }
                         }
                     }
@@ -549,23 +551,14 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
             }
             person.justiceNote?.let { p(classes = "muted") { +it } }
         }
-        section {
-            id = "argent"
-            h2 { +"Argent et intérêts" }
-            p(classes = "muted") { +"Aucune déclaration officielle relevée à ce jour (patrimoine, intérêts, comptes de campagne)." }
-        }
-        section {
-            id = "parti"
-            h2 { +"Son parti" }
-            val party = person.party
+        moneySection(person)
+        val party = person.party
+        foldSection("parti", "Son parti", party?.name ?: "aucun parti relevé") { _ ->
             if (party == null) p(classes = "muted") { +"Aucun parti relevé." }
             else p { if (data.party(party.slug) != null) a(href = CandidateLinks.party(party.slug)) { +party.name } else +party.name }
         }
         if (person.candidacy.sources.isNotEmpty() || person.unverified.isNotEmpty()) {
-            section {
-                id = "sources"
-                h2 { +"Sources de la candidature" }
-                person.candidacy.sources.forEach { sourceLine(it) }
+            foldSection("sources", "Sources de la candidature", listOfNotNull(person.candidacy.sources.size.takeIf { it > 0 }?.let { plural(it, "source", "sources") }, person.unverified.size.takeIf { it > 0 }?.let { "$it non vérifié" + if (it > 1) "s" else "" }).joinToString(" · "), groupedSources(person.candidacy.sources)) { _ ->
                 if (person.unverified.isNotEmpty()) {
                     h3 { +"Ce qui n’a pas pu être vérifié" }
                     ul { person.unverified.forEach { li { +it } } }
@@ -581,27 +574,40 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
 // A party
 
 fun HTML.partyDocument(data: DeciderData, party: PartySheet) {
+    val details = party.details
     siteLayout(pageTitle = party.name, currentSpace = Space.DECIDER, currentPath = CandidateLinks.ELECTIONS, personData = notice(data)) {
-        p { a(href = CandidateLinks.ELECTIONS) { +"Tous les candidats" } }
-        h1 { +party.name }
-        section {
-            h2 { +"Personnes rattachées" }
+        p { a(href = org.politisationpopulairefrancaise.web.voir.VoirListLinks.PARTIES) { +"Tous les partis" }; +" · "; a(href = CandidateLinks.ELECTIONS) { +"Tous les candidats" } }
+        h1 { +party.name; details.acronym?.takeIf { it != party.name }?.let { +" ($it)" } }
+        val head = listOfNotNull(
+            details.currentLeaders.joinToString(", ") { "${it.name} (${it.role.replaceFirstChar { c -> c.lowercase() }})" }.ifEmpty { null }?.let { "Direction : $it" },
+            details.foundedOn?.let { "Fondé en ${it.toFrench()}" },
+        )
+        head.forEach { p { +it } }
+        details.website?.let { p { externalLink(it, "Site officiel") } }
+        details.presentation?.let { p(classes = "en-bref") { +it } }
+        leadersSection(data, party)
+        foldSection("membres", "Personnes rattachées", if (party.members.isEmpty()) "aucune personne relevée" else plural(party.members.size, "personne", "personnes"), open = details.leaders.isEmpty()) { _ ->
             if (party.members.isEmpty()) p(classes = "muted") { +"Aucune personne relevée." }
             ul(classes = "row-list") {
                 party.members.forEach { member ->
                     li {
                         if (data.person(member.slug) != null) a(href = CandidateLinks.candidate(member.slug)) { +member.name } else +member.name
-                        member.status?.let { span(classes = "muted") { +" · ${it.label}" } }
+                        val detail = listOfNotNull(member.role, member.status?.label).joinToString(" · ")
+                        if (detail.isNotEmpty()) span(classes = "muted") { +" · $detail" }
                     }
                 }
             }
         }
+        electedSection(party)
+        financesSection(party)
+        bodiesSection(party)
         if (party.sources.isNotEmpty()) {
             section {
                 h2 { +"Sources" }
                 party.sources.forEach { sourceLine(it) }
             }
         }
+        p(classes = "muted") { +"Fiche identique pour tous les partis. Faits sourcés, aucune note, aucun classement." }
     }
 }
 

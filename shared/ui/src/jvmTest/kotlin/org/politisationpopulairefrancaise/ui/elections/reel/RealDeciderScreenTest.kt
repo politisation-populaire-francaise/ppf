@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.ui.elections.reel
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import org.politisationpopulairefrancaise.core.WindowClass
@@ -113,7 +115,9 @@ class RealDeciderScreenTest {
         onNodeWithTag(RealTags.person("lou-essai")).performClick()
         waitFor(RealTags.PERSON)
         onNodeWithTag(RealTags.party("parti-essai")).assertExists()
-        onNodeWithTag(RealTags.measure("mesure-essai")).performClick()
+        // The sections are folded: their line says what they hold, one touch unfolds them.
+        onNodeWithTag(RealSheetTags.sectionToggle("mesures")).performScrollTo().performClick()
+        onNodeWithTag(RealTags.measure("mesure-essai")).performScrollTo().performClick()
         waitFor(ActsTags.PAGE)
         onNodeWithTag(ActsTags.act("lou-1")).assertExists()
         // The comparison, measure by measure, of the candidates ticked.
@@ -128,6 +132,67 @@ class RealDeciderScreenTest {
         onNodeWithTag(ActsTags.verdict("lou-essai")).assertExists()
         // No score, no ranking, and never the word.
         onAllNodesWithText("mensonge", substring = true, ignoreCase = true).assertCountEquals(0)
+    }
+
+    private fun ComposeUiTest.sheet(width: Int, content: @androidx.compose.runtime.Composable () -> Unit) {
+        setContent {
+            Box(Modifier.requiredSize(width.dp, 760.dp)) {
+                androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) { content() }
+            }
+        }
+        waitForIdle()
+    }
+
+    @Test
+    fun theSheetOfAPersonShowsItsOptionalPartsOnlyWhenGiven() = realTest {
+        val sheets = RealSheetsFixture.sheets()
+        val lou = sheets.data.person("lou-essai")!!
+        sheet(420) { RealPersonSheet(sheets.data, sheets.acts, lou, RealSheetActions()) }
+        // The essential at the top: the function, the party, the candidacy.
+        onAllNodesWithText("[EXEMPLE] Députée de la circonscription d’essai").assertCountEquals(1)
+        onNodeWithTag(RealTags.party("parti-essai")).assertExists()
+        listOf("programme", "mesures", "parcours", "justice", "argent", "sources").forEach { onNodeWithTag(RealSheetTags.section(it)).assertExists() }
+        // Folded: the facts are not shown, the line of the section says what it holds.
+        onAllNodesWithText("[EXEMPLE] Conseillère municipale", substring = true).assertCountEquals(0)
+        onAllNodesWithText("2 étapes, dont 1 en cours").assertCountEquals(1)
+        onNodeWithTag(RealSheetTags.sectionToggle("parcours")).performScrollTo().performClick()
+        onAllNodesWithText("[EXEMPLE] Conseillère municipale", substring = true).assertCountEquals(1)
+        // A line without a source is never shown; the sources come together, numbered, at the end of the section.
+        onAllNodesWithText("[EXEMPLE] Sans source", substring = true).assertCountEquals(0)
+        onAllNodesWithText("Sources (2)").assertCountEquals(1)
+        onNodeWithTag(RealSheetTags.sectionToggle("justice")).performScrollTo().performClick()
+        onAllNodesWithText("Présomption d’innocence", substring = true).assertCountEquals(1)
+        onNodeWithTag(RealSheetTags.sectionToggle("argent")).performScrollTo().performClick()
+        onAllNodesWithText("Dépenses : 41\u202F250\u00A0€").assertCountEquals(1)
+        onAllNodesWithText("mensonge", substring = true, ignoreCase = true).assertCountEquals(0)
+        // A person without the optional parts: no empty box, but justice says that nothing was found.
+        val noa = sheets.data.person("noa-maquette")!!
+        sheet(420) { RealPersonSheet(sheets.data, sheets.acts, noa, RealSheetActions()) }
+        onAllNodesWithTag(RealSheetTags.section("parcours")).assertCountEquals(0)
+        onAllNodesWithTag(RealSheetTags.section("argent")).assertCountEquals(0)
+        onAllNodesWithText("Aucune procédure relevée").assertCountEquals(1)
+        onAllNodesWithText("non renseigné", substring = true, ignoreCase = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun theSheetOfAPartyShowsItsLeadersAndUsesTwoColumnsOnWideWindowsOnly() = realTest {
+        val sheets = RealSheetsFixture.sheets()
+        val party = sheets.data.party("parti-essai")!!
+        sheet(420) { RealPartySheet(sheets.data, party, RealSheetActions()) }
+        onAllNodesWithText("Direction : [EXEMPLE] Lou Essai (présidente)").assertCountEquals(1)
+        // The leaders are unfolded first; the person with a sheet is a link, the former leader is listed apart.
+        onAllNodesWithText("[EXEMPLE] Ancien Dirigeant").assertCountEquals(1)
+        onAllNodesWithTag(RealSheetTags.TWO_COLUMNS).assertCountEquals(0)
+        onAllNodesWithText("12 députés").assertCountEquals(1)
+        // A year of accounts without any amount is left out.
+        onNodeWithTag(RealSheetTags.sectionToggle("finances")).performScrollTo().performClick()
+        onAllNodesWithText("Exercice 2023").assertCountEquals(0)
+        sheet(1280) { RealPartySheet(sheets.data, party, RealSheetActions()) }
+        onAllNodesWithTag(RealSheetTags.TWO_COLUMNS).assertCountEquals(1)
+        // A party without details: its name, its sources, nothing empty.
+        val bare = sheets.data.party("parti-nu")!!
+        sheet(420) { RealPartySheet(sheets.data, bare, RealSheetActions()) }
+        listOf("direction", "elus", "finances", "instances", "membres").forEach { onAllNodesWithTag(RealSheetTags.section(it)).assertCountEquals(0) }
     }
 
     @Test

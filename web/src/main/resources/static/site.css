@@ -1943,3 +1943,30 @@ a.gloss:hover {
   outline-offset: 2px;
 }
 
+
+/* Fiches réelles (D-278) : sections repliables, titre et ligne de résumé dans le résumé, sources regroupées. */
+.sheet-section {
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-section summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.sheet-section .fold-line {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9375rem;
+}
+
+.source-notes {
+  font-size: 0.9375rem;
+}
+
+.sources-title {
+  font-size: 1rem;
+  color: var(--ink-muted);
+}

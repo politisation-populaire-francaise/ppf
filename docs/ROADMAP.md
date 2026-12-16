@@ -163,6 +163,7 @@ Reporté par la propriétaire (7 novembre 2026) : rien n'est bloqué en attendan
 - Autotest du vote anonyme sur un vrai téléphone Android (D-110, condition b) : installer l'APK de test et lire la ligne en bas de « Mon espace » (« Vote anonyme : vérification réussie sur cet appareil ») ; en cas d'échec, repli sur les signatures RSA aveugles (RFC 9474).
 - Édition des liens de libsodium pour iOS, sur un Mac (D-110, condition e).
 - Vraies fiches de Décider dans l'application (D-277) : avec la préproduction reliée et `PPF_DECIDER_DATA_DIR` défini, ouvrir « Élections » : liste des 51 personnes et 32 partis, une fiche, la comparaison mesure par mesure ; puis mode avion et réouverture (les fiches restent) ; puis lien « Voir la démonstration [EXEMPLE] » et retour.
+- Vraies fiches dans Voir et Élections (D-278) : avec le paquet réel, Voir, « Le pouvoir », « Partis » puis « Responsables » : vrais partis et vraies personnes, fiche repliée lisible d'un coup d'œil ; même chose sur le site, `/voir/partis` ; lien « Voir la démonstration [EXEMPLE] » et retour.
 
 ## Publication des applications
 
