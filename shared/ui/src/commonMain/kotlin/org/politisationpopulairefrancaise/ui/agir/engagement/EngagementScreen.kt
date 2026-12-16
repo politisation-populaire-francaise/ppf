@@ -162,7 +162,7 @@ fun EngagementScreen(
     val guideOf: (String) -> Article? = { slug -> library.guides.firstOrNull { it.slug == slug } }
 
     Column(
-        modifier.fillMaxSize().background(palette.surface1).verticalScroll(scroll)
+        modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll)
             .padding(if (compact) 16.dp else 24.dp).testTag(EngagementTags.SCREEN),
     ) {
         readingSlug?.let { slug ->

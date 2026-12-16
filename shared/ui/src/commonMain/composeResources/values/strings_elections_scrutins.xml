@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of one kind of ballot of the « Élections » rubric (docs/integration/elections.md, section 4, lot 2).
+     French, typographic apostrophe (’), no em dash. Never a word that ranks or judges a candidate. -->
+<resources>
+    <!-- Titles shown while the page of the ballot is not on the device yet. -->
+    <string name="elections_scrutin_title_presidentielle">Élections présidentielles</string>
+    <string name="elections_scrutin_title_legislatives">Élections législatives</string>
+    <string name="elections_scrutin_title_europeennes">Élections européennes</string>
+    <string name="elections_scrutin_title_regionales">Élections régionales</string>
+    <string name="elections_scrutin_title_departementales">Élections départementales</string>
+    <string name="elections_scrutin_title_municipales">Élections municipales</string>
+    <string name="elections_scrutin_title_outre_mer_etranger">Outre-mer et Français de l’étranger</string>
+    <string name="elections_scrutin_title_referendums">Référendums</string>
+    <string name="elections_scrutin_loading">Chargement…</string>
+    <string name="elections_scrutin_unavailable">Cette page n’est pas encore disponible sur cet appareil. Elle arrivera avec la prochaine mise à jour des contenus.</string>
+    <string name="elections_scrutin_open_comparator">Ouvrir le comparateur</string>
+    <string name="elections_scrutin_failed">Les contenus n’ont pas pu être lus sur cet appareil.</string>
+    <string name="elections_scrutin_retry">Réessayer</string>
+    <!-- Read by screen readers on every header that unfolds. -->
+    <string name="elections_scrutin_state_expanded">développé</string>
+    <string name="elections_scrutin_state_collapsed">réduit</string>
+    <string name="elections_scrutin_origin_ai">Rédigé par l’IA à partir des sources officielles, en attente de relecture</string>
+    <string name="elections_scrutin_origin_human">Rédigé par l’équipe à partir des sources officielles</string>
+
+    <!-- Block 1: « L'essentiel ». -->
+    <string name="elections_scrutin_essential">L’essentiel</string>
+    <string name="elections_scrutin_elects">On élit</string>
+    <string name="elections_scrutin_voters">Qui vote</string>
+    <string name="elections_scrutin_system">Comment on vote</string>
+    <string name="elections_scrutin_term">Durée du mandat</string>
+    <string name="elections_scrutin_next">Prochain vote</string>
+    <string name="elections_scrutin_last">Dernier vote</string>
+    <!-- Short: a badge holds one line, even with a larger text. -->
+    <string name="elections_scrutin_status_announced">Date prévue</string>
+    <string name="elections_scrutin_status_convened">Date officielle</string>
+    <string name="elections_scrutin_status_not_set">Date non fixée</string>
+    <string name="elections_scrutin_more">En savoir plus</string>
+    <string name="elections_scrutin_less">Réduire</string>
+    <string name="elections_scrutin_sources">Sources (%1$d)</string>
+
+    <!-- Block 2: « Dates clés ». -->
+    <string name="elections_scrutin_dates">Dates clés</string>
+    <string name="elections_scrutin_round_first">1er tour</string>
+    <string name="elections_scrutin_round_second">2e tour</string>
+    <string name="elections_scrutin_round_other">Tour %1$d</string>
+    <string name="elections_scrutin_date_passed">%1$s (passé)</string>
+    <string name="elections_scrutin_official_list">Liste officielle des candidats</string>
+    <string name="elections_scrutin_official_list_date">Au plus tard le %1$s</string>
+    <!-- The two deadlines of registration, on one line: the same day for both, or each with its own day. -->
+    <string name="elections_scrutin_registration">S’inscrire sur les listes électorales</string>
+    <string name="elections_scrutin_registration_same">%1$s, en ligne ou en mairie</string>
+    <string name="elections_scrutin_registration_online">En ligne : %1$s</string>
+    <string name="elections_scrutin_registration_town_hall">En mairie : %1$s</string>
+    <string name="elections_scrutin_registration_both">%1$s · %2$s</string>
+    <string name="elections_scrutin_dates_next">Prochaine étape</string>
+    <string name="elections_scrutin_dates_past">Dates passées (%1$d)</string>
+    <!-- The reminders of the electoral calendar (DE-28): said before the button, since touching it turns the category on. -->
+    <string name="elections_scrutin_reminders_line">Rappels sur cet appareil, dans les notifications « Votes et pétitions ».</string>
+    <string name="elections_scrutin_reminders_line_category">Rappels sur cet appareil. Toucher le bouton active les notifications « Votes et pétitions ».</string>
+    <string name="elections_scrutin_reminders_how">Comment ça marche ?</string>
+
+    <!-- Block 3: « Candidats ». -->
+    <string name="elections_scrutin_candidates">Candidats</string>
+    <plurals name="elections_scrutin_candidates_count">
+        <item quantity="one">%1$d candidat déclaré</item>
+        <item quantity="other">%1$d candidats déclarés, par ordre alphabétique</item>
+    </plurals>
+    <plurals name="elections_scrutin_candidates_official">
+        <item quantity="one">%1$d candidat sur la liste officielle</item>
+        <item quantity="other">%1$d candidats sur la liste officielle, par ordre alphabétique</item>
+    </plurals>
+    <string name="elections_scrutin_candidates_example">Candidats fictifs, pour montrer la page. Les vrais candidats s’afficheront ici, tous présentés de la même façon.</string>
+    <string name="elections_scrutin_search">Chercher un candidat</string>
+    <string name="elections_scrutin_search_clear">Effacer la recherche</string>
+    <string name="elections_scrutin_search_none">Aucun candidat ne correspond à « %1$s ».</string>
+    <!-- Said while a search is typed, and read by screen readers. -->
+    <plurals name="elections_scrutin_search_count">
+        <item quantity="one">%1$d candidat sur %2$d</item>
+        <item quantity="other">%1$d candidats sur %2$d</item>
+    </plurals>
+    <!-- Short lines of the cards: the months in words, never abbreviated (screen readers). -->
+    <string name="elections_scrutin_candidacy_declared">Candidature du %1$s</string>
+    <string name="elections_scrutin_candidacy_declared_in">Candidature en %1$s</string>
+    <string name="elections_scrutin_candidacy_known_since">Candidature connue depuis le %1$s</string>
+    <string name="elections_scrutin_candidacy_official">Sur la liste officielle depuis le %1$s</string>
+    <string name="elections_scrutin_candidacy_withdrawn">Candidature retirée le %1$s</string>
+    <string name="elections_scrutin_open_candidate">Ouvrir la fiche de %1$s</string>
+    <string name="elections_scrutin_open_party">Ouvrir la fiche du parti %1$s</string>
+    <string name="elections_scrutin_portraits_note">Pas de photo libre de droits : la même silhouette pour tous.</string>
+    <string name="elections_scrutin_declarations">Sources des déclarations (%1$d)</string>
+    <string name="elections_scrutin_declaration_not_found">%1$s (date de la déclaration non trouvée)</string>
+    <string name="elections_scrutin_declaration_detail">%1$s, source : %2$s</string>
+    <string name="elections_scrutin_declaration_open">%1$s, %2$s : ouvrir la source sur un site extérieur</string>
+    <string name="elections_scrutin_withdrawn_title">Candidatures retirées</string>
+    <string name="elections_scrutin_withdrawn_line">%1$s, candidature retirée le %2$s</string>
+    <string name="elections_scrutin_candidate_no_party">Parti non indiqué</string>
+    <string name="elections_scrutin_compare">Comparer les candidats</string>
+    <string name="elections_scrutin_compare_need_two">Il faut au moins deux candidats pour comparer.</string>
+    <!-- The title of the third block, by kind of ballot: nobody is elected at a referendum, lists are voted for elsewhere. -->
+    <string name="elections_scrutin_candidates_lists">Listes et candidats</string>
+    <string name="elections_scrutin_referendum_title">Ce qu’on vote</string>
+    <string name="elections_scrutin_referendum_text">Un référendum n’a pas de candidats : on approuve ou on rejette un texte.</string>
+    <string name="elections_scrutin_unknown">Les candidats ne sont pas encore connus</string>
+    <string name="elections_scrutin_unknown_lists">Les listes et les candidats ne sont pas encore connus</string>
+    <string name="elections_scrutin_unknown_detail">Tous les candidats déclarés publiquement s’afficheront ici, puis la liste officielle, tous présentés de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_detail_lists">Toutes les listes déclarées publiquement s’afficheront ici, puis les listes officielles, présentées de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_legislatives">Les candidats dépendent de votre circonscription : chacune a les siens. Ils s’afficheront ici quand ces données seront disponibles, tous présentés de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_departementales">Les candidats dépendent de votre canton : chacun a les siens. Ils s’afficheront ici quand ces données seront disponibles, tous présentés de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_regionales">Les listes dépendent de votre région : chacune a les siennes. Elles s’afficheront ici quand ces données seront disponibles, toutes présentées de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_municipales">Les listes et les candidats dépendent de votre commune. Ils s’afficheront ici quand ces données seront disponibles, tous présentés de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_unknown_outre_mer">Les listes et les candidats dépendent de votre collectivité d’outre-mer ou, à l’étranger, de votre circonscription consulaire. Ils s’afficheront ici quand ces données seront disponibles, tous présentés de la même façon, par ordre alphabétique.</string>
+    <string name="elections_scrutin_reminders_in_dates">Les rappels de ce vote se demandent et se règlent dans « Dates clés ».</string>
+
+    <!-- The results, inside the block « Candidats »: a line first, the details one touch away. No rank, no winner. -->
+    <string name="elections_scrutin_results">Derniers résultats</string>
+    <string name="elections_scrutin_results_proclaimed">Résultats proclamés</string>
+    <string name="elections_scrutin_results_example">Résultats fictifs, pour montrer la présentation. Les vrais résultats officiels s’afficheront ici.</string>
+    <string name="elections_scrutin_results_show">Voir les résultats</string>
+    <string name="elections_scrutin_results_summary">%1$s, %2$s</string>
+    <plurals name="elections_scrutin_results_lists">
+        <item quantity="one">%1$d liste</item>
+        <item quantity="other">%1$d listes</item>
+    </plurals>
+    <plurals name="elections_scrutin_results_candidates">
+        <item quantity="one">%1$d candidat</item>
+        <item quantity="other">%1$d candidats</item>
+    </plurals>
+    <string name="elections_scrutin_results_turnout_short">participation %1$s</string>
+    <string name="elections_scrutin_results_at">Aucun résultat avant la fermeture des derniers bureaux de vote, à %1$s. Seuls les résultats officiels s’afficheront ici.</string>
+    <string name="elections_scrutin_results_round">%1$s, %2$s</string>
+    <string name="elections_scrutin_results_votes">%1$s voix</string>
+    <string name="elections_scrutin_results_header_list">Liste</string>
+    <string name="elections_scrutin_results_header_candidate">Candidat</string>
+    <string name="elections_scrutin_results_header_answer">Réponse</string>
+    <string name="elections_scrutin_results_header_share">Part des suffrages exprimés</string>
+    <string name="elections_scrutin_results_header_votes">Voix</string>
+    <string name="elections_scrutin_results_table_show">Voir le tableau des chiffres</string>
+    <string name="elections_scrutin_results_table_hide">Masquer le tableau des chiffres</string>
+    <string name="elections_scrutin_results_registered">Inscrits sur les listes</string>
+    <string name="elections_scrutin_results_voters">Ont voté</string>
+    <!-- The official term is kept, with its meaning: the blank votes are counted apart, never called invalid. -->
+    <string name="elections_scrutin_results_expressed">Suffrages exprimés</string>
+    <string name="elections_scrutin_results_expressed_hint">Votes pour un candidat ou une liste, sans les blancs ni les nuls.</string>
+    <string name="elections_scrutin_results_turnout">Participation</string>
+    <string name="elections_scrutin_results_order">Par ordre alphabétique. Les parts sont calculées sur les suffrages exprimés, sans les blancs ni les nuls.</string>
+    <string name="elections_scrutin_results_source">Voir la source officielle</string>
+
+    <!-- The average of the published polls (section 10.4 of the contract). Shared by the lots that show it. The first
+         sentence is imposed: the average is never called a poll. -->
+    <string name="elections_polls_average_label">Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision.</string>
+    <string name="elections_polls_average_not_enough">Pas assez de sondages publiés pour calculer une moyenne : il faut qu’au moins %1$d instituts différents aient testé le candidat.</string>
+    <plurals name="elections_polls_average_bounded">
+        <item quantity="one">%1$s dans %2$d sondage</item>
+        <item quantity="other">%1$s dans %2$d sondages</item>
+    </plurals>
+    <string name="elections_polls_notice_date">%1$s (date de la notice)</string>
+    <string name="elections_polls_nonresponse">%1$s : %2$s</string>
+    <string name="elections_polls_nonresponse_basis">%1$s : %2$s, calculé sur %3$s</string>
+    <string name="elections_polls_average_lists_differ">Les listes de candidats testées diffèrent d’un sondage à l’autre.</string>
+    <plurals name="elections_polls_average_line_institutes">
+        <item quantity="one">Moyenne de %1$d institut</item>
+        <item quantity="other">Moyenne de %1$d instituts</item>
+    </plurals>
+    <plurals name="elections_polls_average_method">
+        <item quantity="one">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondage retenu, calcul du %4$s.</item>
+        <item quantity="other">Méthode : pour chaque candidat, son score dans le dernier sondage d’intentions de vote du premier tour de chaque institut publié du %2$s au %3$s ; moyenne simple, arrondie au dixième, à partir de trois instituts. %1$d sondages retenus, calcul du %4$s.</item>
+    </plurals>
+    <string name="elections_polls_average_hidden">La veille et le jour du vote, la loi interdit de publier des sondages : cette moyenne est masquée, comme eux.</string>
+
+    <!-- The domains and the sections of justice (section 10.6 of the contract), shared by the lots that show them. -->
+    <string name="elections_justice_domain_violence">Violences</string>
+    <string name="elections_justice_domain_sexual_violence">Violences sexistes et sexuelles</string>
+    <string name="elections_justice_domain_probity">Probité et argent public</string>
+    <string name="elections_justice_domain_duties">Exercice des fonctions</string>
+    <string name="elections_justice_domain_other">Autres infractions</string>
+    <string name="elections_justice_section_violence">Violences et violences sexistes et sexuelles</string>
+    <string name="elections_justice_alleged">Allégué</string>
+    <string name="elections_justice_presumption">Toute personne est présumée innocente tant qu’elle n’a pas été définitivement condamnée.</string>
+    <string name="elections_justice_according_to">Selon %1$s</string>
+    <!-- The family « Argent et intérêts » (section 10.7 of the contract), shared by the lots that show it. Never a word that
+         suggests a fault: the same sheet for everyone, « néant » included. -->
+    <string name="elections_money_state_scale">Barème officiel</string>
+    <string name="elections_money_state_declared">Montant déclaré</string>
+    <string name="elections_money_state_none">Néant déclaré</string>
+    <string name="elections_money_state_unchecked">Déclaration non contrôlée par la HATVP</string>
+    <string name="elections_money_state_planned">Publication prévue au plus tard le 3 avril 2027</string>
+    <string name="elections_money_state_forbidden">Non public : la loi interdit sa diffusion</string>
+    <string name="elections_money_assets_prefecture">Consultable à la préfecture de %1$s ; la loi interdit sa diffusion</string>
+    <string name="elections_money_not_a_salary">Ce n’est pas un salaire : ces moyens servent à exercer le mandat.</string>
+    <string name="elections_money_funds_not_declared">Les placements en fonds (OPCVM) ne figurent pas dans les déclarations d’intérêts.</string>
+    <string name="elections_money_nothing_on">Rien de déclaré au %1$s</string>
+    <string name="elections_money_source_updated">Source : %1$s, mise à jour du %2$s</string>
+    <string name="elections_activity_definition_bills">Propositions de loi déposées par la personne, comptées comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_amendments_tabled">Amendements déposés par la personne, comptés comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_amendments_adopted">Parmi les amendements déposés, ceux qui ont été adoptés.</string>
+    <string name="elections_activity_definition_written_questions">Questions écrites adressées au Gouvernement.</string>
+    <string name="elections_activity_definition_oral_questions">Questions orales posées en séance.</string>
+    <string name="elections_activity_definition_interventions">Prises de parole en séance publique, comptées comme la source officielle les compte.</string>
+    <string name="elections_activity_definition_reports">Rapports dont la personne est rapporteure ou rapporteur, comptés comme la source officielle les compte.</string>
+    <string name="elections_activity_raw">Nombres bruts, avec leur source et leur date : ils ne mesurent ni le travail en commission ni la qualité des textes.</string>
+</resources>

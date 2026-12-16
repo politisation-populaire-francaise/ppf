@@ -1,4 +1,7 @@
-/* Politisation Populaire Française : feuille de style du site (identité visuelle du 6 novembre 2026).
+/* Politisation Populaire Française : feuille de style unique du site. Identité visuelle du 6 novembre 2026
+   (D-025), règles d’épuration du 15 décembre 2026 (D-245) : fond blanc, lignes séparées par un filet, onglets
+   de texte soulignés, un seul bouton plein par page, trois couleurs de sens toujours doublées d’un mot.
+   Les jetons ci-dessous sont ceux de PpfPalette (shared/ui, PpfTheme.kt), en clair et en sombre.
    Police Atkinson Hyperlegible auto-hébergée (SIL Open Font License), aucune ressource externe. */
 
 @font-face {
@@ -40,6 +43,15 @@
   --warning-tint: #fdf1d6;
   --focus: #1f2a6b;
   --shadow-card: 0 1px 2px rgba(20, 24, 43, 0.06), 0 2px 8px rgba(20, 24, 43, 0.06);
+  /* Les trois couleurs de sens (D-245) : rouge urgent, bleu politisation, vert soutien. */
+  --red: var(--accent-ink);
+  --red-tint: var(--accent-tint);
+  --blue: var(--brand);
+  --blue-tint: var(--brand-tint);
+  --green: var(--success);
+  --green-tint: var(--success-tint);
+  --bar: 56px;
+  --side: 15rem;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
@@ -79,21 +91,26 @@ html {
   font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 100%;
   line-height: 1.5;
+  scroll-padding-top: calc(var(--bar) + 1rem);
 }
 
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--surface-1);
+  background: var(--surface-0);
 }
 
 a {
   color: var(--brand);
-  font-weight: 700;
+  text-underline-offset: 0.15em;
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -111,13 +128,8 @@ button:focus-visible {
 .skip-link:focus {
   left: 0.5rem;
   top: 0.5rem;
-  z-index: 10;
+  z-index: 50;
 }
-
-/* ------------------------------------------------------------------------------------------
-   Coquille du site, calquée sur l’application de bureau (D-215) : barre du haut, menu latéral en
-   accordéon, repliable en rail d’icônes ; sur téléphone, le menu s’ouvre par-dessus la page.
-   Sans script : une case à cocher (#nav-toggle) et des sélecteurs de frères. */
 
 .icon {
   width: 20px;
@@ -130,17 +142,10 @@ button:focus-visible {
   stroke-linejoin: round;
 }
 
-.nav-toggle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
+/* ------------------------------------------------------------------------------------------
+   Coquille (D-242, D-244) : barre du haut avec le menu complet (élément details, sans script), le logo,
+   AIDE et Mon espace ; les cinq rubriques en bas sur téléphone, à gauche sur ordinateur ; les vues de la
+   rubrique en onglets de texte soulignés. */
 
 .topbar {
   position: sticky;
@@ -148,9 +153,9 @@ button:focus-visible {
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 56px;
-  padding: 0.25rem 0.75rem;
+  gap: 0.25rem;
+  min-height: var(--bar);
+  padding: 0.25rem 0.5rem;
   background: var(--surface-0);
   border-bottom: 1px solid var(--border);
 }
@@ -160,25 +165,25 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.5rem;
   border-radius: var(--radius-md);
-  color: var(--ink-muted);
+  color: var(--ink);
   text-decoration: none;
   cursor: pointer;
+}
+
+.menu-button {
+  list-style: none;
+}
+
+.menu-button::-webkit-details-marker {
+  display: none;
 }
 
 .menu-button:hover,
 .top-icon:hover {
   background: var(--surface-1);
-  color: var(--ink);
-}
-
-.nav-toggle:focus-visible ~ .topbar .menu-button {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .menu-button-label,
@@ -193,7 +198,122 @@ button:focus-visible {
 
 .top-icon[aria-current="page"] {
   color: var(--brand);
-  background: var(--brand-tint);
+}
+
+.menu-panel {
+  position: absolute;
+  top: var(--bar);
+  left: 0;
+  z-index: 40;
+  width: min(24rem, 100vw);
+  max-height: calc(100vh - var(--bar));
+  overflow-y: auto;
+  padding: 0.5rem 0.75rem 1.5rem;
+  background: var(--surface-0);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.menu-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.5rem;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+summary.menu-line {
+  list-style: none;
+}
+
+summary.menu-line::-webkit-details-marker {
+  display: none;
+}
+
+.menu-line:hover {
+  background: var(--surface-1);
+}
+
+.menu-panel > .menu-top,
+.menu-page > .menu-top,
+.menu-rubric {
+  border-bottom: 1px solid var(--border);
+}
+
+.menu-label {
+  flex: 1;
+}
+
+.menu-count {
+  color: var(--ink-subtle);
+  font-weight: 400;
+}
+
+.countdown {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-subtle);
+}
+
+.menu-rubric[open] > summary .chevron {
+  transform: rotate(180deg);
+}
+
+.menu-lines {
+  margin: 0 0 0.5rem;
+  padding: 0 0 0 2.5rem;
+  list-style: none;
+}
+
+.menu-lines a,
+.menu-soon {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.menu-lines a:hover {
+  text-decoration: underline;
+}
+
+.menu-view {
+  font-weight: 700;
+}
+
+.menu-sub {
+  padding-left: 1rem;
+}
+
+.menu-sub a {
+  color: var(--ink-muted);
+}
+
+.menu-soon,
+.tab-soon {
+  color: var(--ink-subtle);
+}
+
+.soon {
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.nav-disclaimer {
+  margin: 1rem 0.5rem 0;
+  color: var(--ink-subtle);
+  font-size: 0.8125rem;
 }
 
 .brand {
@@ -202,7 +322,8 @@ button:focus-visible {
   gap: 0.5rem;
   min-width: 0;
   min-height: 44px;
-  color: var(--brand);
+  color: var(--ink);
+  font-weight: 700;
   text-decoration: none;
   line-height: 1.15;
 }
@@ -216,7 +337,7 @@ button:focus-visible {
 }
 
 .brand-name {
-  font-size: 0.95rem;
+  display: none;
 }
 
 .top-actions {
@@ -226,14 +347,14 @@ button:focus-visible {
   margin-left: auto;
 }
 
-/* Le bouton AIDE, rouge et à plat comme dans l’application (D-181). */
+/* Le bouton AIDE, rouge et à plat, sur toutes les pages (D-244). */
 .help-button {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 1rem;
-  border-radius: var(--radius-md);
-  background: var(--accent);
+  min-height: 40px;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: #c8213a;
   color: #ffffff;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -241,492 +362,272 @@ button:focus-visible {
 }
 
 .help-button:hover {
-  background: var(--accent-ink);
+  background: #9e1b2b;
 }
 
-@media (prefers-color-scheme: dark) {
-  .help-button {
-    background: #c8213a;
-  }
-  .help-button:hover {
-    background: #9e1b2b;
-  }
-}
-
-.shell {
-  display: flex;
-  align-items: flex-start;
-  min-height: calc(100vh - 56px);
-}
-
-.sidenav {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  width: 17rem;
-  padding: 1rem 0.75rem;
+/* Les cinq rubriques : en bas de l’écran sur téléphone, comme dans l’application. */
+.rubrics {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
   background: var(--surface-0);
-  border-right: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
-.nav-list {
+.rubrics ul {
+  display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.nav-list > li + li {
-  margin-top: 4px;
-}
-
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border-radius: var(--radius-md);
-  color: var(--ink-muted);
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.nav-link:hover {
-  background: var(--surface-1);
-  color: var(--ink);
-}
-
-.nav-link[aria-current="page"],
-.nav-link.is-current {
-  color: var(--brand);
-  background: var(--brand-tint);
-}
-
-.nav-label {
+.rubrics li {
   flex: 1;
+  min-width: 0;
 }
 
-summary.nav-link {
-  list-style: none;
-}
-
-summary.nav-link::-webkit-details-marker {
+.rubric-extra,
+.rubrics .nav-disclaimer {
   display: none;
 }
 
-summary.nav-link:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.chevron {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.15s ease;
-}
-
-.nav-group[open] > summary .chevron {
-  transform: rotate(180deg);
-}
-
-.nav-sub {
-  margin: 4px 0 8px;
-  padding: 0 0 0 1.5rem;
-  list-style: none;
-}
-
-.nav-sub a {
+.rubric-link {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 40px;
-  padding: 0.25rem 0.75rem 0.25rem 1rem;
-  border-left: 2px solid var(--border);
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 0.25rem 0;
   color: var(--ink-muted);
-  font-weight: 400;
+  font-size: 0.75rem;
   text-decoration: none;
 }
 
-.nav-sub a:hover {
+.rubric-link:hover {
   color: var(--ink);
-  border-left-color: var(--border-strong);
 }
 
-.nav-sub a[aria-current="page"] {
+.rubric-link[aria-current] {
   color: var(--brand);
   font-weight: 700;
-  border-left-color: var(--brand);
-}
-
-.nav-soon {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 40px;
-  padding: 0.25rem 0.75rem 0.25rem 1rem;
-  border-left: 2px solid var(--border);
-  color: var(--ink-subtle);
-}
-
-.soon-badge {
-  padding: 0 0.4rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-1);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-/* Le lien direct d’une rubrique ne sert que dans le rail d’icônes. */
-.nav-rail-link {
-  display: none;
-}
-
-.nav-divider {
-  height: 1px;
-  margin: 0.75rem;
-  background: var(--border);
-}
-
-.nav-disclaimer {
-  margin: auto 0.75rem 0;
-  padding-top: 1.5rem;
-  color: var(--ink-subtle);
-  font-size: 0.8125rem;
-}
-
-.nav-backdrop {
-  display: none;
 }
 
 .page {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - var(--bar));
+  padding-bottom: 57px;
+}
+
+/* Les vues d’une rubrique : des onglets de texte soulignés (D-245), qui défilent si l’écran est étroit. */
+.view-tabs {
+  border-bottom: 1px solid var(--border);
+}
+
+.view-tabs ul,
+.sub-tabs ul {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0 1rem;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.view-tabs a,
+.tab-soon,
+.sub-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.view-tabs a:hover,
+.sub-tabs a:hover {
+  color: var(--ink);
+}
+
+.view-tabs a[aria-current="page"],
+.sub-tabs a[aria-current="page"] {
+  border-bottom-color: var(--brand);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sub-tabs ul {
+  gap: 1.25rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sub-tabs a {
+  min-height: 44px;
+  font-size: 0.9375rem;
 }
 
 main {
   flex: 1;
   width: 100%;
-  max-width: 48rem;
+  max-width: 46rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.25rem 1rem 3rem;
 }
 
-/* Ordinateur et tablette : le menu reste à côté du contenu, la case le replie en rail d’icônes. */
-@media (min-width: 60rem) {
-  .sidenav {
-    position: sticky;
-    top: 56px;
-    height: calc(100vh - 56px);
-    overflow-y: auto;
-  }
+main.wide {
+  max-width: 76rem;
+}
+
+@media (min-width: 30rem) {
   .brand-name {
-    font-size: 1.05rem;
+    display: inline;
+    font-size: 0.9375rem;
   }
-  .nav-toggle:checked ~ .shell .sidenav {
-    width: 4.5rem;
-    padding: 1rem 0.5rem;
-  }
-  .nav-toggle:checked ~ .shell .nav-group,
-  .nav-toggle:checked ~ .shell .nav-disclaimer {
+  .brand-short {
     display: none;
   }
-  .nav-toggle:checked ~ .shell .nav-rail-link {
-    display: flex;
+}
+
+@media (min-width: 48rem) {
+  main {
+    padding: 2rem 2rem 4rem;
   }
-  .nav-toggle:checked ~ .shell .nav-link {
-    justify-content: center;
-    padding: 0;
-  }
-  .nav-toggle:checked ~ .shell .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .nav-toggle:checked ~ .shell .nav-divider {
-    margin: 0.75rem 0.25rem;
+  .view-tabs ul {
+    padding: 0 2rem;
   }
 }
 
-/* Téléphone : le menu est caché, la case l’ouvre par-dessus la page. */
-@media (max-width: 59.99rem) {
-  .sidenav {
-    position: fixed;
-    top: 56px;
+/* Ordinateur : les rubriques passent à gauche, avec Élections, le menu complet et Mon espace. */
+@media (min-width: 64rem) {
+  .rubrics {
+    top: var(--bar);
+    right: auto;
     bottom: 0;
-    left: 0;
-    z-index: 25;
-    width: min(20rem, 85vw);
+    width: var(--side);
+    padding: 1rem 0.75rem;
     overflow-y: auto;
-    visibility: hidden;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease, visibility 0.2s;
+    border-top: 0;
+    border-right: 1px solid var(--border);
   }
-  .nav-toggle:checked ~ .shell .sidenav {
-    visibility: visible;
-    transform: none;
-    box-shadow: 0 8px 24px rgba(20, 24, 43, 0.25);
-  }
-  .nav-toggle:checked ~ .shell .nav-backdrop {
+  .rubrics ul {
     display: block;
-    position: fixed;
-    inset: 56px 0 0 0;
-    z-index: 20;
-    background: rgba(15, 18, 32, 0.45);
   }
-}
-
-@media (max-width: 30rem) {
-  .brand-name {
-    font-size: 0.8125rem;
+  .rubric-extra {
+    display: block;
   }
-  .help-button {
+  .rubric-extra-first {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .rubrics .nav-disclaimer {
+    display: block;
+    margin: 1.5rem 0.75rem 0;
+  }
+  .rubric-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 48px;
     padding: 0 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
   }
-  .top-icon {
-    min-width: 40px;
-    padding: 0 0.25rem;
+  .rubric-link:hover {
+    background: var(--surface-1);
+  }
+  .rubric-label {
+    flex: 1;
+  }
+  .page {
+    margin-left: var(--side);
+    padding-bottom: 0;
+  }
+  .brand-name {
+    font-size: 1.0625rem;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sidenav,
+@media (prefers-reduced-motion: no-preference) {
   .chevron {
-    transition: none;
+    transition: transform 0.15s ease;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+   Contenu : titres courts, sections séparées par de l’espace, listes en lignes simples avec un filet. */
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 0 0 0.375rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: 2rem;
   }
 }
 
 main > section,
 main > article {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: 1rem 1.25rem;
-  margin: 0 0 1rem;
+  margin: 0 0 2rem;
 }
 
-h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  margin: 0 0 1rem;
-}
-
-h2 {
-  font-size: 1.375rem;
-  line-height: 1.3;
-  color: var(--brand);
-}
-
-/* Pied de page en colonnes. */
-.site-footer {
-  padding: 2rem 1rem 1.5rem;
-  border-top: 1px solid var(--border);
-  color: var(--ink-subtle);
-  font-size: 0.875rem;
-  background: var(--surface-0);
-}
-
-.footer-columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 1.5rem 2rem;
-  max-width: 64rem;
-  margin: 0 auto;
-}
-
-.footer-column h2 {
-  margin: 0 0 0.5rem;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-}
-
-.footer-column ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer-column a {
-  display: inline-block;
-  padding: 0.3rem 0;
-  color: var(--ink-muted);
-  font-weight: 400;
-}
-
-.footer-column a:hover {
-  color: var(--brand);
-}
-
-.footer-bottom {
-  max-width: 64rem;
-  margin: 1.5rem auto 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-
-.footer-bottom p {
-  margin: 0.25rem 0;
-}
-
-@media (min-width: 48rem) {
-  h1 {
-    font-size: 2.25rem;
-  }
-  main {
-    padding: 2rem 2rem 3rem;
-  }
-}
-
-/* Pages de la coquille : En direct, AIDE, pages renvoyant vers l’application. */
-.card-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card-list > li {
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.card-list > li:first-child {
-  border-top: 0;
-}
-
-.section-more {
-  margin: 0.75rem 0 0;
-}
-
-.app-only {
-  display: inline-block;
-  margin: 0.25rem 0 0;
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--radius-sm);
-  background: var(--brand-tint);
-  color: var(--brand);
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.numbers {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.numbers li {
+.section-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--border);
+  justify-content: space-between;
+  gap: 1rem;
 }
-
-.numbers li:first-child {
-  border-top: 0;
-}
-
-.number {
-  min-width: 6.5rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.number a {
-  text-decoration: none;
-}
-
-.vital {
-  border-color: var(--accent);
-}
-
-/* Les vues d’« En direct » : des onglets en liens, sans script. */
-.view-tabs ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-.view-tabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-
-.view-tabs a[aria-current="page"] {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--on-brand);
-}
-
-.alert-kicker {
-  color: var(--accent-ink);
-}
-
-.agenda-event.compact {
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.agenda-event.compact h3 {
-  margin: 0 0 0.375rem;
-  font-size: 1.0625rem;
-}
-
-.agenda-event.compact dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.125rem 0.75rem;
-  margin: 0;
-}
-
-.agenda-event.compact dt {
-  color: var(--ink-subtle);
-}
-
-.agenda-event.compact dd {
-  margin: 0;
-}
-
-/* ------------------------------------------------------------------------------------------
-   « Voir » : cartes, badges, encadrés, tableaux et graphiques. Aucun style en ligne : la CSP l’interdit. */
 
 .lead {
-  font-size: 1.125rem;
   color: var(--ink-muted);
 }
 
 .muted,
 .kicker,
-.origin {
+.origin,
+.ai-notice {
   color: var(--ink-subtle);
 }
 
 .kicker {
   margin: 0 0 0.25rem;
   font-size: 0.875rem;
-  font-weight: 700;
 }
 
-.origin {
+.origin,
+.ai-notice {
   font-size: 0.875rem;
+}
+
+/* La ligne des pages qui portent sur des personnes nommées : origine, date des données, signalement. */
+.ai-notice {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink-muted);
 }
 
 .page-head {
@@ -747,7 +648,12 @@ h2 {
 .figures,
 .reading,
 .glossary,
-.corrections-log {
+.corrections-log,
+.card-list,
+.numbers,
+.row-list,
+.act-list {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -766,135 +672,241 @@ h2 {
   color: var(--ink-subtle);
 }
 
+/* Filtres et sommaires : des mots cliquables, plus de puces en forme d’étiquette. */
 .toc ul,
-.filters ul {
+.filters ul,
+.letters ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0 1.25rem;
   margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
 }
 
 .chip,
-.toc a {
-  display: inline-block;
+.toc a,
+.letters a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
   min-height: 44px;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-2);
+  border-bottom: 2px solid transparent;
+  color: var(--ink-muted);
   text-decoration: none;
 }
 
+.chip:hover,
+.toc a:hover,
+.letters a:hover {
+  color: var(--ink);
+}
+
 .chip[aria-current="true"] {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--on-brand);
+  border-bottom-color: var(--brand);
+  color: var(--ink);
+  font-weight: 700;
 }
 
-.notice {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--brand);
-  border-radius: var(--radius-md);
-  background: var(--brand-tint);
+/* Lignes simples : un filet entre deux éléments, pas de cadre. */
+.card,
+.card-list > li,
+.row-list > li,
+.live-post,
+.impact,
+.agenda-event,
+.numbers li {
+  margin: 0;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.notice p {
-  margin: 0.25rem 0;
+.card:last-child,
+.card-list > li:last-child,
+.row-list > li:last-child,
+.live-post:last-child,
+.impact:last-child,
+.numbers li:last-child {
+  border-bottom: 0;
 }
 
-.presumption {
-  border-left-color: var(--warning);
-  background: var(--warning-tint);
-}
-
-.subsection {
-  margin: 1.25rem 0 0;
-}
-
-.subsection > h3 {
-  margin: 0 0 0.5rem;
-}
-
-.card {
-  margin: 0 0 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-}
-
-.card p {
+.card p,
+.live-post p,
+.row-list p {
   margin: 0.25rem 0;
 }
 
 .card-title {
-  margin: 0.15rem 0 0.35rem;
+  margin: 0.125rem 0 0.375rem;
   font-size: 1.0625rem;
   line-height: 1.3;
 }
 
-.card-title a {
+.card-title a,
+.card h3 a,
+.row-list h3 a {
   color: var(--ink);
+  text-decoration: none;
+}
+
+.card-title a:hover,
+.card h3 a:hover,
+.row-list h3 a:hover {
+  text-decoration: underline;
 }
 
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.75rem;
+  gap: 0 2rem;
 }
 
-.card-grid .card {
+.section-more {
+  margin: 0.75rem 0 0;
+}
+
+.section-more a,
+.more-link {
+  font-weight: 700;
+}
+
+/* Un objet (appel, mobilisation, candidat) tient tout entier dans une seule carte, couverture comprise. */
+.object-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+.object-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-0);
+}
+
+.object-body {
+  padding: 0.875rem 1rem 1rem;
+}
+
+.object-body > :last-child {
+  margin-bottom: 0;
+}
+
+.object-body p {
+  margin: 0.25rem 0;
+}
+
+.cover {
+  display: flex;
+  align-items: flex-end;
+  min-height: 5.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface-1);
+  color: var(--ink-muted);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cover .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.cover-red { background: var(--red-tint); color: var(--red); }
+.cover-blue { background: var(--blue-tint); color: var(--blue); }
+.cover-green { background: var(--green-tint); color: var(--green); }
+
+/* Les trois couleurs de sens, toujours avec un mot. */
+.meaning {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.m-red { color: var(--red); }
+.m-blue { color: var(--blue); }
+.m-green { color: var(--green); }
+
+.tint {
+  margin: 0 0 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+
+.tint > :first-child { margin-top: 0; }
+.tint > :last-child { margin-bottom: 0; }
+.tint-red { background: var(--red-tint); }
+.tint-blue { background: var(--blue-tint); }
+
+/* The blocks of the pages of the ballots (« Élections »): a blue tint, never white on white. */
+main > section.info-card {
+  background: var(--blue-tint);
+  border: 0;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.tint-green { background: var(--green-tint); }
+
+/* Étiquettes : un mot en gras, sans cadre ni fond ; la couleur ne fait que répéter le mot. */
 .badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.35rem 0;
+  gap: 0.125rem 0.875rem;
+  margin: 0.25rem 0;
 }
 
 .badge {
-  display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
   font-weight: 700;
-  line-height: 1.6;
 }
 
-.badge-brand {
-  border-color: var(--brand);
-  background: var(--brand-tint);
-  color: var(--brand-strong);
+.badge-brand { color: var(--blue); }
+.badge-success { color: var(--green); }
+.badge-accent { color: var(--red); }
+.badge-warning { color: var(--ink); }
+
+.app-only {
+  color: var(--ink-subtle);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-.badge-success {
-  border-color: var(--success);
-  background: var(--success-tint);
-  color: var(--success);
+/* Chiffres clés : un nombre et ses mots, côte à côte. */
+.key-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
 }
 
-.badge-warning {
-  border-color: var(--warning);
-  background: var(--warning-tint);
-  color: var(--warning);
+.key-figures li {
+  min-width: 6rem;
 }
 
-.badge-accent {
-  border-color: var(--accent);
-  background: var(--accent-tint);
-  color: var(--accent-ink);
-}
-
+.key-figures strong,
 .figure-value {
+  display: block;
   font-size: 1.5rem;
+  line-height: 1.2;
   font-weight: 700;
   color: var(--ink);
+}
+
+.key-figures span {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
 }
 
 .figures li {
@@ -905,18 +917,197 @@ h2 {
   color: var(--ink-muted);
 }
 
+/* Le seul bouton plein d’une page ; les autres actions sont des liens de texte. */
+.button,
+.search-form button,
+.verify-form button,
+main form button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover,
+.search-form button:hover,
+.verify-form button:hover {
+  background: var(--brand-strong);
+}
+
+/* « En bref » toujours affiché, puis le texte long derrière « Tout lire » (D-246). */
+.en-bref {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+details summary {
+  min-height: 44px;
+  padding: 0.625rem 0;
+  color: var(--brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.read-all[open] > summary {
+  color: var(--ink-muted);
+}
+
+/* AIDE */
+.numbers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.number {
+  min-width: 6.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.number a {
+  text-decoration: none;
+}
+
+.vital {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--red-tint);
+}
+
+.vital h2 {
+  color: var(--red);
+}
+
+/* « En direct » : trois blocs au plus (D-245), en colonnes sur ordinateur. */
+.live-columns {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 64rem) {
+  .live-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.live-now {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--red-tint);
+}
+
+.live-now > h2,
+.alert-kicker {
+  color: var(--red);
+}
+
+.live-now .live-post {
+  border-bottom-color: transparent;
+}
+
+.agenda-event h3 {
+  margin: 0 0 0.375rem;
+}
+
+.agenda-event dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.125rem 0.75rem;
+  margin: 0;
+}
+
+.agenda-event dt {
+  color: var(--ink-subtle);
+}
+
+.agenda-event dd {
+  margin: 0;
+}
+
+/* Encadrés : un fond teinté, sans filet ; le titre dit de quoi il s’agit. */
+.notice,
+.callout,
+.md-box,
+.verdict,
+.reply,
+.objection {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--blue-tint);
+}
+
+.notice p,
+.objection p {
+  margin: 0.25rem 0;
+}
+
+.presumption,
+.reply,
+.objection,
+.callout-attention,
+.callout-conseil,
+.verdict,
+.verdict-warn {
+  background: var(--surface-1);
+}
+
+.presumption {
+  border: 1px solid var(--border-strong);
+}
+
+.callout-title,
+.md-box-title {
+  margin: 0.25rem 0;
+  font-weight: 700;
+}
+
+.callout-legal,
+.verdict-ok {
+  background: var(--green-tint);
+}
+
+.callout-legal .callout-title {
+  color: var(--green);
+}
+
+.callout-illegal,
+.verdict-bad {
+  background: var(--red-tint);
+}
+
+.callout-illegal .callout-title {
+  color: var(--red);
+}
+
+.verdict h2 {
+  margin: 0 0 0.25rem;
+}
+
+.subsection {
+  margin: 1.25rem 0 0;
+}
+
+.subsection > h3 {
+  margin: 0 0 0.5rem;
+}
+
 .reading {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 0.75rem;
+  gap: 0.75rem 2rem;
   margin: 0.5rem 0;
-}
-
-.reading-item {
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
 }
 
 .reading-item p,
@@ -925,8 +1116,8 @@ h2 {
 }
 
 .external-mark {
-  font-weight: 400;
   font-size: 0.875em;
+  color: var(--ink-subtle);
 }
 
 .source-list li,
@@ -947,59 +1138,30 @@ h2 {
 
 .quote {
   margin: 0 0 1rem;
-  padding: 0.5rem 1rem;
-  border-left: 4px solid var(--accent);
+  padding: 0;
 }
 
 .quote figcaption {
   color: var(--ink-subtle);
   font-size: 0.875rem;
-  font-weight: 700;
 }
 
-.quote blockquote {
+.quote blockquote,
+.claim-quote {
   margin: 0;
   padding: 0;
   border: 0;
   font-size: 1.125rem;
-  font-style: italic;
 }
 
 blockquote {
   margin: 0.5rem 0;
   padding-left: 1rem;
-  border-left: 3px solid var(--border-strong);
-}
-
-.md-box {
-  margin: 0 0 1rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--brand-tint);
-}
-
-.md-box-title {
-  font-weight: 700;
-  color: var(--brand-strong);
-}
-
-.reply {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
+  border-left: 2px solid var(--border-strong);
 }
 
 .reply h3 {
   margin: 0;
-}
-
-details summary {
-  min-height: 44px;
-  padding: 0.6rem 0;
-  color: var(--brand);
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .stages {
@@ -1018,26 +1180,57 @@ details summary {
   font-weight: 700;
 }
 
-.impact {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.impact:last-child {
-  border-bottom: 0;
-}
-
-.impact h3 {
-  margin: 0.25rem 0;
-  font-size: 1.0625rem;
-}
-
 .glossary li {
   margin: 0.75rem 0;
 }
 
 .glossary p {
   margin: 0.25rem 0 0;
+}
+
+/* Pied de page en colonnes. */
+.site-footer {
+  padding: 2rem 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--ink-subtle);
+  font-size: 0.875rem;
+}
+
+.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.5rem 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.footer-column h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.footer-column ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-column a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  color: var(--ink-muted);
+}
+
+.footer-bottom {
+  max-width: 72rem;
+  margin: 1.5rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.footer-bottom p {
+  margin: 0.25rem 0;
 }
 
 /* Tableaux : défilement horizontal dans leur boîte, jamais de toute la page. */
@@ -1168,6 +1361,217 @@ td.num {
 }
 
 /* ------------------------------------------------------------------------------------------
+   « Décider » : comparateur, actes et fiche de candidat (D-246). Aucune note, aucun classement : des mots. */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue-tint);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.person-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+}
+
+.person-head h1,
+.person-head h2,
+.person-head h3 {
+  margin: 0;
+}
+
+.person-head p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+.verdict-word {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 700;
+}
+
+.verdict-contradicted,
+.contradiction {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.act-list > li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.act-meta {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.act-position {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.act-list blockquote,
+.act-text {
+  margin: 0.25rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.act-list p {
+  margin: 0.25rem 0;
+}
+
+.constitution-status {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--blue-tint);
+}
+
+.constitution-status.is-signed {
+  background: var(--green-tint);
+}
+
+.constitution-status h2 {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.constitution-status .status-word {
+  margin: 0.125rem 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.constitution-status p {
+  margin: 0.25rem 0 0;
+}
+
+.programme-points {
+  padding-left: 1.5rem;
+}
+
+.programme-points li {
+  margin: 0 0 0.75rem;
+}
+
+.programme-points p {
+  margin: 0.125rem 0;
+}
+
+.picker {
+  margin: 0 0 1.5rem;
+}
+
+.picker fieldset {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.picker legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0 1.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+
+.picker-list input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+}
+
+.measure-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 1.5rem 0;
+}
+
+.act-source {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.justice-case {
+  margin: 0 0 1.5rem;
+}
+
+.live-block {
+  margin: 0 0 1.5rem;
+}
+
+.live-block h3 {
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* Filtres en formulaire (agenda, appels, organisations, collectifs) : une ligne, sans cadre. */
+.filter-form,
+main form[role="search"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+main form[role="search"] label {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+main form input[type="text"],
+main form input[type="search"],
+main form select {
+  min-height: 44px;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--ink);
+  font: inherit;
+}
+
+main form[role="search"]:not(.search-form) button[type="submit"] {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------------------------------
    « Comprendre » (D-091) : encadrés, quiz, glossaire, chaîne de décision. Couleurs par jetons,
    mêmes contrastes en clair et en sombre. Aucun style en ligne : la CSP l’interdit. */
 
@@ -1181,54 +1585,15 @@ td.num {
   overflow-wrap: anywhere;
 }
 
-.callout {
-  margin: 0.75rem 0 1rem;
-  padding: 0.5rem 1rem;
-  border-left: 4px solid var(--brand);
-  border-radius: var(--radius-md);
-  background: var(--brand-tint);
-}
 
-.callout-title {
-  margin: 0.25rem 0;
-  font-weight: 700;
-}
 
-.callout-en-bref .callout-title {
-  color: var(--brand-strong);
-}
 
-.callout-legal {
-  border-left-color: var(--success);
-  background: var(--success-tint);
-}
 
-.callout-legal .callout-title {
-  color: var(--success);
-}
 
-.callout-illegal {
-  border-left-color: var(--accent);
-  background: var(--accent-tint);
-}
 
-.callout-illegal .callout-title {
-  color: var(--accent-ink);
-}
 
-.callout-attention {
-  border-left-color: var(--warning);
-  background: var(--warning-tint);
-}
 
-.callout-attention .callout-title {
-  color: var(--warning);
-}
 
-.callout-conseil {
-  border-left-color: var(--border-strong);
-  background: var(--surface-1);
-}
 
 /* A term of the glossary: a link told apart by a dotted underline, not by colour alone. */
 a.gloss {
@@ -1257,16 +1622,7 @@ a.gloss:hover {
   margin: 1rem 0;
 }
 
-.objection {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-}
 
-.objection p {
-  margin: 0.35rem 0;
-}
 
 .timeline {
   padding-left: 1.25rem;
@@ -1296,7 +1652,6 @@ a.gloss:hover {
 .quiz {
   margin: 1.25rem 0 0.5rem;
   padding: 0.75rem 1rem;
-  border: 2px solid var(--brand);
   border-radius: var(--radius-md);
   background: var(--surface-1);
 }
@@ -1323,9 +1678,7 @@ a.gloss:hover {
 .quiz-options li {
   margin: 0.35rem 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
 }
 
 .quiz-letter {
@@ -1338,15 +1691,10 @@ a.gloss:hover {
 
 .quiz-answer[open] {
   padding: 0 0.75rem 0.25rem;
-  border-left: 4px solid var(--success);
+  border-radius: var(--radius-md);
   background: var(--success-tint);
 }
 
-.claim-quote {
-  border-left: 4px solid var(--accent);
-  font-size: 1.125rem;
-  font-style: italic;
-}
 
 .decision-chain {
   padding-left: 1.25rem;
@@ -1389,56 +1737,24 @@ a.gloss:hover {
   font: inherit;
 }
 
-.search-form button {
-  min-height: 44px;
-  padding: 0.5rem 1.25rem;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--brand);
-  color: var(--on-brand);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
 
 .search-form input:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-.letters ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
 
-.letters a {
-  display: inline-block;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.6rem 0.5rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  text-align: center;
-  text-decoration: none;
-}
 
 .offline-fiche h2 {
   margin-top: 0.25rem;
 }
 
 /* « En direct »: the posts of PPF; « En cours » in the accent colour, as in the application. */
-.live-post { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
-.live-post:last-child { border-bottom: 0; }
-.live-post p { margin: 0.25rem 0; }
-.live-now > h2 { color: var(--accent-ink); }
 
 @media print {
   .topbar,
+  .rubrics,
+  .view-tabs,
   .site-footer,
   .skip-link,
   .breadcrumb,
@@ -1446,9 +1762,9 @@ a.gloss:hover {
   .letters {
     display: none;
   }
-  main > section,
-  main > article {
-    box-shadow: none;
+  .page {
+    margin-left: 0;
+    padding-bottom: 0;
   }
 }
 
@@ -1548,7 +1864,9 @@ a.gloss:hover {
     background: #ffffff;
   }
   .topbar,
-  .sidenav, .nav-backdrop, .nav-toggle,
+  .rubrics,
+  .view-tabs,
+  .ai-notice a,
   .site-footer,
   .skip-link {
     display: none;
@@ -1582,32 +1900,10 @@ a.gloss:hover {
 }
 
 /* « Vérifier un contenu » (S-141): the verdict is said in words first; its colour only repeats them. */
-.verdict {
-  margin: 0 0 1.5rem;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-}
 
-.verdict h2 {
-  margin: 0 0 0.25rem;
-}
 
-.verdict-ok {
-  border-left-color: var(--success);
-  background: var(--success-tint);
-}
 
-.verdict-warn {
-  border-left-color: var(--warning);
-  background: var(--warning-tint);
-}
 
-.verdict-bad {
-  border-left-color: var(--accent);
-  background: var(--accent-tint);
-}
 
 .facts dt {
   margin-top: 0.5rem;
@@ -1647,15 +1943,3 @@ a.gloss:hover {
   outline-offset: 2px;
 }
 
-.verify-form button {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0.5rem 1.25rem;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--brand);
-  color: var(--on-brand);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}

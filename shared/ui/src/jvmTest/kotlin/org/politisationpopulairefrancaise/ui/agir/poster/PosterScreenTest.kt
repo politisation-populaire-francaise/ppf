@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,6 +32,7 @@ import org.politisationpopulairefrancaise.ui.account.AccountSession
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaClock
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaDevice
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaKit
+import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaServer
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaLibrary
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaNames
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaScreen
@@ -62,9 +64,21 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class PosterScreenTest {
-    private val paris = "rassemblement-services-publics-paris-2026-11-14"
     private val rennes = "projection-debat-rennes-2026-11-03"
     private val cancelled = "rassemblement-maternite-seine-saint-denis-2026-12-05"
+
+    /**
+     * A short mobilization served by a test server. The bundled examples now carry a long text and
+     * their signed event no longer fits the code (1 451 characters): the poster then shows the address
+     * of the content instead, so the code that carries the event itself is tested on a short one.
+     */
+    private val short = "rassemblement-court-test"
+
+    private fun deviceWithShortEvent(): AgendaDevice {
+        val server = AgendaServer()
+        server.seed(AgendaKit().mobilization(short, "[EXEMPLE] Rassemblement court", start = AgendaClock.at(2026, 11, 20, 14), end = AgendaClock.at(2026, 11, 20, 16), description = "[EXEMPLE] Court."))
+        return AgendaDevice(withAccount = false, server = server)
+    }
 
     /** The agenda of the tests with the poster exporter given. */
     @Composable
@@ -87,7 +101,7 @@ class PosterScreenTest {
     }
 
     private fun ComposeUiTest.openPosterOf(identifier: String) {
-        waitUntil(timeoutMillis = 20_000) { cardCount() == 7 }
+        waitUntil(timeoutMillis = 20_000) { onAllNodesWithTag(AgendaTags.CARD + identifier).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(AgendaTags.CARD + identifier).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(PosterTags.MAKE).performScrollTo().performClick()
@@ -97,8 +111,8 @@ class PosterScreenTest {
 
     @Test
     fun thePosterOpensFromAMobilizationAndSwitchesBetweenA4AndA3() = runComposeUiTest {
-        setContent { PosterAgenda(AgendaDevice(withAccount = false), PosterExporter { PosterExportResult.DONE }) }
-        openPosterOf(paris)
+        setContent { PosterAgenda(deviceWithShortEvent(), PosterExporter { PosterExportResult.DONE }) }
+        openPosterOf(short)
         onNodeWithTag(PosterTags.PREVIEW).assertExists()
         onNodeWithText("Scannez pour ajouter à votre agenda, même sans réseau").assertExists()
         onNodeWithText("RASSEMBLEMENT").assertExists()
@@ -137,8 +151,8 @@ class PosterScreenTest {
             PosterExportResult.DONE
         }
         try {
-            setContent { PosterAgenda(AgendaDevice(withAccount = false), exporter) }
-            openPosterOf(paris)
+            setContent { PosterAgenda(deviceWithShortEvent(), exporter) }
+            openPosterOf(short)
             onNodeWithTag(PosterTags.PRINTER).performScrollTo().performTextInput("[EXEMPLE] Imprimé par nos soins")
             onNodeWithTag(PosterTags.EXPORT).performScrollTo().performClick()
             waitUntil(timeoutMillis = 30_000) { saved != null }
@@ -146,7 +160,7 @@ class PosterScreenTest {
             onNodeWithTag(PosterTags.EXPORT_MESSAGE).assertTextContains("Affiche enregistrée", substring = true)
 
             val (file, document) = assertNotNull(saved)
-            assertEquals("affiche-$paris-a4.png", file.name)
+            assertEquals("affiche-$short-a4.png", file.name)
             assertEquals(folder, file.parentFile, "only the file chosen is written")
             assertTrue(file.length() > 0)
             assertEquals("[EXEMPLE] Imprimé par nos soins", document.text.printer)
@@ -165,7 +179,7 @@ class PosterScreenTest {
             val text = assertNotNull(JvmQr.decode(luminance, side, side))
             assertEquals(document.code, text)
             val read = assertIs<PosterScan.Event>(PosterQr.read(text))
-            assertEquals(paris, read.event.firstTagValue("d"))
+            assertEquals(short, read.event.firstTagValue("d"))
         } finally {
             folder.deleteRecursively()
         }
@@ -175,7 +189,7 @@ class PosterScreenTest {
     fun onTheComputerTheScanOfAPosterIsNotOffered() = runComposeUiTest {
         assertFalse(canScanQr, "the computer has no camera here")
         setContent { PosterAgenda(AgendaDevice(withAccount = false), PosterExporter { PosterExportResult.DONE }) }
-        waitUntil(timeoutMillis = 20_000) { cardCount() == 7 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() == 10 }
         onNodeWithTag(AgendaTags.PROPOSE).assertExists()
         onNodeWithTag(PosterTags.SCAN).assertDoesNotExist()
     }
@@ -183,7 +197,7 @@ class PosterScreenTest {
     @Test
     fun noPosterOfACancelledOrPastMobilization() = runComposeUiTest {
         setContent { PosterAgenda(AgendaDevice(withAccount = false), PosterExporter { PosterExportResult.DONE }) }
-        waitUntil(timeoutMillis = 20_000) { cardCount() == 7 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() == 10 }
         onNodeWithTag(AgendaTags.CARD + cancelled).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(AgendaTags.DETAIL).assertExists()

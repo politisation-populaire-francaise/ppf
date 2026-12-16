@@ -31,6 +31,8 @@ import org.politisationpopulairefrancaise.core.decider.LetterTemplate
 import org.politisationpopulairefrancaise.core.decider.PublicConsultation
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.web.comprendre.ComprendreRenderer
+import org.politisationpopulairefrancaise.web.PersonDataNotice
+import org.politisationpopulairefrancaise.web.SiteNavigation
 import org.politisationpopulairefrancaise.web.siteLayout
 import org.politisationpopulairefrancaise.web.voir.BadgeTone
 import org.politisationpopulairefrancaise.web.voir.badge
@@ -130,7 +132,7 @@ internal fun FlowContent.letterCard(letter: LetterTemplate) {
 
 fun HTML.comparatorDocument(grid: ComparatorGrid) {
     val sheet = grid.sheet
-    siteLayout(pageTitle = sheet.article.title, currentSpace = Space.DECIDER) {
+    siteLayout(pageTitle = sheet.article.title, currentSpace = Space.DECIDER, currentPath = SiteNavigation.ELECTIONS_PATH, personData = PersonDataNotice.of(sheet.article)) {
         p(classes = "breadcrumb") { a(href = DeciderLinks.HOME) { +"Décider" } }
         h1 { +sheet.article.title }
         p(classes = "lead") { +"${sheet.election.label} : la position de chaque candidat, thème par thème, avec une courte citation et sa source. Les candidats sont rangés par ordre alphabétique ; une case vide dit qu’aucune position n’a été publiée." }
@@ -154,7 +156,13 @@ fun HTML.comparatorDocument(grid: ComparatorGrid) {
                                         +"Aucune position publiée"
                                     } else {
                                         p { +position.summary }
-                                        p(classes = "muted") { +"« ${position.quote.text} » (" ; externalLink(position.quote.url, "source") ; +", " ; date(position.quote.date) ; +")" }
+                                        p(classes = "muted") {
+                                            +"« ${position.quote.text} » (" ; externalLink(position.quote.url, "source")
+                                            // The date as the document gives it (a day, a month, a year), or none.
+                                            val day = position.quote.date
+                                            if (day != null) { +", " ; date(day) } else position.quote.givenDate?.let { +", ${it.toFrench()}" }
+                                            +")"
+                                        }
                                     }
                                 }
                             }

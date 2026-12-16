@@ -1768,6 +1768,58 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Décision de la propriétaire, 11 novembre 2026 : « Essayons tes textes courts pour visualiser et me faire une idée concrète mais sauvegarde mon texte pour qu'on puisse le retablir au cas ou ».
 - Choix : sept écrans (pourquoi, les sept rubriques en pictogrammes, Agir près de chez vous, s'unir, votre voix compte, protection et AIDE, par où commencer), environ vingt-cinq mots chacun, dans une carte blanche arrondie sur le bleu de l'identité. Ses textes de la version 2 (D-186) sont gardés mot pour mot dans `docs/ergonomie/tutoriel-v2-textes-proprietaire.xml`.
 
+## D-242 (2026-12-15) Navigation en quatre rubriques et la carte (révise D-215 et D-240)
+
+- Contexte : trois classements coexistaient (barre du bas à cinq entrées, menu à sept rubriques, quatre piliers), une vingtaine de fonctions sans entrée directe et neuf lignes du menu mal ciblées (brainstorming d'ergonomie, E-08). La propriétaire a demandé de revoir les catégories (« nombre, classement, ou elles apparaissent à l'écran etc, fusion ou séparation »).
+- Options : A. quatre rubriques et la carte, identiques partout (S'informer, Agir, Carte au centre, Décider, Ensemble) ; B. cinq rubriques sans la carte dans la barre ; C. garder les sept rubriques et corriger les liens.
+- Choix de la propriétaire, 15 décembre 2026 : A (« j'aime bien l'option a oui »), puis, sur maquettes : « Le reste aussi, je valide c'est top et vraiment dans mes attentes ! ».
+- Contenu des rubriques : S'informer (En direct en première vue et écran d'arrivée, Comprendre, Le pouvoir, Le mouvement, Libertés) ; Agir (Pour moi, Appels, Agenda, Kits ; Témoigner et Se protéger y entrent) ; Carte ; Décider (À la une, Revendications, Élections, Pétitions ; Constitution Citoyenne et Démocratique, interpeller ses élus, s'engager en politique) ; Ensemble (Fil, Vidéos, Messages, Collectifs : le réseau social). Les vues d'une rubrique sont des onglets de texte en haut de page. Le fil social quitte la barre du bas pour « Ensemble ».
+- Rubrique « Élections » (décision du 12 novembre, branche `feature/elections`, pas encore dans `main`) : elle devient la vue « Élections » de Décider, la première carte de Décider, un bandeau sur l'écran d'arrivée, et reste la première ligne du menu complet (choix de la session, annoncé à la propriétaire).
+- Rien n'est retiré (D-210) : chaque fonction codée a une place, inventaire dans E-08.
+
+## D-243 (2026-12-15) Icônes de la barre du bas
+
+- Choix de la propriétaire, 15 décembre 2026 : Agir, « un mégaphone qui "crie" » ; Carte, « l'icon de map (l'espèce de goutte d'eau là) », soit le repère de carte ; Décider, « je préfère l'institution en icon » (Lucide `landmark`). Choix de la session : S'informer `radio`, Ensemble `users-round`.
+
+## D-244 (2026-12-15) Barre du haut : menu complet, notifications, AIDE et avatar partout (révise D-182)
+
+- Mots de la propriétaire, 15 décembre 2026 : « à tout moment dans la navigation on doit pouvoir accéder au menu complet que tu as supprimé, à son avatar (donc espace personnel), à l'aide. et en vrai si on peut garder un truc spécifique pour les notifs c'est mieux, quitte à ne pas afficher en entier politisation populaire française et mettre à la place PPF pour les petits device ».
+- Choix : la barre du haut est la même sur tous les écrans, pages de détail comprises : menu complet, logo et nom (nom entier quand il tient, « PPF » sinon), cloche des notifications, AIDE rouge, avatar qui ouvre Mon espace. Une page de détail ajoute sous la barre une ligne « retour et titre ». La messagerie quitte la barre du haut pour « Ensemble ».
+- Le menu complet suit les rubriques de D-242 et liste toutes les fonctions ; chaque ligne ouvre sa vraie page.
+
+## D-245 (2026-12-15) Règles d'épuration de l'interface
+
+- Mots de la propriétaire, 15 décembre 2026 : « les boutons font trop étiquettes parfois […] ça surcharge », « j'insiste sur le fait que ça doit être épuré et moderne, les cerveaux surchargent trop et trop vite désormais » ; sur la planche de maquettes : « là on commence à atteindre un truc convenable », « tout doit être contenu dans une card », « encore moins autant de couleur, on doit rester très pragmatique et efficace : le rouge pour l'urgent, les manifs, etc, le bleu pour par exemple la politisation, le vert pour le soutien et l'aide ».
+- Choix : fond blanc ; vues en onglets de texte soulignés, plus de puces en forme d'étiquette ; listes en lignes simples ; un seul bouton plein par écran, actions secondaires en icônes ; pas de paragraphe d'introduction ; trois blocs au plus sur un accueil, le reste derrière « Tout voir » et le menu ; un objet (appel, publication, mobilisation) tient tout entier dans une seule carte, image de couverture comprise.
+- Couleurs : trois couleurs de sens seulement, toujours doublées d'un mot : rouge (urgent, en cours, mobilisations), bleu (politisation, institutions, élections), vert (soutien, aide, solidarité). Aucune autre couleur de fond.
+- En direct : cadre rouge « En ce moment » en carrousel (cinq éléments au plus, seulement ce qui se passe maintenant), tri par une feuille du bas, choix gardé sur l'appareil ; le cadre disparaît quand rien n'est en cours.
+
+## D-246 (2026-12-15) Appels, comparateur et fiche de candidat : exigences de la propriétaire
+
+- Appels : image de couverture dans la carte ; sur la page d'un appel, un résumé court toujours affiché en entier, puis le texte long derrière « Tout lire » ; chiffres clés selon le type d'appel (« nombre de participants dans tous les cas, cagnotte actuelle/objectif cagnotte, nombre de collectif en soutien etc »). Les exemples intégrés à l'application portent un texte long.
+- Comparateur : la page de choix des candidats est validée (« excellente même ») ; la page de comparaison doit montrer, pour chaque mesure, tous les actes d'un candidat (programme, vote, discours, interview) et ses contradictions.
+- Fiche de candidat : programme « en 10 points minimum » ; signature de la Constitution Citoyenne et Démocratique affichée très visiblement (signée, refusée, contacté sans réponse, pas encore contacté).
+- Règle pour les maquettes : « si tes maquettes ne présentent que les cas simples, je ne serais jamais satisfaite » : chaque maquette montre un cas complexe.
+
+## D-247 (2026-12-15) Fil d'« Ensemble » : images d'abord et fil vidéo
+
+- Mots de la propriétaire, 15 décembre 2026 : « ça doit vraiment faire réseau social très épuré et moderne », « à la instagram avec possibilité de contenu vidéo, image, slide », « un "fil" type insta, un fil type vidéo » ; sur la maquette : « "ensemble" est beaucoup mieux ! ».
+- Choix : vue « Fil » (image ou carrousel en pleine largeur, légende courte, actions en icônes) et vue « Vidéos » (plein écran vertical, sous-titres activés, série finie, S-145). Paliers d'ouverture du réseau : E-08. Le stockage et la modération des médias sont à concevoir avant de coder l'envoi d'images et de vidéos ; la vue « Vidéos » porte « Bientôt » d'ici là.
+
+## D-248 (2026-12-16) Travail en équipe de sessions et vrais contenus dans la démonstration
+
+- Mots de la propriétaire, 16 décembre 2026 : « chaque session (parfois 10 ou 15 !) puissent coder sans interruption et compiler uniquement quand c'est vraiment nécessaire, et avec une gestion en file d'attente pour ne pas saturer la mémoire » ; « on peut aussi séparer les ux designer (qui font les maquettes) des dev, et des sessions qui écrivent le contenu » ; « il est nécessaire de remplacer le contenu "démo" autant que possible par du vrai contenu, je sais qu'on avait décidé d'attendre le cadre légal, mais je veux faire d'abord dans la démo, car c'est ce que je présenterai au cercle restreint et parmi eux la légal team ».
+- Choix : trois rôles de sessions (maquettes, code, contenus) ; le lanceur `gradle-safe` sert de file d'attente commune, les sessions continuent d'écrire pendant qu'elles attendent et ne demandent que la tâche la plus légère ; la suite complète tourne une fois, à l'assemblage.
+- Vrais contenus : rédigés et sourcés pour la démonstration, étiquetés « Rédigé par l'IA », sans attendre le cadre légal ; la relecture par les avocats se fait sur la démonstration. Choix de la session (protecteur, à confirmer) : les données nominatives sur des personnes réelles restent hors du dépôt public, comme la base des élections, et ne sont intégrées qu'à la version de démonstration ; les contenus généraux entrent dans le dépôt. Une liste « à relire par les avocats » accompagne les contenus.
+
+## D-249 (2026-12-16) Préproduction ouverte par mot de passe pour la démonstration, sans tunnel, non référencée
+
+- Contexte : la propriétaire présente la démonstration aux collectifs et à l'équipe d'avocats sur le site déjà en ligne (la préproduction). Le tunnel WireGuard demande un profil par personne.
+- Mots de la propriétaire, 16 décembre 2026 : « je veux qu'on utilise le site internet déjà en ligne, qu'on enlève la sécu wiregard mais de sorte à pouvoir la remettre rapidement et facilement, et on protège l'accès par un mot de passe, et on ne référence pas », « passe tout en no index no follow pour le moment ».
+- Choix : le site de la préproduction a deux positions, changées par une commande sur le serveur (`ppf-preprod-access open`, `close`, `status`). Fermée (par défaut) : tunnel seul, comme avant. Ouverte : le site répond à toute personne qui donne le mot de passe ; hors du tunnel, l'API demande le mot de passe elle aussi. Le back-office, les pages de signature et le service de notifications restent derrière le tunnel dans les deux positions.
+- Référencement : en-tête `X-Robots-Tag: noindex, nofollow` sur chaque réponse (déjà en place) et `robots.txt` qui refuse tout, servi sans mot de passe. Vérifié le 16 décembre 2026 : le site n'est pas référencé (injoignable hors du tunnel jusqu'ici ; le domaine principal et les cinq extensions affichent la page d'attente de Hostinger, elle-même marquée « noindex »).
+- Limite acceptée : un mot de passe partagé à beaucoup de personnes protège moins que le tunnel. La préproduction ne contient aucune donnée personnelle d'utilisateur réel ; refermer se fait en une commande.
+
 ## D-250 (2026-11-13) Signalements : un élément par contenu, trois origines, masquage sans effacement
 
 - Contexte : demande de la propriétaire du 13 novembre 2026 (« recevoir les alertes des signalements de contenus (que ce soit signalé par l'ia ou un modérateur ou un user) ») ; étape 2 du contrat du back-office (section 9). Choix techniques pris sous autorisation générale, à confirmer.
@@ -1823,3 +1875,75 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Choix (technique et gratuit, pris par la session) : D. Page « Mon application » du back-office (section `application`, ouverte à tout membre connecté par la permission `account.self`) : « Obtenir un code » (8 caractères, dix minutes, une seule fois, en mémoire du serveur, une empreinte seulement). Port public : `POST /api/v1/team/link` (code, demande signée NIP-98 : la clé est prouvée, jamais saisie) relie l'application, `GET /api/v1/team/link` répond l'adresse du back-office au seul compte relié d'un membre actif ; `404 not_linked` ou `bad_code` sinon, `503` si le back-office est éteint (jamais lu comme un retrait). Table `team_app_link` (migration V24). Journal : `section.application.code_issued`, `.linked`, `.removed`, avec le compte du membre et jamais la clé. Côté application : `core/team/TeamAccess` (adresse gardée dans un petit fichier privé, effacée par l'effacement rapide et à la déconnexion, revérifiée à chaque lancement seulement si l'accès est activé) et `ui/team/TeamAdmin.kt` (entrée « Administration » en dernier dans le menu du téléphone et la barre latérale, ligne « Équipe PPF » en bas de « Mon espace »).
 - Ce que le lien ne fait pas : il n'ouvre aucun droit. L'entrée ouvre le back-office dans le navigateur, où la clé d'accès (et le tunnel) restent exigés. La clé reliée n'est jamais utilisée pour reconnaître l'auteur d'un contenu (c'est `team_account.nostr_pubkey`, posée à deux).
 - Limite connue : la ligne « Équipe PPF » de « Mon espace » est visible de tous (elle sert à activer) ; seule l'entrée « Administration » est réservée à l'équipe.
+
+## D-263 (2026-11-12) Huitième rubrique « Élections », en tête du menu
+
+- Contexte : demande de la propriétaire du 12 novembre 2026 : « Il faut rajouter une catégorie principale nommée "Elections" », dont l'accueil est un comparateur de candidats à critères multiples, avec une ligne par scrutin et une fiche de candidat en tableau de bord. Conception et découpage : `docs/integration/elections.md`.
+- Décision de la propriétaire, 12 novembre 2026 : « Sa place dans le menu : ça doit être la toute première rubrique » ; « ordre des scrutins : je valide » ; « Elections présidentielles en rouge et en gras ».
+- Choix : rubrique « Élections » avant « S'informer » ; lignes Comparateur (accueil de la rubrique), Élections présidentielles (texte rouge `accent`, gras), législatives, européennes, régionales, départementales, municipales, Outre-mer et Français de l'étranger, Référendums ; nouvel espace `Space.ELECTIONS`. « Prochaines élections » et « Comparer les candidats » quittent « Se politiser ».
+- À reporter dans la vision et les cahiers (quatre piliers, puis sept rubriques, désormais huit) : à faire valider par la propriétaire avant de modifier les documents définitifs.
+
+## D-264 (2026-11-12) Candidats : tous les candidats déclarés publiquement, jusqu'à la liste officielle
+
+- Décision de la propriétaire, 12 novembre 2026 : « oui tous les candidats déclarés publiquement jusqu'à la liste officielle ».
+- Choix : la rubrique montre toute personne dont la candidature est déclarée publiquement, avec la source et la date de la déclaration, selon ce seul critère publié ; à la publication de la liste officielle, elle s'y aligne. Remplace, pour la rubrique « Élections », la règle du 7 novembre (D-117, Q1 : « les candidats déclarés qui le demandent »).
+
+## D-265 (2026-11-12) Cote de popularité : les sondages publiés, dans le respect de la loi
+
+- Décision de la propriétaire, 12 novembre 2026 : « oui on respectera la loi ». Remplace le « Pas de sondage » de la conception du comparateur du 7 novembre.
+- Choix : chaque sondage publié est listé avec ses mentions (loi n° 77-808 du 19 juillet 1977), et la liste est masquée la veille et le jour du vote. Sa demande d'une moyenne globale sous la liste est à l'étude (vérification juridique), sans décision à ce jour.
+
+## D-266 (2026-11-12) Pas de jeux dans la rubrique « Élections »
+
+- Décision de la propriétaire, 12 novembre 2026 : « non pas de jeux, c'est un site quand même sérieux, je veux surtout de l'ux, ergonomie, interactivité, présentation claire et facile d'accès des infos ».
+
+## D-267 (2026-11-12) Vraies informations sur les candidats : une base constituée dès maintenant
+
+- Décision de la propriétaire, 12 novembre 2026 : « je ne veux pas d'exemples fictifs, commence dès maintenant à mettre des vraies infos stp, à constituer la base de données » ; « il faut que tu missionnes une session pour constituer cette base de données, pas besoin de compiler pour le moment on fera ça à la fin du brainstorming pour tout tester ».
+- Choix de mise en œuvre (session directrice) : la base se constitue hors du dépôt public, dans un dossier privé de l'ordinateur de la propriétaire, aux formats de `content/`, selon la méthode M17 ; l'application des essais et la préproduction la chargent ; rien sur une personne réelle n'entre dans le dépôt public avant la relecture de l'avocat. Les tests du code gardent des jeux fictifs [EXEMPLE].
+
+## D-268 (2026-11-12) Fiche de candidat : onglets, photos, liens vers les partis, cartes plus contrastées
+
+- Décisions de la propriétaire, 12 novembre 2026 (mots exacts dans `docs/integration/elections.md`, section 10.2) : onglets Tableau de bord, Programme, « Votes publics » (sous-onglets « votes en tant qu'élu » et « votes du parti »), « Parti » (parti actuel et liste des partis rejoints, du plus récent au plus ancien), Historique ; une photo publique et libre de droits par candidat ; chaque parti nommé est un lien vers sa fiche ; cartes d'information un peu plus foncées ; filtres « le plus exhaustif possible ».
+
+## D-269 (2026-11-12) Moyenne des sondages publiés, avec ses précautions
+
+- Contexte : la propriétaire demande pourquoi une moyenne globale ne peut pas suivre la liste des sondages. Vérification du jour (loi n° 77-808, articles 1, 2, 11 et 12 ; communiqués et rapports de la Commission des sondages) : aucun texte ne l'interdit ; il reste à faire trancher par l'avocat si une moyenne est une « simulation de vote » au sens de l'article 1.
+- Décision de la propriétaire, 12 novembre 2026 : « je valide tes précautions ».
+- Choix : moyenne affichée à part, sous la liste, jamais appelée « sondage », libellé « Moyenne des sondages publiés, calculée par PPF. Ni un sondage au sens de la loi du 19 juillet 1977, ni une prévision. », méthode publiée, sondages à notice seulement, masquée la veille et le jour du vote.
+
+## D-270 (2026-11-12) Rubrique « Élections » : les chiffres calculés sont permis, aucun classement
+
+- Décision de la propriétaire, 12 novembre 2026 : « oui supprime la règle "jamais une note unique et aucune position calculée" » ; « on ne classe rien du tout, on liste et affiche des faits ».
+- Choix : dans la rubrique « Élections », un chiffre calculé à partir de faits publics est permis (moyenne des sondages, participation aux scrutins, position majoritaire des élus d'un parti sur un scrutin), avec sa méthode publiée, la même pour tous, et les nombres bruts à côté. Aucun classement, ordre alphabétique. Cela lève, pour cette rubrique, « aucune position majoritaire calculée » (D-066, D-117, choix techniques des sessions) et « aucune note » de la conception du comparateur du 7 novembre.
+- Non touché : la phrase « jamais une note unique » des cahiers porte sur l'indice de gravité des violences policières (D-057), sans rapport ; le « score de proximité » avec le lecteur reste exclu.
+
+## D-271 (2026-11-12) Fiche de candidat : onglets « Discours » et « Affaires judiciaires », votes des anciens partis
+
+- Décisions de la propriétaire, 12 novembre 2026 : « il faut ajouter les onglets "affaires judiciaires" et "discours" (regroupe les engagements, promesses, les contradictions doivent être mises en avant) » ; « on doit aussi accéder aux votes qu'il a fait dans ses anciens partis, du plus récent au plus anciens, on peut les mettre en accordéon ».
+- Choix : onglets Tableau de bord, Programme, Votes publics, Discours, Affaires judiciaires, Parti, Historique ; dans « Votes du parti », un accordéon par parti, du plus récent au plus ancien.
+
+## D-272 (2026-11-12) Critères du comparateur validés, participation et présence ajoutées
+
+- Décisions de la propriétaire, 12 novembre 2026 : « je valide ta liste du comparateur » (`docs/integration/elections-criteres.md`) ; « ah si si le taux de présence il faut le mettre, c'est public ça non ? et on ne classe rien du tout, on liste et affiche des faits ».
+- Choix : la participation aux scrutins publics (taux, nombres bruts, définition) et la présence là où une source officielle la donne deviennent des critères, sans aucun classement. Bloc D-263 à D-272 épuisé : les décisions suivantes de la rubrique prennent D-273 et suivants.
+
+
+## D-273 (2026-11-12) Courbe d'évolution de la popularité
+
+- Décision de la propriétaire, 12 novembre 2026 : « j'aimerais qu'on affiche une courbe d'évolution de popularité grâce à ses données stp, au dessus des card contenant les chiffres ».
+- Choix : au-dessus des cartes des sondages, les sondages publiés en points et la moyenne calculée par PPF en ligne pour les intentions de vote ; une série par institut et par question pour les baromètres, jamais fusionnées ; tableau des valeurs sous la courbe ; masquée la veille et le jour du vote. Détail : `docs/integration/elections.md`, section 10.6.
+
+## D-274 (2026-11-12) Affaires judiciaires : toutes les condamnations, violences et VSS en évidence, accusations publiques comptées
+
+- Décision de la propriétaire, 12 novembre 2026 : « on inscrit toutes les condamnations, on met en évidence celle concernant les violences, les VSS etc, on inscrit même les accusations, leur nombre etc tout ce qui est public ».
+- Choix : toutes les condamnations, faits de la sphère privée compris ; une section « Violences et violences sexistes et sexuelles » en tête ; les nombres par section, comptés de la même façon pour tous ; les accusations publiques attribuées, avec le nombre de personnes qui accusent tel que la source le donne, le statut « allégué », la réponse de la personne visée et la suite donnée. Cette décision tranche le domaine « vie privée » de D-161 (règle du chef d'équipe, jamais validée) dans le sens de l'inclusion.
+- Limite légale maintenue : les condamnations amnistiées ou effacées par la réhabilitation ne sont pas rappelées (code pénal, articles 133-11 et 133-16). Relecture par l'avocat avant l'ouverture au public, déjà prévue.
+- Validation de la propriétaire, 12 novembre 2026, sur les trois limites présentées (condamnations amnistiées ou réhabilitées non rappelées, accusations toujours attribuées avec la réponse de la personne et sans adjectif, vie privée hors infraction écartée) : « oui pour tes limites/précautions ».
+
+## D-275 (2026-11-12) Argent et intérêts des candidats : ce qui s'affiche, dans les limites de la loi
+
+- Demande de la propriétaire, 12 novembre 2026 : « peut on aussi renseigner leur patrimoine si connu publiquement, les salaires surtout, très importants, et leurs actions […] ça permet de mettre en lumière sans le dire des conflits d'intérêts ».
+- Vérification juridique du jour, faite avant le développement comme le demande le cahier des charges (section 9, données de la HATVP) : `docs/integration/elections.md`, section 10.7.
+- Choix (session directrice, dans le sens de sa demande) : onzième famille du comparateur et onglet de la fiche « Argent et intérêts » : indemnités et barèmes officiels, revenus, fonctions et participations déclarés à la HATVP, patrimoine des ministres en fonction et des candidats par lien et courte citation, déports, dons reçus, comptes de campagne, prêts ; « Activité au Parlement » ajoutée. Le patrimoine des parlementaires et des élus locaux n'est jamais affiché (loi n° 2013-907, article 26 III). Aucun rapprochement avec les votes en dehors d'un lien objectif.
+- Activité professionnelle du conjoint, que la HATVP publie sans son nom : la propriétaire répond « Non » (12 novembre 2026). Elle n'est ni relevée dans la base, ni affichée.

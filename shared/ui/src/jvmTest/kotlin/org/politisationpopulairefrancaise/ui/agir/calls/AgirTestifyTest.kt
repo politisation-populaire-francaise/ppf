@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.calls
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -51,6 +52,7 @@ class AgirTestifyTest {
             )
         }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.CALLS.id).performScrollTo().performClick()
         waitForIdle()
         // The wall fills inside Agir (where LocalTestify is provided).

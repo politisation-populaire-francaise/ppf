@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.account
 
+import org.politisationpopulairefrancaise.ui.elections.ElectionsScrutins
+import org.politisationpopulairefrancaise.ui.elections.ElectionsDestination
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -41,11 +43,14 @@ import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.core.voir.VoirAxis
 import org.politisationpopulairefrancaise.ui.agir.AgirRoute
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfLinkWord
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfSectionHeader
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
 import org.politisationpopulairefrancaise.ui.content.ComprendreSection
-import org.politisationpopulairefrancaise.ui.decider.DeciderHighlight
+import org.politisationpopulairefrancaise.ui.agir.AgirDeepLink
+import org.politisationpopulairefrancaise.ui.decider.DeciderSection
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.shell.LocalMenuTargetHandler
@@ -56,6 +61,12 @@ import org.politisationpopulairefrancaise.ui.voir.VoirDestination
 object DashboardTags {
     const val JOURNEY = "dashboard-journey"
     const val SHORTCUTS = "dashboard-shortcuts"
+    const val STEP = "dashboard-step"
+    const val NEXT = "dashboard-next"
+    const val CONTINUE = "dashboard-continue"
+    const val MARK = "dashboard-mark"
+    const val ALL = "dashboard-all"
+    fun widget(id: String) = "dashboard-widget-$id"
     fun mission(id: String) = "dashboard-mission-$id"
     fun missionOpen(id: String) = "dashboard-mission-open-$id"
 }
@@ -84,12 +95,12 @@ val citizenJourney: List<JourneyStep> = listOf(
     )),
     JourneyStep(Res.string.journey_level_3, listOf(
         JourneyMission("temoigner", Res.string.mission_temoigner, 3, MenuTarget.Agir(AgirRoute.TESTIFY)),
-        JourneyMission("camera", Res.string.mission_camera, 2, MenuTarget.HelpSheet),
+        JourneyMission("camera", Res.string.mission_camera, 2, MenuTarget.AgirLink(AgirDeepLink.CAMERA)),
     )),
     JourneyStep(Res.string.journey_level_4, listOf(
         JourneyMission("voter", Res.string.mission_voter_revendication, 2, MenuTarget.Revendications("tout")),
-        JourneyMission("constitution", Res.string.mission_constitution, 4, MenuTarget.Decider(DeciderHighlight.PACTE)),
-        JourneyMission("petition", Res.string.mission_petition, 3, MenuTarget.Decider(DeciderHighlight.PETITIONS)),
+        JourneyMission("constitution", Res.string.mission_constitution, 4, MenuTarget.DeciderPacte),
+        JourneyMission("petition", Res.string.mission_petition, 3, MenuTarget.Decider(DeciderSection.PETITIONS)),
     )),
     JourneyStep(Res.string.journey_level_5, listOf(
         JourneyMission("collectif", Res.string.mission_collectif, 3, MenuTarget.Agir(AgirRoute.COLLECTIVES)),
@@ -98,7 +109,7 @@ val citizenJourney: List<JourneyStep> = listOf(
     JourneyStep(Res.string.journey_level_6, listOf(
         JourneyMission("listes", Res.string.mission_listes, 3, MenuTarget.Agir(AgirRoute.ENGAGER)),
         JourneyMission("elus", Res.string.mission_elus, 2, MenuTarget.Comprendre(ComprendreSection.ELUS)),
-        JourneyMission("interpeller", Res.string.mission_interpeller, 5, MenuTarget.Decider(null)),
+        JourneyMission("interpeller", Res.string.mission_interpeller, 5, MenuTarget.Decider(DeciderSection.LETTERS)),
     )),
     JourneyStep(Res.string.journey_level_7, listOf(
         JourneyMission("appel", Res.string.mission_appel, 2, MenuTarget.OpenSpace(Space.APPELS)),
@@ -117,50 +128,72 @@ private val PRESIDENTIAL_FIRST_ROUND = CivilDate(2027, 4, 18)
 fun CitizenDashboard(modifier: Modifier = Modifier) {
     val onTarget = LocalMenuTargetHandler.current
     var done by rememberSaveable { mutableStateOf(listOf<String>()) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         JourneyCard(done, onToggle = { id -> done = if (id in done) done - id else done + id }, onOpen = onTarget)
         Shortcuts(onTarget)
     }
 }
 
+/**
+ * The journey as one tinted block (D-245): where the person stands (step and segmented gauge), the
+ * next mission in large type and the one filled button of the page, « Continuer », which opens the
+ * page where the mission is done. « C’est fait » ticks it; « Toutes les missions » unfolds the
+ * missions of the step, each with its round to tick.
+ */
 @Composable
 private fun JourneyCard(done: List<String>, onToggle: (String) -> Unit, onOpen: (MenuTarget) -> Unit) {
     val palette = PpfTheme.palette
-    val total = citizenJourney.sumOf { it.missions.size }
-    val doneCount = citizenJourney.sumOf { step -> step.missions.count { it.id in done } }
     val stepIndex = citizenJourney.indexOfFirst { step -> step.missions.any { it.id !in done } }
-    PpfCard(Modifier.fillMaxWidth().testTag(DashboardTags.JOURNEY)) {
-        Text(stringResource(Res.string.dashboard_journey_title), style = MaterialTheme.typography.titleMedium, color = palette.ink, modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(4.dp))
+    var all by rememberSaveable { mutableStateOf(false) }
+    PpfTintBlock(Modifier.testTag(DashboardTags.JOURNEY)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.dashboard_journey_title), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.weight(1f).semantics { heading() })
+            if (stepIndex >= 0) {
+                Text(
+                    stringResource(Res.string.dashboard_journey_step, stepIndex + 1, citizenJourney.size, stringResource(citizenJourney[stepIndex].level)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.inkMuted,
+                    modifier = Modifier.testTag(DashboardTags.STEP),
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        // One segment per step: those behind the person are filled.
+        val reached = if (stepIndex < 0) citizenJourney.size else stepIndex
+        val gauge = stringResource(Res.string.dashboard_journey_gauge, reached, citizenJourney.size)
+        Row(Modifier.fillMaxWidth().semantics { contentDescription = gauge }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            citizenJourney.indices.forEach { i ->
+                Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (i < reached) palette.brand else palette.borderStrong))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         if (stepIndex < 0) {
-            Text(stringResource(Res.string.dashboard_journey_done), style = MaterialTheme.typography.bodyMedium, color = palette.success)
+            Text(stringResource(Res.string.dashboard_journey_done), style = MaterialTheme.typography.titleMedium, color = palette.ink)
         } else {
             val step = citizenJourney[stepIndex]
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.dashboard_journey_level, stepIndex + 1, citizenJourney.size, stringResource(step.level)),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = palette.brand,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(stringResource(Res.string.dashboard_journey_progress, doneCount, total), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-            }
-            Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { doneCount.toFloat() / total },
-                color = palette.brand,
-                trackColor = palette.brandTint,
-                drawStopIndicator = {},
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+            val next = step.missions.first { it.id !in done }
+            Text(
+                stringResource(Res.string.dashboard_journey_next_one, next.minutes),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.inkMuted,
             )
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.dashboard_journey_next), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted)
             Spacer(Modifier.height(4.dp))
-            step.missions.forEach { mission -> MissionRow(mission, mission.id in done, onToggle, onOpen) }
+            Text(stringResource(next.label), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.ink, modifier = Modifier.testTag(DashboardTags.NEXT))
+            Spacer(Modifier.height(16.dp))
+            PpfPrimaryButton(onClick = { onOpen(next.target) }, text = stringResource(Res.string.dashboard_journey_continue), modifier = Modifier.fillMaxWidth().testTag(DashboardTags.CONTINUE))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PpfLinkWord(stringResource(Res.string.dashboard_journey_mark), onClick = { onToggle(next.id) }, modifier = Modifier.testTag(DashboardTags.MARK))
+                PpfLinkWord(
+                    stringResource(if (all) Res.string.dashboard_journey_fewer else Res.string.dashboard_journey_all),
+                    onClick = { all = !all },
+                    modifier = Modifier.testTag(DashboardTags.ALL),
+                    muted = true,
+                )
+            }
+            if (all) step.missions.forEach { mission -> MissionRow(mission, mission.id in done, onToggle, onOpen) }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.dashboard_journey_private), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-        Text(stringResource(Res.string.dashboard_journey_prototype), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
+        Text(stringResource(Res.string.dashboard_journey_private), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        if (all) Text(stringResource(Res.string.dashboard_journey_prototype), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
     }
 }
 
@@ -179,10 +212,10 @@ private fun MissionRow(mission: JourneyMission, isDone: Boolean, onToggle: (Stri
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(22.dp).clip(CircleShape).background(if (isDone) palette.success else palette.brandTint),
+                Modifier.size(22.dp).clip(CircleShape).background(if (isDone) palette.success else palette.borderStrong),
                 contentAlignment = Alignment.Center,
             ) {
-                if (isDone) Icon(Lucide.Check, contentDescription = null, tint = palette.surface2, modifier = Modifier.size(14.dp))
+                if (isDone) Icon(Lucide.Check, contentDescription = null, tint = palette.surface0, modifier = Modifier.size(14.dp))
             }
         }
         Row(
@@ -192,7 +225,7 @@ private fun MissionRow(mission: JourneyMission, isDone: Boolean, onToggle: (Stri
                 .padding(start = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = if (isDone) palette.inkSubtle else palette.ink, modifier = Modifier.weight(1f))
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = if (isDone) palette.inkMuted else palette.ink, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.dashboard_mission_minutes, mission.minutes), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
             Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(18.dp))
@@ -200,45 +233,37 @@ private fun MissionRow(mission: JourneyMission, isDone: Boolean, onToggle: (Stri
     }
 }
 
+/** « Mes widgets » as simple rows (D-245): an icon, a name, and on the right the figure or the word that matters. */
 @Composable
 private fun Shortcuts(onOpen: (MenuTarget) -> Unit) {
     val palette = PpfTheme.palette
     val today = CivilDate.fromEpochSeconds(currentEpochSeconds())
     val days = (PRESIDENTIAL_FIRST_ROUND.toEpochDays() - today.toEpochDays()).toInt()
-    Column(Modifier.testTag(DashboardTags.SHORTCUTS), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(Res.string.dashboard_shortcuts_title), style = MaterialTheme.typography.titleMedium, color = palette.ink, modifier = Modifier.semantics { heading() })
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (days >= 0) {
-                Widget(Lucide.Vote, stringResource(Res.string.dashboard_election_label), stringResource(Res.string.dashboard_election_days, days), Modifier.weight(1f)) {
-                    onOpen(MenuTarget.Decider(null))
-                }
-            }
-            Widget(Lucide.MapPin, stringResource(Res.string.dashboard_shortcut_nearby), null, Modifier.weight(1f)) { onOpen(MenuTarget.OpenSpace(Space.CARTE)) }
+    Column(Modifier.testTag(DashboardTags.SHORTCUTS)) {
+        PpfSectionHeader(stringResource(Res.string.dashboard_widgets_title))
+        @Composable
+        fun widget(id: String, icon: ImageVector, label: String, value: String?, target: MenuTarget) {
+            PpfListRow(
+                title = label,
+                icon = icon,
+                onClick = { onOpen(target) },
+                modifier = Modifier.testTag(DashboardTags.widget(id)),
+                trailing = if (value != null) ({ Text(value, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted) }) else null,
+            )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Widget(Lucide.Landmark, stringResource(Res.string.dashboard_shortcut_elus), null, Modifier.weight(1f)) { onOpen(MenuTarget.Comprendre(ComprendreSection.ELUS)) }
-            Widget(Lucide.Lightbulb, stringResource(Res.string.dashboard_shortcut_lesson), null, Modifier.weight(1f)) { onOpen(MenuTarget.Comprendre(ComprendreSection.COURSES)) }
+        if (days >= 0) {
+            widget("presidentielle", Lucide.Vote, stringResource(Res.string.dashboard_election_label), stringResource(Res.string.dashboard_election_days, days), MenuTarget.Elections(ElectionsDestination.Scrutin(ElectionsScrutins.PRESIDENTIELLE)))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Widget(Lucide.Megaphone, stringResource(Res.string.dashboard_shortcut_demands), null, Modifier.weight(1f)) { onOpen(MenuTarget.Revendications("mes-revendications")) }
-            Row(Modifier.weight(1f).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Lucide.Plus, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.dashboard_add_widget), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.weight(1f, fill = false))
-                Spacer(Modifier.width(6.dp))
-                PpfBadge(stringResource(Res.string.menu_soon), BadgeStyle.NEUTRAL)
-            }
+        widget("pres-de-chez-moi", Lucide.MapPin, stringResource(Res.string.dashboard_shortcut_nearby), null, MenuTarget.OpenSpace(Space.CARTE))
+        widget("elus", Lucide.Landmark, stringResource(Res.string.dashboard_shortcut_elus), null, MenuTarget.Comprendre(ComprendreSection.ELUS))
+        widget("lecon", Lucide.Lightbulb, stringResource(Res.string.dashboard_shortcut_lesson), null, MenuTarget.Comprendre(ComprendreSection.COURSES))
+        widget("revendications", Lucide.Megaphone, stringResource(Res.string.dashboard_shortcut_demands), null, MenuTarget.Revendications("mes-revendications"))
+        // Choosing one's widgets is not built yet: said so, never hidden (D-210).
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Lucide.Plus, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(14.dp))
+            Text(stringResource(Res.string.dashboard_add_widget), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.menu_soon), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         }
-    }
-}
-
-@Composable
-private fun Widget(icon: ImageVector, label: String, value: String?, modifier: Modifier, onClick: () -> Unit) {
-    val palette = PpfTheme.palette
-    PpfCard(modifier, onClick = onClick) {
-        Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.height(6.dp))
-        Text(label, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = 2)
-        if (value != null) Text(value, style = MaterialTheme.typography.titleLarge, color = palette.ink)
     }
 }

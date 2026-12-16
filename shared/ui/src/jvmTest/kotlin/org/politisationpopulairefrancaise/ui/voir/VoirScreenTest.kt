@@ -52,10 +52,6 @@ class VoirScreenTest {
 
     private fun ComposeUiTest.openVoir(dependencies: AppDependencies, width: Int, height: Int) {
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies) } }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.VOIR)
         waitForIdle()
         if (width < 600) {
@@ -98,7 +94,7 @@ class VoirScreenTest {
         // Back to the home of the space.
         onNodeWithTag(VoirTags.BACK).performClick()
         waitForIdle()
-        onNodeWithTag(VoirTags.tab(0)).assertExists()
+        onNodeWithTag(VoirTags.page(0)).assertExists()
     }
 
     @Test
@@ -112,8 +108,9 @@ class VoirScreenTest {
         onNodeWithText("Citer ce contenu").assertExists()
         onNodeWithTag(VoirTags.BACK).performClick()
         waitForIdle()
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.CITE).performScrollTo().assertExists()
@@ -123,7 +120,7 @@ class VoirScreenTest {
     fun aCodeIsCheckedOnTheDeviceAndALinkElsewhereIsNeverPpf() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
         // The link sits at the end of the axes « Le pouvoir » and « Libertés »: the pager builds the shown page only.
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
         onAllNodesWithTag(VoirTags.VERIFY_OPEN).onFirst().performScrollTo().performClick()
         waitForIdle()
@@ -163,10 +160,42 @@ class VoirScreenTest {
     }
 
     @Test
+    fun aPersonSheetShowsKeyFiguresAndItsSectionsAsTextTabs() = runComposeUiTest {
+        openVoir(dependencies(), width = 400, height = 760)
+        openPillar("pouvoir")
+        waitForIdle()
+        // The home of the pillar lists nobody: the persons are one row away, in « Explorer ».
+        onNodeWithTag(VoirTags.card("dominique-fictif")).assertDoesNotExist()
+        onNodeWithTag(VoirTags.seeAll("people")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("figures")).performScrollTo().assert(hasAnyDescendant(hasText("Faits sourcés")))
+        // Everything first, the same sections for everyone; a tab keeps one section only.
+        onNodeWithTag(VoirTags.section("vote")).assertExists()
+        onNodeWithTag(VoirTags.filter("affaire")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("affaire")).assertExists()
+        onNodeWithTag(VoirTags.section("vote")).assertDoesNotExist()
+        // The status of a fact is written in words on its row, and the fact (with its sources) is one touch away.
+        onNodeWithTag(VoirTags.card("affaire-dominique-marche-public")).performScrollTo().assert(hasText("Enquête en cours", substring = true))
+        onNodeWithTag(VoirTags.PRESUMPTION).assertExists()
+        onNodeWithTag(VoirTags.card("affaire-dominique-marche-public")).performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("sources")).performScrollTo().assertExists()
+        onNodeWithTag(VoirTags.BACK).performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.filter("all")).performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(VoirTags.section("vote")).assertExists()
+    }
+
+    @Test
     fun everySheetHasTheSameSectionsAndCasesShowThePresumptionOfInnocence() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("dominique-fictif"))
         onNodeWithTag(VoirTags.card("dominique-fictif")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.detail("dominique-fictif")).assertExists()
@@ -204,27 +233,28 @@ class VoirScreenTest {
         onNodeWithTag(VoirTags.BACK).performClick()
         waitForIdle()
 
-        onNodeWithTag(VoirTags.tab(2)).performClick()
+        openPillar("libertes")
         waitForIdle()
         // A measure without an occasion is named by its date, the French way.
         onNodeWithTag(VoirTags.card("recours-49-3")).assert(hasText("4 nov. 2026"))
         onNodeWithTag(VoirTags.seeAll("liberties")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(VoirTags.card("chrono-arrete-interdiction-exempleville")).performScrollTo().assertExists()
-        onNodeWithTag(VoirTags.card("chrono-arrete-interdiction-exempleville")).assert(hasText("Recours : Suspendu par le juge"))
+        onNodeWithTag(VoirTags.card("chrono-arrete-interdiction-exempleville")).assert(hasText("Recours : Suspendu par le juge", substring = true))
     }
 
     @Test
     fun billsShowTheirStageTheirNextVoteAndWhoGainsOrLoses() = runComposeUiTest {
         openVoir(dependencies(), width = 1000, height = 740)
-        onNodeWithTag(VoirTags.tab(1)).performClick()
+        openPillar("pouvoir")
         waitForIdle()
+        findInPower(VoirTags.card("pjl-ordre-public-manifestations"))
         onNodeWithTag(VoirTags.card("pjl-ordre-public-manifestations")).performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("Prochain vote le 18 novembre 2026", substring = true).assertExists()
         onNodeWithText("Étape 4 sur 7 : Sénat").assertExists()
         onNodeWithTag(VoirTags.section("impacts")).performScrollTo().assert(hasAnyDescendant(hasText("Personnes qui manifestent")))
-        onNodeWithTag(VoirTags.section("votes")).performScrollTo().assert(hasAnyDescendant(hasText("Camille Exemple")))
+        onNodeWithTag(VoirTags.section("votes")).performScrollTo().assert(hasAnyDescendant(hasText("Camille Exemple", substring = true)))
         onNodeWithTag(VoirTags.section("lobbying")).performScrollTo().assertExists()
     }
 
@@ -241,7 +271,7 @@ class VoirScreenTest {
         waitForIdle()
         onNodeWithTag(VoirTags.SEARCH_CLEAR, useUnmergedTree = true).performClick()
         waitForIdle()
-        onNodeWithTag(VoirTags.tab(0)).assertExists()
+        onNodeWithTag(VoirTags.page(0)).assertExists()
     }
 
     @Test
@@ -289,7 +319,7 @@ class VoirScreenTest {
         runOnIdle { input.backCompleted() }
         waitForIdle()
         onNodeWithTag(VoirTags.detail("manifestants-journees")).assertDoesNotExist()
-        onNodeWithTag(VoirTags.tab(0)).assertExists()
+        onNodeWithTag(VoirTags.page(0)).assertExists()
         // Second back: the feed, the default screen.
         runOnIdle { input.backCompleted() }
         waitForIdle()

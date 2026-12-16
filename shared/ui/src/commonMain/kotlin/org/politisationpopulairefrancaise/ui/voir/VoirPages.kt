@@ -1,6 +1,13 @@
 package org.politisationpopulairefrancaise.ui.voir
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +59,14 @@ import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfCoverCard
+import org.politisationpopulairefrancaise.ui.components.PpfCoverPlaceholder
+import org.politisationpopulairefrancaise.ui.components.PpfKeyFigures
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
+import org.politisationpopulairefrancaise.ui.components.PpfTextTab
+import org.politisationpopulairefrancaise.ui.components.PpfTextTabs
+import org.politisationpopulairefrancaise.ui.components.ink
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.content.MarkdownText
@@ -82,7 +97,7 @@ internal fun FactPage(fact: Fact, catalog: VoirCatalog, state: VoirState, action
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().testTag(VoirTags.detail(fact.article.slug))) {
         Text(
-            listOfNotNull(stringResource(fact.kind.label), fact.date.toFrench(), fact.place).joinToString(" · "),
+            listOfNotNull(stringResource(fact.kind.label), fact.dateText, fact.place).joinToString(" · "),
             style = MaterialTheme.typography.labelLarge,
             color = palette.inkSubtle,
         )
@@ -95,6 +110,13 @@ internal fun FactPage(fact: Fact, catalog: VoirCatalog, state: VoirState, action
             Spacer(Modifier.height(12.dp))
             InfoBox(Lucide.Info, Modifier.testTag(VoirTags.PRESUMPTION)) {
                 Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        val nonPenal = procedure?.nonPenalNotice
+        if (fact.kind == FactKind.CASE && nonPenal != null) {
+            Spacer(Modifier.height(12.dp))
+            InfoBox(Lucide.Info) {
+                Text(stringResource(nonPenal), style = MaterialTheme.typography.bodyMedium)
             }
         }
         fact.quote?.let { quote ->
@@ -174,15 +196,7 @@ internal fun QuoteBlock(quote: String) {
 /** A tappable line leading to another content (a bill from a vote, a person from a fact). */
 @Composable
 internal fun LinkRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = palette.surface1, contentColor = palette.ink) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(10.dp))
-            VoirTitle(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 2)
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(title = title.withoutExample(), onClick = onClick, modifier = modifier, icon = icon, titleLines = 2, example = title.isExample())
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -203,28 +217,25 @@ internal val PERSON_SECTIONS: List<FactKind> = listOf(
 @Composable
 internal fun PersonCard(person: PublicPerson, catalog: VoirCatalog, onOpen: () -> Unit, modifier: Modifier = Modifier, showFacts: Boolean = true) {
     val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(person.article.slug))) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(person.address.identifier, initials(person.name), size = 48.dp)
+    // Hidden on a party's sheet: a member's facts stay on the member's own sheet.
+    val facts = if (showFacts) catalog.factsAbout(person.address) else emptyList()
+    val counts = PERSON_SECTIONS.mapNotNull { kind ->
+        facts.count { it.kind == kind }.takeIf { it > 0 }?.let { "${stringResource(kind.section)} : $it" }
+    }
+    Column(modifier.fillMaxWidth().testTag(VoirTags.card(person.article.slug)).clickable(role = Role.Button, onClick = onOpen)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(person.address.identifier, initials(person.name), size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 VoirTitle(person.name, maxLines = 2)
-                person.function?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                person.group?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                val who = listOfNotNull(person.function, person.group).joinToString(" · ")
+                if (who.isNotEmpty()) Text(who, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (counts.isNotEmpty()) Text(counts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
+            Spacer(Modifier.width(8.dp))
+            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
         }
-        // Hidden on a party's sheet: a member's facts stay on the member's own sheet.
-        val facts = if (showFacts) catalog.factsAbout(person.address) else emptyList()
-        if (facts.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PERSON_SECTIONS.forEach { kind ->
-                    val count = facts.count { it.kind == kind }
-                    if (count > 0) PpfBadge("${stringResource(kind.section)} : $count", if (kind == FactKind.CASE) BadgeStyle.WARNING else BadgeStyle.NEUTRAL)
-                }
-            }
-        }
+        HorizontalDivider(color = palette.border)
     }
 }
 
@@ -232,6 +243,8 @@ internal fun PersonCard(person: PublicPerson, catalog: VoirCatalog, onOpen: () -
 internal fun PersonPage(person: PublicPerson, catalog: VoirCatalog, state: VoirState, actions: VoirActions, wide: Boolean) {
     val palette = PpfTheme.palette
     val facts = catalog.factsAbout(person.address)
+    // The view chosen among the text tabs: everything, or one section (the same order for everyone).
+    var shown by rememberSaveable(person.article.slug) { mutableStateOf(-1) }
     Column(Modifier.fillMaxWidth().testTag(VoirTags.detail(person.article.slug))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(person.address.identifier, initials(person.name), size = 72.dp)
@@ -246,20 +259,33 @@ internal fun PersonPage(person: PublicPerson, catalog: VoirCatalog, state: VoirS
                 }
             }
         }
+        Spacer(Modifier.height(16.dp))
+        PpfKeyFigures(
+            listOf(
+                facts.size.toString() to stringResource(Res.string.informer_person_facts),
+                person.mandates.size.toString() to stringResource(Res.string.voir_person_mandates),
+                (person.sources.size + facts.sumOf { it.sources.size }).toString() to stringResource(Res.string.voir_sources),
+            ),
+            Modifier.testTag(VoirTags.section("figures")),
+        )
         Spacer(Modifier.height(12.dp))
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             FollowButton(state.isFollowed(person.address), person.name, onToggle = { state.toggleFollow(person.address) })
             PpfSecondaryButton(onClick = { actions.reply(person.address) }, text = stringResource(Res.string.voir_reply_button), small = true, icon = Lucide.MessageSquare, modifier = Modifier.testTag(VoirTags.REPLY_OPEN))
         }
-        Spacer(Modifier.height(16.dp))
-        InfoBox(Lucide.Info) { Text(stringResource(Res.string.voir_people_intro), style = MaterialTheme.typography.bodyMedium) }
-        Spacer(Modifier.height(16.dp))
-        PpfCard(Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(8.dp))
+        PpfTextTabs(
+            tabs = listOf(PpfTextTab(stringResource(Res.string.voir_all_filter), VoirTags.filter("all"))) +
+                PERSON_SECTIONS.map { kind -> PpfTextTab("${stringResource(kind.section)} (${facts.count { it.kind == kind }})", VoirTags.filter(kind.tagValue)) },
+            selected = shown + 1,
+            onSelect = { shown = it - 1 },
+        )
+        if (shown < 0) {
+            Spacer(Modifier.height(8.dp))
             SectionHeader(stringResource(Res.string.voir_person_mandates))
-            person.mandates.forEachIndexed { index, mandate ->
-                if (index > 0) HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            person.mandates.forEach { mandate ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(mandate.title, style = MaterialTheme.typography.titleSmall)
                         mandate.territory?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted) }
@@ -270,39 +296,45 @@ internal fun PersonPage(person: PublicPerson, catalog: VoirCatalog, state: VoirS
                         }
                         period?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle) }
                     }
-                    if (mandate.current) PpfBadge(stringResource(Res.string.voir_world_ongoing), BadgeStyle.SUCCESS)
+                    if (mandate.current) VoirWord(stringResource(Res.string.voir_world_ongoing), BadgeStyle.SUCCESS)
                 }
+                HorizontalDivider(color = palette.border)
             }
         }
-        val sections = PERSON_SECTIONS.map { kind -> kind to facts.filter { it.kind == kind } }
-        val columns = if (wide) 2 else 1
+        val sections = PERSON_SECTIONS.map { kind -> kind to facts.filter { it.kind == kind } }.filterIndexed { index, _ -> shown < 0 || shown == index }
+        val columns = if (wide && shown < 0) 2 else 1
         sections.chunked(columns).forEach { row ->
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 row.forEach { (kind, list) ->
                     Column(Modifier.weight(1f).testTag(VoirTags.section(kind.tagValue))) {
                         SectionHeader("${stringResource(kind.section)} (${list.size})")
                         if (kind == FactKind.CASE && list.any { it.procedure?.presumedInnocent == true }) {
-                            InfoBox(Lucide.Info, Modifier.padding(bottom = 8.dp).testTag(VoirTags.PRESUMPTION)) {
-                                Text(stringResource(Res.string.voir_presumption), style = MaterialTheme.typography.bodySmall)
-                            }
+                            Text(
+                                stringResource(Res.string.voir_presumption),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.inkMuted,
+                                modifier = Modifier.padding(bottom = 8.dp).testTag(VoirTags.PRESUMPTION),
+                            )
                         }
                         if (list.isEmpty()) {
                             Text(stringResource(Res.string.voir_section_empty), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
                         }
-                        list.forEach { fact ->
-                            FactCard(fact, onOpen = { actions.open(fact.address) })
-                            Spacer(Modifier.height(8.dp))
-                        }
+                        list.forEach { fact -> FactCard(fact, onOpen = { actions.open(fact.address) }) }
                     }
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        MarkdownText(person.article.body)
-        SourcesSection(person.sources)
-        CorrectionsSection(person.corrections)
+        if (shown < 0) {
+            Spacer(Modifier.height(16.dp))
+            MarkdownText(person.article.body)
+            SourcesSection(person.sources)
+            CorrectionsSection(person.corrections)
+        }
+        Spacer(Modifier.height(12.dp))
+        // The same sheet for everyone: the rule is said once, quietly, under the content.
+        Text(stringResource(Res.string.voir_people_intro), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         Spacer(Modifier.height(8.dp))
         OriginLine(person.article, cite = VoirItem.OfPerson(person))
     }
@@ -313,24 +345,18 @@ internal fun PersonPage(person: PublicPerson, catalog: VoirCatalog, state: VoirS
 
 @Composable
 internal fun BillCard(text: LegislativeText, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(text.article.slug))) {
-        VoirTitle(text.title, maxLines = 3)
-        Spacer(Modifier.height(10.dp))
-        StageProgress(text, compact = true)
-        text.nextVote?.let {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Lucide.Calendar, contentDescription = null, tint = palette.accent, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.voir_next_vote, it.date.toFrenchShort(), it.label), style = MaterialTheme.typography.bodySmall, color = palette.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (text.uses493.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            PpfBadge(stringResource(Res.string.voir_493_count, text.uses493.size), BadgeStyle.ACCENT)
-        }
-    }
+    val next = text.nextVote?.let { stringResource(Res.string.voir_next_vote, it.date.toFrenchShort(), it.label) }
+    val forced = if (text.uses493.isNotEmpty()) stringResource(Res.string.voir_493_count, text.uses493.size) else null
+    PpfRichRow(
+        title = text.title.withoutExample(),
+        onClick = onOpen,
+        modifier = modifier.testTag(VoirTags.card(text.article.slug)),
+        overline = listOfNotNull(stringResource(text.stage.label), forced).joinToString(" · "),
+        // Forcing a text through without a vote is the one thing written in red here.
+        overlineColor = if (forced != null) PpfMeaning.URGENT.ink() else PpfTheme.palette.inkMuted,
+        detail = next,
+        example = text.title.isExample(),
+    )
 }
 
 /** Where the bill stands on its usual path: a bar of steps, and the same in words for screen readers. */
@@ -405,7 +431,7 @@ internal fun BillPage(text: LegislativeText, catalog: VoirCatalog, state: VoirSt
                     Spacer(Modifier.height(10.dp))
                     @OptIn(ExperimentalLayoutApi::class)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        text.uses493.forEach { PpfBadge(stringResource(Res.string.voir_493_on, it.toFrenchShort()), BadgeStyle.ACCENT) }
+                        text.uses493.forEach { VoirWord(stringResource(Res.string.voir_493_on, it.toFrenchShort()), BadgeStyle.ACCENT) }
                     }
                 }
             }
@@ -417,7 +443,7 @@ internal fun BillPage(text: LegislativeText, catalog: VoirCatalog, state: VoirSt
                     if (index > 0) HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(impact.group, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        PpfBadge(
+                        VoirWord(
                             stringResource(impact.direction.label),
                             when (impact.direction) {
                                 ImpactDirection.GAINS -> BadgeStyle.SUCCESS
@@ -478,21 +504,18 @@ private fun FactsBlock(title: String, facts: List<Fact>, catalog: VoirCatalog, a
 @Composable
 internal fun MovementCard(movement: WorldMovement, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(movement.article.slug))) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Globe, contentDescription = null, tint = palette.brand, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(movement.country + " · " + periodText(movement), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+    // One object, one card with its cover (D-245).
+    PpfCoverCard(
+        onClick = onOpen,
+        modifier = modifier.fillMaxWidth().testTag(VoirTags.card(movement.article.slug)),
+        cover = { PpfCoverPlaceholder(PpfMeaning.SUPPORT, Lucide.Globe, height = 96.dp) },
+    ) {
+        Text(movement.country + " · " + periodText(movement), style = MaterialTheme.typography.labelMedium, color = palette.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
         VoirTitle(movement.title, maxLines = 3)
         movement.results.firstOrNull()?.let {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(Lucide.CircleCheck, contentDescription = null, tint = palette.success, modifier = Modifier.padding(top = 2.dp).size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
+            Spacer(Modifier.height(6.dp))
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -548,20 +571,16 @@ private fun Bullet(text: String, icon: androidx.compose.ui.graphics.vector.Image
 
 @Composable
 internal fun DossierCard(dossier: VoirDossier, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(dossier.article.slug))) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.BookOpen, contentDescription = null, tint = palette.brand, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.content_type_dossier), style = MaterialTheme.typography.labelMedium, color = palette.inkSubtle)
-        }
-        Spacer(Modifier.height(4.dp))
-        VoirTitle(dossier.title, maxLines = 3)
-        dossier.article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
-    }
+    PpfRichRow(
+        title = dossier.title.withoutExample(),
+        onClick = onOpen,
+        modifier = modifier.testTag(VoirTags.card(dossier.article.slug)),
+        icon = Lucide.BookOpen,
+        overline = stringResource(Res.string.content_type_dossier),
+        detail = dossier.article.summary,
+        detailLines = 3,
+        example = dossier.title.isExample(),
+    )
 }
 
 @Composable
@@ -569,9 +588,9 @@ internal fun DossierPage(dossier: VoirDossier) {
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().testTag(VoirTags.detail(dossier.article.slug))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PpfBadge(stringResource(Res.string.content_type_dossier), BadgeStyle.BRAND)
+            VoirWord(stringResource(Res.string.content_type_dossier), BadgeStyle.BRAND)
             Spacer(Modifier.width(8.dp))
-            PpfBadge(stringResource(dossier.axis.label), BadgeStyle.NEUTRAL)
+            VoirWord(stringResource(dossier.axis.label), BadgeStyle.NEUTRAL)
         }
         Spacer(Modifier.height(8.dp))
         VoirTitle(dossier.title, style = MaterialTheme.typography.headlineMedium, heading = true)
@@ -590,23 +609,20 @@ internal fun DossierPage(dossier: VoirDossier) {
 // Lists
 
 @Composable
-internal fun ListIntro(title: String, intro: String) {
+internal fun ListIntro(title: String, @Suppress("UNUSED_PARAMETER") intro: String) {
+    // A short title and no paragraph of introduction (D-245).
     Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-    Spacer(Modifier.height(6.dp))
-    Text(intro, style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(8.dp))
 }
 
-/** Filter chips: "Tout" then one chip per value; selecting the selected one goes back to "Tout". */
-@OptIn(ExperimentalLayoutApi::class)
+/** The filter of a list as text tabs: "Tout" then one tab per value; choosing the chosen one goes back to "Tout". */
 @Composable
 internal fun <T> FilterChips(values: List<T>, selected: T?, label: @Composable (T) -> String, id: (T) -> String, onSelect: (T?) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        PpfSelectableChip(stringResource(Res.string.voir_all_filter), selected == null, onClick = { onSelect(null) }, modifier = Modifier.testTag(VoirTags.filter("all")))
-        values.forEach { value ->
-            PpfSelectableChip(label(value), selected == value, onClick = { onSelect(if (selected == value) null else value) }, modifier = Modifier.testTag(VoirTags.filter(id(value))))
-        }
-    }
+    PpfTextTabs(
+        tabs = listOf(PpfTextTab(stringResource(Res.string.voir_all_filter), VoirTags.filter("all"))) + values.map { PpfTextTab(label(it), VoirTags.filter(id(it))) },
+        selected = selected?.let { values.indexOf(it) + 1 } ?: 0,
+        onSelect = { index -> onSelect(values.getOrNull(index - 1)?.takeIf { it != selected }) },
+    )
     Spacer(Modifier.height(8.dp))
 }
 
@@ -691,14 +707,16 @@ internal fun CorrectionsPage(catalog: VoirCatalog, actions: VoirActions) {
     val entries: List<CorrectionEntry> = catalog.corrections()
     if (entries.isEmpty()) Text(stringResource(Res.string.voir_corrections_none), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
     entries.forEach { entry ->
-        PpfCard(onClick = { actions.open(entry.item.address) }, modifier = Modifier.fillMaxWidth().testTag(VoirTags.card("correction-" + entry.item.address.identifier))) {
-            Text(entry.correction.date.toFrench(), style = MaterialTheme.typography.labelMedium, color = palette.warning)
-            Spacer(Modifier.height(4.dp))
-            VoirTitle(entry.item.title, maxLines = 2)
-            Spacer(Modifier.height(4.dp))
-            Text(entry.correction.reason, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-        Spacer(Modifier.height(12.dp))
+        PpfRichRow(
+            title = entry.item.title.withoutExample(),
+            onClick = { actions.open(entry.item.address) },
+            modifier = Modifier.testTag(VoirTags.card("correction-" + entry.item.address.identifier)),
+            overline = entry.correction.date.toFrench(),
+            detail = entry.correction.reason,
+            detailLines = 4,
+            titleLines = 2,
+            example = entry.item.title.isExample(),
+        )
     }
 }
 

@@ -24,6 +24,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * Not a check: a camera for the UX review of « Agir » on a phone. With PPF_SCREENSHOTS_DIR set, walks through the
@@ -58,13 +59,13 @@ class AgirTourScreenshotTest {
 
     private fun ComposeUiTest.home() {
         runCatching { onNodeWithTag(AgirTags.BACK).performClick() }
-        onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+        openSpace(Space.AGIR)
         settle()
     }
 
     private fun ComposeUiTest.open(rubric: String, name: String, pages: Int = 3) {
         home()
-        val found = runCatching { onNodeWithTag(AgirTags.RUBRIC + rubric).performScrollTo().performClick() }.isSuccess
+        val found = runCatching { showAllTools(); onNodeWithTag(AgirTags.RUBRIC + rubric).performScrollTo().performClick() }.isSuccess
         if (!found) return
         settle()
         pages(name, pages)
@@ -83,7 +84,7 @@ class AgirTourScreenshotTest {
         }
     }
 
-    private fun ComposeUiTest.rubric(id: String): Boolean = runCatching { onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo().performClick() }.isSuccess
+    private fun ComposeUiTest.rubric(id: String): Boolean = runCatching { showAllTools(); onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo().performClick() }.isSuccess
 
     @Test
     fun homeScreen() = tour("tour-accueil", 5) { true }

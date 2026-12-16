@@ -64,9 +64,9 @@ internal fun VictoriesPage(catalog: VoirCatalog, onOpen: (ContentAddress) -> Uni
             return@Column
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSelectableChip(stringResource(Res.string.victories_all), selected = kind == null, onClick = { kind = null }, modifier = Modifier.testTag(VictoriesTags.kind("all")))
+            VoirChoice(stringResource(Res.string.victories_all), selected = kind == null, onClick = { kind = null }, modifier = Modifier.testTag(VictoriesTags.kind("all")))
             VictoryKind.entries.filter { k -> catalog.victories.any { it.kind == k } }.forEach { k ->
-                PpfSelectableChip(stringResource(k.label), selected = kind == k, onClick = { kind = k }, modifier = Modifier.testTag(VictoriesTags.kind(k.tagValue)))
+                VoirChoice(stringResource(k.label), selected = kind == k, onClick = { kind = k }, modifier = Modifier.testTag(VictoriesTags.kind(k.tagValue)))
             }
         }
         shown.forEach { VictoryCard(it, catalog, onOpen, onNext) }

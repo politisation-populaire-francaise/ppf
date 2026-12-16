@@ -1,0 +1,62 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "origin": "example",
+  "mention": "[EXEMPLE] Personnes et faits fictifs",
+  "consulte_le": "2026-12-16",
+  "ordre": "alphabétique par nom de famille",
+  "mesures": "mesures.json",
+  "personnes": [
+    {
+      "slug": "camille-exemple",
+      "nom": "Camille Exemple",
+      "statut": "candidat-declare",
+      "etiquette": "[EXEMPLE] Parti fictif B",
+      "parti": "parti-fictif-b",
+      "fichier": "personnes/camille-exemple.json"
+    },
+    {
+      "slug": "dominique-fictif",
+      "nom": "Dominique Fictif",
+      "statut": "candidat-declare",
+      "etiquette": "[EXEMPLE] Sans parti",
+      "parti": null,
+      "fichier": "personnes/dominique-fictif.json"
+    },
+    {
+      "slug": "alex-modele",
+      "nom": "Alex Modèle",
+      "statut": "candidat-declare",
+      "etiquette": "[EXEMPLE] Parti fictif A",
+      "parti": "parti-fictif-a",
+      "fichier": "personnes/alex-modele.json"
+    },
+    {
+      "slug": "morgan-specimen",
+      "nom": "Morgan Spécimen",
+      "statut": "candidature-evoquee",
+      "etiquette": "[EXEMPLE] Parti fictif B",
+      "parti": "parti-fictif-b",
+      "fichier": "personnes/morgan-specimen.json"
+    },
+    {
+      "slug": "sacha-temoin",
+      "nom": "Sacha Témoin",
+      "statut": "candidat-declare",
+      "etiquette": "[EXEMPLE] Parti fictif A",
+      "parti": "parti-fictif-a",
+      "fichier": "personnes/sacha-temoin.json"
+    }
+  ],
+  "partis": [
+    {
+      "slug": "parti-fictif-a",
+      "nom": "[EXEMPLE] Parti fictif A",
+      "fichier": "partis/parti-fictif-a.json"
+    },
+    {
+      "slug": "parti-fictif-b",
+      "nom": "[EXEMPLE] Parti fictif B",
+      "fichier": "partis/parti-fictif-b.json"
+    }
+  ]
+}

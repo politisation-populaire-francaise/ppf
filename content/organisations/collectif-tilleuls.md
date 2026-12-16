@@ -15,10 +15,21 @@ updated_at: 2026-11-06
 
 ## Ce que fait le collectif
 
-- Des jardins partagés et une fête de quartier chaque printemps.
-- Une réunion publique par mois sur les transports et le logement.
-- Un réseau d'entraide pour les courses et les petits travaux.
+Dans cet exemple, des habitants du quartier des Tilleuls s'organisent depuis 2021, sans statut d'association :
+
+- un jardin partagé derrière la résidence, ouvert à tous le dimanche ;
+- une entraide entre voisins : courses pour les personnes âgées, garde d'enfants, prêt d'outils ;
+- une assemblée de quartier par mois, où tout se décide à main levée ;
+- un suivi commun des hausses de loyer et des pannes de chauffage, pour écrire au bailleur d'une seule voix.
+
+## Comment il fonctionne
+
+Pas de président : trois personnes tirées au sort animent les réunions pendant trois mois, puis passent la main. La caisse commune est comptée à voix haute à chaque assemblée.
+
+## Bon à savoir
+
+Un collectif n'a pas besoin d'être déclaré pour exister. S'il veut ouvrir un compte ou louer une salle, il peut créer une association : voyez la fiche « Créer une association ».
 
 ## Rejoindre ou aider
 
-Tout le monde peut venir aux réunions publiques. Le collectif n'a pas de numéro de téléphone : écrivez-lui.
+Il suffit de venir à une assemblée. Suivre ce collectif sur PPF reste une information privée, gardée sur votre appareil.

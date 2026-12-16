@@ -42,7 +42,7 @@ class MySpaceScreenTest {
     private val nip06Npub = "npub1zutzeysacnf9rru6zqwmxd54mud0k44tst6l70ja5mhv8jjumytsd2x7nu"
 
     private fun ComposeUiTest.openMySpace(store: InMemoryIdentityStore, width: Int = 1000, height: Int = 740) {
-        setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(AppDependencies(store)) } }
+        setContent { androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true) { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(AppDependencies(store)) } } }
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
         waitForIdle()
     }

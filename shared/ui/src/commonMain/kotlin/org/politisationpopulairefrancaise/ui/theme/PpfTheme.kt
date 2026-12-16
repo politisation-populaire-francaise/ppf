@@ -60,6 +60,19 @@ data class PpfPalette(
      * checked for colour blindness and contrast against the card surface in each mode (D-034).
      */
     val chart: List<Color>,
+    /**
+     * The information cards (the common card `InfoCard`): a little darker than the page in light, a little lighter
+     * in dark, so that a card never reads « blanc sur blanc » (owner's remark of 12 November 2026). Distinct from
+     * [brandTint], which stays the colour of what is chosen (a chip, a row). Every ink, the brand and the accent keep
+     * 4.5:1 at least on it.
+     */
+    val cardSurface: Color,
+    /**
+     * The colours of the series of a curve (`TrendChart`), in a fixed order and never cycled. Red is left out: it
+     * never qualifies a candidate. Each one keeps 3:1 at least (WCAG 1.4.11) on the page, the cards, [surface2] and
+     * [brandTint]. A computed line (an average) is drawn in [brand], never in one of these.
+     */
+    val chartSeries: List<Color>,
 )
 
 val LightPalette = PpfPalette(
@@ -90,6 +103,9 @@ val LightPalette = PpfPalette(
     onAvatar = Color(0xFFFFFFFF),
     shadow = Color(0xFF14182B),
     chart = listOf(Color(0xFF2A78D6), Color(0xFFEB6834), Color(0xFF1BAF7A), Color(0xFFEDA100), Color(0xFFE87BA4), Color(0xFF008300), Color(0xFF6250D6), Color(0xFFE34948)),
+    // 1.13:1 against the page (brandTint made 1.08:1); inkSubtle 4.56:1, accent 4.55:1 on it.
+    cardSurface = Color(0xFFE4E7F1),
+    chartSeries = listOf(Color(0xFF2A78D6), Color(0xFFB5490F), Color(0xFF0E7490), Color(0xFF8A6100), Color(0xFFB23A6E), Color(0xFF008300), Color(0xFF6250D6)),
 )
 
 val DarkPalette = PpfPalette(
@@ -120,6 +136,9 @@ val DarkPalette = PpfPalette(
     onAvatar = Color(0xFF0F1220),
     shadow = Color(0xFF000000),
     chart = listOf(Color(0xFF3987E5), Color(0xFFD95926), Color(0xFF199E70), Color(0xFFC98500), Color(0xFFD55181), Color(0xFF008300), Color(0xFF9085E9), Color(0xFFE66767)),
+    // 1.31:1 against the page (brandTint made 1.23:1); inkSubtle 4.97:1, accent 4.82:1 on it.
+    cardSurface = Color(0xFF2A3050),
+    chartSeries = listOf(Color(0xFF4C97EE), Color(0xFFEE7A45), Color(0xFF4FC3D0), Color(0xFFD9A030), Color(0xFFE879A8), Color(0xFF3FB950), Color(0xFFC38BEF)),
 )
 
 /** Colours of one kind of highlighted box (see [Callout]). */
@@ -247,6 +266,10 @@ object PpfTheme {
     /** The sizes of the bars, touch targets and margins. */
     val dimens: PpfDimens
         @Composable get() = LocalPpfDimens.current
+
+    /** The page margin and the gaps of the redesign (D-245). */
+    val spacing: PpfSpacing
+        @Composable get() = LocalPpfSpacing.current
 }
 
 @Composable

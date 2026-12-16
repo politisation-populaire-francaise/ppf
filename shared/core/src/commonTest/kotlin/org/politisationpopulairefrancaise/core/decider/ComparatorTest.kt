@@ -88,7 +88,10 @@ class ComparatorTest {
         assertNull(Position.from(position("long", "zoe", "sante", summary = "a".repeat(Position.MAX_SUMMARY + 1))))
         assertNull(Position.from(position("citation", "zoe", "sante", quote = listOf(DeciderTags.QUOTE, "b".repeat(Position.MAX_QUOTE + 1), "https://exemple.invalid/p", "2027-01-15"))))
         assertNull(Position.from(position("sans-lien", "zoe", "sante", quote = listOf(DeciderTags.QUOTE, "Texte", "javascript:alert(1)", "2027-01-15"))))
-        assertNull(Position.from(position("sans-date", "zoe", "sante", quote = listOf(DeciderTags.QUOTE, "Texte", "https://exemple.invalid/p", ""))))
+        // A document without a date is said undated (never a date made up); a date that cannot be read is refused.
+        assertNull(assertNotNull(Position.from(position("sans-date", "zoe", "sante", quote = listOf(DeciderTags.QUOTE, "Texte", "https://exemple.invalid/p", "")))).quote.givenDate)
+        assertEquals("2026", Position.from(position("annee", "zoe", "sante", quote = listOf(DeciderTags.QUOTE, "Texte", "https://exemple.invalid/p", "2026")))?.quote?.givenDate?.toIso())
+        assertNull(Position.from(position("illisible", "zoe", "sante", quote = listOf(DeciderTags.QUOTE, "Texte", "https://exemple.invalid/p", "15/01/2027"))))
         assertNotNull(Position.from(position("bonne", "zoe", "sante")))
     }
 

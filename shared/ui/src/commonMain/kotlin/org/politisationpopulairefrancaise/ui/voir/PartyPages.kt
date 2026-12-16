@@ -41,6 +41,7 @@ import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
 import org.politisationpopulairefrancaise.ui.content.MarkdownText
@@ -81,30 +82,20 @@ private fun seatsSummary(party: PoliticalParty): String =
 
 @Composable
 internal fun PartyCard(party: PoliticalParty, catalog: VoirCatalog, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag(VoirTags.card(party.article.slug))) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Landmark, contentDescription = null, tint = palette.brand, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            party.acronym?.let { PpfBadge(it, BadgeStyle.BRAND) }
-        }
-        Spacer(Modifier.height(8.dp))
-        VoirTitle(party.name, maxLines = 2)
-        party.article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        val seats = seatsSummary(party)
-        if (seats.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(seats, style = MaterialTheme.typography.labelMedium, color = palette.ink)
-        }
-        val members = catalog.membersOf(party.address).size
-        if (members > 0) {
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(Res.string.voir_party_members_count, members), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-        }
-    }
+    val members = catalog.membersOf(party.address).size
+    PpfRichRow(
+        title = party.name.withoutExample(),
+        onClick = onOpen,
+        modifier = modifier.testTag(VoirTags.card(party.article.slug)),
+        icon = Lucide.Landmark,
+        overline = party.acronym,
+        detail = listOfNotNull(
+            seatsSummary(party).ifEmpty { null },
+            if (members > 0) stringResource(Res.string.voir_party_members_count, members) else null,
+        ).joinToString(" · ").ifEmpty { party.article.summary },
+        titleLines = 2,
+        example = party.name.isExample(),
+    )
 }
 
 /** The party of a person, under the name on the sheet: one touch opens the party's sheet. */
@@ -125,7 +116,7 @@ internal fun PartyChip(party: PoliticalParty, onOpen: () -> Unit, modifier: Modi
             Text(party.name.withoutExample(), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             party.acronym?.let {
                 Spacer(Modifier.width(8.dp))
-                PpfBadge(it, BadgeStyle.BRAND)
+                VoirWord(it, BadgeStyle.BRAND)
             }
         }
     }
@@ -147,10 +138,10 @@ internal fun PartyFilter(catalog: VoirCatalog, state: VoirState) {
     Text(stringResource(Res.string.voir_party_filter), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
     Spacer(Modifier.height(4.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PpfSelectableChip(stringResource(Res.string.voir_party_filter_all), state.partyFilter == null, onClick = { state.partyFilter = null }, modifier = Modifier.testTag(VoirTags.filter("party-all")))
+        VoirChoice(stringResource(Res.string.voir_party_filter_all), state.partyFilter == null, onClick = { state.partyFilter = null }, modifier = Modifier.testTag(VoirTags.filter("party-all")))
         parties.forEach { party ->
             val selected = state.partyFilter == party.address
-            PpfSelectableChip(
+            VoirChoice(
                 party.shortName(),
                 selected,
                 onClick = { state.partyFilter = if (selected) null else party.address },
@@ -173,7 +164,7 @@ internal fun PartyPage(party: PoliticalParty, catalog: VoirCatalog, state: VoirS
             Text(stringResource(Res.string.voir_party_kind), style = MaterialTheme.typography.labelLarge, color = palette.inkSubtle)
             party.acronym?.let {
                 Spacer(Modifier.width(8.dp))
-                PpfBadge(it, BadgeStyle.BRAND)
+                VoirWord(it, BadgeStyle.BRAND)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -279,12 +270,18 @@ private fun IdentitySection(party: PoliticalParty) {
         Text(stringResource(Res.string.voir_party_financing), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
         val financing = party.financing
         Text(
-            stringResource(if (financing.kind == FinancingKind.ASSOCIATION) Res.string.voir_party_financing_association else Res.string.voir_party_financing_agent),
+            stringResource(
+                when (financing?.kind) {
+                    FinancingKind.ASSOCIATION -> Res.string.voir_party_financing_association
+                    FinancingKind.AGENT -> Res.string.voir_party_financing_agent
+                    null -> Res.string.voir_party_financing_unknown
+                },
+            ),
             style = MaterialTheme.typography.titleSmall,
         )
-        financing.approval?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        financing.date?.let { Text(stringResource(Res.string.voir_party_financing_since, it.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle) }
-        financing.source?.let { SourceLine(it) }
+        financing?.approval?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        financing?.date?.let { Text(stringResource(Res.string.voir_party_financing_since, it.toFrench()), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle) }
+        financing?.source?.let { SourceLine(it) }
         Text(stringResource(Res.string.voir_party_financing_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
         if (party.europeanParty != null || party.europeanGroup != null) {
             HorizontalDivider(color = palette.border, modifier = Modifier.padding(vertical = 8.dp))
@@ -355,7 +352,7 @@ private fun SeatsSection(party: PoliticalParty, wide: Boolean) {
                             Text(count.count.toString(), style = MaterialTheme.typography.titleMedium)
                             if (counts.size > 1 && count == reference) {
                                 Spacer(Modifier.width(8.dp))
-                                PpfBadge(stringResource(Res.string.voir_party_seats_reference), BadgeStyle.NEUTRAL)
+                                VoirWord(stringResource(Res.string.voir_party_seats_reference), BadgeStyle.NEUTRAL)
                             }
                         }
                         count.source?.let { SourceLine(it) }

@@ -53,8 +53,11 @@ import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentOpening
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
 import org.politisationpopulairefrancaise.core.voir.parlement.Position
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
+import org.politisationpopulairefrancaise.ui.voir.VoirWord
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
+import org.politisationpopulairefrancaise.ui.components.PpfTextTab
+import org.politisationpopulairefrancaise.ui.components.PpfTextTabs
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
@@ -87,7 +90,7 @@ fun ParliamentScreen(
 ) {
     SystemBack(enabled = state.isOpen) { state.back() }
     val palette = PpfTheme.palette
-    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface1).testTag(ParliamentTags.SCREEN)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.surface0).testTag(ParliamentTags.SCREEN)) {
         val columns = when {
             maxWidth < 600.dp -> 1
             maxWidth < 960.dp -> 2
@@ -184,30 +187,31 @@ private fun ListPage(state: ParliamentState, snapshot: ParliamentSnapshot, colum
                 }
             }
         }
-        item(key = "my-votes") { MyVotesEntry(state, Modifier.padding(horizontal = padding).padding(bottom = 12.dp).widthIn(max = 720.dp)) }
-        item(key = "presence") { PresenceEntry(state, Modifier.padding(horizontal = padding).padding(bottom = 12.dp).widthIn(max = 720.dp)) }
-        item(key = "sponsorships") { SponsorshipsEntry(state, Modifier.padding(horizontal = padding).padding(bottom = 12.dp).widthIn(max = 720.dp)) }
-        item(key = "application") { ApplicationEntry(state, Modifier.padding(horizontal = padding).padding(bottom = 12.dp).widthIn(max = 720.dp)) }
+        item(key = "my-votes") { MyVotesEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
+        item(key = "presence") { PresenceEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
+        item(key = "sponsorships") { SponsorshipsEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
+        item(key = "application") { ApplicationEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
         if (membersHeld) {
             item(key = "filters") {
                 Column(Modifier.padding(horizontal = padding, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SearchField(state.query, onChange = { state.query = it }, modifier = Modifier.widthIn(max = 720.dp))
-                    Text(stringResource(Res.string.parl_filter_chamber), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PpfSelectableChip(stringResource(Res.string.parl_filter_all), selected = state.chamberFilter == null, onClick = { state.selectChamber(null) }, modifier = Modifier.testTag(ParliamentTags.chamber("all")))
-                        catalog.chambers().forEach { chamber ->
-                            PpfSelectableChip(stringResource(chamber.label), selected = state.chamberFilter == chamber, onClick = { state.selectChamber(chamber) }, modifier = Modifier.testTag(ParliamentTags.chamber(ParliamentCatalog.sourceId(chamber))))
-                        }
-                    }
+                    // The assembly then its groups, as text tabs (D-245: no chip).
+                    val chambers = catalog.chambers()
+                    PpfTextTabs(
+                        tabs = listOf(PpfTextTab(stringResource(Res.string.parl_filter_all), ParliamentTags.chamber("all"))) +
+                            chambers.map { PpfTextTab(stringResource(it.label), ParliamentTags.chamber(ParliamentCatalog.sourceId(it))) },
+                        selected = state.chamberFilter?.let { chambers.indexOf(it) + 1 } ?: 0,
+                        onSelect = { state.selectChamber(chambers.getOrNull(it - 1)) },
+                    )
                     val chamber = state.chamberFilter
                     if (chamber != null) {
-                        Text(stringResource(Res.string.parl_filter_group), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PpfSelectableChip(stringResource(Res.string.parl_filter_all_groups), selected = state.groupFilter == null, onClick = { state.groupFilter = null }, modifier = Modifier.testTag(ParliamentTags.group("all")))
-                            catalog.groups(chamber).forEach { group ->
-                                PpfSelectableChip(group.label.removePrefix(ParliamentCatalog.EXAMPLE_MARKER).trim(), selected = state.groupFilter == group.id, onClick = { state.groupFilter = group.id }, modifier = Modifier.testTag(ParliamentTags.group(group.id)))
-                            }
-                        }
+                        val groups = catalog.groups(chamber)
+                        PpfTextTabs(
+                            tabs = listOf(PpfTextTab(stringResource(Res.string.parl_filter_all_groups), ParliamentTags.group("all"))) +
+                                groups.map { PpfTextTab(it.label.removePrefix(ParliamentCatalog.EXAMPLE_MARKER).trim(), ParliamentTags.group(it.id)) },
+                            selected = state.groupFilter?.let { id -> groups.indexOfFirst { it.id == id } + 1 } ?: 0,
+                            onSelect = { state.groupFilter = groups.getOrNull(it - 1)?.id },
+                        )
                     }
                     Text(
                         if (members.isEmpty()) stringResource(Res.string.parl_members_none) else stringResource(Res.string.parl_members_count, count(members.size)),
@@ -219,8 +223,8 @@ private fun ListPage(state: ParliamentState, snapshot: ParliamentSnapshot, colum
             val rows = members.chunked(columns)
             items(rows.size, key = { "row-" + rows[it].first().id }) { index ->
                 Row(
-                    Modifier.padding(horizontal = padding, vertical = 6.dp).widthIn(max = 1100.dp).fillMaxWidth().height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    Modifier.padding(horizontal = padding).widthIn(max = 1100.dp).fillMaxWidth().height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     rows[index].forEach { member ->
                         MemberCard(member, catalog, onOpen = { state.show(ParliamentPage.OfMember(member.id)) }, modifier = Modifier.weight(1f).fillMaxHeight())
@@ -249,15 +253,15 @@ private fun DownloadProblem(outcome: PackageOutcome?) {
 
 @Composable
 private fun MemberCard(member: Member, catalog: ParliamentCatalog, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = PpfTheme.palette
     val group = catalog.group(member.group)
-    PpfCard(modifier = modifier.testTag(ParliamentTags.member(member.id)), onClick = onOpen) {
-        VoirTitle(member.name, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(member.chamber.role), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        if (group != null) Text(groupName(group.label, group.abbreviation), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(member.territoryName ?: member.territory, style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
+    PpfRichRow(
+        title = member.name.removePrefix(ParliamentCatalog.EXAMPLE_MARKER).trim(),
+        onClick = onOpen,
+        modifier = modifier.testTag(ParliamentTags.member(member.id)),
+        detail = listOfNotNull(stringResource(member.chamber.role), group?.let { groupName(it.label, it.abbreviation) }, member.territoryName ?: member.territory).joinToString(" · "),
+        titleLines = 2,
+        example = member.name.startsWith(ParliamentCatalog.EXAMPLE_MARKER),
+    )
 }
 
 internal fun groupName(label: String, abbreviation: String?): String {
@@ -443,7 +447,7 @@ internal fun VoteDetail(vote: MemberVote, showPosition: Boolean = true) {
         if (showPosition) Text(stringResource(Res.string.parl_vote_position, stringResource(vote.position.label)), style = MaterialTheme.typography.labelLarge, color = palette.ink)
         if (vote.delegated) {
             if (showPosition) Spacer(Modifier.width(8.dp))
-            PpfBadge(stringResource(Res.string.parl_vote_delegated), BadgeStyle.NEUTRAL)
+            VoirWord(stringResource(Res.string.parl_vote_delegated), BadgeStyle.NEUTRAL)
         }
     }
     vote.notVotingCause?.let { Text(stringResource(Res.string.parl_vote_cause, causeLabel(it)), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted) }

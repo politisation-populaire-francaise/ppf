@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
@@ -33,6 +35,9 @@ import org.politisationpopulairefrancaise.ui.revendications.ManageViewsTags
 import org.politisationpopulairefrancaise.ui.revendications.RevendicationTags
 import org.politisationpopulairefrancaise.ui.revendications.propose.ProposalTags
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
+import org.politisationpopulairefrancaise.ui.shell.Rubric
+import org.politisationpopulairefrancaise.ui.shell.openMenuLine
+import org.politisationpopulairefrancaise.ui.shell.openRubric
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import java.io.File
@@ -73,6 +78,17 @@ class ScreenshotTest {
                     org.politisationpopulairefrancaise.ui.shell.AdaptiveShell(dependencies)
                 }
             }
+        }
+        // The navigation in four rubrics and the map (D-242): the screen of arrival, then each rubric on its first view.
+        waitForIdle()
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        save("$prefix-rubrique-${Rubric.landing.id}")
+        for (rubric in Rubric.entries - Rubric.landing) {
+            openRubric(rubric)
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            save("$prefix-rubrique-${rubric.id}")
         }
         openSpace(Space.FIL)
         waitForContents(store)
@@ -152,7 +168,7 @@ class ScreenshotTest {
         onNodeWithTag(ProposalTags.CLOSE).performScrollTo().performClick()
         waitForIdle()
 
-        onNodeWithTag(ShellTags.navItem(Space.MESSAGES)).performClick()
+        openSpace(Space.MESSAGES)
         waitForIdle()
         save("$prefix-messages")
 
@@ -164,7 +180,8 @@ class ScreenshotTest {
             onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
             waitForIdle()
             save("$prefix-menu")
-            openSpace(Space.COMPRENDRE)
+            // A line of the menu closes it (D-244).
+            openMenuLine("comprendre")
             waitForIdle()
             mainClock.advanceTimeBy(2_000)
             waitForIdle()
@@ -172,7 +189,7 @@ class ScreenshotTest {
             openSpace(Space.COMPRENDRE)
             waitForIdle()
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
         save("$prefix-comprendre")
         onNodeWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").performScrollTo().performClick()
         waitForIdle()

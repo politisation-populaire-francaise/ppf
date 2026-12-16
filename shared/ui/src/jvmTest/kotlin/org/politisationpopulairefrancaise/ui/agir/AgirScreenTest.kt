@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +31,7 @@ import org.politisationpopulairefrancaise.ui.agir.engagement.EngagementFeaturedT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The home of "Agir": its rubrics in a grid of 1, 2 or 3 columns, the rubrics in preparation
@@ -49,13 +52,22 @@ class AgirScreenTest {
         val harness = AgirHarness()
         setContent { harness.Content(360, 740) }
         awaitTag(AgirTags.HOME)
-        onNodeWithText("Agir").assertExists()
-        onNodeWithText("Se mobiliser, s’organiser, s’entraider, témoigner, communiquer même sans Internet", substring = true).assertExists()
+        // D-245: a short question as the title, no introduction paragraph.
+        onNodeWithText("Que voulez-vous faire ?").assertExists()
+        assertEquals(0, onAllNodesWithText("Se mobiliser, s’organiser, s’entraider", substring = true).fetchSemanticsNodes().size)
         // D-231: four headed sections, then the rubrics in preparation; the highlight of « S'engager » first.
         onNodeWithTag(EngagementFeaturedTags.CARD).performScrollTo().assert(hasClickAction())
-        onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.KITS.id).performScrollTo().assert(hasClickAction())
+        showAllTools()
+        onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.KITS.id).performScrollTo()
+        assertRowClickable(AgirTags.RUBRIC + AgirRubrics.KITS.id)
+        showAllTools()
         AgirRubrics.sections.forEach { section -> onNodeWithTag(AgirTags.SECTION + section.id).performScrollTo() }
-        cards.forEach { id -> onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo().assert(hasClickAction()) }
+        showAllTools()
+        cards.forEach { id ->
+            onNodeWithTag(AgirTags.RUBRIC + id).performScrollTo()
+            assertRowClickable(AgirTags.RUBRIC + id)
+        }
+        showAllTools()
         onNodeWithTag(AgirNowTags.SOON_TOGGLE).performScrollTo().performClick()
         onNodeWithTag(AgirTags.SOON_TITLE).performScrollTo()
         onNodeWithText("Ces rubriques sont prévues mais pas encore prêtes", substring = true).assertExists()
@@ -74,26 +86,34 @@ class AgirScreenTest {
     }
 
     @Test
-    fun theRubricsFormOneTwoOrThreeColumnsDependingOnTheWidth() {
-        assertEquals(1, columnsAt(360))
-        assertEquals(2, columnsAt(700))
-        assertEquals(3, columnsAt(1000))
-    }
-
-    /** How many rubrics share the top of the first row at this width. */
-    private fun columnsAt(width: Int): Int {
-        var columns = 0
-        runComposeUiTest {
-            val harness = AgirHarness()
-            setContent { harness.Content(width, 740) }
-            awaitTag(AgirTags.HOME)
-            // « En ce moment » and « Je veux… » come first: bring the first section into view before measuring.
-            onNodeWithTag(AgirTags.SECTION + AgirRubrics.sections.first().id).performScrollTo()
-            // The number of distinct left edges among the first three cards is the number of columns.
-            val lefts = cards.take(3).map { onNodeWithTag(AgirTags.RUBRIC + it).fetchSemanticsNode().positionInRoot.x.toInt() }
-            columns = lefts.distinct().size
+    fun theHomeHoldsThreeBlocksAndEveryToolStaysOneTapAway() = runComposeUiTest {
+        val harness = AgirHarness()
+        setContent { harness.Content(360, 740) }
+        awaitTag(AgirTags.HOME)
+        // Block 1: six simple rows, each one tap from its tool.
+        assertEquals(6, agirWants.size)
+        agirWants.forEach { want ->
+            onNodeWithTag(want.tag).performScrollTo()
+            assertRowClickable(want.tag)
         }
-        return columns
+        // Block 2: what is happening now and the next milestone of the calendar (D-213).
+        onNodeWithTag(EngagementFeaturedTags.CARD).performScrollTo().assertExists()
+        // Block 3: « Tout voir » is folded; the other tools do not crowd the home.
+        assertEquals(0, count(AgirTags.ALL_TOOLS))
+        assertEquals(0, count(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id))
+        onNodeWithTag(AgirTags.ALL).performScrollTo().assertTextContains("Tout voir").performClick()
+        waitForIdle()
+        awaitTag(AgirTags.ALL_TOOLS)
+        // D-210: nothing that opened from the old home has disappeared, and nothing shows twice.
+        (cards + AgirRubrics.KITS.id).forEach { id -> assertEquals(1, count(AgirTags.RUBRIC + id), id) }
+        onNodeWithTag(AgirTags.ALL).performScrollTo().assertTextContains("Replier").performClick()
+        waitForIdle()
+        assertEquals(0, count(AgirTags.ALL_TOOLS))
+
+        // A row of the home opens its tool, and the tool comes back home.
+        onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.FEDERER.id).performScrollTo().performClick()
+        waitForIdle()
+        assertEquals(0, count(AgirTags.HOME))
     }
 
     @Test
@@ -102,6 +122,7 @@ class AgirScreenTest {
         setContent { harness.Content(360, 740) }
         awaitTag(AgirTags.HOME)
         for (rubric in listOf(AgirRubrics.AGENDA, AgirRubrics.CALLS)) {
+            showAllTools()
             onNodeWithTag(AgirTags.RUBRIC + rubric.id).performScrollTo().performClick()
             waitForIdle()
             awaitTag(AgirTags.PENDING)
@@ -128,6 +149,7 @@ class AgirScreenTest {
             )
         }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.AGENDA.id).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag("plugged-agenda").assertExists()
@@ -135,6 +157,7 @@ class AgirScreenTest {
         onNodeWithTag("plugged-agenda-back").performClick()
         waitForIdle()
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.CALLS.id).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag("plugged-calls").assertExists()
@@ -148,11 +171,13 @@ class AgirScreenTest {
         val harness = AgirHarness()
         setContent { harness.Content(360, 740) }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.GUIDES.id).performScrollTo().performClick()
         waitForIdle()
         assertEquals(listOf(Space.COMPRENDRE), harness.navigations)
 
         // M24: the rubric opens the directory of the collectifs; the plain rooms of "Messages" stay one tap away.
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.COLLECTIVES.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(AgirTags.COLLECTIVES)
@@ -174,6 +199,7 @@ class AgirScreenTest {
         val harness = AgirHarness()
         setContent { harness.Content(360, 740) }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(OrganisationsTags.LIST)
@@ -199,6 +225,7 @@ class AgirScreenTest {
             )
         }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.AGENDA.id).performScrollTo().performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { harness.organisations.verified.isVerified(AgirFixtures.LANTERNE_ACCOUNT) }
@@ -218,15 +245,16 @@ class AgirScreenTest {
     fun theShellLeadsToAgirOnADesktopAndFromTheBottomBarOfAPhone() {
         runComposeUiTest {
             setContent { Box(Modifier.requiredSize(1000.dp, 740.dp)) { PpfApp(AgirFixtures.dependencies()) } }
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             waitForIdle()
             awaitTag(AgirTags.HOME)
+            showAllTools()
             assertTrue(count(AgirTags.RUBRIC + AgirRubrics.ORGANISATIONS.id) == 1)
         }
         runComposeUiTest {
             setContent { Box(Modifier.requiredSize(360.dp, 740.dp)) { PpfApp(AgirFixtures.dependencies()) } }
             // D-215: Agir is in the bottom bar of phones.
-            onNodeWithTag(ShellTags.navItem(Space.AGIR)).performClick()
+            openSpace(Space.AGIR)
             waitForIdle()
             mainClock.advanceTimeBy(2_000)
             waitForIdle()

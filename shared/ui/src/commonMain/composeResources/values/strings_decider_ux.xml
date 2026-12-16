@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Décider » and « Élections » after the redesign of 15 December 2026 (D-245, D-246): the acts of the candidates
+     measure by measure, the sheet of a candidate, the home of « Décider ». -->
+<resources>
+    <!-- The acts: the four words of a verdict. Never a score, never the word « mensonge ». -->
+    <string name="acts_verdict_for">Pour</string>
+    <string name="acts_verdict_against">Contre</string>
+    <string name="acts_verdict_contradicted">S’est contredit</string>
+    <string name="acts_verdict_none">Aucune position trouvée</string>
+    <string name="acts_verdict_detail"> : %1$s</string>
+    <string name="acts_position_abstention">Abstention</string>
+    <string name="acts_kind_programme">Programme</string>
+    <string name="acts_kind_vote">Vote au Parlement</string>
+    <string name="acts_kind_speech">Discours</string>
+    <string name="acts_kind_interview">Interview</string>
+    <string name="acts_kind_other">Acte public</string>
+    <string name="acts_kind_and_when">%1$s · %2$s</string>
+    <string name="acts_of_day">du %1$s</string>
+    <string name="acts_of_period">de %1$s</string>
+    <string name="acts_contradicts_programme">Contredit son programme %1$s</string>
+    <string name="acts_contradicts_vote">Contredit son vote %1$s</string>
+    <string name="acts_contradicts_speech">Contredit son discours %1$s</string>
+    <string name="acts_contradicts_interview">Contredit son interview %1$s</string>
+    <string name="acts_contradicts_other">Contredit son acte %1$s</string>
+    <plurals name="acts_count">
+        <item quantity="one">%1$d acte</item>
+        <item quantity="other">%1$d actes</item>
+    </plurals>
+    <plurals name="acts_count_for">
+        <item quantity="one">%1$d acte pour</item>
+        <item quantity="other">%1$d actes pour</item>
+    </plurals>
+    <plurals name="acts_count_abstention">
+        <item quantity="one">%1$d abstention</item>
+        <item quantity="other">%1$d abstentions</item>
+    </plurals>
+    <string name="acts_summary_split">%1$s, %2$d contre</string>
+    <string name="acts_summary_constant">Constant · %1$s depuis %2$d</string>
+    <string name="acts_quote">« %1$s »</string>
+    <string name="acts_none_detail">Aucun programme, vote ni déclaration publique trouvé sur cette mesure.</string>
+    <plurals name="acts_see_all">
+        <item quantity="one">Voir son acte et sa source</item>
+        <item quantity="other">Voir ses %1$d actes</item>
+    </plurals>
+    <string name="acts_see_all_of">Voir tous les actes de %1$s sur cette mesure</string>
+    <string name="acts_source">Voir la source</string>
+    <string name="acts_source_vote">Voir le scrutin officiel</string>
+    <string name="acts_source_programme">Voir le programme, %1$s</string>
+    <string name="acts_source_named">Ouvrir la source : %1$s</string>
+    <string name="acts_rule_comparison">Chaque acte renvoie à sa source. Ordre alphabétique, aucune note, aucun classement.</string>
+    <string name="acts_rule_page">Faits sourcés, sans commentaire.</string>
+    <string name="acts_example_persons">Personnes fictives [EXEMPLE].</string>
+    <string name="acts_example_person">Personne fictive [EXEMPLE].</string>
+    <string name="acts_ai_written">Rédigé par l’IA, en attente de relecture.</string>
+    <string name="acts_no_measure">Aucune mesure à comparer pour l’instant.</string>
+    <string name="acts_measure_position">Mesure %1$d sur %2$d · %3$s</string>
+    <string name="acts_other_measures">Les autres mesures</string>
+    <string name="acts_name_verdict">%1$s : %2$s</string>
+    <string name="acts_separator"> · </string>
+    <string name="acts_all_criteria">Justice, argent, sondages : tous les critères</string>
+    <string name="acts_by_measure">Mesure par mesure</string>
+    <string name="acts_back">Retour</string>
+    <string name="acts_filter_all">Tout</string>
+    <string name="acts_filter_programmes">Programmes</string>
+    <string name="acts_filter_votes">Votes</string>
+    <string name="acts_filter_words">Paroles</string>
+    <string name="acts_filter_empty">Aucun acte de ce type trouvé sur cette mesure.</string>
+    <string name="acts_result_title">Votre comparaison</string>
+
+    <!-- Fiche candidat : bloc Constitution et lignes du résumé (D-246) -->
+    <string name="cand_const_signed">A signé</string>
+    <string name="cand_const_signed_on">A signé le %1$s</string>
+    <string name="cand_const_signed_partly">A signé en partie</string>
+    <plurals name="cand_const_partly_detail">
+        <item quantity="one">%1$d mesure signée sur %2$d.</item>
+        <item quantity="other">%1$d mesures signées sur %2$d.</item>
+    </plurals>
+    <string name="cand_const_received">Réponse reçue le %1$s.</string>
+    <string name="cand_const_refused">A refusé de signer</string>
+    <string name="cand_const_refused_on">A refusé de signer le %1$s</string>
+    <string name="cand_const_no_answer">N’a pas signé</string>
+    <string name="cand_const_contact">Premier contact le %1$s.</string>
+    <string name="cand_const_reminder">Relance le %1$s.</string>
+    <string name="cand_const_reminders">Relances le %1$s.</string>
+    <string name="cand_const_and">%1$s et le %2$s</string>
+    <string name="cand_const_silent">Sans réponse à ce jour.</string>
+    <string name="cand_const_not_contacted">Pas encore de contact</string>
+    <string name="cand_const_not_contacted_detail">PPF ne lui a pas encore envoyé le texte.</string>
+    <string name="cand_const_open">Voir le détail</string>
+    <string name="cand_const_open_describe">Voir le détail de sa réponse à la Constitution Citoyenne et Démocratique</string>
+    <plurals name="cand_row_programme">
+        <item quantity="one">Son programme en %1$d point</item>
+        <item quantity="other">Son programme en %1$d points</item>
+    </plurals>
+    <string name="cand_row_programme_plain">Son programme</string>
+    <string name="cand_row_programme_detail">Lu dans son programme, avec la source</string>
+    <string name="cand_row_programme_themes">Ses positions, thème par thème</string>
+    <string name="cand_programme_all">Tout le programme, thème par thème</string>
+    <string name="cand_programme_source">Source : %1$s</string>
+    <string name="cand_row_votes">Ses votes au Parlement</string>
+    <string name="cand_row_votes_detail">Scrutins publics, présence, positions de vote</string>
+    <string name="cand_row_words">Paroles et actes</string>
+    <plurals name="cand_contradictions">
+        <item quantity="one">%1$d contradiction documentée</item>
+        <item quantity="other">%1$d contradictions documentées</item>
+    </plurals>
+    <string name="cand_contradictions_none">Aucune contradiction documentée</string>
+    <string name="cand_row_justice">Justice</string>
+    <plurals name="cand_justice_ongoing">
+        <item quantity="one">%1$d procédure en cours · présomption d’innocence</item>
+        <item quantity="other">%1$d procédures en cours · présomption d’innocence</item>
+    </plurals>
+    <plurals name="cand_justice_convictions">
+        <item quantity="one">%1$d condamnation définitive</item>
+        <item quantity="other">%1$d condamnations définitives</item>
+    </plurals>
+    <string name="cand_justice_none">Aucune procédure connue de PPF</string>
+    <string name="cand_row_money">Argent et intérêts</string>
+    <string name="cand_row_money_detail">Déclarations officielles, comptes de campagne</string>
+    <string name="cand_row_party">Son parti</string>
+    <string name="cand_row_party_none">Aucun parti connu</string>
+    <string name="cand_row_history">Tout son parcours</string>
+    <string name="cand_row_history_detail">Mandats, élections, faits datés</string>
+    <string name="cand_compare_other">Comparer avec un autre candidat</string>
+    <string name="cand_in_figures">En chiffres</string>
+
+    <!-- Accueil de Décider en trois blocs (D-245) -->
+    <string name="decider_frame_none">Élections</string>
+    <string name="decider_frame_when">%1$s · %2$s</string>
+    <string name="decider_frame_title">Qui défend quoi ?</string>
+    <string name="decider_frame_compare">Comparer les candidats</string>
+    <string name="decider_now_section">À décider maintenant</string>
+    <string name="decider_now_demands_none">Proposer et voter les revendications</string>
+    <plurals name="decider_now_demand">
+        <item quantity="one">La revendication du moment · %1$d revendication au vote</item>
+        <item quantity="other">La revendication du moment · %1$d revendications au vote</item>
+    </plurals>
+    <string name="decider_now_vote">Voter</string>
+    <string name="decider_tools_section">Tous les outils</string>
+    <string name="decider_row_petitions">Pétitions officielles</string>
+    <plurals name="decider_row_petitions_detail">
+        <item quantity="one">%1$d pétition ouverte, avec ses seuils légaux</item>
+        <item quantity="other">%1$d pétitions ouvertes, avec leurs seuils légaux</item>
+    </plurals>
+    <string name="decider_row_deliberation_detail">Proposer, amender, voter les mesures</string>
+    <string name="decider_row_engage">M’engager en politique</string>
+    <string name="decider_row_engage_detail">S’inscrire, se présenter, rejoindre un parti</string>
+    <string name="decider_row_letters">Interpeller mes élus</string>
+    <string name="decider_row_letters_detail">Des courriers prêts à envoyer</string>
+    <string name="decider_row_elections_detail">Dates, échéances, rappels</string>
+    <string name="decider_row_sheets">Fiches de comparaison</string>
+    <string name="decider_row_sheets_detail">Les positions, thème par thème</string>
+    <plurals name="decider_row_count">
+        <item quantity="one">%1$d en cours</item>
+        <item quantity="other">%1$d en cours</item>
+    </plurals>
+    <string name="decider_row_documents_detail">Modèle de demande et délais légaux</string>
+    <string name="decider_section_none">Rien à afficher ici pour le moment.</string>
+</resources>

@@ -26,35 +26,54 @@ class SiteLayoutTest {
     }
 
     @Test
-    fun currentSpaceIsMarked() {
-        // « En direct » is a plain link.
-        assertTrue(render(Space.EN_DIRECT).contains("<a href=\"/en-direct\" class=\"nav-link\" aria-current=\"page\">"))
-        // The rubric of the space opens its accordion, and the page of the space itself is marked.
+    fun currentRubricAndViewAreMarked() {
+        // « En direct » is the first view of « S'informer »: the rubric and its text tab are both marked.
+        val live = render(Space.EN_DIRECT)
+        assertTrue(live.contains("<a href=\"/en-direct\" class=\"rubric-link\" aria-current=\"page\">"))
+        assertTrue(live.contains("<nav class=\"view-tabs\" aria-label=\"Vues de S’informer\">"))
+        assertTrue(live.contains("<a href=\"/en-direct\" aria-current=\"page\">En direct</a>"))
+        // The rubric of the space opens in the full menu, the others stay closed.
         val html = render(Space.AGIR)
-        assertTrue(html.contains("<details class=\"nav-group\" open=\"open\">"))
-        assertTrue(html.contains("<a href=\"/agir\" aria-current=\"page\">Accueil d’Agir</a>"))
-        assertTrue(html.contains("<a href=\"/agenda\">Carte et agenda</a>"))
-        // The other accordions stay closed.
-        assertTrue(Regex("<details class=\"nav-group\" open").findAll(html).count() == 1)
+        assertTrue(Regex("<details class=\"menu-rubric\" open").findAll(html).count() == 1)
+        assertTrue(html.contains("<a href=\"/agir\" aria-current=\"page\">Pour moi</a>"))
+        assertTrue(html.contains("<a href=\"/agenda\">Agenda</a>"))
         // What only comes later is announced, without a link.
-        assertTrue(html.contains("Appels à témoins<span class=\"soon-badge\">Bientôt</span>"))
+        assertTrue(render(Space.FIL).contains("Vidéos<span class=\"soon\"> · Bientôt</span>"))
+        // A page without a rubric (legal pages) has no tabs.
+        assertFalse(render().contains("class=\"view-tabs\""))
     }
 
     @Test
     fun theShellLooksLikeTheApplication() {
         val html = render()
-        // The red AIDE button, Messages and Mon espace in the top bar; the menu switch works without script.
-        assertTrue(html.contains("<a href=\"/aide\" class=\"help-button\""))
-        assertTrue(html.indexOf("href=\"/messages\"") < html.indexOf("<nav class=\"sidenav\""))
-        assertTrue(html.indexOf("href=\"/mon-espace\"") < html.indexOf("<nav class=\"sidenav\""))
-        assertTrue(html.contains("<input type=\"checkbox\" class=\"nav-toggle\" id=\"nav-toggle\""))
-        assertTrue(html.contains("<label class=\"menu-button\" for=\"nav-toggle\""))
+        // The full menu opens without script (a details element); logo, short name, red AIDE, Mon espace.
+        val bar = html.substring(html.indexOf("<header class=\"topbar\""), html.indexOf("</header>"))
+        assertTrue(bar.contains("<details class=\"menu\"><summary class=\"menu-button\">"))
+        assertTrue(bar.contains("aria-label=\"Menu complet\""))
+        assertTrue(bar.contains("<span class=\"brand-short\">PPF</span>"))
+        assertTrue(bar.contains("<a href=\"/aide\" class=\"help-button\""))
+        assertTrue(bar.contains("href=\"/mon-espace\""))
+        assertFalse(html.contains("<input"))
         // The icons come from our own sprite; the footer is in columns, without the placeholder of phase 0.
         assertTrue(html.contains("<use href=\"/static/icons.svg#radio\">"))
         assertTrue(javaClass.classLoader.getResource("static/icons.svg") != null)
         assertTrue(html.contains("class=\"footer-columns\""))
         assertFalse(html.contains("[EXEMPLE]"))
         for (page in LegalPages.ALL) assertTrue(html.contains("href=\"${page.path}\""), page.path)
+    }
+
+    @Test
+    fun aPageAboutNamedPersonsSaysSoAndStaysOutOfSearchEngines() {
+        val html = createHTML().html {
+            siteLayout(pageTitle = "Test", personData = PersonDataNotice(org.politisationpopulairefrancaise.core.time.CivilDate(2026, 12, 14), example = true)) { h1 { +"Titre" } }
+        }
+        assertTrue(html.contains("<meta name=\"robots\" content=\"noindex, nofollow\">"))
+        val line = html.substring(html.indexOf("<p class=\"ai-notice\">"), html.indexOf("<h1>"))
+        assertTrue(line.contains("Rédigé par l’IA, en cours de relecture"))
+        assertTrue(line.contains("Données du 14 décembre 2026"))
+        assertTrue(line.contains("<a href=\"/signaler\">Signaler une erreur</a>"))
+        assertTrue(line.contains("[EXEMPLE]"))
+        assertFalse(render().contains("name=\"robots\""))
     }
 
     @Test
@@ -85,15 +104,21 @@ class SiteLayoutTest {
     }
 
     @Test
-    fun theNavigationFollowsTheMenuOfTheApplication() {
-        // D-240: « En direct », then the seven rubrics of the application, in its order and with its labels.
+    fun theNavigationHasTheFiveRubricsOfTheApplication() {
+        // D-242: the same five words in the same order as the application; « Élections » first in the full menu.
         val html = render()
-        val menu = html.substring(html.indexOf("<nav class=\"sidenav\""), html.indexOf("</nav>"))
-        val labels = listOf("En direct", "S’informer", "Comprendre", "Témoigner", "Revendiquer", "S’unir et s’organiser", "Se politiser", "Agir")
-        val positions = labels.map { menu.indexOf("<span class=\"nav-label\">$it</span>") }
+        val start = html.indexOf("<nav class=\"rubrics\"")
+        val nav = html.substring(start, html.indexOf("</nav>", start))
+        val labels = listOf("S’informer", "Agir", "Carte", "Décider", "Ensemble")
+        assertTrue(SiteNavigation.rubrics.map { it.label } == labels)
+        val positions = labels.map { nav.indexOf("<span class=\"rubric-label\">$it</span>") }
         assertTrue(positions.all { it >= 0 }, "every label is in the navigation: $positions")
         assertTrue(positions == positions.sorted(), "in this order: $labels")
-        assertTrue(menu.contains("href=\"/appels\""))
-        assertFalse(html.contains(">Fil<"))
+        val menu = createHTML().html { menuDocument() }
+        val body = menu.substring(menu.indexOf("<main"))
+        assertTrue(body.indexOf("Élections") in 0 until body.indexOf("S’informer"))
+        assertTrue(body.contains("href=\"/agir/appels\""))
+        // Every line of the menu page is unfolded.
+        assertTrue(Regex("<details class=\"menu-rubric\" open").findAll(body).count() == SiteNavigation.rubrics.count { it.lineCount > 1 })
     }
 }

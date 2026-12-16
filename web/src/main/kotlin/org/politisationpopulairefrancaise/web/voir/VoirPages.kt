@@ -54,6 +54,8 @@ import org.politisationpopulairefrancaise.core.voir.VoirDossier
 import org.politisationpopulairefrancaise.core.voir.VoirItem
 import org.politisationpopulairefrancaise.core.voir.VoirLinks
 import org.politisationpopulairefrancaise.core.voir.WorldMovement
+import org.politisationpopulairefrancaise.web.PersonDataNotice
+import org.politisationpopulairefrancaise.web.noIndex
 import org.politisationpopulairefrancaise.web.siteLayout
 
 /**
@@ -108,6 +110,7 @@ fun Route.voirPages(source: VoirSource) {
             if (item == null) {
                 call.respondHtml(HttpStatusCode.NotFound) { voirNotFoundDocument() }
             } else {
+                if (item.namesPersons) call.noIndex()
                 call.respondHtml { voirItemDocument(item, catalog) }
             }
         }
@@ -116,12 +119,15 @@ fun Route.voirPages(source: VoirSource) {
 
 /** The page of one content; separate from the route so that tests render it without a server. */
 fun HTML.voirItemDocument(item: VoirItem, catalog: VoirCatalog, consultedOn: CivilDate = today()) {
-    siteLayout(pageTitle = item.title, currentSpace = Space.VOIR) {
+    siteLayout(pageTitle = item.title, currentSpace = Space.VOIR, personData = if (item.namesPersons) PersonDataNotice.of(item.article) else null) {
         breadcrumb(item.title)
         voirItemBody(item, catalog)
         citeSection(item, consultedOn)
     }
 }
+
+/** True for the sheet of a public person or of a party: data about named persons (D-248). */
+internal val VoirItem.namesPersons: Boolean get() = this is VoirItem.OfPerson || this is VoirItem.OfParty
 
 /** The day of the reader, in France, for « consulté le » of a reference. */
 private fun today(): CivilDate = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Paris")).let { CivilDate(it.year, it.monthValue, it.dayOfMonth) }
@@ -411,7 +417,7 @@ private fun FlowContent.chartTable(indicator: Indicator) {
 // A sourced fact
 
 private fun FlowContent.factPage(fact: Fact, catalog: VoirCatalog) {
-    val kicker = listOfNotNull(fact.kind.label, fact.date.toFrench(), fact.place).joinToString(" · ")
+    val kicker = listOfNotNull(fact.kind.label, fact.dateText, fact.place).joinToString(" · ")
     pageHead(kicker, fact.title, fact.article.summary) { factBadges(fact) }
     fact.procedure?.let { procedure ->
         procedureBlock(procedure)
@@ -469,6 +475,12 @@ private fun FlowContent.procedureBlock(procedure: ProcedureStage) {
             +". ${procedure.explanation}"
         }
         if (procedure.presumedInnocent) presumptionNotice()
+        procedure.nonPenalNotice?.let { notice ->
+            p(classes = "notice") {
+                attributes["role"] = "note"
+                +notice
+            }
+        }
     }
 }
 
@@ -681,7 +693,7 @@ private fun FlowContent.dossierPage(dossier: VoirDossier, catalog: VoirCatalog) 
 // Lists: chronology, freedoms, corrections, method
 
 fun HTML.chronologyDocument(catalog: VoirCatalog, kind: FactKind?) {
-    siteLayout(pageTitle = "Chronologie du mouvement", currentSpace = Space.VOIR) {
+    siteLayout(pageTitle = "Chronologie du mouvement", currentSpace = Space.VOIR, currentPath = VoirLinks.CHRONOLOGY) {
         breadcrumb("Chronologie du mouvement")
         h1 { +"Chronologie du mouvement" }
         p(classes = "lead") { +"Manifestations, déclarations et décisions officielles, réponses du gouvernement, du plus récent au plus ancien." }
@@ -698,7 +710,7 @@ fun HTML.chronologyDocument(catalog: VoirCatalog, kind: FactKind?) {
 }
 
 fun HTML.libertiesDocument(catalog: VoirCatalog, category: LibertyCategory?) {
-    siteLayout(pageTitle = "Observatoire des libertés publiques", currentSpace = Space.VOIR) {
+    siteLayout(pageTitle = "Observatoire des libertés publiques", currentSpace = Space.VOIR, currentPath = VoirLinks.LIBERTIES) {
         breadcrumb("Observatoire des libertés publiques")
         h1 { +"Observatoire des libertés publiques" }
         p(classes = "lead") { +"Interdictions, dissolutions, lois restrictives, surveillance : chaque mesure avec ses sources et l’état des recours." }

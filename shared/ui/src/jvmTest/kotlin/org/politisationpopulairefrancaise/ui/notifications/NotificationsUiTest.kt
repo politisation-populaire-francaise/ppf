@@ -91,7 +91,7 @@ class NotificationsUiTest {
     }
 
     private fun ComposeUiTest.show(device: Device, width: Int = 360, height: Int = 740) {
-        setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(device.dependencies) } }
+        setContent { androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.account.LocalMySpaceSectionsUnfolded provides true) { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(device.dependencies) } } }
         waitForIdle()
     }
 
@@ -274,7 +274,7 @@ class NotificationsUiTest {
         onNodeWithTag(ShellTags.NOTIFICATIONS).performClick()
         waitForIdle()
         onNodeWithText("Vérifiez votre phrase de récupération").assertExists()
-        assertTrue(onAllNodesWithText("Mon compte ·", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(onAllNodes(androidx.compose.ui.test.hasContentDescription("Mon compte", substring = true)).fetchSemanticsNodes().isNotEmpty())
 
         // It leads to Mon espace, where the phrase is checked.
         val entry = device.notifications.center.entries().single()

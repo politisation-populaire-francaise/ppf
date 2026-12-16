@@ -1,0 +1,2689 @@
+[
+    {
+        "id": "ebb9d9da95df83443c678856a03f2312bfb1bc1b96e6fac3e4a9725648efab43",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "accusation-exemple-alex-terrain"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Accusation publique visant Alex Modèle, février 2024"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "accusation-publique"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-justice-domain",
+                "probite"
+            ],
+            [
+                "ppf-accusation-nature",
+                "enquete-presse"
+            ],
+            [
+                "ppf-accusation-date",
+                "2024-02-05"
+            ],
+            [
+                "ppf-accusation-accuser",
+                "[EXEMPLE] Une enquête de la Radio d’exemple, citant trois conseillers municipaux"
+            ],
+            [
+                "ppf-accusation-accuser-count",
+                "3"
+            ],
+            [
+                "ppf-accusation-source",
+                "[EXEMPLE] Radio d’exemple",
+                "2024-02-05",
+                "[EXEMPLE] La vente d’un terrain communal en question",
+                "https://example.org/exemple/enquete-terrain"
+            ],
+            [
+                "ppf-accusation-outcome",
+                "relaxe",
+                "2025-12-10",
+                "https://example.org/exemple/jugement-relaxe"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:affaire-alex-relaxe",
+                "",
+                "affaire"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, l’enquête, le média et la décision sont fictifs.\n",
+        "sig": "af4f8d287875cf166da4c5ad218e44c388fef4dfd144ea6c36af13f172bbc861863874a1f8e71c456f2a5d15845fc262cc58178c5692131b40f00a9809d6bbd9"
+    },
+    {
+        "id": "048a3e4219291f3956b036660e25e1b3a842b3500d53cf52ba549c0eda3dc4ff",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "accusation-exemple-dominique-temoignages"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Accusation publique visant Dominique Fictif, septembre 2026"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "accusation-publique"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-justice-domain",
+                "violences-sexistes-sexuelles"
+            ],
+            [
+                "ppf-accusation-nature",
+                "temoignage-public"
+            ],
+            [
+                "ppf-accusation-date",
+                "2026-09"
+            ],
+            [
+                "ppf-accusation-accuser",
+                "[EXEMPLE] Deux anciennes collaboratrices, selon le Journal d’exemple"
+            ],
+            [
+                "ppf-accusation-accuser-count",
+                "2"
+            ],
+            [
+                "ppf-accusation-source",
+                "[EXEMPLE] Journal d’exemple",
+                "2026-09-18",
+                "[EXEMPLE] Deux anciennes collaboratrices témoignent",
+                "https://example.org/exemple/temoignages-dominique"
+            ],
+            [
+                "ppf-accusation-quote",
+                "[EXEMPLE] Elles décrivent des gestes déplacés lors de réunions en 2021."
+            ],
+            [
+                "ppf-accusation-response",
+                "2026-09-19",
+                "https://example.org/exemple/reponse-dominique",
+                "[EXEMPLE] Je conteste fermement ces accusations."
+            ],
+            [
+                "ppf-accusation-outcome",
+                "enquete",
+                "2026-10-02",
+                "https://example.org/exemple/enquete-ouverte"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, les témoignages, le média, la réponse et l’enquête sont fictifs.\n",
+        "sig": "bcb4441643714e744ebb0b3ee90d489e405f6745005d8417368d5a1bfa556a99aa90789846e830283ca149a36a357999b938556f7bd4d8786ca2b07c5a0ca968"
+    },
+    {
+        "id": "9ef7192c53aad193251a94b00de5cb183dc2457ad89a8bad650da5a4a3fddfbd",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "activite-exemple-camille-assemblee"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Activité de Camille Exemple à l’Assemblée nationale"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "activite-parlementaire"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-activity-assembly",
+                "assemblee"
+            ],
+            [
+                "ppf-activity-period",
+                "2024-07-18",
+                ""
+            ],
+            [
+                "ppf-activity-count",
+                "propositions-de-loi",
+                "4",
+                "https://example.org/exemple/an-camille-propositions",
+                "2026-11-12"
+            ],
+            [
+                "ppf-activity-count",
+                "amendements-deposes",
+                "312",
+                "https://example.org/exemple/an-camille-amendements",
+                "2026-11-12"
+            ],
+            [
+                "ppf-activity-count",
+                "amendements-adoptes",
+                "27",
+                "https://example.org/exemple/an-camille-amendements",
+                "2026-11-12"
+            ],
+            [
+                "ppf-activity-count",
+                "questions-ecrites",
+                "58",
+                "https://example.org/exemple/an-camille-questions",
+                "2026-11-12"
+            ],
+            [
+                "ppf-activity-count",
+                "interventions",
+                "141",
+                "https://example.org/exemple/an-camille-interventions",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "affe05ef24a3c616398b534e70748d015ccb286e892d86c7e4dafacbe1df39bcd1a6ed9a36c49131a96c7df337e7ee158ae3d5747113d992fd28d72e7eeb6b37"
+    },
+    {
+        "id": "25ab7ac807495cd7dff43b6a560f81c188cc7720e31611d2df35d2986815bbaf",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "avis-reconversion-exemple-dominique"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Avis de la HATVP sur la reconversion de Dominique Fictif"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "avis-reconversion"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-register-read",
+                "2026-11-12",
+                "https://example.org/exemple/avis-hatvp"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs. Aucun avis public : le registre est lu, rien n’y figure.\n",
+        "sig": "2242fde9f8397b544c11bf2626d7d6db007724adfd79c17d521e17c5bdf45bb148692f6a26c2b1a22ec00626b35465065ecfcc3791cbc3ed44a236a935c8e720"
+    },
+    {
+        "id": "85c31ce9cbecb6e1dcc76625a0257e4829d85d88dfd91b20720b80f425215b42",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "bareme-depute"
+            ],
+            [
+                "title",
+                "Indemnité et moyens d’un député"
+            ],
+            [
+                "summary",
+                "Les montants officiels de l’Assemblée nationale, les mêmes pour chaque député."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "bareme"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-allowance-mandate",
+                "depute"
+            ],
+            [
+                "ppf-allowance-item",
+                "indemnite",
+                "Indemnité parlementaire, brute",
+                "7 637,39",
+                "brut",
+                "mois",
+                "https://www.assemblee-nationale.fr/dyn/contenu/telechargement/631144/file/Fiche%207%20corrig%C3%A9e%20-%20Situation%20mat%C3%A9rielle%20du%20d%C3%A9put%C3%A9_actualis%C3%A9e%20080126.pdf",
+                "2026-01"
+            ],
+            [
+                "ppf-allowance-item",
+                "indemnite",
+                "Indemnité parlementaire, nette",
+                "5 953,34",
+                "net",
+                "mois",
+                "https://www.assemblee-nationale.fr/dyn/contenu/telechargement/631144/file/Fiche%207%20corrig%C3%A9e%20-%20Situation%20mat%C3%A9rielle%20du%20d%C3%A9put%C3%A9_actualis%C3%A9e%20080126.pdf",
+                "2026-01"
+            ],
+            [
+                "ppf-allowance-item",
+                "plafond-cumul",
+                "Plafond des indemnités d’un député qui exerce aussi un mandat local",
+                "2 965,98",
+                "montant",
+                "mois",
+                "https://www.assemblee-nationale.fr/dyn/contenu/telechargement/631144/file/Fiche%207%20corrig%C3%A9e%20-%20Situation%20mat%C3%A9rielle%20du%20d%C3%A9put%C3%A9_actualis%C3%A9e%20080126.pdf",
+                "2026-01"
+            ],
+            [
+                "ppf-allowance-item",
+                "frais-mandat",
+                "Dotation de fonctionnement parlementaire, député élu en métropole",
+                "7 238,04",
+                "montant",
+                "mois",
+                "https://www.assemblee-nationale.fr/dyn/contenu/telechargement/631144/file/Fiche%207%20corrig%C3%A9e%20-%20Situation%20mat%C3%A9rielle%20du%20d%C3%A9put%C3%A9_actualis%C3%A9e%20080126.pdf",
+                "2026-01"
+            ],
+            [
+                "ppf-allowance-item",
+                "credit-collaborateurs",
+                "Crédit pour rémunérer jusqu’à cinq collaborateurs",
+                "11 463",
+                "montant",
+                "mois",
+                "https://www.assemblee-nationale.fr/dyn/contenu/telechargement/631144/file/Fiche%207%20corrig%C3%A9e%20-%20Situation%20mat%C3%A9rielle%20du%20d%C3%A9put%C3%A9_actualis%C3%A9e%20080126.pdf",
+                "2026-01"
+            ]
+        ],
+        "content": "Montants relevés le 12 novembre 2026 dans la fiche 7 de l’Assemblée nationale, « Situation matérielle du député », actualisée en janvier 2026. Le plafond s’applique aux indemnités d’un député qui exerce aussi un mandat local (loi organique n° 92-175 du 25 février 1992). La dotation de fonctionnement et le crédit collaborateurs servent à exercer le mandat : ce ne sont pas des salaires.\n",
+        "sig": "b8e9a8dcce69c8b60254d84b6ef5f86e4b9fb99ab484fc6b0be0fd1fd965456085754f152ab22b0e3bd75bde49d4b0b20da55b90bec9e395c53f609e8911033f"
+    },
+    {
+        "id": "20a95b64526e488de6b02d9b08390ec8e7cf86b7a52be3bf8eebf821b64041e2",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "candidature-exemple-alex-modele"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Candidature de Alex Modèle à l’élection d’exemple"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Candidature fictive, déclarée publiquement, pour montrer la liste des candidats d’un scrutin."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "candidature"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "presidentielle"
+            ],
+            [
+                "ppf-election",
+                "election-exemple",
+                "[EXEMPLE] Élection présidentielle d’exemple",
+                ""
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "candidat"
+            ],
+            [
+                "ppf-candidacy-status",
+                "declaree"
+            ],
+            [
+                "ppf-candidacy-declared",
+                "2026-10-01",
+                "[EXEMPLE] Déclaration publique (exemple)",
+                "https://example.org/exemple/declaration-alex-modele"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, l’élection, la date et la source de la déclaration sont fictives.\n",
+        "sig": "dbf4d4b198ed5fd1092c3b4bd2ae71d3ccce481fe3f83358d5f041841095b013bf273ae8b025484f3b2fa481e79ca56fc028c0bde1b5948557a65289415193dc"
+    },
+    {
+        "id": "444a051e1724fa6f345aef3ee03e8e64d1232dd181e917512239e1396c1c4acb",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "candidature-exemple-camille-exemple"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Candidature de Camille Exemple à l’élection d’exemple"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Candidature fictive, déclarée publiquement, pour montrer la liste des candidats d’un scrutin."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "candidature"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "presidentielle"
+            ],
+            [
+                "ppf-election",
+                "election-exemple",
+                "[EXEMPLE] Élection présidentielle d’exemple",
+                ""
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "candidat"
+            ],
+            [
+                "ppf-candidacy-status",
+                "declaree"
+            ],
+            [
+                "ppf-candidacy-declared",
+                "2026-10-02",
+                "[EXEMPLE] Déclaration publique (exemple)",
+                "https://example.org/exemple/declaration-camille-exemple"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, l’élection, la date et la source de la déclaration sont fictives.\n",
+        "sig": "95da4d391d2c8634cac9119d3fec6d5a6e97a18c3f8e7e4752aa3eb05f33fa13a966c4d8ba1804522c6bf87d2474fe72438a1c59644d9b25f1e8cf76eec7027c"
+    },
+    {
+        "id": "9778419e2ec3bab9301c5942c1614a0f8b17343bbc3e618b743c35ca9f59676b",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "candidature-exemple-dominique-fictif"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Candidature de Dominique Fictif à l’élection d’exemple"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Candidature fictive, déclarée publiquement, pour montrer la liste des candidats d’un scrutin."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "candidature"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "presidentielle"
+            ],
+            [
+                "ppf-election",
+                "election-exemple",
+                "[EXEMPLE] Élection présidentielle d’exemple",
+                ""
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "candidat"
+            ],
+            [
+                "ppf-candidacy-status",
+                "declaree"
+            ],
+            [
+                "ppf-candidacy-declared",
+                "2026-10-10",
+                "[EXEMPLE] Déclaration publique (exemple)",
+                "https://example.org/exemple/declaration-dominique-fictif"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, l’élection, la date et la source de la déclaration sont fictives.\n",
+        "sig": "62a30c75abbbba5998d4e1f08d562528122ff49ce3f202b041d30d99a59dc4dacf224c6b0b55ccbd8be916af12263d449f8f7ee2a819552917a974117fe9f9b9"
+    },
+    {
+        "id": "f27ad7cceedf38829446a959f095a7667b15637c289acb3720f993287ceb4473",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "candidature-exemple-sacha-temoin"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Candidature de Sacha Témoin à l’élection d’exemple"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Candidature fictive, déclarée publiquement, pour montrer la liste des candidats d’un scrutin."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "candidature"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "presidentielle"
+            ],
+            [
+                "ppf-election",
+                "election-exemple",
+                "[EXEMPLE] Élection présidentielle d’exemple",
+                ""
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "candidat"
+            ],
+            [
+                "ppf-candidacy-status",
+                "declaree"
+            ],
+            [
+                "ppf-candidacy-declared",
+                "2026-10-20",
+                "[EXEMPLE] Déclaration publique (exemple)",
+                "https://example.org/exemple/declaration-sacha-temoin"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, l’élection, la date et la source de la déclaration sont fictives.\n",
+        "sig": "76157ab59d38a5c0edfb7c969d1da394033d7247c89d887413b3544354be800a511eac48243ab49ce9e4ea740d8118c034e9a3d90eff715936355f8e81f1fc03"
+    },
+    {
+        "id": "74d10c56f43560ba1bc630d232c76285f5cfb1b906bbca1a0756c476908180b7",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "changement-position-exemple-alex-retraites"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Alex Modèle, âge de départ à la retraite : mars 2024 et septembre 2026"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "changement-position"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-change-subject",
+                "[EXEMPLE] Âge de départ à la retraite"
+            ],
+            [
+                "ppf-theme",
+                "retraites"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:declaration-exemple-alex-retraites-2024",
+                "",
+                "avant"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:declaration-exemple-alex-retraites-2026",
+                "",
+                "apres"
+            ]
+        ],
+        "content": "\n",
+        "sig": "bf75c33d70ef1c4d8c4571ecf33695d708293ecbe59ee3d8f697a88f16c3e219b54fd6332963fde8763d8a0e22d53b5abcbf4ce97f64af82098b61987ee25899"
+    },
+    {
+        "id": "849c7a13ca6c0323cdbbd2175fac686e87b9d9a4c9594b98f485466da7642404",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "comptes-campagne-exemple-camille"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Comptes de campagne de Camille Exemple, élection d’exemple précédente"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "comptes-campagne"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-election",
+                "election-exemple-precedente",
+                "[EXEMPLE] Élection présidentielle d’exemple précédente",
+                "2022-03-06"
+            ],
+            [
+                "ppf-campaign-decision",
+                "approuve-apres-reformation",
+                "2022-10-20",
+                "https://example.org/exemple/decision-cnccfp-camille"
+            ],
+            [
+                "ppf-campaign-expenses",
+                "1 240 000"
+            ],
+            [
+                "ppf-campaign-refund",
+                "800 000"
+            ],
+            [
+                "ppf-campaign-ceiling",
+                "16 851 000"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "72b9ef6f49f7d0ede0e618ffe2504d7c4c740831b6150bdaf22278aedcdf8aaf6cecf7d3499c0419fa8aa70757cacfc72e8c4b4715ca287437eeab9a569532f8"
+    },
+    {
+        "id": "255bb7ab79893291ea2c001927745689fb2d77485703fb0239da9478ac8ab386",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "declaration-exemple-alex-retraites-2024"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Déclaration de Alex Modèle sur l’âge de départ à la retraite, mars 2024"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "declaration"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-statement-quote",
+                "[EXEMPLE] Je ne toucherai pas à l’âge de départ à la retraite."
+            ],
+            [
+                "ppf-statement-date",
+                "2024-03-12"
+            ],
+            [
+                "ppf-statement-context",
+                "[EXEMPLE] Entretien au Journal d’exemple"
+            ],
+            [
+                "ppf-theme",
+                "retraites"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "[EXEMPLE] Journal d’exemple, entretien du 12 mars 2024",
+                "https://example.org/exemple/entretien-alex-2024",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la phrase, le média et la date sont fictifs.\n",
+        "sig": "af90897858c1e45feaf1a65214ee35acb82db31013297a03a178a66c8447a49706b683af622057496e6b50439615ccca50e63169f026ca524d76ce5dcf77eef7"
+    },
+    {
+        "id": "0c50775b7705a3ca520c77be896777e716e9e09f0cdba86d394aa19259f1d3df",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "declaration-exemple-alex-retraites-2026"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Déclaration de Alex Modèle sur l’âge de départ à la retraite, septembre 2026"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "declaration"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-statement-quote",
+                "[EXEMPLE] Il faudra repousser d’un an l’âge de départ à la retraite."
+            ],
+            [
+                "ppf-statement-date",
+                "2026-09-30"
+            ],
+            [
+                "ppf-statement-context",
+                "[EXEMPLE] Discours à Exempleville"
+            ],
+            [
+                "ppf-theme",
+                "retraites"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "[EXEMPLE] Texte du discours du 30 septembre 2026",
+                "https://example.org/exemple/discours-alex-2026",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la phrase, le lieu et la date sont fictifs.\n",
+        "sig": "a5fd163577b4a760a2efc424a9dfb2e4b5e7c5fcd024f59440ddc8aa4e5d2765265aed2de214ce2d1a858d968d4f726443f843af5418bad40a692f2ba2c1cbbf"
+    },
+    {
+        "id": "b3c0f4f87a28519479963860eb3fef502ad801c8e6e69adada6821a9da3e981a",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "declaration-exemple-camille-sante-2026"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Déclaration de Camille Exemple sur les maternités, octobre 2026"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "declaration"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-statement-quote",
+                "[EXEMPLE] Chaque ville moyenne doit garder une maternité."
+            ],
+            [
+                "ppf-statement-date",
+                "2026-10-05"
+            ],
+            [
+                "ppf-theme",
+                "sante"
+            ],
+            [
+                "ppf-theme",
+                "services-publics"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "[EXEMPLE] Radio d’exemple, émission du 5 octobre 2026",
+                "https://example.org/exemple/radio-camille-2026",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la phrase, le média et la date sont fictifs.\n",
+        "sig": "120ebc4ca405681eb651bd5642a89d2e0e4812b1622569ddce7f7e2dd81ab67796f8d642d63fa4122d7c56873366018de7e3ec5712b5fc3d880503ed853dbf72"
+    },
+    {
+        "id": "c72e0f467857214ce25d8c840a815df4b53696248f6b1bfada3c1bdca4d169ac",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "declaration-interets-exemple-camille-2024"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Déclaration d’intérêts de Camille Exemple, 2024"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "declaration-interets"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-declarant-quality",
+                "parlementaire"
+            ],
+            [
+                "ppf-hatvp-declaration",
+                "2024-09-10",
+                "https://example.org/exemple/hatvp-camille-2024",
+                "2024-10-01"
+            ],
+            [
+                "ppf-income",
+                "[EXEMPLE] Conseillère municipale d’Exempleville",
+                "2022",
+                "4 860"
+            ],
+            [
+                "ppf-income",
+                "[EXEMPLE] Conseillère municipale d’Exempleville",
+                "2023",
+                "4 920"
+            ],
+            [
+                "ppf-income",
+                "[EXEMPLE] Juriste salariée, Société d’exemple",
+                "2023",
+                "38 400"
+            ],
+            [
+                "ppf-directorship",
+                "[EXEMPLE] Association d’exemple pour le logement",
+                "Présidente bénévole",
+                "2019 à 2024",
+                ""
+            ],
+            [
+                "ppf-holding",
+                "[EXEMPLE] Coopérative d’exemple",
+                "20",
+                "",
+                "400",
+                ""
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "a3627cfff54e01b6705a7bd6f4a62d638a669c7d5e2ffb5191ce7c2773c1514f3357eba8fe6caaa3b69bdfdb0983ea360a2500e5caf7048e686c972e40ae8153"
+    },
+    {
+        "id": "fcfc965b07f5c4cfd643642f76281df32c849f9262d1cabfbc1a15b8e9082aa6",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "deports-exemple-camille"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Déports déclarés par Camille Exemple"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "deport"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-register-read",
+                "2026-11-12",
+                "https://example.org/exemple/registre-deports"
+            ],
+            [
+                "ppf-deport",
+                "assemblee",
+                "2025-03-04",
+                "[EXEMPLE] Texte sur le logement social, en raison de sa présidence passée d’une association du secteur",
+                "https://example.org/exemple/deport-camille"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "e751d340cd3970f8e5565826be752562f83a1a2545ea2f8a0b4e0b293a3f94e3875bdffabaa3bdc4f17e920dfc5aa4bab2ba8f6dedb47231d8c90015b106d166"
+    },
+    {
+        "id": "d5be3fb8f6a005bda978e50ebd5c4abc37344f8e5bde51a7bda8fe1f8aeaf1a6",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "dons-exemple-camille"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Dons, avantages et invitations déclarés par Camille Exemple"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "don-avantage"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-register-read",
+                "2026-11-12",
+                "https://example.org/exemple/registre-dons"
+            ],
+            [
+                "ppf-gift",
+                "2025-06-12",
+                "[EXEMPLE] Invitation à un colloque, transport et repas",
+                "150 à 300 €",
+                "[EXEMPLE] Fédération d’exemple",
+                "https://example.org/exemple/don-camille"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "95862b4ae31f013038df5bd53d33e2b8dc55dea5dedea2c754d608b1f442a7c16455b39c06b96267dcca5d59cb6b10e0ea162b722b9ed16153ea3806e9e802f6"
+    },
+    {
+        "id": "39ed78c72dbc3b23572a76788b7b31a219dede7d8b1d6893449540e9b4bd81f1",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "mention-presse-exemple-camille-participation"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Mention de presse sur la participation de Camille Exemple aux votes"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "mention-presse"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-press-criterion",
+                "votes:participation"
+            ],
+            [
+                "ppf-press-article",
+                "[EXEMPLE] Journal d’exemple",
+                "2026-10-03",
+                "[EXEMPLE] Les députés d’Exempleville et les votes de l’automne",
+                "https://example.org/exemple/article-participation-camille"
+            ],
+            [
+                "ppf-press-quote",
+                "[EXEMPLE] La députée a pris part à la plupart des scrutins publics de la session."
+            ],
+            [
+                "ppf-press-author",
+                "[EXEMPLE] Rédaction du Journal d’exemple"
+            ]
+        ],
+        "content": "Contenu de démonstration : le média, l’article et la phrase sont fictifs.\n",
+        "sig": "d46c50aaf065f1ab7528b2d6e6b63d69e91f41a61466cda8fd09f22b059fd1713f32b89b9826d1382c09304c6125b06b4869706beb9ed8be0d8aafb4fc58251d"
+    },
+    {
+        "id": "9709a0d302c100b26f7fb7796e6101b53b4b3b7154b6adc905f37437e23c25a0",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "mention-presse-exemple-dominique-participation"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Mention de presse sur la participation de Dominique Fictif aux votes"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "mention-presse"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-press-criterion",
+                "votes:participation"
+            ],
+            [
+                "ppf-press-article",
+                "[EXEMPLE] Radio d’exemple",
+                "2025-09-15",
+                "[EXEMPLE] Avant son entrée au gouvernement, un député très présent",
+                "https://example.org/exemple/emission-participation-dominique"
+            ],
+            [
+                "ppf-press-quote",
+                "[EXEMPLE] Il était souvent dans l’hémicycle les soirs de vote."
+            ]
+        ],
+        "content": "Contenu de démonstration : le média, l’émission et la phrase sont fictifs.\n",
+        "sig": "d19bebd853234b23e700ee07a1dcaa6defc29e3e6290ef84526ec3a1ba11137cf2de59488dd2516795e10945d80b9853bc22d1232ccab36eb62f5b9668268349"
+    },
+    {
+        "id": "a30b2f6bbe5f3a6ba4e3ace3214d9d679e8c20fc0b503050b45839d459a3d6ee",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "parcours-exemple-camille-exemple"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Résultats électoraux de Camille Exemple"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Parcours électoral fictif, pour montrer les autres scrutins d’un candidat."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "parcours-electoral"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "candidat"
+            ],
+            [
+                "ppf-result",
+                "legislatives",
+                "2024-06-30",
+                "[EXEMPLE] 1re circonscription d’Exempleville",
+                "1",
+                "18 240",
+                "38,5",
+                "second-tour",
+                "https://example.org/exemple/legislatives-2024-t1"
+            ],
+            [
+                "ppf-result",
+                "legislatives",
+                "2024-07-07",
+                "[EXEMPLE] 1re circonscription d’Exempleville",
+                "2",
+                "26 015",
+                "54,12",
+                "elue",
+                "https://example.org/exemple/legislatives-2024-t2"
+            ],
+            [
+                "ppf-result",
+                "municipales",
+                "2020-03",
+                "[EXEMPLE] Exempleville",
+                "",
+                "",
+                "",
+                "elue ; liste : 12 sièges",
+                "https://example.org/exemple/municipales-2020",
+                "[EXEMPLE] Liste d’exemple",
+                "7"
+            ],
+            [
+                "ppf-none",
+                "presidentielle",
+                "[EXEMPLE] n’était pas candidate à l’élection présidentielle d’exemple précédente"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "[EXEMPLE] Résultats officiels des élections d’exemple",
+                "https://example.org/exemple/resultats",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, les scrutins, les territoires et les nombres sont fictifs.\n",
+        "sig": "c8a671802e44cb5dd0d9cb789fb3f7e28ac3098acd6d290fd66e3166181a3382e56524586e818a46be8d679082dae699fc6af75d882de1ed48c93493acc2b60e"
+    },
+    {
+        "id": "72934e43cb06f5c49e7bf67de00c1134d7e836a9b62886e91b108005850d71f2",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "patrimoine-exemple-sacha-2027"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Déclaration de patrimoine de Sacha Témoin, candidate"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "patrimoine"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-declarant-quality",
+                "candidat-presidentielle"
+            ],
+            [
+                "ppf-hatvp-declaration",
+                "2026-11-01",
+                "https://example.org/exemple/hatvp-sacha-temoin-patrimoine",
+                "2026-11-02"
+            ],
+            [
+                "ppf-asset-total",
+                "immeubles",
+                "320 000"
+            ],
+            [
+                "ppf-asset-total",
+                "assurance-vie",
+                "45 000"
+            ],
+            [
+                "ppf-asset-total",
+                "comptes-et-livrets",
+                "12 500"
+            ],
+            [
+                "ppf-asset-total",
+                "dettes",
+                "180 000"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "43c030048702de779ec7d6e4f37f582638e3db4f9e7a62097e6e54f4f860cf8f705a61b9b991a3bc83ca1271ae4a05555dfac3aebcb16f15c5008ae72af02b20"
+    },
+    {
+        "id": "a938bf0ba107a94e224370f42a35d748d88326d811988bf4f2976cad434d50d8",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "pret-flux-parti-exemple-alex"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Prêts et flux avec le parti d’Alex Modèle"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "pret-flux-parti"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-loan",
+                "2021-11-05",
+                "[EXEMPLE] Banque mutualiste d’exemple",
+                "300 000",
+                "https://example.org/exemple/pret-alex"
+            ],
+            [
+                "ppf-party-flow",
+                "2022",
+                "[EXEMPLE] Parti d’exemple C",
+                "-45 000",
+                "https://example.org/exemple/comptes-parti-c"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "6857ad0dd984d373935f837b8fc2276c3b5c391616d0877171bb8e03bb9792903ff96fe2d08e2f3cb457d8bf2d33197f3dfd0cd565aa2d24ff36795cca6021a0"
+    },
+    {
+        "id": "bd0eecbce5611ec775da6bea288a2c31dcb18994e86348fe81d7eeb180237bab",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "resultats-election-exemple-precedente"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Résultats de l’élection présidentielle d’exemple précédente"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Résultats fictifs, tour par tour, pour montrer comment les résultats officiels d’une élection passée seront présentés."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "resultats-election"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "presidentielle"
+            ],
+            [
+                "ppf-election",
+                "election-exemple-precedente",
+                "[EXEMPLE] Élection présidentielle d’exemple précédente",
+                "2022-03-06"
+            ],
+            [
+                "ppf-result-round",
+                "1",
+                "2022-03-06",
+                "1000000",
+                "742000",
+                "720000"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
+                "",
+                "187200"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "201600"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "165600"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "108000"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Morgan Essai",
+                "57600"
+            ],
+            [
+                "ppf-result-round",
+                "2",
+                "2022-03-20",
+                "1000000",
+                "718000",
+                "690000"
+            ],
+            [
+                "ppf-score",
+                "2",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "358800"
+            ],
+            [
+                "ppf-score",
+                "2",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
+                "",
+                "331200"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "[EXEMPLE] Proclamation des résultats de l’élection d’exemple précédente",
+                "https://example.org/exemple/resultats-election-precedente",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : l’élection, les candidats, les nombres de voix et la source sont fictifs. Dans l’application, les vrais résultats viendront des proclamations officielles (Conseil constitutionnel, ministère de l’Intérieur), avec leur adresse et leur date.\n",
+        "sig": "1b34e89b508ecfa84054dca89e853e30fc8453fe982ad96a7360c22d124c1d4e0d78d436e17933e4fa641430a366150a0c20dae7e0a9a3b5371bb0234fc23432"
+    },
+    {
+        "id": "1920c7592ef64feddb870932df6ef4c9fdacc95971317867615a91edded00386",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "resultats-europeennes-exemple"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Résultats d’élections européennes d’exemple"
+            ],
+            [
+                "summary",
+                "[EXEMPLE] Résultats fictifs de listes fictives, pour montrer la page d’un scrutin dont les candidats ne sont pas encore connus."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "resultats-election"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "europeennes"
+            ],
+            [
+                "ppf-election",
+                "europeennes-exemple",
+                "[EXEMPLE] Élections européennes d’exemple",
+                "2024-03-03"
+            ],
+            [
+                "ppf-result-round",
+                "1",
+                "2024-03-03",
+                "1000000",
+                "515000",
+                "500000"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Liste d’exemple A",
+                "142500"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Liste d’exemple B",
+                "121000"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Liste d’exemple C",
+                "98500"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Liste d’exemple D",
+                "76000"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Liste d’exemple E",
+                "41500"
+            ],
+            [
+                "ppf-score",
+                "1",
+                "",
+                "[EXEMPLE] Liste d’exemple F",
+                "20500"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "[EXEMPLE] Proclamation des résultats des élections européennes d’exemple",
+                "https://example.org/exemple/resultats-europeennes",
+                "2026-11-12"
+            ]
+        ],
+        "content": "Contenu de démonstration : l’élection, les listes, les nombres de voix et la source sont fictifs. Aucune liste réelle n’est représentée.\n",
+        "sig": "4fdf007bb47e006aea13c482b0246372ea7804c5dbcdc1149ec2b0ea67eebef82aa2f6bc76ba5a0d4b3f63e4bcc2ff1835c957ec376dc8b500abad28ef362535"
+    },
+    {
+        "id": "a5e27ac66e2cfa4458c8f5a13eb8e800e9dab3ae63ef19049839200d3feb60ed",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "reunions-exemple-sacha"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Réunions déclarées par Sacha Témoin"
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "reunion-declaree"
+            ],
+            [
+                "ppf-origin",
+                "human"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
+                "",
+                "personne"
+            ],
+            [
+                "ppf-register-read",
+                "2026-11-12",
+                "https://example.org/exemple/registre-reunions"
+            ],
+            [
+                "ppf-meeting",
+                "2025-02-18",
+                "[EXEMPLE] Groupement d’exemple des transporteurs",
+                "[EXEMPLE] Règlement sur le fret",
+                "https://example.org/exemple/reunion-sacha"
+            ]
+        ],
+        "content": "Contenu de démonstration : la personne, la déclaration, les montants et les pages sont fictifs.\n",
+        "sig": "803cf8d7217bead41af1ff0cc1c4cd63f62697d53c40196434805f1909610e49a480ab053c79ee18b69a79f7b83db80d93e12eadac9cec1f05e241d9eb950dd9"
+    },
+    {
+        "id": "66d3ecf04a8850c6e8bbba147c8f323e35d0553664f924c15c7dcdbede48ac68",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-departementales"
+            ],
+            [
+                "title",
+                "Élections départementales"
+            ],
+            [
+                "summary",
+                "Dans chaque canton, on élit pour six ans deux conseillers départementaux, une femme et un homme, qui se présentent ensemble."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "departementales"
+            ],
+            [
+                "ppf-elects",
+                "Les conseillers départementaux : deux par canton, une femme et un homme"
+            ],
+            [
+                "ppf-voters",
+                "Les Françaises et les Français inscrits sur les listes électorales"
+            ],
+            [
+                "ppf-voting-system",
+                "Scrutin majoritaire à deux tours : on vote pour un binôme femme-homme dans son canton"
+            ],
+            [
+                "ppf-term",
+                "6 ans"
+            ],
+            [
+                "ppf-last-vote",
+                "Juin 2021",
+                ""
+            ],
+            [
+                "ppf-next-vote",
+                "Mars 2028, jour non fixé",
+                ""
+            ],
+            [
+                "ppf-vote-status",
+                "non-fixee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Élections régionales et élections départementales (ex-cantonales) » (page vérifiée le 6 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1958",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, articles L191, L192 et L193 : élection des conseillers départementaux (version en vigueur au 12 novembre 2026)",
+                "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000006134755/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code général des collectivités territoriales, article L2512-1 : la Ville de Paris (en vigueur depuis le 1er janvier 2019)",
+                "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000034115674",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Comment on est élu\n\nLes électeurs de chaque canton élisent au conseil départemental deux membres de sexe différent, qui se présentent en binôme (code électoral, article L191). Les conseillers départementaux sont élus pour six ans et les conseils départementaux sont renouvelés en entier ; les élections ont lieu au mois de mars (article L192).\n\nPour être élu au premier tour, un binôme doit réunir la majorité absolue des suffrages exprimés et un nombre de voix égal au quart des électeurs inscrits. Au second tour, le binôme qui a le plus de voix est élu, quel que soit le nombre de votants (article L193).\n\n## Qui vote\n\nLes électeurs français inscrits sur les listes électorales en France (service-public.gouv.fr).\n\n## Les dates\n\nLes dernières élections départementales ont eu lieu en juin 2021. Les prochaines sont prévues en mars 2028 ; la date précise doit être communiquée aux électeurs au moins six semaines à l’avance (service-public.gouv.fr).\n\n## Paris et la métropole de Lyon\n\nÀ Paris, une seule collectivité, la Ville de Paris, a été créée en lieu et place de la commune de Paris et du département de Paris (code général des collectivités territoriales, article L2512-1).\n\nDans le Rhône, une commune dépend soit de la métropole de Lyon, soit du département du Rhône : service-public.gouv.fr propose un outil pour le savoir. Les conseillers de la métropole de Lyon sont élus en même temps que les conseillers municipaux : voir la page des élections municipales.\n",
+        "sig": "fcc17647c1ff8af4ee71a8b0f7795d5e47b2a87d85bee606aea3adb6b1544e0dd77c853ed26f21d5c0393a3d0ba085f8989e6725ca1cf2aa23fc2b2892d0770a"
+    },
+    {
+        "id": "9d318dac190dda142f983f1ba68c456f7558dd99cf0b8c28d4c274e29e4dcc6c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-europeennes"
+            ],
+            [
+                "title",
+                "Élections européennes"
+            ],
+            [
+                "summary",
+                "On élit les députés qui représentent la France au Parlement européen, sur des listes nationales, en un seul tour."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "europeennes"
+            ],
+            [
+                "ppf-elects",
+                "Les députés européens élus en France (81 en 2024)"
+            ],
+            [
+                "ppf-voters",
+                "Les Français et les citoyens d’un autre pays de l’Union européenne qui résident en France, inscrits sur les listes électorales"
+            ],
+            [
+                "ppf-voting-system",
+                "Scrutin de liste à la proportionnelle, en un seul tour, pour toute la France ; il faut 5 % des suffrages exprimés pour avoir des élus"
+            ],
+            [
+                "ppf-term",
+                "5 ans"
+            ],
+            [
+                "ppf-last-vote",
+                "9 juin 2024",
+                "2024-06-09"
+            ],
+            [
+                "ppf-next-vote",
+                "2029",
+                ""
+            ],
+            [
+                "ppf-vote-status",
+                "non-fixee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Élections européennes » (page vérifiée le 14 août 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1944",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Loi n° 77-729 du 7 juillet 1977 relative à l’élection des représentants au Parlement européen, articles 2-1, 2-2, 3 et 4 (version en vigueur au 12 novembre 2026)",
+                "https://www.legifrance.gouv.fr/loda/id/LEGITEXT000006068600/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Parlement européen, site des élections européennes, « France : comment voter » (page vérifiée le 26 mars 2024 par ses auteurs)",
+                "https://elections.europa.eu/fr/how-to-vote/fr/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Parlement européen, « Sur les règles applicables aux députés »",
+                "https://www.europarl.europa.eu/meps/fr/about/meps",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Comment on est élu\n\nL’élection a lieu au scrutin de liste à la représentation proportionnelle, sans panachage ni vote préférentiel : on vote pour une liste entière. La République forme une circonscription unique, c’est-à-dire que les mêmes listes se présentent dans toute la France. Les sièges sont répartis entre les listes qui ont obtenu au moins 5 % des suffrages exprimés (loi du 7 juillet 1977, articles 3 et 4). Il n’y a qu’un seul tour (service-public.gouv.fr).\n\nEn 2024, 81 députés européens ont été élus en France (site des élections européennes du Parlement européen). Depuis 1979, les députés européens sont élus au suffrage universel direct pour cinq ans (Parlement européen).\n\n## Qui vote\n\nLes électeurs français, et les citoyens d’un autre pays de l’Union européenne qui résident en France : ils peuvent participer à l’élection des représentants de la France s’ils sont inscrits, à leur demande, sur une liste électorale complémentaire (loi du 7 juillet 1977, articles 2-1 et 2-2).\n\n## Les dates\n\nLa dernière élection a eu lieu les 8 et 9 juin 2024 : le dimanche 9 juin dans la plupart des bureaux, le samedi 8 juin dans certains territoires d’outre-mer, dont la Polynésie française et la Guyane. La prochaine aura lieu en 2029 (service-public.gouv.fr). Aucune date précise n’est fixée.\n",
+        "sig": "643b6abc5c3b1e1d146394215909d8a198807ba6c9e0e0bda739f9c71ee14c8a2ba2ff113068de64a93714b1a5b5680556ec6ce05d604ff3c38983e36ad2ffd8"
+    },
+    {
+        "id": "cc13aeddaf18d3b5df19c8093d44cd9aa505390bb7ab9c1910b5b31859a57847",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-legislatives"
+            ],
+            [
+                "title",
+                "Élections législatives"
+            ],
+            [
+                "summary",
+                "On élit les 577 députés de l’Assemblée nationale, un par circonscription, pour cinq ans."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "legislatives"
+            ],
+            [
+                "ppf-elects",
+                "Les 577 députés de l’Assemblée nationale"
+            ],
+            [
+                "ppf-voters",
+                "Les Françaises et les Français inscrits sur les listes électorales"
+            ],
+            [
+                "ppf-voting-system",
+                "Scrutin uninominal majoritaire à deux tours, par circonscription"
+            ],
+            [
+                "ppf-term",
+                "5 ans, sauf dissolution de l’Assemblée nationale"
+            ],
+            [
+                "ppf-last-vote",
+                "30 juin et 7 juillet 2024",
+                "2024-06-30"
+            ],
+            [
+                "ppf-next-vote",
+                "2029, sauf dissolution",
+                ""
+            ],
+            [
+                "ppf-vote-status",
+                "non-fixee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Élections législatives » (page vérifiée le 19 juin 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1943",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, article LO119 : nombre des députés (en vigueur depuis le 15 janvier 2009)",
+                "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020103138",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, articles 12 et 24 (texte en vigueur publié par le Conseil constitutionnel)",
+                "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Comment on est élu\n\nLes députés sont élus au suffrage universel direct, au scrutin uninominal majoritaire à deux tours, par circonscription : chaque circonscription élit un député (service-public.gouv.fr). Le nombre des députés est de 577 (code électoral, article LO119). Les Français établis hors de France sont représentés à l’Assemblée nationale (Constitution, article 24).\n\nPour être élu dès le premier tour, il faut la majorité absolue des suffrages exprimés et un nombre de voix égal à 25 % des électeurs inscrits. Sinon, un second tour a lieu une semaine plus tard. Peuvent s’y présenter les candidats qui ont obtenu au premier tour un nombre de voix au moins égal à 12,5 % des électeurs inscrits. Au second tour, le candidat qui obtient le plus de voix est élu (service-public.gouv.fr).\n\n## Les dates\n\nLes dernières élections législatives ont eu lieu les 29 et 30 juin 2024 pour le premier tour, les 6 et 7 juillet 2024 pour le second. Les prochaines auront lieu en 2029 : le mandat des députés dure cinq ans, sauf dissolution de l’Assemblée nationale (service-public.gouv.fr). Aucune date précise n’est fixée.\n\n## Et en cas de dissolution ?\n\nSi le Président de la République dissout l’Assemblée nationale, les élections ont lieu vingt jours au moins et quarante jours au plus après la dissolution (Constitution, article 12).\n",
+        "sig": "37d4e21c4460bed775217684173fe1de6a484b013b536e965acc9abbf6ada77c9d623fd1a89ae8d3e548d7b36d59fee4570aef6b1c1df0f65918888ce0478146"
+    },
+    {
+        "id": "d439932106894fef51d676461260fc4138c0fbc76d98235dc301737f4ddae8f9",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-municipales"
+            ],
+            [
+                "title",
+                "Élections municipales"
+            ],
+            [
+                "summary",
+                "On élit pour six ans les conseillers municipaux de sa commune et, le même jour, les conseillers communautaires."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "municipales"
+            ],
+            [
+                "ppf-elects",
+                "Les conseillers municipaux de sa commune (à Paris, les conseillers de Paris) et les conseillers communautaires"
+            ],
+            [
+                "ppf-voters",
+                "Les Français et les citoyens d’un autre pays de l’Union européenne inscrits sur les listes électorales en France"
+            ],
+            [
+                "ppf-voting-system",
+                "Scrutin de liste à deux tours : la moitié des sièges à la liste qui a la majorité absolue, le reste à la proportionnelle"
+            ],
+            [
+                "ppf-term",
+                "6 ans"
+            ],
+            [
+                "ppf-last-vote",
+                "15 et 22 mars 2026",
+                "2026-03-15"
+            ],
+            [
+                "ppf-next-vote",
+                "2032",
+                ""
+            ],
+            [
+                "ppf-vote-status",
+                "non-fixee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Élections municipales » (page vérifiée le 8 avril 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1952",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, articles L260, L262 et L264 : communes de 1 000 habitants et plus (version en vigueur au 12 novembre 2026)",
+                "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000006148488/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, article L252 : communes de moins de 1 000 habitants (en vigueur depuis le 15 mars 2026)",
+                "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000006148487/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Loi n° 2025-444 du 21 mai 2025 visant à harmoniser le mode de scrutin aux élections municipales",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000051643176",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Loi n° 2025-795 du 11 août 2025 visant à réformer le mode d’élection des membres du conseil de Paris et des conseils municipaux de Lyon et de Marseille",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052075863",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Sénat, « La loi en clair » : conseil de Paris et conseils municipaux de Lyon et Marseille",
+                "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/conseil-de-paris-et-conseils-municipaux-de-lyon-et-marseille.html",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret n° 2025-848 du 27 août 2025 fixant la date du renouvellement des conseillers municipaux et communautaires",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052142190",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, article 88-3 (en vigueur depuis le 28 juillet 1993)",
+                "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006527627",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, article LO227-1 (en vigueur depuis le 26 mai 1998)",
+                "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006353531",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "autorites",
+                "Préfecture du Rhône, « Élections métropolitaines 2026 »",
+                "https://www.rhone.gouv.fr/Actions-de-l-Etat/Elections-et-citoyennete/Elections-politiques/Elections-locales/Elections-metropolitaines-2026",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, articles L224-1 à L224-7 : conseillers métropolitains de Lyon (version en vigueur au 12 novembre 2026)",
+                "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000029928447/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Comment on est élu\n\nLes conseillers municipaux sont élus pour six ans, au scrutin de liste à deux tours (code électoral, article L260 ; service-public.gouv.fr). Si une liste obtient la majorité absolue des suffrages exprimés au premier tour, elle reçoit la moitié des sièges ; les autres sièges sont répartis à la représentation proportionnelle entre les listes qui ont obtenu au moins 5 % des suffrages exprimés (article L262). Pour se maintenir au second tour, une liste doit avoir obtenu au moins 10 % des suffrages exprimés au premier tour (article L264).\n\nDepuis les élections de mars 2026, les communes de moins de 1 000 habitants votent selon les mêmes articles L260 et L262 ; une liste y est réputée complète si elle compte jusqu’à deux candidats de moins que le nombre de sièges (article L252, issu de la loi du 21 mai 2025).\n\nLe même jour, les électeurs élisent aussi les conseillers communautaires (service-public.gouv.fr).\n\n## Qui vote\n\nLes électeurs français et les citoyens d’un autre pays de l’Union européenne, inscrits sur les listes électorales en France (service-public.gouv.fr). Les citoyens de l’Union qui résident en France participent à l’élection des conseillers municipaux dans les mêmes conditions que les électeurs français (code électoral, article LO227-1). Ils ne peuvent pas exercer les fonctions de maire ou d’adjoint, ni participer à l’élection des sénateurs (Constitution, article 88-3).\n\n## Paris, Lyon et Marseille\n\nDepuis les élections de mars 2026, on y vote deux fois le même jour, par deux scrutins distincts : l’un pour les conseillers de Paris ou les conseillers municipaux de Lyon et de Marseille, à l’échelle de toute la commune ; l’autre pour les conseils d’arrondissement, dans chaque secteur. Pour le conseil de la commune, la liste arrivée en tête reçoit un quart des sièges, et non la moitié (loi du 11 août 2025 ; Sénat).\n\n## La métropole de Lyon\n\nDans les communes de la métropole de Lyon, les électeurs élisent aussi, le même jour, les 150 conseillers métropolitains, pour six ans, au scrutin de liste à deux tours, dans 14 circonscriptions (code électoral, articles L224-1 à L224-3 ; préfecture du Rhône).\n\nPour cette élection, la préfecture du Rhône indique que sont électeurs les nationaux français. Le droit de vote des citoyens de l’Union européenne, lui, est prévu pour les seules élections municipales (Constitution, article 88-3).\n\n## Les dates\n\nLes dernières élections municipales ont eu lieu le dimanche 15 mars 2026 et, là où un second tour était nécessaire, le dimanche 22 mars 2026 (décret du 27 août 2025). Les prochaines auront lieu en 2032 (service-public.gouv.fr). Aucune date précise n’est fixée.\n",
+        "sig": "83bb7c3b4b26cede1122a92532ac341ea386fe1ff3550ea883412e786a913970233df989cb9855a6620a7b5d01e7b08ef95447ad08324248a6f4bfc356df74f5"
+    },
+    {
+        "id": "3bf9d818a39157b09e18836ada4334350f0c290b9c8ac6801ffe1eaf1de2f7d6",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-outre-mer-etranger"
+            ],
+            [
+                "title",
+                "Outre-mer et Français de l’étranger"
+            ],
+            [
+                "summary",
+                "Certaines collectivités d’outre-mer élisent leur propre assemblée, et les Français qui vivent à l’étranger élisent leurs conseillers."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "outre-mer-etranger"
+            ],
+            [
+                "ppf-elects",
+                "L’assemblée de certaines collectivités d’outre-mer, et les conseillers des Français de l’étranger"
+            ],
+            [
+                "ppf-voters",
+                "Les électeurs de la collectivité concernée ; à l’étranger, les Français inscrits sur une liste électorale consulaire"
+            ],
+            [
+                "ppf-voting-system",
+                "Des règles propres à chaque collectivité ; un scrutin de liste dans les quatre qui votent en mars 2027"
+            ],
+            [
+                "ppf-last-vote",
+                "30 et 31 mai 2026 (conseillers des Français de l’étranger)",
+                "2026-05-30"
+            ],
+            [
+                "ppf-next-vote",
+                "14 et 21 mars 2027 (Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin, Wallis-et-Futuna)",
+                "2027-03-14"
+            ],
+            [
+                "ppf-vote-status",
+                "convoquee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret n° 2026-911 du 28 septembre 2026 portant convocation des électeurs pour l’élection des conseillers territoriaux de Saint-Pierre-et-Miquelon (Journal officiel du 1er octobre 2026)",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054930486",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret n° 2026-912 du 28 septembre 2026 portant convocation des électeurs pour l’élection des conseillers territoriaux de Saint-Barthélemy",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054930494",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret n° 2026-913 du 28 septembre 2026 portant convocation des électeurs pour l’élection des conseillers territoriaux de Saint-Martin",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054930502",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret n° 2026-914 du 28 septembre 2026 fixant la date de l’élection en vue du renouvellement de l’assemblée territoriale des îles Wallis et Futuna",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054930510",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "autorites",
+                "Ministère de l’Europe et des Affaires étrangères, « Élections des conseillers des Français de l’étranger et des délégués consulaires 2026 » (page mise à jour le 3 août 2026)",
+                "https://www.diplomatie.gouv.fr/fr/services-aux-francaises-et-aux-francais/vie-administrative-et-elections/elections-a-l-etranger/elections-des-conseillers-des-francais-de-l-etranger-et-des-delegues-consulaires-2026",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Vote d’un Français installé à l’étranger » (page vérifiée le 6 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F16904",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, article 77 (en vigueur depuis le 24 février 2007)",
+                "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006527602",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Sénat, « Mode d’élection des sénateurs »",
+                "https://www.senat.fr/connaitre-le-senat/role-et-fonctionnement/mode-delection-des-senateurs.html",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Quatre élections en mars 2027\n\nQuatre décrets du 28 septembre 2026, publiés au Journal officiel du 1er octobre 2026, fixent ces élections :\n\n- **Saint-Pierre-et-Miquelon** : élection des conseillers territoriaux le dimanche 14 mars 2027 et, si un second tour est nécessaire, le dimanche 21 mars 2027. Le conseil territorial compte 19 membres, élus au scrutin de liste à deux tours.\n- **Saint-Barthélemy** : élection des conseillers territoriaux le dimanche 14 mars 2027 et, si nécessaire, le dimanche 21 mars 2027. Le conseil territorial compte 19 membres, élus au scrutin de liste à deux tours.\n- **Saint-Martin** : élection des conseillers territoriaux le dimanche 14 mars 2027 et, si nécessaire, le dimanche 21 mars 2027. Le conseil territorial compte 23 membres, élus au scrutin de liste à deux tours.\n- **Wallis-et-Futuna** : renouvellement de l’assemblée territoriale, 20 membres, le dimanche 14 mars 2027, en un seul tour, au scrutin de liste à la représentation proportionnelle.\n\nDans les trois premières collectivités, les bureaux de vote sont ouverts de 8 heures à 18 heures, heure locale.\n\n## Les Français de l’étranger\n\nLes Français qui résident à l’étranger et sont inscrits sur une liste électorale consulaire élisent les conseillers des Français de l’étranger, pour six ans. On peut voter à l’urne, par procuration ou par internet (ministère de l’Europe et des Affaires étrangères). Ils sont 443 (Sénat).\n\nLa dernière élection a eu lieu le 30 mai 2026 sur le continent américain et dans les Caraïbes, le 31 mai 2026 dans le reste du monde. La prochaine est prévue en 2032 (service-public.gouv.fr).\n\nDepuis l’étranger, on peut aussi voter aux élections présidentielle, législatives et européennes (service-public.gouv.fr).\n\n## La Nouvelle-Calédonie\n\nPour élire le congrès de la Nouvelle-Calédonie et les assemblées de province, le corps électoral suit des règles particulières, inscrites dans la Constitution (article 77).\n\n## Les élections nationales outre-mer\n\nPour l’élection présidentielle de 2027, on vote la veille, le samedi, en Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon. À La Réunion, à Mayotte, en Nouvelle-Calédonie et à Wallis-et-Futuna, on vote les mêmes jours qu’en métropole (service-public.gouv.fr).\n\n## Ce que cette page ne dit pas encore\n\nLes assemblées de Corse, de Guyane, de Martinique, de Mayotte et de Polynésie française, ainsi que les dates des élections en Nouvelle-Calédonie, ne sont pas décrites ici : PPF n’a pas encore relu leurs règles sur une source officielle.\n",
+        "sig": "1e55276f32b22434e9298f29bc32d03e12ca1270a97f6ab98184bc4bd0b789a3d31cb23db978798626e8bc14925ceb8e9bc4b1269f74ca515ae3dbba0138ce28"
+    },
+    {
+        "id": "49dc11f5f44b48f335c5c90783c7e512dcb4d9eec3eb2b4c955423505b899c7c",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-presidentielle"
+            ],
+            [
+                "title",
+                "Élections présidentielles"
+            ],
+            [
+                "summary",
+                "On élit le Président de la République pour cinq ans, au suffrage universel direct, en deux tours."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "presidentielle"
+            ],
+            [
+                "ppf-elects",
+                "Le Président de la République"
+            ],
+            [
+                "ppf-voters",
+                "Les Françaises et les Français majeurs, inscrits sur les listes électorales"
+            ],
+            [
+                "ppf-voting-system",
+                "Scrutin majoritaire à deux tours : il faut plus de la moitié des suffrages exprimés"
+            ],
+            [
+                "ppf-term",
+                "5 ans, deux mandats de suite au plus"
+            ],
+            [
+                "ppf-last-vote",
+                "10 et 24 avril 2022",
+                "2022-04-10"
+            ],
+            [
+                "ppf-next-vote",
+                "18 avril et 2 mai 2027",
+                "2027-04-18"
+            ],
+            [
+                "ppf-vote-status",
+                "annoncee"
+            ],
+            [
+                "ppf-calendar",
+                "presidentielle-2027"
+            ],
+            [
+                "ppf-official-list",
+                "2027-03-26",
+                "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000044248785"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Élection présidentielle » (page vérifiée le 1er juillet 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1940",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, articles 3, 6 et 7 (texte en vigueur publié par le Conseil constitutionnel)",
+                "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Loi n° 62-1292 du 6 novembre 1962 relative à l’élection du Président de la République au suffrage universel, article 3 (version en vigueur depuis le 1er janvier 2026)",
+                "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000044248785",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Conseil constitutionnel, décision n° 2022-195 PDR du 13 avril 2022 (résultats du premier tour)",
+                "https://www.conseil-constitutionnel.fr/decision/2022/2022195PDR.htm",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Conseil constitutionnel, décision n° 2022-197 PDR du 27 avril 2022 (proclamation des résultats)",
+                "https://www.conseil-constitutionnel.fr/decision/2022/2022197PDR.htm",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Comment on est élu\n\nLe Président de la République est élu pour cinq ans au suffrage universel direct, et nul ne peut exercer plus de deux mandats de suite (Constitution, article 6). Pour être élu, il faut la majorité absolue des suffrages exprimés. Si personne ne l’obtient au premier tour, un second tour a lieu le quatorzième jour suivant, entre les deux candidats arrivés en tête (Constitution, article 7 ; service-public.gouv.fr).\n\n## Qui vote\n\nSont électeurs tous les nationaux français majeurs, des deux sexes, qui jouissent de leurs droits civils et politiques (Constitution, article 3). Il faut être inscrit sur les listes électorales.\n\n## Les dates\n\nService-public.gouv.fr annonce le premier tour le dimanche 18 avril 2027 et le second tour le dimanche 2 mai 2027. En Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, on vote la veille, les samedis 17 avril et 1er mai 2027.\n\nCes dates sont annoncées : le 12 novembre 2026, les pages officielles consultées ne citent pas encore de décret de convocation des électeurs pour 2027.\n\nLa dernière élection a eu lieu les 9 et 10 avril 2022 pour le premier tour, les 23 et 24 avril 2022 pour le second (décisions du Conseil constitutionnel des 13 et 27 avril 2022).\n\n## Qui peut être candidat\n\nIl faut être présenté par au moins cinq cents élus : c’est ce qu’on appelle les parrainages. Ils doivent parvenir au Conseil constitutionnel au plus tard le sixième vendredi avant le premier tour, à 18 heures. Le Gouvernement publie la liste des candidats au plus tard le quatrième vendredi avant le premier tour (loi du 6 novembre 1962, article 3). Avec un premier tour le 18 avril 2027, cela donne le vendredi 12 mars 2027 pour les parrainages et le vendredi 26 mars 2027 pour la liste officielle. Ces deux jours sont calculés par PPF à partir de la date annoncée : ils seront confirmés par le décret de convocation.\n",
+        "sig": "509fabe580f2b496a01b6cfbc94d5dce06ddf4edb4fa459bcbe5ebe76be58e42f867950f763664aed6c45ba028bed6b723cb7329f3b1513069efad0f576caf89"
+    },
+    {
+        "id": "aedc77de25365ac15d13411a4b5784a48b677f126f9a63e6ecae066b471686fc",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-referendums"
+            ],
+            [
+                "title",
+                "Référendums"
+            ],
+            [
+                "summary",
+                "On n’élit personne : les électeurs approuvent ou rejettent eux-mêmes un texte, national ou local."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "referendums"
+            ],
+            [
+                "ppf-elects",
+                "Personne : les électeurs approuvent ou rejettent un texte"
+            ],
+            [
+                "ppf-voters",
+                "Les électeurs français pour un référendum national ; les électeurs de la collectivité pour un référendum local"
+            ],
+            [
+                "ppf-voting-system",
+                "Un vote sur un texte : un projet de loi, une révision de la Constitution ou une décision locale"
+            ],
+            [
+                "ppf-last-vote",
+                "29 mai 2005 (référendum national)",
+                "2005-05-29"
+            ],
+            [
+                "ppf-next-vote",
+                "Aucun référendum annoncé",
+                ""
+            ],
+            [
+                "ppf-vote-status",
+                "non-fixee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, article 11 (texte en vigueur publié par le Conseil constitutionnel)",
+                "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, article 89 (en vigueur depuis le 25 juillet 2008)",
+                "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000019240655",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Constitution du 4 octobre 1958, article 72-1 (en vigueur depuis le 29 mars 2003)",
+                "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006527593",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Conseil constitutionnel, « Qui peut convoquer un référendum ? » (page mise à jour le 11 février 2020)",
+                "https://www.conseil-constitutionnel.fr/la-constitution/qui-peut-convoquer-un-referendum",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Conseil constitutionnel, « L’histoire du référendum sous la Ve République » (page mise à jour le 11 février 2020)",
+                "https://www.conseil-constitutionnel.fr/la-constitution/l-histoire-du-referendum-sous-la-ve-republique",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Conseil constitutionnel, tableau récapitulatif des référendums de la Ve République",
+                "https://www.conseil-constitutionnel.fr/referendum-sous-la-ve-republique/tableau-recapitulatif-des-referendums-de-la-veme-republique",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Référendum » (page vérifiée le 6 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1964",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Sénat, « Mode d’élection des sénateurs »",
+                "https://www.senat.fr/connaitre-le-senat/role-et-fonctionnement/mode-delection-des-senateurs.html",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Décret n° 2026-301 du 21 avril 2026 portant convocation des collèges électoraux pour l’élection des sénateurs",
+                "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053925339",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Trois sortes de référendums\n\nUn référendum peut être national ou local (service-public.gouv.fr).\n\n- **Sur une loi** (Constitution, article 11) : un projet de loi peut être soumis au référendum, par exemple sur l’organisation des pouvoirs publics. Depuis la révision de 2008, un référendum peut aussi être organisé à l’initiative d’un cinquième des membres du Parlement, soutenue par un dixième des électeurs inscrits sur les listes électorales : c’est le référendum d’initiative partagée.\n- **Sur la Constitution** (article 89) : une révision de la Constitution est définitive après avoir été approuvée par référendum. Le Président de la République peut choisir de la soumettre au Parlement réuni en Congrès ; elle doit alors réunir les trois cinquièmes des suffrages exprimés, et il n’y a pas de référendum.\n- **Dans une collectivité** (article 72-1) : une collectivité territoriale, par exemple une commune, peut, à son initiative, soumettre un projet à la décision de ses électeurs. Le Conseil constitutionnel rappelle que le référendum local n’est jamais une obligation, même quand des électeurs le demandent par pétition.\n\n## Les dates\n\nLe dernier référendum national a eu lieu le 29 mai 2005, sur la ratification du traité établissant une Constitution pour l’Europe (Conseil constitutionnel). Selon le Conseil constitutionnel, neuf référendums ont été organisés sur le fondement des articles 11 et 89 de la Constitution : huit sur une loi, un sur la Constitution, en 2000.\n\nAucun référendum n’est annoncé : la page officielle des prochaines élections, vérifiée le 9 novembre 2026, n’en mentionne aucun.\n\n## Et le Sénat ?\n\nVous ne votez pas directement pour les sénateurs. Les 348 sénateurs sont élus pour six ans au suffrage universel indirect, par environ 162 000 grands électeurs : des députés, des sénateurs, des conseillers régionaux et départementaux et, pour 95 % d’entre eux, des délégués des conseils municipaux. Le Sénat est renouvelé par moitié tous les trois ans (Sénat). Le dernier renouvellement a eu lieu le dimanche 27 septembre 2026 (décret du 21 avril 2026).\n\nVotre voix compte donc autrement : en élisant vos conseillers municipaux, départementaux et régionaux et votre député, vous choisissez ceux qui élisent les sénateurs.\n",
+        "sig": "e17d504b645804e8b1ef4ae74772b89cd3399ea1699378a33244cdd9ff559874b956cffabb789bfbe00790264fc83e559b1023429548f6e4776380dc27e62146"
+    },
+    {
+        "id": "f48e825676386ac5a47425e6a1d09cc7bb22464f31e6ba8081d625e2f10b99ea",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794484800,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "scrutin-regionales"
+            ],
+            [
+                "title",
+                "Élections régionales"
+            ],
+            [
+                "summary",
+                "On élit les conseillers régionaux pour six ans, sur des listes, en deux tours."
+            ],
+            [
+                "published_at",
+                "1794484800"
+            ],
+            [
+                "ppf-type",
+                "scrutin"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "t",
+                "élections"
+            ],
+            [
+                "ppf-scrutin",
+                "regionales"
+            ],
+            [
+                "ppf-elects",
+                "Les conseillers régionaux"
+            ],
+            [
+                "ppf-voters",
+                "Les Françaises et les Français inscrits sur les listes électorales"
+            ],
+            [
+                "ppf-voting-system",
+                "Scrutin de liste à deux tours : un quart des sièges à la liste arrivée en tête, le reste à la proportionnelle"
+            ],
+            [
+                "ppf-term",
+                "6 ans"
+            ],
+            [
+                "ppf-last-vote",
+                "Juin 2021",
+                ""
+            ],
+            [
+                "ppf-next-vote",
+                "Mars 2028, jour non fixé",
+                ""
+            ],
+            [
+                "ppf-vote-status",
+                "non-fixee"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Élections régionales et élections départementales (ex-cantonales) » (page vérifiée le 6 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1958",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Code électoral, articles L336, L338 et L346 : élection des conseillers régionaux (version en vigueur au 12 novembre 2026)",
+                "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006070239/LEGISCTA000006134787/",
+                "2026-11-12"
+            ],
+            [
+                "ppf-source",
+                "texte-officiel",
+                "Service-public.gouv.fr, « Quelles sont les dates des prochaines élections ? » (page vérifiée le 9 novembre 2026 par ses auteurs)",
+                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939",
+                "2026-11-12"
+            ]
+        ],
+        "content": "## Comment on est élu\n\nLes conseillers régionaux sont élus dans chaque région au scrutin de liste à deux tours, pour six ans, et le conseil régional est renouvelé en entier (code électoral, articles L336 et L338).\n\nSi une liste obtient la majorité absolue des suffrages exprimés au premier tour, elle reçoit un quart des sièges ; les autres sièges sont répartis à la proportionnelle. Sinon, un second tour a lieu, et la liste arrivée en tête reçoit ce quart des sièges. Les listes qui n’ont pas obtenu 5 % des suffrages exprimés n’ont pas de siège (article L338).\n\nPour se présenter au second tour, une liste doit avoir obtenu au moins 10 % des suffrages exprimés au premier tour. Elle peut accueillir des candidats d’une autre liste qui a obtenu au moins 5 % (article L346).\n\n## Qui vote\n\nLes électeurs français inscrits sur les listes électorales en France (service-public.gouv.fr).\n\n## Les dates\n\nLes dernières élections régionales ont eu lieu en juin 2021. Les prochaines sont prévues en mars 2028 ; la date précise doit être communiquée aux électeurs au moins six semaines à l’avance (service-public.gouv.fr). Elles ont lieu en même temps que les élections départementales (code électoral, article L336).\n",
+        "sig": "3a6807b0e6854f45297e0012f150c632c6c89e5bdf63eb4711e2978a68d9628115460fd33f1ea89f4cf240c438b7f476cc0c0fe92a632abcf4655e8ea2ba8bc9"
+    }
+]

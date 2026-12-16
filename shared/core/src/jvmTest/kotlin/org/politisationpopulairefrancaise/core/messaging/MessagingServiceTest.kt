@@ -123,7 +123,8 @@ class MessagingServiceTest {
         val forBob = server.events.single { it.firstTagValue("p") == bob.hex }
         val forAlice = server.events.single { it.firstTagValue("p") == alice.hex }
 
-        val tampered = forBob.copy(content = forBob.content.dropLast(1) + "A")
+        // The last character must really change: with a random payload it is "A" one time in 64.
+        val tampered = forBob.copy(content = forBob.content.dropLast(1) + if (forBob.content.last() == 'A') "B" else "A")
         val readdressed = forAlice.copy(tags = listOf(listOf("p", bob.hex)))
         val wrongKind = forBob.copy(kind = EventKinds.TEXT_NOTE)
         val note = alice.signer.sign(UnsignedEvent.create(alice.keys.publicKey, EventKinds.TEXT_NOTE, now, emptyList(), "public"))

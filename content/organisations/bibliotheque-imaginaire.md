@@ -14,12 +14,23 @@ updated_at: 2026-11-06
 ---
 **[EXEMPLE] Cette fiche décrit une organisation imaginaire, créée pour montrer l'annuaire. Ses contacts ne mènent nulle part.**
 
-## Ce que fait la bibliothèque
+## Ce que propose la bibliothèque
 
-- Le prêt gratuit de livres sur l'histoire des mouvements sociaux.
-- La conservation des tracts et des affiches des mobilisations.
-- Une lecture publique par mois.
+Dans cet exemple, une bibliothèque associative tenue par des bénévoles :
 
-## À savoir
+- 6 000 livres sur l'histoire sociale, le droit du travail, les institutions, à lire sur place ou à emprunter ;
+- des archives de tracts, d'affiches et de journaux de grève, de 1936 à aujourd'hui, consultables sur rendez-vous ;
+- une lecture publique le dernier jeudi du mois ;
+- un atelier pour apprendre à archiver les documents de son propre collectif.
 
-Cette fiche montre une organisation de type « autre » : ni association de défense, ni syndicat, ni collectif.
+## Horaires
+
+Le mercredi et le samedi après-midi. L'inscription est gratuite, sans justificatif.
+
+## Bon à savoir
+
+La bibliothèque n'appartient à aucun parti et n'en soutient aucun. Elle accepte les dons de livres et de documents, après tri.
+
+## Rejoindre ou aider
+
+On peut tenir une permanence, numériser des affiches ou réparer des livres. Cette fiche montre aussi un type d'organisation « autre » dans l'annuaire.

@@ -247,7 +247,7 @@ fun StrikeSimulatorScreen(
     var leaving by remember { mutableStateOf<String?>(null) }
     val compact = windowClass.width == WindowWidthClass.COMPACT
     val padding = if (compact) 16.dp else 24.dp
-    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(StrikeTags.SCREEN)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PpfTheme.palette.surface0).testTag(StrikeTags.SCREEN)) {
         val sideBySide = windowClass.width == WindowWidthClass.EXPANDED && maxWidth >= SIDE_BY_SIDE_MIN
         if (sideBySide) {
             Row(Modifier.fillMaxSize()) {

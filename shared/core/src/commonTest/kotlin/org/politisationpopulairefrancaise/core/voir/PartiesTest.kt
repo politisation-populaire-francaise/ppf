@@ -69,19 +69,20 @@ class PartiesTest {
         assertEquals(listOf(address("camille")), p.leaders.map { it.toString() })
         assertEquals("Sièges corrigés", p.corrections.single().reason)
         assertNull(PoliticalParty.from(block("x", ArticleType.ORGANISATION, "Association")), "the directory of Agir is not a party")
-        assertEquals(FinancingKind.ASSOCIATION, p.financing.kind)
-        assertEquals("Agrément n° 0000 (exemple)", p.financing.approval)
-        assertEquals(SourceKind.OFFICIAL_TEXT, p.financing.source?.kind)
+        assertEquals(FinancingKind.ASSOCIATION, p.financing?.kind)
+        assertEquals("Agrément n° 0000 (exemple)", p.financing?.approval)
+        assertEquals(SourceKind.OFFICIAL_TEXT, p.financing?.source?.kind)
     }
 
     @Test
-    fun aPartyNeedsItsFinancingAndTheNameOfAFinancialAgentIsNeverKept() {
-        assertNull(PoliticalParty.from(party("none", "Sans financement", financing = null)))
-        assertNull(PoliticalParty.from(party("odd", "Financement inconnu", financing = listOf(VoirTags.FINANCING, "tirelire"))))
+    fun aFinancingNotGivenIsSaidSoAndTheNameOfAFinancialAgentIsNeverKept() {
+        // Not given by the sources read: the party is read, its sheet says the financing is not given.
+        assertNull(PoliticalParty.from(party("none", "Sans financement", financing = null))!!.financing)
+        assertNull(PoliticalParty.from(party("odd", "Financement inconnu", financing = listOf(VoirTags.FINANCING, "tirelire"))), "a line that cannot be read is never ignored")
         val agent = PoliticalParty.from(party("agent", "Mandataire", financing = listOf(VoirTags.FINANCING, "mandataire-financier", "Jean Particulier", "1998-12-15")))!!
-        assertEquals(FinancingKind.AGENT, agent.financing.kind)
-        assertNull(agent.financing.approval, "a financial agent is a private person: the name is ignored")
-        assertEquals(CivilDate(1998, 12, 15), agent.financing.date)
+        assertEquals(FinancingKind.AGENT, agent.financing?.kind)
+        assertNull(agent.financing?.approval, "a financial agent is a private person: the name is ignored")
+        assertEquals(CivilDate(1998, 12, 15), agent.financing?.date)
     }
 
     @Test

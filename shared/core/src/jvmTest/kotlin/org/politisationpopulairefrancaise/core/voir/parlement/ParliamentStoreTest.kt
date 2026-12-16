@@ -113,6 +113,7 @@ class ParliamentStoreTest {
                 fresh.close()
             }
         } finally {
+            JvmDatabase.closeFiles()
             Files.walk(directory).sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
         }
     }

@@ -170,6 +170,7 @@
     <string name="decider_comparator_none">Pas de position publiée sur ce thème.</string>
     <string name="decider_comparator_quote">Ses mots : « %1$s »</string>
     <string name="decider_comparator_source">Lire la source (%1$s)</string>
+    <string name="decider_comparator_source_undated">Lire la source (document non daté)</string>
     <string name="decider_comparator_sheet">Sa fiche dans « Voir »</string>
     <string name="decider_comparator_aside">%1$d positions publiées ne sont pas affichées (autre élection, autre personne ou thème absent de la grille).</string>
     <string name="decider_comparator_freeze_rule">À chaque tour, le comparateur est figé de la veille du scrutin à zéro heure jusqu’à la fermeture des derniers bureaux de vote : plus rien n’y est publié ni corrigé pendant ce temps, et il reste lisible.</string>

@@ -1,5 +1,11 @@
 package org.politisationpopulairefrancaise.ui.agir.collectives
 
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
+import java.io.File
+import javax.imageio.ImageIO
 import org.politisationpopulairefrancaise.ui.agir.TEST_WINDOW_HEIGHT
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -101,10 +107,10 @@ class AgirCollectivesTest {
             if (level != null) state.status = VoterStatus(level = level, levelWeek = "2026-11-02", pending = emptyList())
         }
 
-    private fun ComposeUiTest.show(dependencies: AppDependencies, voting: VotingState?, home: List<String> = emptyList(), width: Int = 1000, height: Int = 1400) {
+    private fun ComposeUiTest.show(dependencies: AppDependencies, voting: VotingState?, home: List<String> = emptyList(), width: Int = 1000, height: Int = 1400, dark: Boolean = false) {
         setContent {
             Box(Modifier.requiredSize(width.dp, minOf(height, TEST_WINDOW_HEIGHT).dp)) {
-                PpfTheme {
+                PpfTheme(darkTheme = dark) {
                     CompositionLocalProvider(LocalVoting provides voting) {
                         val account = rememberAccountSession(dependencies.identityStore)
                         session = account
@@ -336,7 +342,15 @@ class AgirCollectivesTest {
         assertEquals(0, count(CollectivesTags.EVENT + "fete-quartier"))
         assertEquals(0, count(CollectivesTags.PROPOSE_EVENT))
         assertEquals(0, count(CollectivesTags.LAUNCH_CALL))
+        // The public roles sit behind the « À propos » text tab.
+        assertEquals(0, count(CollectivesTags.ROLES))
+        onNodeWithTag(CollectivesTags.PAGE_TAB + CollectiveTab.ABOUT.id).performScrollTo().performClick()
+        waitForIdle()
         onNodeWithTag(CollectivesTags.ROLES).assertExists()
+        assertEquals(0, count(CollectivesTags.EVENT + "balade-cyclistes"))
+        onNodeWithTag(CollectivesTags.PAGE_TAB + CollectiveTab.AGENDA.id).performScrollTo().performClick()
+        waitForIdle()
+        awaitTag(CollectivesTags.EVENT + "balade-cyclistes")
         // Joining publishes nothing.
         onNodeWithTag(CollectivesTags.JOIN).performScrollTo().performClick()
         waitForIdle()
@@ -369,6 +383,54 @@ class AgirCollectivesTest {
         awaitTag(CollectivesTags.PROPOSE_EVENT)
         onNodeWithTag(CollectivesTags.LAUNCH_CALL).assertExists()
     }
+
+    /**
+     * Not a check: a camera. With PPF_SCREENSHOTS_DIR set, writes the directory and the page of a collectif
+     * (phone light and dark, desktop), to compare them with the mock-ups of « Ensemble » (D-247).
+     */
+    private fun capture(width: Int, height: Int, dark: Boolean, prefix: String) = runComposeUiTest {
+        val directory = System.getenv("PPF_SCREENSHOTS_DIR")?.takeIf { it.isNotBlank() }?.let(::File) ?: return@runComposeUiTest
+        fun save(name: String) {
+            directory.mkdirs()
+            ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", File(directory, "$prefix-$name.png"))
+        }
+        val server = server()
+        val now = currentEpochSeconds()
+        server.seed(
+            runBlocking {
+                RoomsFixtures.other.sign(
+                    CollectiveFormat.withCollective(
+                        Mobilization.build(
+                            RoomsFixtures.other.publicKey, "balade-cyclistes", now - 600, "[EXEMPLE] Balade du collectif, départ groupé et retour ensemble par les quais",
+                            start = now + 86_400, location = "[EXEMPLE] Place Bellecour", type = MobilizationType.RASSEMBLEMENT, territory = "Lyon",
+                        ),
+                        CYCLISTES,
+                    ),
+                )
+            },
+        )
+        show(RoomsFixtures.withAccount(server), voting("non-verifie"), width = width, height = height, dark = dark)
+        awaitAccount()
+        save("collectifs")
+        awaitCard(CYCLISTES)
+        onNodeWithTag(CollectivesTags.CARD + CYCLISTES).performClick()
+        waitForIdle()
+        awaitTag(CollectivesTags.PAGE)
+        awaitTag(CollectivesTags.EVENT + "balade-cyclistes")
+        save("collectif")
+        onNodeWithTag(CollectivesTags.PAGE_TAB + CollectiveTab.ABOUT.id).performScrollTo().performClick()
+        waitForIdle()
+        save("collectif-a-propos")
+    }
+
+    @Test
+    fun capturePhoneLight() = capture(360, 760, dark = false, prefix = "telephone-clair")
+
+    @Test
+    fun capturePhoneDark() = capture(360, 760, dark = true, prefix = "telephone-sombre")
+
+    @Test
+    fun captureDesktop() = capture(1000, 740, dark = false, prefix = "ordinateur-clair")
 
     companion object {
         const val CYCLISTES = "cyclistes-lyon"

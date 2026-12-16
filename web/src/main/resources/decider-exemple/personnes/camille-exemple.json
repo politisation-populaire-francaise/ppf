@@ -1,0 +1,266 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "camille-exemple",
+  "nom": "Camille Exemple",
+  "origin": "example",
+  "mention": "[EXEMPLE] Personne et faits fictifs",
+  "consulte_le": "2026-12-16",
+  "candidature": {
+    "election": "election-exemple",
+    "statut": "candidat-declare",
+    "statut_libelle": "candidat déclaré",
+    "declaree_le": "2026-06-30",
+    "etiquette": "[EXEMPLE] Parti fictif B",
+    "sources": [
+      {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Annonce de candidature",
+        "url": "https://example.org/exemple/camille-exemple-candidature",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      }
+    ]
+  },
+  "parti": {
+    "slug": "parti-fictif-b",
+    "nom": "[EXEMPLE] Parti fictif B"
+  },
+  "constitution_citoyenne": {
+    "statut": "voir-actes",
+    "libelle": "voir actes.json"
+  },
+  "programme": {
+    "statut": "publie",
+    "note": "[EXEMPLE] Points repris du programme fictif publié par le candidat.",
+    "source_de_la_note": null,
+    "points": []
+  },
+  "actes": [
+    {
+      "id": "camille-exemple-referendum-citoyen-programme-2022-04-10",
+      "mesure": "referendum-citoyen",
+      "type": "programme",
+      "date": "2022-04-10",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/camille-exemple-referendum-citoyen-programme-2022-04-10",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Rendre la parole au peuple par le référendum d’initiative citoyenne."
+    },
+    {
+      "id": "camille-exemple-referendum-citoyen-interview-2022-02-02",
+      "mesure": "referendum-citoyen",
+      "type": "interview",
+      "date": "2022-02-02",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/camille-exemple-referendum-citoyen-interview-2022-02-02",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Je le signerai dès mon élection."
+    },
+    {
+      "id": "camille-exemple-referendum-citoyen-discours-2025-01-14",
+      "mesure": "referendum-citoyen",
+      "type": "discours",
+      "date": "2025-01-14",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Compte rendu du discours",
+        "url": "https://example.org/exemple/camille-exemple-referendum-citoyen-discours-2025-01-14",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Le référendum permanent, c’est l’instabilité."
+    },
+    {
+      "id": "camille-exemple-referendum-citoyen-vote-2025-03-03",
+      "mesure": "referendum-citoyen",
+      "type": "vote",
+      "date": "2025-03-03",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/camille-exemple-referendum-citoyen-vote-2025-03-03",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Proposition de loi constitutionnelle, scrutin n° 412.",
+      "vote": "contre",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Proposition de loi constitutionnelle, scrutin n° 412.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/camille-exemple-referendum-citoyen-vote-2025-03-03"
+      }
+    },
+    {
+      "id": "camille-exemple-referendum-citoyen-interview-2026-11-12",
+      "mesure": "referendum-citoyen",
+      "type": "interview",
+      "date": "2026-11-12",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/camille-exemple-referendum-citoyen-interview-2026-11-12",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "J’ai toujours défendu le référendum citoyen."
+    },
+    {
+      "id": "camille-exemple-fin-49-3-programme-2027",
+      "mesure": "fin-49-3",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/camille-exemple-fin-49-3-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Supprimer l’article 49, alinéa 3, de la Constitution."
+    },
+    {
+      "id": "camille-exemple-fin-49-3-vote-2023-03-20",
+      "mesure": "fin-49-3",
+      "type": "vote",
+      "date": "2023-03-20",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/camille-exemple-fin-49-3-vote-2023-03-20",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Motion de censure déposée après le recours à l’article 49, alinéa 3, scrutin n° 119.",
+      "vote": "pour",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Motion de censure déposée après le recours à l’article 49, alinéa 3, scrutin n° 119.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/camille-exemple-fin-49-3-vote-2023-03-20"
+      }
+    },
+    {
+      "id": "camille-exemple-ineligibilite-elus-condamnes-programme-2027",
+      "mesure": "ineligibilite-elus-condamnes",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/camille-exemple-ineligibilite-elus-condamnes-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Inéligibilité à vie pour toute atteinte à la probité."
+    },
+    {
+      "id": "camille-exemple-lits-hopital-vote-2025-10-28",
+      "mesure": "lits-hopital",
+      "type": "vote",
+      "date": "2025-10-28",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/camille-exemple-lits-hopital-vote-2025-10-28",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Amendement n° 312 au projet de loi de financement de la sécurité sociale, scrutin n° 455.",
+      "vote": "contre",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Amendement n° 312 au projet de loi de financement de la sécurité sociale, scrutin n° 455.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/camille-exemple-lits-hopital-vote-2025-10-28"
+      }
+    },
+    {
+      "id": "camille-exemple-encadrement-loyers-programme-2027",
+      "mesure": "encadrement-loyers",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/camille-exemple-encadrement-loyers-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Encadrer les loyers dans toutes les zones tendues."
+    }
+  ],
+  "synthese_mesures": {},
+  "contradictions": [],
+  "declarations_contredites_par_des_faits": [
+    {
+      "libelle": "déclaration contredite par les faits",
+      "nature": "declaration-contre-fait-externe",
+      "a_relire_juridique": true,
+      "declaration": {
+        "date": "2026-05-23",
+        "citation": "[EXEMPLE] Le nombre de lits a augmenté chaque année depuis 2020.",
+        "contexte": "[EXEMPLE] débat télévisé d’exemple"
+      },
+      "fait": {
+        "description": "[EXEMPLE] La statistique publique d’exemple relève une baisse du nombre de lits en 2021 et en 2023.",
+        "auteur_de_la_verification": "[EXEMPLE] Institut de statistique d’exemple"
+      },
+      "source": {
+        "editeur": "[EXEMPLE] Institut de statistique d’exemple",
+        "titre": "[EXEMPLE] Nombre de lits d’hospitalisation, série annuelle",
+        "url": "https://example.org/exemple/lits-statistique",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16"
+    }
+  ],
+  "justice": [],
+  "justice_note": "[EXEMPLE] Seules des décisions et des communiqués officiels sont repris.",
+  "non_verifie": []
+}

@@ -71,7 +71,8 @@ class AgendaMapState(val tilesUrl: String? = null) {
 }
 
 @Composable
-fun rememberAgendaMapState(tilesUrl: String? = null): AgendaMapState = remember(tilesUrl) { AgendaMapState(tilesUrl) }
+fun rememberAgendaMapState(tilesUrl: String? = null, initialView: AgendaView = AgendaView.LIST): AgendaMapState =
+    remember(tilesUrl) { AgendaMapState(tilesUrl).also { it.view = initialView } }
 
 /** The colours of the background from the palette: soft blue sea, page-coloured land, discreet roads and borders. */
 internal fun PpfPalette.mapColors(dark: Boolean): MapColors {

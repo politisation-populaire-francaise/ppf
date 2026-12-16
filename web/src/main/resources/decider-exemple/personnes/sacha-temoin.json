@@ -1,0 +1,140 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "sacha-temoin",
+  "nom": "Sacha Témoin",
+  "origin": "example",
+  "mention": "[EXEMPLE] Personne et faits fictifs",
+  "consulte_le": "2026-12-16",
+  "candidature": {
+    "election": "election-exemple",
+    "statut": "candidat-declare",
+    "statut_libelle": "candidat déclaré",
+    "declaree_le": "2026-11-18",
+    "etiquette": "[EXEMPLE] Parti fictif A",
+    "sources": [
+      {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Annonce de candidature",
+        "url": "https://example.org/exemple/sacha-temoin-candidature",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      }
+    ]
+  },
+  "parti": {
+    "slug": "parti-fictif-a",
+    "nom": "[EXEMPLE] Parti fictif A"
+  },
+  "constitution_citoyenne": {
+    "statut": "voir-actes",
+    "libelle": "voir actes.json"
+  },
+  "programme": {
+    "statut": "publie",
+    "note": "[EXEMPLE] Points repris du programme fictif publié par le candidat.",
+    "source_de_la_note": null,
+    "points": []
+  },
+  "actes": [
+    {
+      "id": "sacha-temoin-referendum-citoyen-interview-2026-09-30",
+      "mesure": "referendum-citoyen",
+      "type": "interview",
+      "date": "2026-09-30",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/sacha-temoin-referendum-citoyen-interview-2026-09-30",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Les lois se font au Parlement, c’est sa raison d’être."
+    },
+    {
+      "id": "sacha-temoin-vote-blanc-discours-2026-05-01",
+      "mesure": "vote-blanc",
+      "type": "discours",
+      "date": "2026-05-01",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Compte rendu du discours",
+        "url": "https://example.org/exemple/sacha-temoin-vote-blanc-discours-2026-05-01",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Voter blanc, c’est voter : il est temps de le compter."
+    },
+    {
+      "id": "sacha-temoin-ineligibilite-elus-condamnes-programme-2027",
+      "mesure": "ineligibilite-elus-condamnes",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/sacha-temoin-ineligibilite-elus-condamnes-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Casier judiciaire vierge exigé pour se présenter."
+    },
+    {
+      "id": "sacha-temoin-encadrement-loyers-vote-2024-04-09",
+      "mesure": "encadrement-loyers",
+      "type": "vote",
+      "date": "2024-04-09",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/sacha-temoin-encadrement-loyers-vote-2024-04-09",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Proposition de loi prolongeant l’encadrement des loyers, scrutin n° 233.",
+      "vote": "pour",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Proposition de loi prolongeant l’encadrement des loyers, scrutin n° 233.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/sacha-temoin-encadrement-loyers-vote-2024-04-09"
+      }
+    },
+    {
+      "id": "sacha-temoin-smic-1600-programme-2027",
+      "mesure": "smic-1600",
+      "type": "programme",
+      "date": "2027",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/sacha-temoin-smic-1600-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Les hausses de salaire se négocient dans les branches, pas par décret."
+    }
+  ],
+  "synthese_mesures": {},
+  "contradictions": [],
+  "declarations_contredites_par_des_faits": [],
+  "justice": [],
+  "justice_note": "[EXEMPLE] Seules des décisions et des communiqués officiels sont repris.",
+  "non_verifie": []
+}

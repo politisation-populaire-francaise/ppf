@@ -56,6 +56,8 @@ class LocalPetitionViewsTest {
     fun withTheCommuneChosenTheLocalPetitionShowsItsCountAgainstATenthOfTheVotersAndHowToSign() = runComposeUiTest {
         ElusStore(database).saveCommune(ChosenCommune("69123", "69"))
         show()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.open("petitions-locales")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(DeciderTags.open("petitions-locales")).performScrollTo().performClick()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.card(SLUG)).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(DeciderTags.card(SLUG)).performScrollTo().assert(has("640 signatures sur")).assert(has("En collecte")).performClick()
 
@@ -70,7 +72,8 @@ class LocalPetitionViewsTest {
     fun withoutACommuneChosenNoLocalPetitionIsShown() = runComposeUiTest {
         show()
         // The other contents of « Décider » are read: the local petition is not among them.
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.card("petition-an-5103")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(DeciderTags.open("petitions")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(DeciderTags.open("petitions-locales")).assertDoesNotExist()
         onNodeWithTag(DeciderTags.card(SLUG)).assertDoesNotExist()
         onNodeWithTag(DeciderTags.section("petitions-locales")).assertDoesNotExist()
     }

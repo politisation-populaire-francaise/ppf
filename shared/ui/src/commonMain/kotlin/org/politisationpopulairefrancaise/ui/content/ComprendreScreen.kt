@@ -165,6 +165,26 @@ import org.politisationpopulairefrancaise.ui.resources.temoignages_content_type
 import org.politisationpopulairefrancaise.ui.resources.suites_content_type
 import org.politisationpopulairefrancaise.ui.resources.space_decider
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import org.politisationpopulairefrancaise.ui.resources.comprendre_sources
+import org.politisationpopulairefrancaise.ui.resources.informer_fiche_outline
+import org.politisationpopulairefrancaise.ui.resources.informer_fiche_read_all
+import org.politisationpopulairefrancaise.ui.resources.informer_fiche_read_less
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import org.politisationpopulairefrancaise.ui.components.PpfBackLink
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
+import org.politisationpopulairefrancaise.ui.components.PpfSectionHeader
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
+import org.politisationpopulairefrancaise.ui.resources.informer_all_rubrics
+import org.politisationpopulairefrancaise.ui.resources.informer_contents_count
+import org.politisationpopulairefrancaise.ui.resources.informer_courses_count
+import org.politisationpopulairefrancaise.ui.resources.informer_courses_progress
 
 /** A section of the home of "Comprendre" that the menu can open directly (D-240). */
 enum class ComprendreSection { CAP, COURSES, WHO, ELUS, RIGHTS, CHECKS, HISTORY, GLOSSARY }
@@ -176,6 +196,12 @@ object ContentTags {
     const val BACK = "guide-back"
     const val REFRESH = "content-refresh"
     const val STATUS = "content-status"
+
+    /** In a guide: its « En bref » box, its outline, « Tout lire » and its sources. */
+    const val SUMMARY = "guide-summary"
+    const val OUTLINE = "guide-outline"
+    const val READ_ALL = "guide-read-all"
+    const val SOURCES = "guide-sources"
 }
 
 object ComprendreTags {
@@ -197,6 +223,11 @@ object ComprendreTags {
     const val THEME = "comprendre-theme-" // followed by the key of the theme, or "tout"
     const val RESULTS = "comprendre-results"
     const val RESUME = "comprendre-resume"
+    const val DOSSIER_LIST = "dossier-list"
+
+    /** A rubric row of the home: followed by the name of the section in lower case (« courses », « rights », « dossiers »). */
+    const val RUBRIC = "comprendre-rubric-"
+    const val RUBRIC_BACK = "comprendre-rubric-back"
 
     /** A card of the home: followed by the slug of the content. */
     const val CARD = "comprendre-card-"
@@ -239,6 +270,8 @@ fun ComprendreScreen(
     // A section asked by the menu (D-240): the glossary and « Mes élus » open their page, the others close
     // what is open and scroll the home to their heading.
     var sectionToScroll by remember { mutableStateOf<ComprendreSection?>(null) }
+    // Where the reader is on the home (search, theme, rubric): kept while a content is open, so that « back » returns there.
+    val homeState = rememberSaveable(saver = ComprendreHomeState.Saver) { ComprendreHomeState() }
     LaunchedEffect(requestedSection) {
         val section = requestedSection ?: return@LaunchedEffect
         when (section) {
@@ -291,12 +324,12 @@ fun ComprendreScreen(
     }
 
     // The panes carry their own test tags, so the host's modifier stays on this container.
-    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         when {
             // The full glossary takes the whole space, with its own list and detail (D-048).
             glossary != null && glossary.browsing -> GlossaryScreen(glossary, windowClass, onBack = glossary::stopBrowsing, modifier = Modifier.fillMaxSize())
             twoPanes -> Row(Modifier.fillMaxSize()) {
-                ComprendreHome(library, comprendre, actions, Modifier.width(400.dp).fillMaxSize(), compact = false, withHeader = false, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
+                ComprendreHome(library, comprendre, actions, Modifier.width(400.dp).fillMaxSize(), compact = false, withHeader = false, home = homeState, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
                 VerticalDivider(color = PpfTheme.palette.border)
                 if (hasDetail) {
                     Detail(onBack = false, detailModifier = Modifier.fillMaxSize())
@@ -307,11 +340,25 @@ fun ComprendreScreen(
                 }
             }
             hasDetail -> Detail(onBack = true, detailModifier = Modifier.fillMaxSize())
-            else -> ComprendreHome(library, comprendre, actions, Modifier.fillMaxSize(), compact = compact, withHeader = true, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
+            else -> ComprendreHome(library, comprendre, actions, Modifier.fillMaxSize(), compact = compact, withHeader = true, home = homeState, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
         }
     }
     // The choice of the commune opens over the sheet or the page it was asked from.
     elus?.let { CommuneChooserDialog(it) }
+}
+
+/** Where the reader is on the home of "Comprendre": the words searched, the theme chosen, the rubric open. */
+private class ComprendreHomeState(query: String = "", themeKey: String? = null, rubric: String? = null) {
+    val query = mutableStateOf(query)
+    val themeKey = mutableStateOf(themeKey)
+    val rubric = mutableStateOf(rubric)
+
+    companion object {
+        val Saver = androidx.compose.runtime.saveable.listSaver<ComprendreHomeState, String>(
+            save = { listOf(it.query.value, it.themeKey.value.orEmpty(), it.rubric.value.orEmpty()) },
+            restore = { ComprendreHomeState(it[0], it[1].ifEmpty { null }, it[2].ifEmpty { null }) },
+        )
+    }
 }
 
 private class HomeActions(
@@ -322,6 +369,15 @@ private class HomeActions(
     val openGlossary: () -> Unit,
 )
 
+/** The rubrics of the home that open a list: the sections of the menu and the dossiers. */
+private const val RUBRIC_DOSSIERS = "DOSSIERS"
+
+/**
+ * The home of "Comprendre" in three blocks (decision of the owner, 15 December 2026, D-245): the
+ * search, the course to resume, then the ways in as simple rows (the themes « Je veux comprendre… »
+ * and all the rubrics). A theme or a search shows its results as rows; a rubric opens its list with
+ * a way back. Nothing is sent: the search, the theme and the progress stay on the device.
+ */
 @Composable
 private fun ComprendreHome(
     library: ContentLibrary,
@@ -330,15 +386,15 @@ private fun ComprendreHome(
     modifier: Modifier,
     compact: Boolean,
     withHeader: Boolean,
+    home: ComprendreHomeState,
     scrollTo: ComprendreSection? = null,
     onScrolled: () -> Unit = {},
 ) {
     val palette = PpfTheme.palette
     var confirmClear by remember { mutableStateOf(false) }
-    // « Je veux comprendre… » and the search (owner's request of 11 November 2026: find one's way among
-    // more than a hundred contents). Both stay on the device; nothing is sent.
-    var query by rememberSaveable { mutableStateOf("") }
-    var themeKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by home.query
+    var themeKey by home.themeKey
+    var rubric by home.rubric
     val theme = ComprendreTheme.entries.firstOrNull { it.key == themeKey }
     val filtering = query.isNotBlank() || theme != null
     fun shown(article: Article) = ComprendreFinder.matches(article, theme, query)
@@ -350,39 +406,81 @@ private fun ComprendreHome(
     val stories = comprendre.stories.filter { shown(it.article) }
     val dossiers = comprendre.dossiers.filter { shown(it) }
     val found = capTexts.size + courses.size + sheets.size + checks.size + guides.size + stories.size + dossiers.size
-    // Rows scrolled sideways (CardFlow) are kept for later: the cards stay one under the other for now,
-    // and the themes and the search are the way to narrow the list.
-    val horizontal = false
-    val cardWidth = if (compact) 280.dp else 320.dp
     val scroll = rememberScrollState()
-    // Where each section starts in the scrolled column, for the menu's sub-rubrics (D-240). A plain map,
-    // not a state: writing it during layout must not ask for another composition.
-    val anchors = remember { HashMap<ComprendreSection, Int>() }
-    val anchor: (ComprendreSection) -> Modifier = { section -> Modifier.onPlaced { anchors[section] = it.positionInParent().y.toInt() } }
+    val homeScope = rememberCoroutineScope()
+    // A sub-rubric asked by the menu (D-240) opens its list; the search and the theme are cleared first.
     LaunchedEffect(scrollTo) {
         val target = scrollTo ?: return@LaunchedEffect
-        // The menu asks for a section of the whole home: the search and the theme are cleared first.
         query = ""
         themeKey = null
-        // A few frames for the home to be laid out, then the scroll to the heading.
-        repeat(10) { if (anchors[target] == null) withFrameNanos { } }
-        anchors[target]?.let { scroll.animateScrollTo(it) }
+        rubric = target.name
+        scroll.scrollTo(0)
         onScrolled()
     }
-    Column(modifier.verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ComprendreTags.HOME)) {
-        Column(Modifier.widthIn(max = 760.dp)) {
-            if (withHeader) {
-                PageHeader(stringResource(Res.string.space_comprendre), stringResource(Res.string.desc_comprendre))
-                Spacer(Modifier.height(16.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { StatusLine(library.status) }
-                if (library.status != LibraryStatus.Offline && library.status != LibraryStatus.Unavailable) {
-                    PpfIconButton(Lucide.RefreshCw, stringResource(Res.string.content_refresh), library::refresh, Modifier.testTag(ContentTags.REFRESH), tint = palette.brand)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
+    val openRubric = rubric.takeIf { !filtering }
+    SystemBack(enabled = openRubric != null) { rubric = null }
 
+    @Composable
+    fun Contents(key: String, titled: Boolean) {
+        @Composable
+        fun <T> Listed(title: String, items: List<T>, tag: String, empty: String? = null, row: @Composable (T, Boolean) -> Unit) {
+            if (items.isEmpty() && (titled || empty == null)) return
+            Column(Modifier.fillMaxWidth().testTag(tag)) {
+                if (titled) PpfSectionHeader(title, Modifier.heightIn(min = 48.dp))
+                if (items.isEmpty() && empty != null) Text(empty, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+                items.forEachIndexed { index, item -> row(item, index < items.lastIndex) }
+            }
+        }
+        when (key) {
+            ComprendreSection.CAP.name -> Listed(stringResource(Res.string.comprendre_cap_title), capTexts, ComprendreTags.CAP_LIST) { text, _ ->
+                CapCard(text, onOpen = { actions.openArticle(text.article) }, selected = comprendre.openArticle?.address == text.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + text.article.slug))
+            }
+            ComprendreSection.COURSES.name -> Listed(
+                stringResource(Res.string.comprendre_courses_title),
+                courses,
+                ComprendreTags.COURSE_LIST,
+                empty = stringResource(Res.string.comprendre_courses_none).takeIf { library.status != LibraryStatus.Loading },
+            ) { course, _ ->
+                CourseCard(course, comprendre, onOpen = { actions.openCourse(course) }, selected = comprendre.openCourse?.address == course.address)
+            }
+            ComprendreSection.WHO.name -> Listed(stringResource(Res.string.comprendre_who_title), sheets, ComprendreTags.WHO_LIST) { sheet, _ ->
+                QuiDecideCard(sheet, onOpen = { actions.openArticle(sheet.article) }, selected = comprendre.openArticle?.address == sheet.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + sheet.article.slug))
+            }
+            ComprendreSection.CHECKS.name -> Listed(stringResource(Res.string.comprendre_decryptages_title), checks, ComprendreTags.CHECK_LIST) { check, _ ->
+                DecryptageCard(check, onOpen = { actions.openArticle(check.article) }, selected = comprendre.openArticle?.address == check.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + check.article.slug))
+            }
+            ComprendreSection.RIGHTS.name -> Listed(
+                stringResource(Res.string.comprendre_rights_title),
+                guides,
+                ContentTags.GUIDE_LIST,
+                empty = stringResource(Res.string.content_none).takeIf { library.status != LibraryStatus.Loading },
+            ) { guide, _ ->
+                GuideCard(guide, onOpen = { actions.openGuide(guide) }, selected = library.selected?.address == guide.address)
+            }
+            ComprendreSection.HISTORY.name -> Listed(stringResource(Res.string.comprendre_history_title), stories, ComprendreTags.HISTORY_LIST) { story, _ ->
+                HistoryCard(story, onOpen = { actions.openArticle(story.article) }, selected = comprendre.openArticle?.address == story.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + story.article.slug))
+            }
+            RUBRIC_DOSSIERS -> Listed(stringResource(Res.string.comprendre_dossiers_title), dossiers, ComprendreTags.DOSSIER_LIST) { dossier, _ ->
+                GuideCard(dossier, onOpen = { actions.openArticle(dossier) }, selected = comprendre.openArticle?.address == dossier.address)
+            }
+        }
+    }
+    val listKeys = listOf(ComprendreSection.CAP.name, ComprendreSection.COURSES.name, ComprendreSection.WHO.name, ComprendreSection.CHECKS.name, ComprendreSection.RIGHTS.name, ComprendreSection.HISTORY.name, RUBRIC_DOSSIERS)
+
+    Column(modifier.background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ComprendreTags.HOME)) {
+        Column(Modifier.widthIn(max = 760.dp)) {
+            if (openRubric != null) {
+                // One rubric: its title, its contents as rows, and the way back to the home.
+                PpfBackLink(stringResource(Res.string.space_comprendre), { rubric = null }, Modifier.testTag(ComprendreTags.RUBRIC_BACK))
+                Text(rubricTitle(openRubric), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.padding(vertical = 8.dp).semantics { heading() })
+                Contents(openRubric, titled = false)
+                if (openRubric == ComprendreSection.WHO.name) {
+                    comprendre.elus?.let { elus -> MesElusCard(elus, onOpen = actions.openElus, selected = elus.pageOpen) }
+                }
+                return@Column
+            }
+
+            // Block 1: the search.
             PpfTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -390,99 +488,134 @@ private fun ComprendreHome(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag(ComprendreTags.SEARCH),
             )
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.comprendre_want_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(ComprendreTags.THEMES)) {
-                PpfSelectableChip(stringResource(Res.string.comprendre_theme_all), selected = theme == null, onClick = { themeKey = null }, modifier = Modifier.testTag(ComprendreTags.THEME + "tout"))
-                ComprendreTheme.entries.forEach { entry ->
-                    Spacer(Modifier.width(8.dp))
-                    PpfSelectableChip(themeLabel(entry), selected = theme == entry, onClick = { themeKey = if (theme == entry) null else entry.key }, modifier = Modifier.testTag(ComprendreTags.THEME + entry.key))
-                }
-            }
             Spacer(Modifier.height(16.dp))
 
             if (filtering) {
                 Column(Modifier.fillMaxWidth().testTag(ComprendreTags.RESULTS)) {
-                    Text(
-                        if (found == 0) stringResource(Res.string.comprendre_results_none) else stringResource(Res.string.comprendre_results_count, found),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.inkMuted,
+                    if (theme != null) {
+                        Text(themeLabel(theme), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (found == 0) stringResource(Res.string.comprendre_results_none) else stringResource(Res.string.comprendre_results_count, found),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.inkMuted,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PpfTextButton(onClick = { query = ""; themeKey = null }, text = stringResource(Res.string.comprendre_results_clear), color = palette.brand, modifier = Modifier.testTag(ComprendreTags.THEME + "tout"))
+                    }
+                }
+                listKeys.forEach { Contents(it, titled = true) }
+                return@Column
+            }
+
+            // Block 2: the course to resume, or the lesson of the day for a newcomer (CO-19).
+            val resume = comprendre.courses
+                .filter { !it.daily }
+                .mapNotNull { course -> comprendre.progressOf(course)?.takeIf { !it.completed }?.let { course to it } }
+                .lastOrNull()
+            val daily = comprendre.courses.firstOrNull { it.daily && comprendre.progressOf(it)?.completed != true }
+            val dailyLesson = daily?.let { it.nextLesson(comprendre.progressOf(it)) }
+            val openDaily: () -> Unit = {
+                if (daily != null && dailyLesson != null) {
+                    actions.openCourse(daily)
+                    comprendre.goToLesson(dailyLesson)
+                }
+            }
+            if (resume != null) {
+                val (course, progress) = resume
+                ResumeBlock(
+                    label = stringResource(Res.string.comprendre_resume_title),
+                    title = displayTitle(course),
+                    detail = stringResource(Res.string.comprendre_resume_step, (progress.furthestStep + 1).coerceAtMost(course.steps.size), course.steps.size),
+                    action = stringResource(Res.string.comprendre_resume_action),
+                    example = course.article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+                    tag = ComprendreTags.RESUME,
+                    onOpen = { actions.openCourse(course) },
+                )
+                Spacer(Modifier.height(20.dp))
+            } else if (daily != null && dailyLesson != null) {
+                val started = comprendre.progressOf(daily) != null
+                ResumeBlock(
+                    label = stringResource(Res.string.comprendre_discover_title),
+                    title = displayTitle(daily),
+                    detail = stringResource(Res.string.comprendre_discover_day, dailyLesson + 1, daily.steps.size),
+                    action = if (started) stringResource(Res.string.comprendre_discover_resume, dailyLesson + 1) else stringResource(Res.string.comprendre_discover_start),
+                    example = daily.article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+                    tag = ComprendreTags.DISCOVER,
+                    onOpen = openDaily,
+                )
+                Spacer(Modifier.height(20.dp))
+            }
+
+            // Block 3: the ways in, as simple rows. First by need, then every rubric.
+            PpfSectionHeader(stringResource(Res.string.comprendre_want_title), Modifier.heightIn(min = 48.dp))
+            Column(Modifier.fillMaxWidth().testTag(ComprendreTags.THEMES)) {
+                val everything = comprendre.capTexts.map { it.article } + comprendre.courses.map { it.article } + comprendre.sheets.map { it.article } +
+                    comprendre.decryptages.map { it.article } + library.guides + comprendre.stories.map { it.article } + comprendre.dossiers
+                ComprendreTheme.entries.forEachIndexed { index, entry ->
+                    val count = everything.count { ComprendreFinder.isInTheme(it, entry) }
+                    PpfListRow(
+                        title = themeLabel(entry),
+                        detail = pluralStringResource(Res.plurals.informer_contents_count, count, count),
+                        onClick = { themeKey = entry.key },
+                        divider = index < ComprendreTheme.entries.lastIndex,
+                        modifier = Modifier.testTag(ComprendreTags.THEME + entry.key),
                     )
-                    PpfTextButton(onClick = { query = ""; themeKey = null }, text = stringResource(Res.string.comprendre_results_clear), color = palette.brand)
-                }
-            } else {
-                // « Je découvre » (CO-19): the lesson of the day of a daily course, until the course is done.
-                comprendre.courses.firstOrNull { it.daily && comprendre.progressOf(it)?.completed != true }?.let { course ->
-                    DiscoverCard(course, comprendre.progressOf(course)) { lesson ->
-                        actions.openCourse(course)
-                        comprendre.goToLesson(lesson)
-                    }
-                }
-                // « Reprendre »: the last course started and not finished (the daily one has its own card).
-                comprendre.courses
-                    .filter { !it.daily }
-                    .mapNotNull { course -> comprendre.progressOf(course)?.takeIf { !it.completed }?.let { course to it } }
-                    .lastOrNull()
-                    ?.let { (course, progress) -> ResumeCard(course, progress) { actions.openCourse(course) } }
-            }
-
-            // The series « Le cap du mouvement » (D-200, ROADMAP-MVP1 section 5) comes first: the priority of the MVP 1.
-            Spacer(anchor(ComprendreSection.CAP))
-            if (capTexts.isNotEmpty()) {
-                HomeSection(stringResource(Res.string.comprendre_cap_title), stringResource(Res.string.comprendre_cap_intro), capTexts, ComprendreTags.CAP_LIST) { text ->
-                    CapCard(text, onOpen = { actions.openArticle(text.article) }, selected = comprendre.openArticle?.address == text.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + text.article.slug))
-                }
-                Spacer(Modifier.height(20.dp))
-            }
-
-            if (!filtering || courses.isNotEmpty()) {
-                Column(Modifier.fillMaxWidth().testTag(ComprendreTags.COURSE_LIST).then(anchor(ComprendreSection.COURSES))) {
-                    SectionHeading(stringResource(Res.string.comprendre_courses_title), stringResource(Res.string.comprendre_courses_intro))
-                    if (comprendre.courses.isEmpty() && library.status != LibraryStatus.Loading) {
-                        Text(stringResource(Res.string.comprendre_courses_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                    }
-                    CardFlow(courses, horizontal, cardWidth) { course ->
-                        CourseCard(course, comprendre, onOpen = { actions.openCourse(course) }, selected = comprendre.openCourse?.address == course.address)
-                    }
                 }
             }
-
-            if (!filtering) GlossarySection(actions.openGlossary)
-
-            Spacer(anchor(ComprendreSection.WHO))
-            HomeSection(stringResource(Res.string.comprendre_who_title), stringResource(Res.string.comprendre_who_intro), sheets, ComprendreTags.WHO_LIST, horizontal, cardWidth) { sheet ->
-                QuiDecideCard(sheet, onOpen = { actions.openArticle(sheet.article) }, selected = comprendre.openArticle?.address == sheet.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + sheet.article.slug))
-            }
-            comprendre.elus?.takeIf { !filtering }?.let { elus ->
-                Spacer(Modifier.height(if (comprendre.sheets.isEmpty()) 20.dp else 0.dp))
-                MesElusCard(elus, onOpen = actions.openElus, selected = elus.pageOpen)
-            }
-            Spacer(anchor(ComprendreSection.CHECKS))
-            HomeSection(stringResource(Res.string.comprendre_decryptages_title), stringResource(Res.string.comprendre_checks_intro), checks, ComprendreTags.CHECK_LIST, horizontal, cardWidth) { check ->
-                DecryptageCard(check, onOpen = { actions.openArticle(check.article) }, selected = comprendre.openArticle?.address == check.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + check.article.slug))
-            }
-
-            if (!filtering || guides.isNotEmpty()) {
-                Spacer(Modifier.height(20.dp))
-                Column(Modifier.fillMaxWidth().testTag(ContentTags.GUIDE_LIST).then(anchor(ComprendreSection.RIGHTS))) {
-                    SectionHeading(stringResource(Res.string.comprendre_rights_title), stringResource(Res.string.comprendre_rights_intro))
-                    if (library.guides.isEmpty() && library.status != LibraryStatus.Loading) {
-                        Text(stringResource(Res.string.content_none), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                    }
-                    CardFlow(guides, horizontal, cardWidth) { guide ->
-                        GuideCard(guide, onOpen = { actions.openGuide(guide) }, selected = library.selected?.address == guide.address)
-                    }
-                }
-            }
-
-            Spacer(anchor(ComprendreSection.HISTORY))
-            HomeSection(stringResource(Res.string.comprendre_history_title), stringResource(Res.string.comprendre_history_intro), stories, ComprendreTags.HISTORY_LIST, horizontal, cardWidth) { story ->
-                HistoryCard(story, onOpen = { actions.openArticle(story.article) }, selected = comprendre.openArticle?.address == story.article.address, modifier = Modifier.testTag(ComprendreTags.CARD + story.article.slug))
-            }
-            ArticleSection(stringResource(Res.string.comprendre_dossiers_title), dossiers, comprendre.openArticle, actions.openArticle)
-
             Spacer(Modifier.height(20.dp))
+            PpfSectionHeader(stringResource(Res.string.informer_all_rubrics), Modifier.heightIn(min = 48.dp))
+            if (resume != null && daily != null && dailyLesson != null) {
+                PpfRichRow(
+                    title = displayTitle(daily),
+                    onClick = openDaily,
+                    detail = stringResource(Res.string.comprendre_discover_day, dailyLesson + 1, daily.steps.size) + " · " + stringResource(Res.string.comprendre_discover_resume, dailyLesson + 1),
+                    icon = Lucide.Lightbulb,
+                    example = daily.article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+                    modifier = Modifier.testTag(ComprendreTags.DISCOVER),
+                )
+            }
+            @Composable
+            fun RubricRow(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, count: Int, detail: String? = null) {
+                if (count == 0 && key != ComprendreSection.COURSES.name && key != ComprendreSection.RIGHTS.name) return
+                PpfListRow(
+                    title = rubricTitle(key),
+                    detail = detail ?: pluralStringResource(Res.plurals.informer_contents_count, count, count),
+                    onClick = {
+                        rubric = key
+                        homeScope.launch { scroll.scrollTo(0) }
+                    },
+                    icon = icon,
+                    modifier = Modifier.testTag(ComprendreTags.RUBRIC + key.lowercase()),
+                )
+            }
+            RubricRow(ComprendreSection.CAP.name, Lucide.Flag, comprendre.capTexts.size)
+            val inProgress = comprendre.courses.count { comprendre.progressOf(it)?.completed == false }
+            val finished = comprendre.courses.count { comprendre.progressOf(it)?.completed == true }
+            RubricRow(
+                ComprendreSection.COURSES.name,
+                Lucide.Lightbulb,
+                comprendre.courses.size,
+                detail = pluralStringResource(Res.plurals.informer_courses_count, comprendre.courses.size, comprendre.courses.size) +
+                    if (inProgress + finished > 0) " · " + stringResource(Res.string.informer_courses_progress, inProgress, finished) else "",
+            )
+            RubricRow(ComprendreSection.WHO.name, Lucide.Landmark, comprendre.sheets.size)
+            comprendre.elus?.let { elus -> MesElusCard(elus, onOpen = actions.openElus, selected = elus.pageOpen) }
+            RubricRow(ComprendreSection.RIGHTS.name, Lucide.ShieldCheck, library.guides.size)
+            RubricRow(ComprendreSection.CHECKS.name, Lucide.CircleCheck, comprendre.decryptages.size)
+            RubricRow(ComprendreSection.HISTORY.name, Lucide.ScrollText, comprendre.stories.size)
+            RubricRow(RUBRIC_DOSSIERS, Lucide.Newspaper, comprendre.dossiers.size)
+            GlossaryRow(actions.openGlossary)
+
+            // Quiet foot of the page: where the contents come from, what stays on the device.
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { StatusLine(library.status) }
+                if (library.status != LibraryStatus.Offline && library.status != LibraryStatus.Unavailable) {
+                    PpfIconButton(Lucide.RefreshCw, stringResource(Res.string.content_refresh), library::refresh, Modifier.testTag(ContentTags.REFRESH), tint = palette.inkMuted)
+                }
+            }
             Text(stringResource(Res.string.comprendre_private_note), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
             if (comprendre.progress.isNotEmpty()) {
                 PpfTextButton(
@@ -518,128 +651,60 @@ private fun ComprendreHome(
     }
 }
 
+@Composable
+private fun rubricTitle(key: String): String = stringResource(
+    when (key) {
+        ComprendreSection.CAP.name -> Res.string.comprendre_cap_title
+        ComprendreSection.COURSES.name -> Res.string.comprendre_courses_title
+        ComprendreSection.WHO.name -> Res.string.comprendre_who_title
+        ComprendreSection.CHECKS.name -> Res.string.comprendre_decryptages_title
+        ComprendreSection.RIGHTS.name -> Res.string.comprendre_rights_title
+        ComprendreSection.HISTORY.name -> Res.string.comprendre_history_title
+        else -> Res.string.comprendre_dossiers_title
+    },
+)
+
 /**
- * « Je découvre » (CO-19, cahier fonctionnel M23): for newcomers, the lesson to read today of a course of one
- * lesson a day. A suggestion only: nothing counts days, nothing is locked, the progress stays on the device.
+ * The blue block of the home: the course to resume, or the lesson of the day (« Je découvre », CO-19:
+ * a suggestion only, nothing counts days, nothing is locked, the progress stays on the device).
  */
 @Composable
-private fun DiscoverCard(course: Parcours, progress: ParcoursProgress?, onOpen: (Int) -> Unit) {
-    val lesson = course.nextLesson(progress) ?: return
+private fun ResumeBlock(label: String, title: String, detail: String, action: String, example: Boolean, tag: String, onOpen: () -> Unit) {
     val palette = PpfTheme.palette
-    PpfCard(onClick = { onOpen(lesson) }, modifier = Modifier.fillMaxWidth().testTag(ComprendreTags.DISCOVER)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(
-                stringResource(Res.string.comprendre_discover_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.brand,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            if (course.article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
-                Spacer(Modifier.width(8.dp))
-                ExampleBadge()
-            }
+    PpfTintBlock(Modifier.testTag(tag), meaning = PpfMeaning.POLITICS, onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = palette.brand, modifier = Modifier.weight(1f).semantics { heading() })
+            if (example) ExampleBadge()
         }
         Spacer(Modifier.height(4.dp))
-        Text(displayTitle(course), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(Res.string.comprendre_discover_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.comprendre_discover_day, lesson + 1, course.steps.size), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-        Spacer(Modifier.height(8.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, color = palette.ink)
+        Spacer(Modifier.height(2.dp))
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (progress == null) stringResource(Res.string.comprendre_discover_start) else stringResource(Res.string.comprendre_discover_resume, lesson + 1),
-                style = MaterialTheme.typography.titleSmall,
-                color = palette.brand,
-                modifier = Modifier.weight(1f),
-            )
+            Text(action, style = MaterialTheme.typography.titleSmall, color = palette.brand)
+            Spacer(Modifier.width(4.dp))
             Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
         }
     }
-    Spacer(Modifier.height(20.dp))
 }
 
-/** The entry « Glossaire » of the home (D-048), shown once the device holds entries. */
+/** The row « Glossaire » of the home (D-048), shown once the device holds entries. */
 @Composable
-private fun GlossarySection(onOpen: () -> Unit) {
+private fun GlossaryRow(onOpen: () -> Unit) {
     val glossary = LocalGlossary.current ?: return
     val count = glossary.index.size
     if (count == 0) return
-    val palette = PpfTheme.palette
-    Spacer(Modifier.height(20.dp))
     Column(Modifier.fillMaxWidth().testTag(ComprendreTags.GLOSSARY)) {
-        SectionHeading(stringResource(Res.string.glossaire_kind), stringResource(Res.string.glossaire_home_intro))
-        PpfCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag(ComprendreTags.GLOSSARY_OPEN)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Lucide.BookOpen, contentDescription = null, tint = palette.brand, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(pluralStringResource(Res.plurals.glossaire_home_open, count, count), style = MaterialTheme.typography.titleSmall, color = palette.brand, modifier = Modifier.weight(1f))
-                Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
-            }
-        }
+        PpfListRow(
+            title = stringResource(Res.string.glossaire_kind),
+            detail = pluralStringResource(Res.plurals.glossaire_home_open, count, count),
+            onClick = onOpen,
+            icon = Lucide.BookOpen,
+            divider = false,
+            modifier = Modifier.testTag(ComprendreTags.GLOSSARY_OPEN),
+        )
     }
-}
-
-/** A section of the home, shown only when it has contents. */
-@Composable
-private fun <T> HomeSection(
-    title: String,
-    intro: String,
-    items: List<T>,
-    tag: String,
-    horizontal: Boolean = false,
-    cardWidth: Dp = 300.dp,
-    card: @Composable (T) -> Unit,
-) {
-    if (items.isEmpty()) return
-    Spacer(Modifier.height(20.dp))
-    Column(Modifier.fillMaxWidth().testTag(tag)) {
-        SectionHeading(title, intro)
-        CardFlow(items, horizontal, cardWidth, card)
-    }
-}
-
-/**
- * The cards of a section: one row scrolled sideways on the home (with the number of contents, so that
- * a screen reader and a sighted reader both know there is more), or one under the other.
- */
-@Composable
-private fun <T> CardFlow(items: List<T>, horizontal: Boolean, cardWidth: Dp, card: @Composable (T) -> Unit) {
-    if (!horizontal || items.size <= 1) {
-        items.forEach { item ->
-            card(item)
-            Spacer(Modifier.height(12.dp))
-        }
-        return
-    }
-    Text(stringResource(Res.string.comprendre_section_count, items.size), style = MaterialTheme.typography.bodySmall, color = PpfTheme.palette.inkSubtle)
-    Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Top) {
-        items.forEachIndexed { index, item ->
-            if (index > 0) Spacer(Modifier.width(12.dp))
-            Box(Modifier.width(cardWidth)) { card(item) }
-        }
-    }
-    Spacer(Modifier.height(12.dp))
-}
-
-/** « Reprendre là où vous en étiez »: the last course started on this device and not finished. */
-@Composable
-private fun ResumeCard(course: Parcours, progress: ParcoursProgress, onOpen: () -> Unit) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag(ComprendreTags.RESUME)) {
-        Text(stringResource(Res.string.comprendre_resume_title), style = MaterialTheme.typography.titleMedium, color = palette.brand, modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(4.dp))
-        Text(displayTitle(course), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(Res.string.comprendre_resume_step, (progress.furthestStep + 1).coerceAtMost(course.steps.size), course.steps.size), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.comprendre_resume_action), style = MaterialTheme.typography.titleSmall, color = palette.brand, modifier = Modifier.weight(1f))
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.brand, modifier = Modifier.size(18.dp))
-        }
-    }
-    Spacer(Modifier.height(20.dp))
 }
 
 @Composable
@@ -675,62 +740,24 @@ private fun ArticleDetail(comprendre: ComprendreLibrary, article: Article, onBac
     }
 }
 
-@Composable
-private fun SectionHeading(title: String, intro: String?) {
-    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-    intro?.let {
-        Spacer(Modifier.height(4.dp))
-        Text(it, style = MaterialTheme.typography.bodyMedium, color = PpfTheme.palette.inkMuted)
-    }
-    Spacer(Modifier.height(12.dp))
-}
-
-@Composable
-private fun ArticleSection(title: String, articles: List<Article>, open: Article?, onOpen: (Article) -> Unit) {
-    if (articles.isEmpty()) return
-    Spacer(Modifier.height(20.dp))
-    SectionHeading(title, null)
-    articles.forEach { article ->
-        GuideCard(article, onOpen = { onOpen(article) }, selected = open?.address == article.address)
-        Spacer(Modifier.height(12.dp))
-    }
-}
-
+/** A course as a row: its title, where the reader stands, how long it takes. */
 @Composable
 private fun CourseCard(course: Parcours, comprendre: ComprendreLibrary, onOpen: () -> Unit, selected: Boolean) {
-    val palette = PpfTheme.palette
     val progress = comprendre.progressOf(course)
-    PpfCard(onClick = onOpen, selected = selected, modifier = Modifier.fillMaxWidth().testTag(ComprendreTags.COURSE_CARD + course.article.slug)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(displayTitle(course), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            if (course.article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
-                Spacer(Modifier.width(8.dp))
-                ExampleBadge()
-            }
-        }
-        course.article.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(courseMetaLine(course), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-        Spacer(Modifier.height(8.dp))
-        val done = when {
-            progress == null -> 0f
-            progress.completed -> 1f
-            else -> (progress.furthestStep + 1).toFloat() / course.steps.size
-        }
-        LinearProgressIndicator(
-            progress = { done },
-            modifier = Modifier.fillMaxWidth().height(4.dp),
-            color = if (progress?.completed == true) palette.success else palette.brand,
-            trackColor = palette.border,
-            drawStopIndicator = {},
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(progressLine(course, progress), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
-    }
+    PpfRichRow(
+        title = displayTitle(course),
+        onClick = onOpen,
+        overline = progressLine(course, progress),
+        overlineColor = if (progress?.completed == true) PpfTheme.palette.success else if (progress != null) PpfTheme.palette.brand else PpfTheme.palette.inkMuted,
+        detail = courseMetaLine(course),
+        example = course.article.title.startsWith(FeedPost.EXAMPLE_MARKER),
+        modifier = Modifier.selectedRow(selected).testTag(ComprendreTags.COURSE_CARD + course.article.slug),
+    )
 }
+
+/** The pale ground of the row whose content is open in the other pane of a wide window. */
+@Composable
+private fun Modifier.selectedRow(selected: Boolean): Modifier = if (selected) background(PpfTheme.palette.brandTint) else this
 
 @Composable
 private fun StatusLine(status: LibraryStatus) {
@@ -750,60 +777,115 @@ private fun StatusLine(status: LibraryStatus) {
     }
 }
 
+/** A practical guide or a dossier as a row: its title, then what it is, its reading time and its origin. */
 @Composable
 private fun GuideCard(guide: Article, onOpen: () -> Unit, selected: Boolean) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = Modifier.fillMaxWidth().testTag(ContentTags.GUIDE_CARD + guide.slug)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(guide.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            if (guide.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
-                Spacer(Modifier.width(8.dp))
-                ExampleBadge()
-            }
-        }
-        guide.summary?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(metaLine(guide, withReadingTime = true), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
-    }
+    PpfRichRow(
+        title = guide.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(),
+        onClick = onOpen,
+        detail = metaLine(guide, withReadingTime = true),
+        example = guide.title.startsWith(FeedPost.EXAMPLE_MARKER),
+        modifier = Modifier.selectedRow(selected).testTag(ContentTags.GUIDE_CARD + guide.slug),
+    )
 }
 
+/**
+ * A practical guide, from its title to its sources (D-246): what it is in words, its title, its
+ * « En bref » box always whole, the outline, the first sections, the others behind « Tout lire »,
+ * and the sources, always shown.
+ */
 @Composable
 private fun GuideDetail(guide: Article, onBack: (() -> Unit)?, compact: Boolean, modifier: Modifier) {
     val palette = PpfTheme.palette
-    Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(ContentTags.GUIDE_DETAIL)) {
+    val parts = remember(guide.body) { FicheParts.of(guide.body) }
+    var open by rememberSaveable(guide.slug) { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    // Where each section starts in the scrolled column, for the outline. A plain map, not a state.
+    val anchors = remember(guide.slug) { HashMap<Int, Int>() }
+    Column(modifier.background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ContentTags.GUIDE_DETAIL)) {
         Column(Modifier.widthIn(max = 720.dp)) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.content_back), onBack, Modifier.testTag(ContentTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PpfBadge(typeLabel(guide.type), BadgeStyle.BRAND)
+                Text(typeLabel(guide.type), style = MaterialTheme.typography.labelLarge, color = palette.brand)
                 if (guide.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
                     Spacer(Modifier.width(8.dp))
                     ExampleBadge()
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = guide.title.removePrefix(FeedPost.EXAMPLE_MARKER).trim(),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(8.dp))
-            Text(metaLine(guide), style = MaterialTheme.typography.bodyMedium, color = palette.inkSubtle)
+            Text(
+                stringResource(Res.string.comprendre_reading_time, ComprendreFinder.readingMinutes(guide.body)) + " · " + metaLine(guide),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.inkMuted,
+            )
             if (guide.topics.isNotEmpty()) {
                 Text(
                     text = stringResource(Res.string.content_topics, guide.topics.joinToString(", ")),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.inkSubtle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.inkMuted,
                 )
             }
-            Spacer(Modifier.height(20.dp))
-            SelectionContainer {
-                MarkdownText(guide.body)
+            Spacer(Modifier.height(16.dp))
+            if (parts.summary.isNotEmpty()) {
+                // « En bref »: always whole, on every device.
+                SelectionContainer { MarkdownText(parts.summary, Modifier.testTag(ContentTags.SUMMARY)) }
+                Spacer(Modifier.height(8.dp))
+            }
+            if (parts.sections.size > 1) {
+                PpfSectionHeader(stringResource(Res.string.informer_fiche_outline), Modifier.heightIn(min = 48.dp))
+                Column(Modifier.fillMaxWidth().testTag(ContentTags.OUTLINE)) {
+                    parts.sections.forEachIndexed { index, section ->
+                        PpfListRow(
+                            title = section.title,
+                            onClick = {
+                                open = true
+                                scope.launch {
+                                    // A few frames for a section that was hidden to be laid out, then the scroll to its heading.
+                                    repeat(10) { if (anchors[index] == null) withFrameNanos { } }
+                                    anchors[index]?.let { scroll.animateScrollTo(it) }
+                                }
+                            },
+                            divider = index < parts.sections.lastIndex,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+            if (parts.lead.isNotEmpty()) SelectionContainer { MarkdownText(parts.lead) }
+            val shown = if (open) parts.sections.size else parts.shownSections
+            parts.sections.take(shown).forEachIndexed { index, section ->
+                Column(Modifier.onPlaced { anchors[index] = it.positionInParent().y.toInt() }) {
+                    SelectionContainer { MarkdownText(section.markdown) }
+                }
+            }
+            if (parts.hiddenSections.isNotEmpty()) {
+                val hidden = parts.hiddenSections.size
+                Text(
+                    text = if (open) stringResource(Res.string.informer_fiche_read_less) else pluralStringResource(Res.plurals.informer_fiche_read_all, hidden, hidden, parts.hiddenMinutes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.brand,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) { open = !open }
+                        .heightIn(min = 48.dp)
+                        .padding(vertical = 12.dp)
+                        .testTag(ContentTags.READ_ALL),
+                )
+            }
+            if (parts.sources.isNotEmpty()) {
+                PpfSectionHeader(stringResource(Res.string.comprendre_sources), Modifier.heightIn(min = 48.dp))
+                // Nothing is spotted in the sources (glossary, D-048).
+                SelectionContainer { MarkdownText(parts.sources, Modifier.testTag(ContentTags.SOURCES), glossary = false) }
             }
         }
     }
@@ -824,7 +906,8 @@ private fun typeLabel(type: ArticleType): String = stringResource(
         ArticleType.INDICATEUR, ArticleType.FAIT, ArticleType.PERSONNE, ArticleType.TEXTE, ArticleType.MOUVEMENT, ArticleType.REPONSE, ArticleType.PARTI, ArticleType.TRANSPARENCE, ArticleType.VICTOIRE, ArticleType.COMMUNIQUE -> Res.string.space_voir
         ArticleType.ORGANISATION -> Res.string.organisations_content_type
         ArticleType.APPEL -> Res.string.appels_title
-        ArticleType.PETITION, ArticleType.PACTE, ArticleType.ENGAGEMENT, ArticleType.COMPARATEUR, ArticleType.POSITION, ArticleType.ELECTION, ArticleType.CONSULTATION, ArticleType.MODELE_COURRIER, ArticleType.PETITION_LOCALE -> Res.string.space_decider
+        ArticleType.PETITION, ArticleType.PACTE, ArticleType.ENGAGEMENT, ArticleType.COMPARATEUR, ArticleType.POSITION, ArticleType.ELECTION, ArticleType.CONSULTATION, ArticleType.MODELE_COURRIER, ArticleType.PETITION_LOCALE, ArticleType.SCRUTIN, ArticleType.RESULTATS_ELECTION, ArticleType.CANDIDATURE, ArticleType.SONDAGE, ArticleType.DECLARATION, ArticleType.CHANGEMENT_POSITION, ArticleType.PARCOURS_ELECTORAL, ArticleType.MENTION_PRESSE, ArticleType.ACCUSATION_PUBLIQUE,
+        ArticleType.BAREME, ArticleType.DECLARATION_INTERETS, ArticleType.PATRIMOINE, ArticleType.DEPORT, ArticleType.DON_AVANTAGE, ArticleType.REUNION_DECLAREE, ArticleType.AVIS_RECONVERSION, ArticleType.COMPTES_CAMPAGNE, ArticleType.PRET_FLUX_PARTI, ArticleType.ACTIVITE_PARLEMENTAIRE -> Res.string.space_decider
         ArticleType.TEMOIGNAGE -> Res.string.temoignages_content_type
         ArticleType.FICHE_PEDAGOGIQUE -> Res.string.comprendre_kind_teaching
         ArticleType.SUITE -> Res.string.suites_content_type

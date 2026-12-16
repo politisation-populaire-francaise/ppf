@@ -113,6 +113,11 @@ data class FieldSpec(
      * [SchemaCheck] of the schema. Read back by [EditorialEngine.draftOf] through this role (AG-62).
      */
     val addressRole: String? = null,
+    /**
+     * Checked like any field but kept in the source file only, never written into the signed event: a working note of
+     * the editorial team that must never be shown nor distributed (a line of a person's sheet still « à confirmer »).
+     */
+    val sourceOnly: Boolean = false,
 ) {
     init {
         require(addressRole == null || (tag == ADDRESS_TAG && value is ValueSpec.Single)) {

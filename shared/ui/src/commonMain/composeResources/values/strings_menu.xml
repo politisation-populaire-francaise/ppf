@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The menu in seven rubrics with sub-rubrics shown as an accordion (decision of the owner, 11 November 2026, D-240). -->
+<!-- The menu in rubrics with sub-rubrics shown as an accordion (decision of the owner, 11 November 2026, D-240);
+     an eighth rubric, « Élections », since her request of 12 November 2026. -->
 <resources>
     <string name="menu_informer">S’informer</string>
     <string name="menu_comprendre">Comprendre</string>
@@ -7,10 +8,13 @@
     <string name="menu_revendiquer">Revendiquer</string>
     <string name="menu_unir">S’unir et s’organiser</string>
     <string name="menu_politiser">Se politiser</string>
+    <string name="menu_elections">Élections</string>
     <string name="menu_agir">Agir</string>
 
     <string name="menu_expand">Afficher les sous-rubriques de %1$s</string>
     <string name="menu_collapse">Masquer les sous-rubriques de %1$s</string>
+    <!-- The title « Élections » also opens the comparator behind the menu: the screen reader says so. -->
+    <string name="menu_expand_elections">Ouvrir le comparateur et afficher les scrutins</string>
     <string name="menu_state_expanded">déplié</string>
     <string name="menu_state_collapsed">replié</string>
     <string name="menu_soon">Bientôt</string>
@@ -60,10 +64,22 @@
     <string name="menu_solidarite">Solidarité et caisses de grève</string>
 
     <string name="menu_s_engager">S’engager en politique</string>
-    <string name="menu_elections">Prochaines élections</string>
-    <string name="menu_comparer">Comparer les candidats</string>
     <string name="menu_interpeller">Interpeller mes élus</string>
     <string name="menu_documents">Demander un document administratif</string>
+
+    <!-- « Élections »: the comparator is its home, then one line per ballot, in the owner's order. -->
+    <string name="menu_elections_comparateur">Comparateur</string>
+    <string name="menu_comparer">Comparer les candidats</string>
+    <string name="menu_calendrier_electoral">Calendrier électoral</string>
+    <string name="menu_fiches_comparaison">Fiches de comparaison par thème</string>
+    <string name="menu_elections_presidentielle">Élections présidentielles</string>
+    <string name="menu_elections_legislatives">Élections législatives</string>
+    <string name="menu_elections_europeennes">Élections européennes</string>
+    <string name="menu_elections_regionales">Élections régionales</string>
+    <string name="menu_elections_departementales">Élections départementales</string>
+    <string name="menu_elections_municipales">Élections municipales</string>
+    <string name="menu_elections_outre_mer_etranger">Outre-mer et Français de l’étranger</string>
+    <string name="menu_elections_referendums">Référendums</string>
 
     <string name="menu_home_agir">Accueil d’Agir</string>
     <string name="menu_appels">Appels à la mobilisation</string>
@@ -71,4 +87,58 @@
     <string name="menu_kits">Kits d’action citoyenne</string>
     <string name="menu_simulateur">Simulateur du gréviste</string>
     <string name="menu_manifestation">Mode manifestation</string>
+
+    <!-- Navigation en quatre rubriques et la carte (D-242) : les mêmes mots dans la barre du bas, le rail, la barre latérale et le menu. -->
+    <string name="rubric_informer">S’informer</string>
+    <string name="rubric_agir">Agir</string>
+    <string name="rubric_carte">Carte</string>
+    <string name="rubric_decider">Décider</string>
+    <string name="rubric_ensemble">Ensemble</string>
+    <string name="rubric_views">Vues de la rubrique %1$s</string>
+    <string name="rubric_bar">Rubriques</string>
+
+    <!-- Vues d’une rubrique : onglets de texte sous la barre du haut. -->
+    <string name="view_en_direct">En direct</string>
+    <string name="view_comprendre">Comprendre</string>
+    <string name="view_pouvoir">Le pouvoir</string>
+    <string name="view_mouvement">Le mouvement</string>
+    <string name="view_libertes">Libertés</string>
+    <string name="view_pour_moi">Pour moi</string>
+    <string name="view_appels">Appels</string>
+    <string name="view_agenda">Agenda</string>
+    <string name="view_kits">Kits</string>
+    <string name="view_a_la_une">À la une</string>
+    <string name="view_revendications">Revendications</string>
+    <string name="view_elections">Élections</string>
+    <string name="view_petitions">Pétitions</string>
+    <string name="view_fil">Fil</string>
+    <string name="view_videos">Vidéos</string>
+    <string name="view_messages">Messages</string>
+    <string name="view_collectifs">Collectifs</string>
+
+    <!-- Menu complet (D-244) : toutes les fonctions, chaque ligne ouvre sa vraie page. -->
+    <string name="menu_title">Menu complet</string>
+    <string name="menu_chronologie">Chronologie</string>
+    <string name="menu_chiffres">Chiffres clés</string>
+    <string name="menu_monde">Dans le monde</string>
+    <string name="menu_victoires">Nos victoires</string>
+    <string name="menu_parlement">Parlementaires et scrutins</string>
+    <string name="menu_parlement_semaine">Cette semaine au Parlement</string>
+    <string name="menu_mes_elus_ont_vote">Mes élus ont voté</string>
+    <string name="menu_presence">Présence et délégations</string>
+    <string name="menu_parrainages">Parrainages 2027</string>
+    <string name="menu_applicometre">Applicomètre</string>
+    <string name="menu_dossiers">Dossiers</string>
+    <string name="menu_presse">Espace presse</string>
+    <string name="menu_corrections">Journal des corrections</string>
+    <string name="menu_proposer_evenement">Proposer un événement</string>
+    <string name="menu_entraide">Entraide</string>
+    <string name="menu_minuteur">Sans nouvelles de moi</string>
+    <string name="menu_preparer_telephone">Préparer son téléphone</string>
+    <string name="menu_scanner">Scanner une affiche</string>
+    <string name="menu_deliberation">Délibération citoyenne</string>
+    <string name="menu_seuils">Seuils des pétitions</string>
+    <string name="menu_petitions_closes">Pétitions closes</string>
+    <string name="menu_salons">Salons</string>
+    <string name="menu_flux">Flux suivis</string>
 </resources>

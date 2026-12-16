@@ -1,0 +1,28 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "parti-fictif-b",
+  "nom": "[EXEMPLE] Parti fictif B",
+  "origin": "example",
+  "consulte_le": "2026-12-16",
+  "personnes": [
+    {
+      "slug": "camille-exemple",
+      "nom": "Camille Exemple",
+      "statut": "candidat-declare"
+    },
+    {
+      "slug": "morgan-specimen",
+      "nom": "Morgan Spécimen",
+      "statut": "candidature-evoquee"
+    }
+  ],
+  "sources": [
+    {
+      "editeur": "[EXEMPLE] Source d’exemple",
+      "titre": "[EXEMPLE] Page du parti",
+      "url": "https://example.org/exemple/parti-fictif-b",
+      "publie_le": null,
+      "consulte_le": "2026-12-16"
+    }
+  ]
+}

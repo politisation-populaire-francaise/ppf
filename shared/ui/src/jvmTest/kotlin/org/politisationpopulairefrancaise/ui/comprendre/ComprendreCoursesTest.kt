@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.comprendre
 
+import org.politisationpopulairefrancaise.ui.content.findInComprendre
+import org.politisationpopulairefrancaise.ui.content.closeComprendreRubric
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.ui.shell.openSpace
 import androidx.compose.foundation.layout.Box
@@ -66,10 +68,6 @@ class ComprendreCoursesTest {
     private fun ComposeUiTest.openComprendre(database: PpfDatabase, width: Int, height: Int) {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(), database)
         setContent { Box(Modifier.requiredSize(width.dp, height.dp)) { PpfApp(dependencies) } }
-        if (width < 600) {
-            onNodeWithTag(ShellTags.MENU_BUTTON).performClick()
-            waitForIdle()
-        }
         openSpace(Space.COMPRENDRE)
         waitForIdle()
         if (width < 600) {
@@ -77,9 +75,7 @@ class ComprendreCoursesTest {
             mainClock.advanceTimeBy(2_000)
             waitForIdle()
         }
-        waitUntil(timeoutMillis = 60_000) {
-            onAllNodesWithTag(ComprendreTags.COURSE_CARD + loi.article.slug).fetchSemanticsNodes().isNotEmpty()
-        }
+        findInComprendre(ComprendreTags.COURSE_CARD + loi.article.slug)
     }
 
     @Test
@@ -117,6 +113,7 @@ class ComprendreCoursesTest {
         val database = JvmDatabase.inMemory()
         openComprendre(database, width = 400, height = 800)
         // « Nouveau ici ? » on the home, at day 1 for a newcomer.
+        closeComprendreRubric()
         // The card is one clickable element: its texts are merged into it.
         onNodeWithTag(ComprendreTags.DISCOVER).performScrollTo().assert(hasText("Jour 1 sur ${discover.steps.size}", substring = true))
         onNodeWithTag(ComprendreTags.DISCOVER).performClick()
@@ -173,7 +170,7 @@ class ComprendreCoursesTest {
         val database = JvmDatabase.inMemory()
         openComprendre(database, width = 1000, height = 800)
         // The bundled courses may arrive in several reloads: wait for this one too.
-        waitUntil(timeoutMillis = 60_000) { onAllNodesWithTag(ComprendreTags.COURSE_CARD + petitions.article.slug).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.COURSE_CARD + petitions.article.slug)
         onNodeWithTag(ComprendreTags.COURSE_CARD + petitions.article.slug).performScrollTo().performClick()
         waitForIdle()
         // « Pour un atelier » (CO-24): the animation sheet of the course, with its duration.
@@ -198,7 +195,7 @@ class ComprendreCoursesTest {
         val petitions = bundled.first { it.article.slug == "les-petitions-officielles" }
         openComprendre(JvmDatabase.inMemory(), width = 1000, height = 800)
         // The bundled courses may arrive in several reloads: wait for this one too.
-        waitUntil(timeoutMillis = 60_000) { onAllNodesWithTag(ComprendreTags.COURSE_CARD + petitions.article.slug).fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ComprendreTags.COURSE_CARD + petitions.article.slug)
         onNodeWithTag(ComprendreTags.COURSE_CARD + petitions.article.slug).performScrollTo().performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 60_000) { onAllNodesWithTag(CourseTags.WORKSHOP).fetchSemanticsNodes().isNotEmpty() }
@@ -240,8 +237,9 @@ class ComprendreCoursesTest {
         val database = JvmDatabase.inMemory()
         openComprendre(database, width = 400, height = 800)
         // The guides are still there, below the courses (imported after them on a loaded machine).
-        waitUntil(timeoutMillis = 60_000) { onAllNodesWithTag(ContentTags.GUIDE_CARD + "garde-a-vue").fetchSemanticsNodes().isNotEmpty() }
+        findInComprendre(ContentTags.GUIDE_CARD + "garde-a-vue")
 
+        findInComprendre(ComprendreTags.COURSE_CARD + loi.article.slug)
         onNodeWithTag(ComprendreTags.COURSE_CARD + loi.article.slug).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(CourseTags.COURSE).assertExists()
@@ -333,6 +331,7 @@ class ComprendreCoursesTest {
         waitForIdle()
 
         // Erasing asks first; cancelling keeps everything.
+        closeComprendreRubric()
         onNodeWithTag(ComprendreTags.CLEAR_PROGRESS).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(ComprendreTags.CLEAR_CANCEL).performClick()

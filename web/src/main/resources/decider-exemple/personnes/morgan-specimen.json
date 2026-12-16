@@ -1,0 +1,45 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "morgan-specimen",
+  "nom": "Morgan Spécimen",
+  "origin": "example",
+  "mention": "[EXEMPLE] Personne et faits fictifs",
+  "consulte_le": "2026-12-16",
+  "candidature": {
+    "election": "election-exemple",
+    "statut": "candidature-evoquee",
+    "statut_libelle": "candidature évoquée",
+    "declaree_le": null,
+    "etiquette": "[EXEMPLE] Parti fictif B",
+    "sources": [
+      {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Annonce de candidature",
+        "url": "https://example.org/exemple/morgan-specimen-candidature",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      }
+    ]
+  },
+  "parti": {
+    "slug": "parti-fictif-b",
+    "nom": "[EXEMPLE] Parti fictif B"
+  },
+  "constitution_citoyenne": {
+    "statut": "voir-actes",
+    "libelle": "voir actes.json"
+  },
+  "programme": {
+    "statut": "non-releve",
+    "note": "[EXEMPLE] Aucun programme relevé à ce jour : cela ne dit pas qu’il n’en existe pas.",
+    "source_de_la_note": null,
+    "points": []
+  },
+  "actes": [],
+  "synthese_mesures": {},
+  "contradictions": [],
+  "declarations_contredites_par_des_faits": [],
+  "justice": [],
+  "justice_note": "[EXEMPLE] Seules des décisions et des communiqués officiels sont repris.",
+  "non_verifie": []
+}

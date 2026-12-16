@@ -42,6 +42,7 @@ import org.politisationpopulairefrancaise.core.voir.application.MeasureState
 import org.politisationpopulairefrancaise.core.voir.parlement.PackageOutcome
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentLinks
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentSnapshot
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
@@ -51,6 +52,8 @@ import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
+import org.politisationpopulairefrancaise.ui.voir.VoirChoice
+import org.politisationpopulairefrancaise.ui.voir.VoirRowCard
 import org.politisationpopulairefrancaise.ui.voir.SectionHeader
 import org.politisationpopulairefrancaise.ui.voir.VoirTitle
 
@@ -78,17 +81,14 @@ object ApplicationTags {
 @Composable
 internal fun ApplicationEntry(state: ParliamentState, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(ApplicationTags.ENTRY), onClick = { state.show(ParliamentPage.Application) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.ListChecks, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.appl_entry_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.appl_entry_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-            }
-            Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-        }
-    }
+    PpfRichRow(
+        title = stringResource(Res.string.appl_entry_title),
+        onClick = { state.show(ParliamentPage.Application) },
+        modifier = modifier.testTag(ApplicationTags.ENTRY),
+        icon = Lucide.ListChecks,
+        detail = stringResource(Res.string.appl_entry_text),
+        detailLines = 3,
+    )
 }
 
 /**
@@ -149,9 +149,9 @@ internal fun ApplicationPage(state: ParliamentState, snapshot: ParliamentSnapsho
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (catalog.legislatures.size > 1) {
-                            PpfSelectableChip(stringResource(Res.string.appl_all_legislatures), selected = application.legislature == null, onClick = { application.legislature = null }, modifier = Modifier.testTag(ApplicationTags.legislature(null)))
+                            VoirChoice(stringResource(Res.string.appl_all_legislatures), selected = application.legislature == null, onClick = { application.legislature = null }, modifier = Modifier.testTag(ApplicationTags.legislature(null)))
                             catalog.legislatures.forEach { legislature ->
-                                PpfSelectableChip(
+                                VoirChoice(
                                     stringResource(Res.string.appl_legislature, legislature),
                                     selected = application.legislature == legislature,
                                     onClick = { application.legislature = legislature },
@@ -159,7 +159,7 @@ internal fun ApplicationPage(state: ParliamentState, snapshot: ParliamentSnapsho
                                 )
                             }
                         }
-                        PpfSelectableChip(
+                        VoirChoice(
                             stringResource(Res.string.appl_pending_only),
                             selected = application.pendingOnly,
                             onClick = { application.pendingOnly = !application.pendingOnly },
@@ -184,7 +184,7 @@ internal fun ApplicationPage(state: ParliamentState, snapshot: ParliamentSnapsho
 @Composable
 private fun LawCard(state: ParliamentState, law: LawApplication, today: CivilDate, modifier: Modifier) {
     val palette = PpfTheme.palette
-    PpfCard(modifier = modifier.fillMaxWidth().testTag(ApplicationTags.law(law.id)), onClick = { state.show(ParliamentPage.ApplicationOf(law.id)) }) {
+    VoirRowCard(modifier = modifier.fillMaxWidth().testTag(ApplicationTags.law(law.id)), onClick = { state.show(ParliamentPage.ApplicationOf(law.id)) }) {
         VoirTitle(law.title, style = MaterialTheme.typography.titleSmall)
         Text(stringResource(Res.string.appl_law_published, day(law.publishedOn), law.legislature), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
         Figures(law, today)

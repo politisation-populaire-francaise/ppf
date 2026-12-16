@@ -146,7 +146,7 @@ fun CourseScreen(
                 Spacer(Modifier.height(8.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PpfBadge(stringResource(Res.string.comprendre_course_kind), BadgeStyle.BRAND)
+                Text(stringResource(Res.string.comprendre_course_kind), style = MaterialTheme.typography.labelLarge, color = PpfTheme.palette.inkMuted)
                 if (parcours.article.title.startsWith(FeedPost.EXAMPLE_MARKER)) {
                     Spacer(Modifier.width(8.dp))
                     ExampleBadge()

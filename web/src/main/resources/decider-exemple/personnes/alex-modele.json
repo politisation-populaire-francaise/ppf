@@ -1,0 +1,319 @@
+{
+  "schema": "ppf-decider-reel/1",
+  "slug": "alex-modele",
+  "nom": "Alex Modèle",
+  "origin": "example",
+  "mention": "[EXEMPLE] Personne et faits fictifs",
+  "consulte_le": "2026-12-16",
+  "candidature": {
+    "election": "election-exemple",
+    "statut": "candidat-declare",
+    "statut_libelle": "candidat déclaré",
+    "declaree_le": "2026-09-12",
+    "etiquette": "[EXEMPLE] Parti fictif A",
+    "sources": [
+      {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Annonce de candidature",
+        "url": "https://example.org/exemple/alex-modele-candidature",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      }
+    ]
+  },
+  "parti": {
+    "slug": "parti-fictif-a",
+    "nom": "[EXEMPLE] Parti fictif A"
+  },
+  "constitution_citoyenne": {
+    "statut": "voir-actes",
+    "libelle": "voir actes.json"
+  },
+  "programme": {
+    "statut": "publie",
+    "note": "[EXEMPLE] Points repris du programme fictif publié par le candidat.",
+    "source_de_la_note": null,
+    "points": []
+  },
+  "actes": [
+    {
+      "id": "alex-modele-referendum-citoyen-programme-2027",
+      "mesure": "referendum-citoyen",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/alex-modele-referendum-citoyen-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Un million de signatures suffiront à convoquer un référendum."
+    },
+    {
+      "id": "alex-modele-referendum-citoyen-vote-2025-03-03",
+      "mesure": "referendum-citoyen",
+      "type": "vote",
+      "date": "2025-03-03",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/alex-modele-referendum-citoyen-vote-2025-03-03",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Proposition de loi constitutionnelle, scrutin n° 412.",
+      "vote": "pour",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Proposition de loi constitutionnelle, scrutin n° 412.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/alex-modele-referendum-citoyen-vote-2025-03-03"
+      }
+    },
+    {
+      "id": "alex-modele-referendum-citoyen-discours-2024-06-18",
+      "mesure": "referendum-citoyen",
+      "type": "discours",
+      "date": "2024-06-18",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Compte rendu du discours",
+        "url": "https://example.org/exemple/alex-modele-referendum-citoyen-discours-2024-06-18",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Le peuple doit pouvoir décider sans attendre qu’on le lui permette."
+    },
+    {
+      "id": "alex-modele-referendum-citoyen-programme-2022-04",
+      "mesure": "referendum-citoyen",
+      "type": "programme",
+      "date": "2022-04",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/alex-modele-referendum-citoyen-programme-2022-04",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Instaurer le référendum d’initiative citoyenne."
+    },
+    {
+      "id": "alex-modele-vote-blanc-programme-2027",
+      "mesure": "vote-blanc",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/alex-modele-vote-blanc-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Le vote blanc comptera parmi les suffrages exprimés."
+    },
+    {
+      "id": "alex-modele-fin-49-3-interview-2026-10-08",
+      "mesure": "fin-49-3",
+      "type": "interview",
+      "date": "2026-10-08",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/alex-modele-fin-49-3-interview-2026-10-08",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Un gouvernement a besoin de cet outil pour faire adopter un budget."
+    },
+    {
+      "id": "alex-modele-ineligibilite-elus-condamnes-vote-2023-07-11",
+      "mesure": "ineligibilite-elus-condamnes",
+      "type": "vote",
+      "date": "2023-07-11",
+      "position": "contre",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public",
+        "url": "https://example.org/exemple/alex-modele-ineligibilite-elus-condamnes-vote-2023-07-11",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "description": "Amendement n° 54 sur la peine d’inéligibilité, scrutin n° 201.",
+      "vote": "contre",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 412,
+        "objet": "Amendement n° 54 sur la peine d’inéligibilité, scrutin n° 201.",
+        "resultat": "rejeté",
+        "url": "https://example.org/exemple/alex-modele-ineligibilite-elus-condamnes-vote-2023-07-11"
+      }
+    },
+    {
+      "id": "alex-modele-ineligibilite-elus-condamnes-interview-2026-12-01",
+      "mesure": "ineligibilite-elus-condamnes",
+      "type": "interview",
+      "date": "2026-12-01",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/alex-modele-ineligibilite-elus-condamnes-interview-2026-12-01",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Un élu condamné pour corruption ne doit plus jamais se présenter."
+    },
+    {
+      "id": "alex-modele-lits-hopital-programme-2027",
+      "mesure": "lits-hopital",
+      "type": "programme",
+      "date": "2027",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Programme du candidat",
+        "url": "https://example.org/exemple/alex-modele-lits-hopital-programme-2027",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Rouvrir dix mille lits d’hôpital en cinq ans."
+    },
+    {
+      "id": "alex-modele-smic-1600-discours-2026-11-20",
+      "mesure": "smic-1600",
+      "type": "discours",
+      "date": "2026-11-20",
+      "position": "pour",
+      "porte_sur_la_mesure": "direct",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Compte rendu du discours",
+        "url": "https://example.org/exemple/alex-modele-smic-1600-discours-2026-11-20",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16",
+      "citation": "Personne ne doit travailler à temps plein et rester pauvre."
+    },
+    {
+      "id": "alex-modele-fin-49-3-vote-2023-03-20",
+      "mesure": "fin-49-3",
+      "type": "vote",
+      "date": "2023-03-20",
+      "position": "non-deduite",
+      "porte_sur_la_mesure": "texte-connexe",
+      "vote": "pour",
+      "description": "[EXEMPLE] Motion de censure déposée après l’usage de l’article 49.3 sur un autre texte.",
+      "nuance": "[EXEMPLE] Vote sur une motion de censure, pas sur la suppression de l’article 49.3 : aucune position sur la mesure n’en est déduite.",
+      "scrutin": {
+        "assemblee": "[EXEMPLE] Assemblée d’exemple",
+        "legislature": 1,
+        "numero": 118,
+        "objet": "[EXEMPLE] Motion de censure d’exemple",
+        "resultat": "rejetée",
+        "url": "https://example.org/exemple/scrutin-118"
+      },
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Analyse du scrutin public n° 118",
+        "url": "https://example.org/exemple/scrutin-118",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16"
+    },
+    {
+      "id": "alex-modele-smic-1600-interview",
+      "mesure": "smic-1600",
+      "type": "interview",
+      "date": null,
+      "date_precision": "[EXEMPLE] Entretien non daté, en ligne le 16 décembre 2026.",
+      "position": "autre",
+      "porte_sur_la_mesure": "direct",
+      "citation": "[EXEMPLE] Je préfère une conférence sur les salaires à un chiffre fixé d’avance.",
+      "nuance": "[EXEMPLE] Propose une négociation plutôt qu’un montant : ni pour ni contre la mesure telle qu’elle est écrite.",
+      "source": {
+        "editeur": "[EXEMPLE] Source d’exemple",
+        "titre": "[EXEMPLE] Entretien, média d’exemple",
+        "url": "https://example.org/exemple/alex-modele-smic-interview",
+        "publie_le": null,
+        "consulte_le": "2026-12-16"
+      },
+      "verifie_le": "2026-12-16"
+    }
+  ],
+  "synthese_mesures": {},
+  "contradictions": [],
+  "declarations_contredites_par_des_faits": [],
+  "justice": [
+    {
+      "affaire": "[EXEMPLE] Affaire fictive des comptes de campagne de 2022",
+      "statut": "appel-en-cours",
+      "definitive": false,
+      "presomption_innocence": "[EXEMPLE] La décision n’est pas définitive : Alex Modèle est présumé innocent tant qu’un appel est en cours.",
+      "etapes": [
+        {
+          "date": "2025-11-04",
+          "instance": "[EXEMPLE] Tribunal correctionnel d’exemple",
+          "description": "[EXEMPLE] Jugement de première instance, dont le candidat a fait appel le jour même.",
+          "source_officielle": true,
+          "source": {
+            "editeur": "[EXEMPLE] Tribunal d’exemple",
+            "titre": "[EXEMPLE] Communiqué du tribunal",
+            "url": "https://example.org/exemple/jugement-2025-11-04",
+            "publie_le": null,
+            "consulte_le": "2026-12-16"
+          },
+          "verifie_le": "2026-12-16"
+        },
+        {
+          "date": "2026-09-22",
+          "instance": "[EXEMPLE] Cour d’appel d’exemple",
+          "description": "[EXEMPLE] Audience d’appel fixée au premier semestre 2027.",
+          "source_officielle": true,
+          "source": {
+            "editeur": "[EXEMPLE] Cour d’appel d’exemple",
+            "titre": "[EXEMPLE] Communiqué de la cour d’appel",
+            "url": "https://example.org/exemple/appel-2026-09-22",
+            "publie_le": null,
+            "consulte_le": "2026-12-16"
+          },
+          "verifie_le": "2026-12-16"
+        }
+      ]
+    }
+  ],
+  "justice_note": "[EXEMPLE] Seules des décisions et des communiqués officiels sont repris.",
+  "non_verifie": [
+    "[EXEMPLE] Une déclaration rapportée par un seul média, sans enregistrement : non retenue."
+  ]
+}

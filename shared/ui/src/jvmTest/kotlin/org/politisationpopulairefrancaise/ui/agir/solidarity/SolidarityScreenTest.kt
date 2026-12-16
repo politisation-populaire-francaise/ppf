@@ -1,11 +1,14 @@
 package org.politisationpopulairefrancaise.ui.agir.solidarity
 
+import org.politisationpopulairefrancaise.ui.agir.showAllTools
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -50,6 +53,7 @@ class SolidarityScreenTest {
         if (storeExamples) runBlocking { SolidarityExamples.storeAll(harness.dependencies.contentStore!!) }
         setContent { harness.Content(width, height, dark) }
         awaitTag(AgirTags.HOME)
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + rubric.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(SolidarityTags.LIST)
@@ -65,9 +69,15 @@ class SolidarityScreenTest {
     private fun ComposeUiTest.countIs(tag: String, text: String) {
         showInList(tag)
         try {
-            waitUntil(timeoutMillis = 10_000) { runCatching { onNodeWithTag(tag).assertTextContains(text) }.isSuccess }
+            // The funds arrive while we wait and the lazy list re-lays itself out: the row can leave the
+            // screen, so it is brought back on screen at each try.
+            waitUntil(timeoutMillis = 10_000) {
+                runCatching { onNodeWithTag(SolidarityTags.LIST).performScrollToNode(hasTestTag(tag)) }
+                runCatching { onNodeWithTag(tag).assertTextContains(text) }.isSuccess
+            }
         } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
-            throw AssertionError("expected « $text », shown: ${onNodeWithTag(tag).fetchSemanticsNode().config}", e)
+            val shown = runCatching { onNodeWithTag(tag).fetchSemanticsNode().config.toString() }.getOrElse { "row not on screen" }
+            throw AssertionError("expected « $text », shown: $shown", e)
         }
     }
 
@@ -88,6 +98,7 @@ class SolidarityScreenTest {
         waitForIdle()
         awaitTag(AgirTags.HOME)
 
+        showAllTools()
         onNodeWithTag(AgirTags.RUBRIC + AgirRubrics.HELP.id).performScrollTo().performClick()
         waitForIdle()
         awaitTag(SolidarityTags.LIST)

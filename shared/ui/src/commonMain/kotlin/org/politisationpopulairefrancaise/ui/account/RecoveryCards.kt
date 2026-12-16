@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfFlatBlock
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextButton
@@ -172,7 +172,7 @@ internal fun RecoveryCard(
 ) {
     val palette = PpfTheme.palette
     var warning by remember { mutableStateOf<(() -> Unit)?>(null) }
-    PpfCard(Modifier.fillMaxWidth().testTag(RecoveryTags.RECOVERY_CARD)) {
+    PpfFlatBlock(Modifier.testTag(RecoveryTags.RECOVERY_CARD)) {
         Text(stringResource(Res.string.account_recovery_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         val phraseText = when (state.phrase) {

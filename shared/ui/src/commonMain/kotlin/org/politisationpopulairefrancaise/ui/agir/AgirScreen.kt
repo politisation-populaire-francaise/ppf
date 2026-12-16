@@ -24,7 +24,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -47,7 +49,11 @@ import org.politisationpopulairefrancaise.ui.agir.camera.rememberProtectedCamera
 import org.politisationpopulairefrancaise.ui.agir.collectives.CollectivesScreen
 import org.politisationpopulairefrancaise.ui.agir.collectives.rememberCollectivesLibrary
 import org.politisationpopulairefrancaise.ui.agir.manifestation.LocalHelpState
+import org.politisationpopulairefrancaise.ui.agir.manifestation.ManifestationPage
 import org.politisationpopulairefrancaise.ui.agir.manifestation.ManifestationScreen
+import org.politisationpopulairefrancaise.ui.shell.LocalMenuTargetHandler
+import org.politisationpopulairefrancaise.ui.shell.MenuTarget
+import org.politisationpopulairefrancaise.ui.voir.VoirDestination
 import org.politisationpopulairefrancaise.ui.agir.manifestation.rememberHelpState
 import org.politisationpopulairefrancaise.ui.agir.organisations.OrganisationsLibrary
 import org.politisationpopulairefrancaise.ui.agir.organisations.OrganisationsScreen
@@ -128,6 +134,24 @@ enum class AgirRoute(val id: String) {
     KITS("kits"),
 }
 
+/**
+ * A precise page inside a rubric of "Agir" that the shell can ask for (the full menu, D-244): the
+ * rubric it belongs to opens first, then the page over it, with its usual way back.
+ */
+enum class AgirDeepLink(val route: AgirRoute) {
+    /** « Caméra protégée » (AG-58), over the protest mode. */
+    CAMERA(AgirRoute.MANIFESTATION),
+
+    /** « Sans nouvelles de moi » (AG-55), over the protest mode. */
+    TIMER(AgirRoute.MANIFESTATION),
+
+    /** « Entraide »: the volunteer missions of the solidarity rubric (AG-12). */
+    MISSIONS(AgirRoute.SOLIDARITY),
+
+    /** The solidarity funds of the solidarity rubric (AG-10). */
+    FUNDS(AgirRoute.SOLIDARITY),
+}
+
 /** A screen of another block plugged into "Agir": it fills [modifier] and offers a way back with [onBack]. */
 typealias AgirSlot = @Composable (modifier: Modifier, onBack: () -> Unit) -> Unit
 
@@ -179,14 +203,36 @@ fun AgirScreen(
      */
     requestedRoute: AgirRoute? = null,
     onRouteRequestHandled: () -> Unit = {},
+    /**
+     * A precise page inside a rubric, asked along with [requestedRoute] (the full menu, D-244: each line
+     * opens its real page); applied once with it.
+     */
+    requestedLink: AgirDeepLink? = null,
+    /** Tells the shell which rubric is shown, so that its navigation marks the right rubric and tab (D-242). */
+    onRouteChanged: (AgirRoute) -> Unit = {},
 ) {
+    val openMenuTarget = LocalMenuTargetHandler.current
     var route by rememberSaveable { mutableStateOf(AgirRoute.HOME) }
-    LaunchedEffect(requestedRoute) {
-        if (requestedRoute != null) {
-            route = requestedRoute
+    // The page asked inside the protest mode (timer, protected camera), forgotten once opened.
+    var manifestationPage by remember { mutableStateOf<ManifestationPage?>(null) }
+    // The tab asked inside the solidarity rubric, applied below once its library exists.
+    var solidarityTab by remember { mutableStateOf<SolidarityTab?>(null) }
+    LaunchedEffect(requestedRoute, requestedLink) {
+        if (requestedRoute != null || requestedLink != null) {
+            route = requestedLink?.route ?: requestedRoute ?: route
+            when (requestedLink) {
+                AgirDeepLink.CAMERA -> manifestationPage = ManifestationPage.CAMERA
+                AgirDeepLink.TIMER -> manifestationPage = ManifestationPage.TIMER
+                AgirDeepLink.MISSIONS -> solidarityTab = SolidarityTab.MISSIONS
+                AgirDeepLink.FUNDS -> solidarityTab = SolidarityTab.FUNDS
+                null -> Unit
+            }
             onRouteRequestHandled()
         }
     }
+    // Read when it is told, not when the effect was planned: a rubric asked at once is the first one told.
+    val tellRoute by rememberUpdatedState(onRouteChanged)
+    LaunchedEffect(Unit) { snapshotFlow { route }.collect { tellRoute(it) } }
     // Where the back button of the directory leads when a plugged screen opened an organisation's page.
     var returnTo by rememberSaveable { mutableStateOf<AgirRoute?>(null) }
     // Where the plain rooms lead back: the directory of the collectifs, or « Se réunir » when opened from it.
@@ -201,7 +247,8 @@ fun AgirScreen(
     }
     // Back from a rubric: to « Kits d'action citoyenne » when it was opened from there (D-232), else to the home.
     val home: () -> Unit = {
-        route = if (returnTo == AgirRoute.KITS) AgirRoute.KITS else AgirRoute.HOME
+        // ...or to the call whose « Pour vous aider » opened it; never back to the rubric being left.
+        route = returnTo?.takeIf { (it == AgirRoute.KITS || it == AgirRoute.CALLS) && it != route } ?: AgirRoute.HOME
         returnTo = null
     }
     // The filters of the kits survive opening a kit and coming back (D-233).
@@ -223,6 +270,13 @@ fun AgirScreen(
         if (route == AgirRoute.AGENDA && callsOfCollectives.selected != null) route = AgirRoute.CALLS
     }
     val solidarityLibrary = solidarity ?: rememberSolidarityLibrary(dependencies)
+    LaunchedEffect(solidarityTab) {
+        solidarityTab?.let {
+            solidarityLibrary.closeSelection()
+            solidarityLibrary.selectTab(it)
+            solidarityTab = null
+        }
+    }
     // AG-60: what is typed in the simulator (the pay among it) stays in memory, handed to the quick erase.
     val strike = strikeSimulator ?: rememberStrikeSimulatorState(dependencies)
     // AG-63: the list of relatives stays on the device; the shell hands its own (erased by the quick erase).
@@ -306,8 +360,14 @@ fun AgirScreen(
     }
     // The shell's modifier carries its own test tag: the screens below carry theirs on inner boxes.
     // "Je témoigne" of the calls reads LocalTestify, provided here for every screen of Agir.
+    // « Pour vous aider » on the page of a call: the tool opens, and its way back returns to the call.
+    val callHelp: (AgirRubric) -> Unit = { rubric ->
+        returnTo = AgirRoute.CALLS
+        openRubric(rubric)
+    }
     ProvideTestify(testify) {
-        Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+        androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.agir.calls.LocalCallHelp provides callHelp) {
+        Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
             when (route) {
                 AgirRoute.HOME -> {
                     // « En ce moment » reads the agenda and the calls already on the device (loaded once, like their screens).
@@ -405,6 +465,8 @@ fun AgirScreen(
                         returnTo = AgirRoute.MANIFESTATION
                         route = AgirRoute.TESTIFY
                     },
+                    requestedPage = manifestationPage,
+                    onPageRequestHandled = { manifestationPage = null },
                 )
                 AgirRoute.SOLIDARITY -> SolidarityScreen(
                     library = solidarityLibrary,
@@ -495,7 +557,11 @@ fun AgirScreen(
                     windowClass = windowClass,
                     links = EngagementLinks(
                         openDecider = { onNavigate(Space.DECIDER) },
-                        openParties = { onNavigate(Space.VOIR) },
+                        // The page of the parties of « S'informer », not its home (D-244).
+                        openParties = {
+                            onNavigate(Space.VOIR)
+                            openMenuTarget(MenuTarget.Voir(VoirDestination.Parties))
+                        },
                         openComprendre = { onNavigate(Space.COMPRENDRE) },
                         // The collectifs, to find running mates; their way back returns here.
                         openCollectives = {
@@ -528,6 +594,7 @@ fun AgirScreen(
                     camera = camera,
                 )
             }
+        }
         }
     }
 }

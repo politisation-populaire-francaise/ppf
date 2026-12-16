@@ -20,8 +20,9 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.agir.engagement.Engagement
 import org.politisationpopulairefrancaise.core.time.CivilDate
-import org.politisationpopulairefrancaise.ui.components.PpfCard
-import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfMeaning
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
+import org.politisationpopulairefrancaise.ui.components.PpfTintBlock
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.engager_featured_days
@@ -51,15 +52,15 @@ object EngagementFeaturedTags {
 fun EngagementFeatured(today: CivilDate, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
     val next = Engagement.nextMilestone(today)
-    PpfCard(modifier.fillMaxWidth().testTag(EngagementFeaturedTags.CARD), onClick = onOpen) {
+    PpfTintBlock(modifier.testTag(EngagementFeaturedTags.CARD), meaning = PpfMeaning.POLITICS, onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Lucide.Vote, contentDescription = null, tint = palette.brand, modifier = Modifier.size(28.dp))
+            Icon(Lucide.Vote, contentDescription = null, tint = palette.brand, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(Res.string.engager_featured_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.engager_featured_title), style = MaterialTheme.typography.titleMedium, color = palette.ink, modifier = Modifier.semantics { heading() })
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         if (next == null) {
-            Text(stringResource(Res.string.engager_rubric_text), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Res.string.engager_rubric_text), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
         } else {
             val what = when (next) {
                 Engagement.REGISTRATION_DEADLINE -> Res.string.engager_milestone_inscription
@@ -70,11 +71,11 @@ fun EngagementFeatured(today: CivilDate, onOpen: () -> Unit, modifier: Modifier 
             val left = if (days == 0L) stringResource(Res.string.engager_featured_today) else stringResource(Res.string.engager_featured_days, days.toInt())
             Text(
                 stringResource(Res.string.engager_featured_next, stringResource(what), longDate(next)) + " " + left,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.ink,
                 modifier = Modifier.testTag(EngagementFeaturedTags.NEXT),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        PpfPrimaryButton(onClick = onOpen, text = stringResource(Res.string.engager_featured_open), modifier = Modifier.heightIn(min = 48.dp).testTag(EngagementFeaturedTags.OPEN))
+        PpfTextButton(onClick = onOpen, text = stringResource(Res.string.engager_featured_open), modifier = Modifier.heightIn(min = 48.dp).testTag(EngagementFeaturedTags.OPEN))
     }
 }

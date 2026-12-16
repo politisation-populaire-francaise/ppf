@@ -116,8 +116,14 @@ enum class FactKind(val tagValue: String, val axis: VoirAxis, val inChronology: 
 /**
  * Where a judicial procedure stands (M4: "le statut de chaque procédure est toujours affiché
  * clairement"). Until a conviction is final the person is presumed innocent.
+ *
+ * Two stages are not criminal proceedings at all ([penal] false): a disciplinary sanction (pronounced by the Bureau of
+ * an assembly or by a professional body such as the disciplinary council of a bar) and a decision of the judge of the
+ * election (Conseil d'État, Conseil constitutionnel, administrative court) that declares a person ineligible or annuls
+ * an election. They are never counted as convictions, carry no presumption of innocence (it has no object there) and
+ * are always shown with the sentence saying they are not a criminal conviction.
  */
-enum class ProcedureStage(val tagValue: String, val presumedInnocent: Boolean) {
+enum class ProcedureStage(val tagValue: String, val presumedInnocent: Boolean, val penal: Boolean = true) {
     INVESTIGATION("enquete", presumedInnocent = true),
     INDICTMENT("mise-en-examen", presumedInnocent = true),
     TRIAL("proces", presumedInnocent = true),
@@ -127,10 +133,18 @@ enum class ProcedureStage(val tagValue: String, val presumedInnocent: Boolean) {
     ACQUITTAL("relaxe", presumedInnocent = true),
     DISMISSAL("non-lieu", presumedInnocent = true),
     NO_FURTHER_ACTION("classement-sans-suite", presumedInnocent = true),
+    DISCIPLINARY_SANCTION("sanction-disciplinaire", presumedInnocent = false, penal = false),
+    ELECTION_JUDGE_DECISION("decision-juge-election", presumedInnocent = false, penal = false),
     ;
 
     /** The procedure is over without a conviction. */
     val endedWithoutConviction: Boolean get() = this == ACQUITTAL || this == DISMISSAL || this == NO_FURTHER_ACTION
+
+    /** A final criminal conviction: the only stage counted as a conviction. */
+    val isFinalConviction: Boolean get() = this == FINAL_CONVICTION
+
+    /** A criminal procedure still under way (presumption of innocence). */
+    val isOngoing: Boolean get() = penal && presumedInnocent && !endedWithoutConviction
 
     companion object {
         fun fromTag(value: String?): ProcedureStage? = entries.firstOrNull { it.tagValue == value }

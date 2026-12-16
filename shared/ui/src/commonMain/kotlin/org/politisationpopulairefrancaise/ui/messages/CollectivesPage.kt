@@ -41,12 +41,11 @@ import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.groups.Group
 import org.politisationpopulairefrancaise.ui.account.AccountSession
-import org.politisationpopulairefrancaise.ui.components.InfoBox
-import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
-import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
-import org.politisationpopulairefrancaise.ui.components.PpfSelectableChip
+import org.politisationpopulairefrancaise.ui.components.PpfChoiceWord
+import org.politisationpopulairefrancaise.ui.components.PpfQuietNote
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.groups.GroupCreationForm
 import org.politisationpopulairefrancaise.ui.groups.GroupScreen
@@ -180,11 +179,10 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
     val selectedId = groups.selected?.id
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag(GroupsTags.LIST),
-        contentPadding = PaddingValues(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = contentPadding),
     ) {
         item(key = "tools") {
-            Column(Modifier.widthIn(max = 720.dp)) {
+            Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PpfTextField(
                         value = query,
@@ -202,11 +200,9 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusLine(groups.status, Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
-                    PpfPrimaryButton(
+                    PpfTextButton(
                         onClick = { groups.beginCreation() },
                         text = stringResource(Res.string.groups_create),
-                        small = true,
-                        icon = Lucide.Plus,
                         // A compromised account creates no room (S-146).
                         enabled = LocalCanPublish.current,
                         modifier = Modifier.testTag(GroupsTags.CREATE),
@@ -217,7 +213,7 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
         }
         if (territories.isNotEmpty()) {
             item(key = "territories") {
-                TerritoryChips(territories, groups.territoryFilter, groups::selectTerritory)
+                Box(Modifier.padding(horizontal = 14.dp)) { TerritoryChips(territories, groups.territoryFilter, groups::selectTerritory) }
             }
         }
 
@@ -228,7 +224,7 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
                     stringResource(Res.string.groups_mine_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.inkMuted,
-                    modifier = Modifier.testTag(GroupsTags.MINE_EMPTY),
+                    modifier = Modifier.padding(horizontal = 20.dp).testTag(GroupsTags.MINE_EMPTY),
                 )
             }
         }
@@ -257,15 +253,15 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
                     else -> null
                 }
                 if (text != null) {
-                    Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.testTag(GroupsTags.EMPTY))
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, modifier = Modifier.padding(horizontal = 20.dp).testTag(GroupsTags.EMPTY))
                 }
             }
         }
 
         item(key = "create") {
-            PpfCard(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(top = 8.dp)) {
-                Text(stringResource(Res.string.groups_not_found_hint), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(10.dp))
+            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
+                Text(stringResource(Res.string.groups_not_found_hint), style = MaterialTheme.typography.titleSmall, color = palette.ink)
+                Spacer(Modifier.height(8.dp))
                 val named = query.trim()
                 PpfSecondaryButton(
                     onClick = { groups.beginCreation(named) },
@@ -277,9 +273,7 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
             }
         }
         item(key = "privacy") {
-            InfoBox(Lucide.Lock, Modifier.widthIn(max = 720.dp)) {
-                Text(stringResource(Res.string.groups_membership_private), style = MaterialTheme.typography.bodyMedium)
-            }
+            PpfQuietNote(stringResource(Res.string.groups_membership_private), Modifier.widthIn(max = 720.dp).padding(start = 20.dp, end = 20.dp, top = 16.dp), icon = Lucide.Lock)
         }
     }
 }
@@ -289,7 +283,8 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
-        modifier = modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() },
+        color = PpfTheme.palette.ink,
+        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 2.dp).semantics { heading() },
     )
 }
 
@@ -308,7 +303,7 @@ private fun StatusLine(status: GroupsStatus, modifier: Modifier) {
             Text(
                 stringResource(text),
                 style = MaterialTheme.typography.bodySmall,
-                color = PpfTheme.palette.inkSubtle,
+                color = PpfTheme.palette.inkMuted,
                 modifier = Modifier.testTag(GroupsTags.STATUS),
             )
         }
@@ -320,10 +315,9 @@ private fun StatusLine(status: GroupsStatus, modifier: Modifier) {
 private fun TerritoryChips(territories: List<String>, selected: String?, onSelect: (String?) -> Unit) {
     val palette = PpfTheme.palette
     Column {
-        Text(stringResource(Res.string.groups_territories_label), style = MaterialTheme.typography.labelLarge, color = palette.inkMuted)
-        Spacer(Modifier.height(4.dp))
+        Text(stringResource(Res.string.groups_territories_label), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(start = 6.dp, top = 8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PpfSelectableChip(
+            PpfChoiceWord(
                 label = stringResource(Res.string.groups_territory_all),
                 selected = selected == null,
                 onClick = { onSelect(null) },
@@ -331,11 +325,11 @@ private fun TerritoryChips(territories: List<String>, selected: String?, onSelec
             )
             territories.forEach { territory ->
                 val active = selected != null && Group.slugify(selected) == Group.slugify(territory)
-                PpfSelectableChip(
+                PpfChoiceWord(
                     label = territory,
                     selected = active,
                     onClick = { onSelect(if (active) null else territory) },
-                    leadingIcon = if (active) null else Lucide.MapPin,
+                    icon = Lucide.MapPin,
                     modifier = Modifier.testTag(GroupsTags.TERRITORY + Group.slugify(territory)),
                 )
             }

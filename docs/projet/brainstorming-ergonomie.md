@@ -65,3 +65,41 @@ Statuts possibles : Idée, Question, À étudier, À valider, Intégré le [date
 ### [2026-11-11] E-06 Définir les parcours utilisateurs avant de redessiner les écrans
 - Statut : À valider
 - Proposition : écrire quatre profils et leur parcours idéal, puis vérifier chaque écran contre eux : la personne en colère qui découvre (« je veux comprendre et ne pas me sentir nulle ») ; le manifestant pressé (« où et quand, maintenant ») ; la militante organisée (« mon collectif, mes appels, mes salons ») ; l'électeur qui veut peser en 2027 (« suis-je inscrit, pour qui, quelles revendications »). Chaque parcours tient en 3 gestes au plus depuis l'ouverture de l'application.
+
+### [2026-12-15] E-07 Refonte d'ergonomie : direction proposée sur maquettes
+- Statut : À valider (trois maquettes montrées à la propriétaire le 15 décembre 2026 : En direct, Agir, Mon espace)
+- Constats (captures du 12 novembre et lecture du code) : barre du haut à six éléments sur téléphone ; titre et paragraphe d'introduction qui occupent le haut de chaque page ; En direct empile onze blocs (environ 25 cartes), Agir environ 17 cartes et 11 boutons ; la Carte s'ouvre sur la liste ; cinq entrées du menu ouvrent l'accueil de Décider au lieu de leur page ; la tablette n'a pas les sous-rubriques ; marges, largeurs et titres de section recalculés dans chaque écran.
+- Règles proposées (reprennent E-05) : pas de paragraphe d'introduction en tête de page ; trois blocs au plus par accueil, le reste derrière « Tout voir » et le menu (rien n'est retiré, D-210) ; listes en lignes dans une seule carte plutôt qu'une carte par élément ; une seule action pleine par écran ; entrée par l'intention (« Je veux… ») en tuiles ; jetons d'espacement et gabarit de page communs.
+- En direct : puces de vue, une carte « en direct », « Aujourd'hui pour vous » (trois lignes : mobilisation, appel, vote), « Votre voix » (une revendication).
+- Agir : six tuiles d'intention, « Près de chez moi », puis deux lignes (Me protéger, Kits).
+- Mon espace : en-tête de profil avec cloche et roue dentée, carte du parcours (prochaine mission), quatre widgets en grille, compte en une ligne.
+- Question ouverte : ranger la cloche des notifications dans Mon espace (pastille sur l'avatar) pour ramener la barre du haut à cinq éléments ; options : A la ranger (recommandé), B la garder en barre du haut.
+- Coût : gratuit.
+
+### [2026-12-15] E-08 Revoir les catégories avant de redessiner les écrans
+- Statut : À valider (demande de la propriétaire du 15 décembre 2026 : « je me demande s'il ne faut pas revoir les catégories (nombre, classement, ou elles apparaissent à l'écran etc, fusion ou séparation) » ; elle veut aussi intégrer la notion de réseau social)
+- Constat : trois classements coexistent (barre du bas à cinq entrées, menu à sept rubriques, onze espaces dans le code), soit douze mots à apprendre ; trois entrées de la barre du bas sur cinq sont des morceaux d'Agir (Carte, Agir, Appels) ; Décider n'a pas d'entrée ; Témoigner n'a que deux entrées actives ; Revendiquer et Se politiser partagent le même espace ; le réseau social est éclaté entre Actu, Messages et S'unir.
+- Option A (recommandée) : quatre rubriques et la carte, identiques dans la barre du bas, le menu, la tablette, l'ordinateur et le site : S'informer (En direct en première vue, Actu, Comprendre, Le pouvoir), Agir (Appels, agenda, kits, Témoigner, Se protéger), Carte au centre, Décider (Revendiquer, pétitions, Constitution, élections, s'engager), Ensemble (réseau social : fil, collectifs, messages, fédérer, solidarité). Barre du haut : nom, AIDE, avatar. Révise D-215 et D-240.
+- Option B : cinq rubriques sans la carte dans la barre (Accueil, S'informer, Agir, Décider, Ensemble), la carte en tête d'Agir et de l'accueil. Révise sa décision « La map reste au centre ».
+- Option C : garder les sept rubriques et la barre actuelle, corriger seulement les liens et la densité.
+- Réseau social : déjà codés le fil avec « J'aime », le suivi de comptes (sur l'appareil), les messages privés chiffrés, les salons, les collectifs ; restent commentaires, relais, profils, cercles. Le poids est surtout dans la modération (contenus publics), le harcèlement, les faux comptes et les médias (serveur). Proposition par paliers : 1, communautaire (publications dans les collectifs et des organisations vérifiées, commentaires) pendant la bêta sur invitation ; 2, fil public ouvert à tous quand l'équipe de modération existe ; 3, cercles, relais, suggestions.
+- Coût : gratuit.
+
+### [2026-12-15] E-09 Option A retenue pour les maquettes, règles d'épuration et fil en images
+- Statut : À valider sur maquettes (la propriétaire, le 15 décembre 2026 : « j'aime bien l'option a oui » ; planche de seize maquettes à taille réelle : https://claude.ai/artifact/2CgrC9Tk6BzMA2egECdU8g)
+- Icônes demandées par elle : Agir = mégaphone « qui crie » ; Carte = repère de carte (map-pin) ; Décider = à choisir parmi quatre pistes (urne, balance, marteau, institution), l'urne est recommandée.
+- Ses constats : les boutons « font trop étiquettes », les pages surchargent ; le fil d'Ensemble doit faire réseau social épuré et moderne, à la manière d'Instagram (images, affiches, carrousels) et de TikTok (fil vidéo vertical).
+- Règles d'épuration proposées : fond blanc, plus de cartes à bordure ni de puces ; vues en onglets de texte soulignés ; listes en lignes simples ; un seul bouton plein par écran ; actions secondaires en icônes ; grand titre court, aucune introduction ; images en pleine largeur.
+- Fil : deux vues, « Fil » (image ou carrousel d'abord, légende courte, quatre actions en icônes) et « Vidéos » (plein écran vertical, sous-titres activés, série finie de dix vidéos puis « Vous êtes à jour », pas de lecture automatique en économie de données).
+- Points à trancher avant de coder : poids des images et des vidéos sur le serveur (PeerTube prévu pour les vidéos, limites de taille), modération des médias, métadonnées retirées sur l'appareil (déjà la règle), fil fini et sans compteur mis en compétition (S-145).
+- Sources de la recherche du jour (charge cognitive, onglets ou puces, défilement infini, publics peu à l'aise) : notées dans la réponse à la propriétaire.
+
+### [2026-11-12] E-10 (ancien E-07 de la branche des élections, renuméroté à la fusion du 16 décembre 2026) Huitième rubrique du menu : « Élections »
+- Statut : Intégré le 2026-11-12 (D-263) : « Sa place dans le menu : ça doit être la toute première rubrique » ; « ordre des scrutins : je valide » ; prototype en cours
+- Concerne : `Space.kt`, `MenuTree.kt`, `RubricMenu.kt`, `AdaptiveShell.kt`, navigation du site ; E-02 (sept rubriques, D-240) ; conception `docs/integration/elections.md` ; entrée du 12 novembre 2026 de brainstorming-cahier-fonctionnel.md
+- **Contradiction à signaler** : la vision et le cahier fonctionnel parlent encore de quatre piliers ; le menu validé le 11 novembre compte sept rubriques (D-240), pas encore reportées dans ces documents. « Élections » serait la huitième. Les documents définitifs ne changent qu'avec son accord.
+- Proposition : rubrique « Élections » entre « Se politiser » et « Agir ». Lignes : Comparateur (accueil de la rubrique, même mise en évidence que les lignes « Accueil de … ») ; Élections présidentielles (texte rouge `accent`, gras) ; Élections législatives ; Élections européennes ; Élections régionales ; Élections départementales ; Élections municipales ; Outre-mer et Français de l'étranger ; Référendums. Les sénatoriales, où le citoyen ne vote pas, n'ont pas de ligne (une note sur la page « Référendums »).
+- « Prochaines élections » et « Comparer les candidats » quittent « Se politiser » pour éviter les doublons ; rien de codé n'est retiré (D-210).
+- Ordre retenu par défaut, « de la plus importante à la moins importante » : niveau de pouvoir, du national au local. Variante : les municipales en troisième position, devant les européennes (participation plus forte).
+- Points d'attention : le rouge est déjà celui du bouton AIDE et des erreurs, d'où un texte rouge sans fond ; neuf lignes dans la rubrique (variante courte : regrouper régionales, départementales et municipales en « Élections locales » selon la commune choisie) ; le rail de la tablette n'affiche pas les rubriques, seulement les espaces ; le tutoriel montre sept pictogrammes.
+- Coût : gratuit.

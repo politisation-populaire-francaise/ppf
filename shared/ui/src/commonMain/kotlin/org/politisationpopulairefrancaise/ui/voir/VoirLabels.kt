@@ -100,6 +100,15 @@ internal val ProcedureStage.label: StringResource get() = when (this) {
     ProcedureStage.ACQUITTAL -> Res.string.voir_procedure_relaxe
     ProcedureStage.DISMISSAL -> Res.string.voir_procedure_non_lieu
     ProcedureStage.NO_FURTHER_ACTION -> Res.string.voir_procedure_classement
+    ProcedureStage.DISCIPLINARY_SANCTION -> Res.string.voir_procedure_sanction_disciplinaire
+    ProcedureStage.ELECTION_JUDGE_DECISION -> Res.string.voir_procedure_decision_juge_election
+}
+
+/** The sentence shown with a stage that is not a criminal procedure (never a presumption of innocence there); null for the others. */
+internal val ProcedureStage.nonPenalNotice: StringResource? get() = when (this) {
+    ProcedureStage.DISCIPLINARY_SANCTION -> Res.string.voir_non_penal_sanction
+    ProcedureStage.ELECTION_JUDGE_DECISION -> Res.string.voir_non_penal_election
+    else -> null
 }
 
 internal val ProcedureStage.explanation: StringResource get() = when (this) {
@@ -112,6 +121,8 @@ internal val ProcedureStage.explanation: StringResource get() = when (this) {
     ProcedureStage.ACQUITTAL -> Res.string.voir_glossary_relaxe
     ProcedureStage.DISMISSAL -> Res.string.voir_glossary_non_lieu
     ProcedureStage.NO_FURTHER_ACTION -> Res.string.voir_glossary_classement
+    ProcedureStage.DISCIPLINARY_SANCTION -> Res.string.voir_glossary_sanction_disciplinaire
+    ProcedureStage.ELECTION_JUDGE_DECISION -> Res.string.voir_glossary_decision_juge_election
 }
 
 internal val PromiseStatus.label: StringResource get() = when (this) {

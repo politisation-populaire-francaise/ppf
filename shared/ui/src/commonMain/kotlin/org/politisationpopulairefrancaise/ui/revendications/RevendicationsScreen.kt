@@ -72,6 +72,7 @@ import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfContentRow
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfRadioRow
@@ -277,7 +278,7 @@ fun RevendicationsScreen(
         )
     }
 
-    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) {
+    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
         if (!views.loaded) return@Box
         when {
             twoPanes -> Row(Modifier.fillMaxSize()) {
@@ -696,7 +697,8 @@ fun RevendicationCard(
 ) {
     val palette = PpfTheme.palette
     val example = revendication.title.startsWith(FeedPost.EXAMPLE_MARKER)
-    PpfCard(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth().testTag(RevendicationTags.CARD + revendication.slug)) {
+    // D-245: a row of the wall, not a bordered card; the gauge of the vote sits under the demand.
+    PpfContentRow(onClick = onOpen, selected = selected, modifier = modifier.fillMaxWidth().testTag(RevendicationTags.CARD + revendication.slug)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Not yet on the wall: its review state replaces the status the team will give it.
             if (own != null && own.state != OwnDemandState.PUBLISHED) OwnStateBadge(own.state) else revendication.status?.let { StatusBadge(it) }
@@ -725,8 +727,6 @@ fun RevendicationCard(
         Spacer(Modifier.height(8.dp))
         MetaRow(revendication)
         Spacer(Modifier.height(8.dp))
-        HorizontalDivider(color = palette.border)
-        Spacer(Modifier.height(4.dp))
         VoteRow(revendication, onDebate = onOpen, debateCount = debateCount)
     }
 }

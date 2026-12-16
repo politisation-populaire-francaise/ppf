@@ -23,6 +23,7 @@ import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
 import org.politisationpopulairefrancaise.core.identity.InMemoryIdentityStore
 import org.politisationpopulairefrancaise.core.local.JvmDatabase
 import org.politisationpopulairefrancaise.ui.AppDependencies
+import org.politisationpopulairefrancaise.ui.agir.map.CarteTags
 import org.politisationpopulairefrancaise.ui.shell.AdaptiveShell
 import org.politisationpopulairefrancaise.ui.shell.ShellTags
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -30,6 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.politisationpopulairefrancaise.ui.shell.openSpace
 
 /**
  * The agenda screen on the bundled examples, on Friday 13 November 2026 at 10 h: the list by day,
@@ -46,7 +48,7 @@ class AgendaScreenTest {
     private val cancelled = "rassemblement-maternite-seine-saint-denis-2026-12-05"
     private val rennes = "projection-debat-rennes-2026-11-03"
 
-    private fun ComposeUiTest.awaitCards(count: Int = 7) {
+    private fun ComposeUiTest.awaitCards(count: Int = 10) {
         waitUntil(timeoutMillis = 20_000) { cardCount() == count }
     }
 
@@ -61,13 +63,11 @@ class AgendaScreenTest {
     private fun day(year: Int, month: Int, dayOfMonth: Int) = AgendaTags.DAY + ParisTime.epochDay(AgendaClock.at(year, month, dayOfMonth, 12))
 
     @Test
-    fun thePhoneShowsTheAgendaByDayWithTheMapComingSoon() = runComposeUiTest {
+    fun thePhoneShowsTheAgendaByDay() = runComposeUiTest {
         setContent { TestAgenda(AgendaDevice(withAccount = false), 360, 740) }
         awaitCards()
         onNodeWithTag(AgendaTags.TITLE).assertTextContains("Carte et agenda")
-        onNodeWithTag(AgendaTags.MAP_SOON).assertExists()
-        onNodeWithText("La vue carte arrive bientôt").assertExists()
-        onNodeWithTag(AgendaTags.COUNT).assertTextContains("7 mobilisations")
+        onNodeWithTag(AgendaTags.COUNT).assertTextContains("10 mobilisations")
         // Saturday 14 is "Demain"; the other days are written out.
         onNodeWithTag(day(2026, 11, 14)).assertTextContains("Demain")
         onNodeWithTag(day(2026, 11, 19)).performScrollTo().assertTextContains("Jeudi 19 novembre")
@@ -117,7 +117,7 @@ class AgendaScreenTest {
         card(strike).assertExists()
         onNodeWithTag(AgendaTags.CHIP + "type:greve").performClick()
         waitForIdle()
-        awaitCards(7)
+        awaitCards(10)
 
         // This week (Monday 9 to Sunday 15 November): the Paris gathering only.
         onNodeWithTag(AgendaTags.FILTERS).performClick()
@@ -129,7 +129,7 @@ class AgendaScreenTest {
         card(paris).assertExists()
         onNodeWithTag(AgendaTags.CHIP + "period").assert(hasContentDescription("Retirer le filtre Cette semaine"))
         onNodeWithTag(AgendaTags.CLEAR_ALL).performClick()
-        awaitCards(7)
+        awaitCards(10)
 
         // Dates chosen by hand, a territory, and words.
         onNodeWithTag(AgendaTags.FILTERS).performClick()
@@ -143,7 +143,7 @@ class AgendaScreenTest {
         awaitCards(1)
         onNodeWithTag(AgendaTags.CHIP + "period").assert(hasContentDescription("Retirer le filtre Du 26/11/2026 au 30/11/2026"))
         onNodeWithTag(AgendaTags.CLEAR_ALL).performClick()
-        awaitCards(7)
+        awaitCards(10)
 
         onNodeWithTag(AgendaTags.FILTERS).performClick()
         waitForIdle()
@@ -271,7 +271,7 @@ class AgendaScreenTest {
             ),
         )
         setContent { TestAgenda(device, 1000, 740, organisationName = { if (it == organisation) "[EXEMPLE] Collectif fictif" else null }) }
-        awaitCards(8)
+        awaitCards(11)
         // Named without their confirmation (D-044): announced, and said so.
         card("co-organise").performScrollTo().assertTextContains("Organisé par [EXEMPLE] Collectif fictif (annoncée, non confirmée), ", substring = true)
         open("co-organise")
@@ -312,12 +312,15 @@ class AgendaScreenTest {
     }
 
     @Test
-    fun theMapEntryOfTheShellOpensTheAgenda() = runComposeUiTest {
+    fun theMapEntryOfTheShellOpensTheFullScreenMap() = runComposeUiTest {
         val dependencies = AppDependencies.withDatabase(InMemoryIdentityStore(), JvmDatabase.inMemory())
         setContent { PpfTheme(darkTheme = false) { Box(Modifier.requiredSize(360.dp, 740.dp)) { AdaptiveShell(dependencies) } } }
-        onNodeWithTag(ShellTags.navItem(Space.CARTE)).performClick()
+        openSpace(Space.CARTE)
         waitForIdle()
-        onNodeWithTag(AgendaTags.TITLE).assertTextContains("Carte et agenda")
-        onNodeWithTag(AgendaTags.MAP_SOON).assertExists()
+        // The rubric Carte opens the full-screen map, not the agenda of « Agir »: the screen of the map is
+        // there, without the header of the agenda.
+        waitUntil(timeoutMillis = 20_000) { onAllNodesWithTag(CarteTags.SCREEN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(CarteTags.SCREEN).assertExists()
+        onNodeWithTag(AgendaTags.TITLE).assertDoesNotExist()
     }
 }

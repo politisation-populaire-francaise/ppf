@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rubric « S'informer », decluttered interface (D-245, 15 December 2026): En direct, Comprendre,
+     Le pouvoir, Le mouvement, Libertés. French, typographic apostrophe (’), no em dash. -->
+<resources>
+    <!-- En direct -->
+    <string name="informer_now_title">En ce moment</string>
+    <string name="informer_now_all">Tout</string>
+    <string name="informer_now_some">Ma sélection</string>
+    <string name="informer_now_filter_description">Choisir ce qui s’affiche dans « En ce moment ». Choix actuel : %1$s</string>
+    <string name="informer_now_sheet_title">En ce moment, afficher</string>
+    <string name="informer_now_choice_mobilisation">Manifestations et blocages</string>
+    <string name="informer_now_choice_strike">Grèves</string>
+    <string name="informer_now_choice_parliament">Parlement : votes et débats</string>
+    <string name="informer_now_choice_justice">Justice : décisions du jour</string>
+    <string name="informer_now_near">Près de chez moi seulement</string>
+    <string name="informer_now_near_unknown">Choisissez d’abord votre commune dans « Mes élus ».</string>
+    <string name="informer_now_kind_mobilisation">Manifestation</string>
+    <string name="informer_now_kind_strike">Grève</string>
+    <string name="informer_now_kind_parliament">Parlement</string>
+    <string name="informer_now_kind_justice">Justice</string>
+    <string name="informer_now_decision_today">Décision du jour</string>
+    <string name="informer_now_page">Page %1$d sur %2$d</string>
+    <string name="informer_now_hidden">Il se passe des choses en ce moment, hors de votre sélection.</string>
+    <string name="informer_now_change">Modifier</string>
+    <string name="informer_done">Terminé</string>
+    <string name="informer_countdown_days">J-%1$d</string>
+    <string name="informer_countdown_today">Jour J</string>
+    <string name="informer_countdown_title">Présidentielle 2027</string>
+    <string name="informer_countdown_first">Premier tour le %1$s</string>
+    <string name="informer_countdown_second">Second tour le %1$s</string>
+    <string name="informer_countdown_announced">%1$s, date annoncée</string>
+    <string name="informer_countdown_compare">Comparer les candidats</string>
+    <string name="informer_see_all">Tout voir</string>
+    <string name="informer_top_none">Rien de nouveau pour l’instant.</string>
+    <string name="informer_in_figures">En chiffres</string>
+    <string name="informer_board">Mon tableau de bord</string>
+    <string name="informer_board_detail">Alertes, mobilisations, appels, Parlement, mes élus, chronologie</string>
+
+    <!-- Comprendre -->
+    <string name="informer_all_rubrics">Toutes les rubriques</string>
+    <plurals name="informer_contents_count">
+        <item quantity="one">%1$d contenu</item>
+        <item quantity="other">%1$d contenus</item>
+    </plurals>
+    <plurals name="informer_courses_count">
+        <item quantity="one">%1$d parcours</item>
+        <item quantity="other">%1$d parcours</item>
+    </plurals>
+    <string name="informer_courses_progress">%1$d en cours, %2$d terminés</string>
+    <string name="informer_fiche_outline">Dans cette fiche</string>
+    <plurals name="informer_fiche_read_all">
+        <item quantity="one">Tout lire : encore %1$d section (%2$d min)</item>
+        <item quantity="other">Tout lire : encore %1$d sections (%2$d min)</item>
+    </plurals>
+    <string name="informer_fiche_read_less">Réduire</string>
+    <string name="informer_person_facts">Faits sourcés</string>
+    <string name="informer_explore">Explorer</string>
+    <string name="informer_top_mobilisation">Prochaine mobilisation · %1$s</string>
+    <string name="informer_top_call_due">Appel · avant le %1$s</string>
+    <string name="informer_top_call">Appel en cours</string>
+</resources>

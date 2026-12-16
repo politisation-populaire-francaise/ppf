@@ -189,14 +189,14 @@ internal fun PosterScreen(
     // The system's back closes the guide first, then the poster screen.
     SystemBack(enabled = true) { if (guideOpen) guideOpen = false else onBack() }
     if (guideOpen) {
-        Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(padding)) {
+        Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(padding)) {
             GuideReader(help?.guide(POSTER_GUIDE), onBack = { guideOpen = false })
         }
         return
     }
 
     val text = posterText(content, hostNames, printer)
-    Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(padding).testTag(PosterTags.SCREEN)) {
+    Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(padding).testTag(PosterTags.SCREEN)) {
         Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.affiche_back), onBack, Modifier.testTag(PosterTags.BACK), tint = palette.ink)

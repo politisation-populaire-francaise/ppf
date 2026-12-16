@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.voir
 
+import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.ArticleType
 import org.politisationpopulairefrancaise.core.editorial.schema.CheckContext
 import org.politisationpopulairefrancaise.core.editorial.schema.Codes
@@ -14,6 +15,7 @@ import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /** The schemas of Voir: a valid [EXEMPLE] block of each type passes, and each rule refuses its broken example. */
 class VoirSchemasTest {
@@ -205,7 +207,7 @@ class VoirSchemasTest {
         val agent = party.with("financing", "mandataire-financier | Jean Exemple | 1998-12-15")
         assertEquals(listOf(VoirSchemas.Rules.NO_AGENT_NAME), codes(VoirSchemas.PARTI, agent))
         assertEquals(emptyList(), codes(VoirSchemas.PARTI, party.with("financing", "mandataire-financier |  | 1998-12-15")))
-        assertEquals(listOf(Codes.FIELD_MISSING), codes(VoirSchemas.PARTI, party.filter { it.first != "financing" }))
+        assertEquals(emptyList(), codes(VoirSchemas.PARTI, party.filter { it.first != "financing" }), "a financing not given by the sources is said so on the sheet")
         assertEquals(listOf(Codes.FIELD_REPEATED), codes(VoirSchemas.PARTI, party + ("financing" to "mandataire-financier")))
         val sameYear = party.map { if (it.second.startsWith("2025 |")) it.first to it.second.replace("2025 |", "2026 |") else it }
         assertEquals(listOf(VoirSchemas.Rules.PUBLIC_FUNDING_YEAR_ONCE), codes(VoirSchemas.PARTI, sameYear))
@@ -221,11 +223,51 @@ class VoirSchemasTest {
     }
 
     @Test
+    fun aPersonOfTheDatabaseOfTheElectionsRubric() {
+        // The dates as the source gives them, the source of the mandate, the successive parties, the other identifiers.
+        val database = person.with("mandate", "Porte-parole | France | 2018 | 2018-06 | https://example.org/exemple/porte-parole") + listOf(
+            "membership" to "parti-exemple-a | [EXEMPLE] Parti A | 2016 |  | https://example.org/exemple/adhesion | parti | cnccfp:999",
+            "membership" to " | [EXEMPLE] Ancien parti | 2004 | 2016 | https://example.org/exemple/ancien | ancien-parti | ",
+            "official-id" to "hatvp:https://www.hatvp.fr/fiche-nominative/?declarant=exemple-camille",
+            "official-id" to "wikidata:Q123456",
+            "group-id" to "an:PO900001",
+            "photo" to "aucune | pas de photo libre de droits | 2026-11-12",
+            "mandate-to-confirm" to "Conseillère municipale | Exempleville | 2014 |  | https://example.org/exemple/biographie",
+            "membership-to-confirm" to " | [EXEMPLE] Mouvement | 2010 |  | https://example.org/exemple/biographie | mouvement | ",
+        )
+        assertEquals(emptyList(), codes(VoirSchemas.PERSONNE, database))
+        val written = tags(VoirSchemas.PERSONNE, database)
+        assertEquals(2, written.count { it[0] == "ppf-membership" })
+        // A line still to confirm is checked but never signed, so never shown.
+        assertTrue(written.none { it[0] == "ppf-mandate-to-confirm" || it[0] == "ppf-membership-to-confirm" })
+        assertEquals(listOf(Codes.VALUE_CHOICE), codes(VoirSchemas.PERSONNE, database + ("membership" to " | Parti | 2016 |  | https://example.org/exemple/a | inconnu | ")))
+        assertEquals(listOf(Codes.VALUE_OFFICIAL_ID), codes(VoirSchemas.PERSONNE, database.with("group-id", "PO900001")))
+        // A case may be a disciplinary sanction, with its steps, its court, its charge and the answer of the person.
+        val sanction = fact.with("procedure", "sanction-disciplinaire") + listOf(
+            "procedure-detail" to "sanction-disciplinaire",
+            "procedure-step" to "2021-03 | sanction prononcée par le Bureau (exemple) | https://example.org/exemple/bureau",
+            "court" to "Bureau de l’Assemblée nationale (exemple)",
+            "response" to "[EXEMPLE] Je conteste | https://example.org/exemple/reponse",
+        )
+        assertEquals(emptyList(), codes(VoirSchemas.FAIT, sanction))
+        // A case whose day is not known is dated by its latest step, never more precisely than the source.
+        val undated = fact.filter { it.first != "date" } + listOf(
+            "procedure-step" to "2025-08 | plainte déposée (exemple) | https://example.org/exemple/plainte",
+            "procedure-step" to "2026-06 | plainte rejetée (exemple) | https://example.org/exemple/rejet",
+        )
+        assertEquals(emptyList(), codes(VoirSchemas.FAIT, undated))
+        val built = EditorialEngine.build(VoirSchemas.FAIT, ContentDraft(VoirSchemas.FAIT.type, undated, body), author)
+        val read = assertNotNull(Fact.from(assertNotNull(Article.from(SignedEvent(built.idHex(), built.pubkey, built.createdAt, built.kind, built.tags, built.content, "0".repeat(128))))))
+        assertEquals("juin 2026", read.dateText)
+        assertEquals(listOf(VoirSchemas.Rules.UNREADABLE), codes(VoirSchemas.FAIT, fact.filter { it.first != "date" }), "neither a day nor a dated step")
+    }
+
+    @Test
     fun aPersonABillAMovementAReplyAndADossier() {
         assertEquals(listOf(Codes.VALUE_OFFICIAL_ID), codes(VoirSchemas.PERSONNE, person.with("official-id", "an-dossier:DLR5L17N90001")))
         assertEquals(listOf(VoirSchemas.Rules.DUPLICATE), codes(VoirSchemas.PERSONNE, person + ("role" to "depute")))
         assertEquals(listOf(Codes.FIELD_REPEATED), codes(VoirSchemas.PERSONNE, person + ("party" to "parti-exemple-a")))
-        assertEquals(listOf(Codes.VALUE_DATE), codes(VoirSchemas.PERSONNE, person.with("mandate", "Députée | Exempleville | juillet 2024 |")))
+        assertEquals(listOf(Codes.VALUE_DATE_OR_YEAR), codes(VoirSchemas.PERSONNE, person.with("mandate", "Députée | Exempleville | juillet 2024 |")))
         assertEquals(listOf(Codes.FIELD_MISSING), codes(VoirSchemas.TEXTE, text.filter { it.first != "stage" }))
         assertEquals(listOf(VoirSchemas.Rules.DUPLICATE), codes(VoirSchemas.TEXTE, text + ("493" to "2026-10-21")))
         assertEquals(listOf(Codes.VALUE_OFFICIAL_ID), codes(VoirSchemas.TEXTE, text.with("official-id", "senat:12345A")))

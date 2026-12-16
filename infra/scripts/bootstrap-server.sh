@@ -307,6 +307,8 @@ EOF
     # Official photos of the comparators (Décider, DE-16): put there by the team as root, named by their
     # SHA-256 (infra/README.md), readable by everyone, mounted read-only in the server.
     install -d -m 0755 -o root -g root "$dir/decider_photos"
+    # Data of the candidates shown by the site: put there by the team, never in the repository, read-only.
+    install -d -m 0755 -o root -g root "$dir/decider_data"
     # Testimonies (Agir, M5): encrypted files written by the server only.
     install -d -m 0700 -o "$server_uid" -g "$server_uid" "$dir/testimonies"
     grep -q '^PPF_MODERATION_KEY=' "$dir/.env" || echo "PPF_MODERATION_KEY=" >> "$dir/.env"
@@ -407,6 +409,7 @@ install -m 0755 "$script_dir/deploy.sh" /usr/local/sbin/ppf-deploy
 install -m 0755 "$script_dir/wg-add-peer.sh" /usr/local/sbin/ppf-wg-add-peer
 install -m 0755 "$script_dir/backoffice.sh" /usr/local/sbin/ppf-backoffice
 install -m 0755 "$script_dir/wg-remove-peer.sh" /usr/local/sbin/ppf-wg-remove-peer
+install -m 0755 "$script_dir/preprod-access.sh" /usr/local/sbin/ppf-preprod-access
 install -m 0644 "$script_dir/../systemd/ppf-preprod-update.service" /etc/systemd/system/
 install -m 0644 "$script_dir/../systemd/ppf-preprod-update.timer" /etc/systemd/system/
 install -m 0755 "$script_dir/open-data-import.sh" /usr/local/sbin/ppf-open-data-import

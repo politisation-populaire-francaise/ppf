@@ -373,12 +373,12 @@ fun HarassmentKitScreen(
     }
     if (ficheOpen) {
         SystemBack(enabled = true) { ficheOpen = false }
-        Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
+        Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
             GuideReader(guide(HarassmentLinks.FICHE_SLUG), onBack = { ficheOpen = false })
         }
         return
     }
-    Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(HarassmentTags.SCREEN)) {
+    Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(HarassmentTags.SCREEN)) {
         PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.harcelement_back), onBack, Modifier.testTag(HarassmentTags.BACK), tint = palette.ink)
         Spacer(Modifier.height(8.dp))
         PageHeader(stringResource(Res.string.harcelement_title), stringResource(Res.string.harcelement_intro))
@@ -697,7 +697,7 @@ private fun EvidenceDetail(state: HarassmentKitState, viewing: ViewedEvidence, w
     val (date, time) = EvidenceFormat.dateAndTime(content.seenAt)
     val (keptDate, keptTime) = EvidenceFormat.dateAndTime(content.keptAt)
     val title = stringResource(Res.string.harcelement_seen, date, time)
-    Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(HarassmentTags.DETAIL)) {
+    Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(HarassmentTags.DETAIL)) {
         Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.harcelement_detail_close), state::closeView, Modifier.testTag(HarassmentTags.DETAIL_CLOSE), tint = palette.ink)
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })

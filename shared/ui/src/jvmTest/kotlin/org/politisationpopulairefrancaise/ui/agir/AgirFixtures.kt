@@ -17,7 +17,7 @@ import org.politisationpopulairefrancaise.ui.AppDependencies
 
 /**
  * What the tests of "Agir" share: a second editorial key (the bundled [EXEMPLE] entries are signed
- * by the example editor), a stranger, and the eight example organisations bundled with the
+ * by the example editor), a stranger, and the example organisations (and two real public institutions) bundled with the
  * application (content/organisations).
  */
 object AgirFixtures {
@@ -30,6 +30,12 @@ object AgirFixtures {
         "ateliers-lanterne", "bibliotheque-imaginaire", "collectif-tilleuls", "legal-team-nord",
         "reseau-avocats-benevoles", "street-medics-marseille", "syndicat-livreurs-velo", "union-locale-lille",
     )
+
+    /** The real public institutions bundled with the examples (not marked [EXEMPLE], real contacts, no account). */
+    val REAL_INSTITUTIONS = listOf("defenseur-des-droits", "points-justice")
+
+    /** Everything the application bundles: the examples and the real public institutions. */
+    val BUNDLED = EXAMPLES + REAL_INSTITUTIONS
 
     /** The bundled example with an account: "Association fictive Les Ateliers de la Lanterne". */
     const val LANTERNE = "ateliers-lanterne"

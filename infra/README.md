@@ -54,6 +54,7 @@ Tout ce qui sert à faire tourner la plateforme est décrit ici, en code, pour p
 | `/srv/ppf/<environnement>/releases/<commit>` | Fichiers `infra/` du commit déployé (5 derniers gardés pour revenir en arrière) | root |
 | `/srv/ppf/<environnement>/history` | Date, empreinte et commit de chaque déploiement | root |
 | `/srv/ppf/<environnement>/decider_photos` | Photos officielles des candidats des comparateurs (« Décider », DE-16), nommées par leur empreinte SHA-256, montées en lecture seule dans le serveur (`PPF_DECIDER_PHOTOS_DIR`) | root, 0755 (fichiers 0644) |
+| `/srv/ppf/preproduction/decider_data` | Données des candidats affichées par le site (comparateur, fiches), déposées par l'équipe, jamais dans le dépôt, montées en lecture seule (`PPF_DECIDER_DATA_DIR`, `docs/integration/site-donnees-candidats.md`) | root, 0755 (fichiers 0644) |
 | `/srv/ppf/proxy/conf` | Caddyfile et sites déployés, montés dans Caddy | root |
 | `/etc/wireguard/` | Clés et configuration du tunnel | root, 0600 |
 

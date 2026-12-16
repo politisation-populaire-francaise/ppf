@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.politisationpopulairefrancaise.core.revendications.DemandDebate
 import org.politisationpopulairefrancaise.core.db.PpfDatabase
 import org.politisationpopulairefrancaise.core.editorial.Article
 import org.politisationpopulairefrancaise.core.editorial.EditorialTrust
@@ -93,7 +94,8 @@ class ContentLibraryFollowTest {
         assertNotEquals(stored, expected)
         // The general pass (guides and notes of everyone) carries no author: the list never travels whole.
         assertEquals(1, remote.general.size)
-        assertEquals(listOf(Article.KIND, EventKinds.TEXT_NOTE), remote.general.single().kinds)
+        // Guides, notes, and the comments of the debates of the demands (kind 1111).
+        assertEquals(listOf(Article.KIND, EventKinds.TEXT_NOTE, DemandDebate.KIND), remote.general.single().kinds)
     }
 
     @Test

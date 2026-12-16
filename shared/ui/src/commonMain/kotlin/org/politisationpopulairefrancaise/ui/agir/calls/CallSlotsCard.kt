@@ -85,7 +85,8 @@ object SlotTags {
 class SlotsLibrary(
     private val signups: SlotSignupStore?,
     private val client: SlotClient?,
-    private val reminders: ReminderStore?,
+    /** The reminders of the device; « Me le rappeler » of the page of a call programmes its own there. */
+    internal val reminders: ReminderStore?,
     private val clock: () -> Long = ::currentEpochSeconds,
 ) {
     private val memory = mutableListOf<MySlotSignup>()

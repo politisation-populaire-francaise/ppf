@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.web
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
+import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.html.FlowContent
@@ -12,6 +13,8 @@ import kotlinx.html.a
 import kotlinx.html.article
 import kotlinx.html.button
 import kotlinx.html.dd
+import kotlinx.html.details
+import kotlinx.html.div
 import kotlinx.html.dl
 import kotlinx.html.dt
 import kotlinx.html.form
@@ -21,12 +24,16 @@ import kotlinx.html.h3
 import kotlinx.html.id
 import kotlinx.html.input
 import kotlinx.html.label
+import kotlinx.html.li
 import kotlinx.html.option
 import kotlinx.html.p
 import kotlinx.html.section
 import kotlinx.html.select
+import kotlinx.html.span
 import kotlinx.html.strong
+import kotlinx.html.summary
 import kotlinx.html.time
+import kotlinx.html.ul
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.agir.AgirFormats
 import org.politisationpopulairefrancaise.core.agir.calls.Call
@@ -37,6 +44,7 @@ import org.politisationpopulairefrancaise.core.agir.calls.slots
 import org.politisationpopulairefrancaise.core.agir.organisations.Organisation
 import org.politisationpopulairefrancaise.core.agir.poster.AgirLinks
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
+import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -120,6 +128,9 @@ fun Route.agirPages(calls: CallsSource?, organisations: OrganisationsSource?) {
             }
         }
     }
+    if (calls == null) {
+        get(AgirLinks.CALLS) { call.respondRedirect("/${Space.APPELS.id}") }
+    }
     if (organisations != null) {
         get("/organisations") {
             val parameters = call.request.queryParameters
@@ -135,12 +146,55 @@ fun Route.agirPages(calls: CallsSource?, organisations: OrganisationsSource?) {
     }
 }
 
+/** The meaning of a call, one of the three colours, always with its word (D-245). */
+internal enum class Meaning(val css: String, val icon: String) {
+    RED("red", "megaphone"),
+    BLUE("blue", "landmark"),
+    GREEN("green", "users-round"),
+}
+
+internal fun meaningOf(type: CallType): Meaning = when (type) {
+    CallType.MANIFESTER, CallType.GREVE, CallType.BLOQUER, CallType.BOYCOTTER -> Meaning.RED
+    CallType.SOUTENIR, CallType.COLLECTE, CallType.BENEVOLES, CallType.TEMOINS -> Meaning.GREEN
+    else -> Meaning.BLUE
+}
+
+/** The cover of a call: a band in the colour of its meaning, with its word (the site stores no image of a call). */
+private fun FlowContent.callCover(item: Call) {
+    val meaning = meaningOf(item.type)
+    div(classes = "cover cover-${meaning.css}") {
+        icon(meaning.icon)
+    }
+}
+
+/** The key figures the site knows about a call (D-246); the answers are counted in the application. */
+private fun FlowContent.callFigures(item: Call) {
+    val figures = buildList {
+        item.goal?.let { add(FrenchNumbers.format(it.toDouble()) to "objectif") }
+        val slots = item.slots
+        if (slots.isNotEmpty()) {
+            add(slots.size.toString() to if (slots.size == 1) "créneau" else "créneaux")
+            add(slots.sumOf { it.places }.toString() to "places")
+        }
+    }
+    if (figures.isEmpty()) return
+    ul(classes = "key-figures") { figures.forEach { (value, words) -> li { strong { +value }; span { +words } } } }
+}
+
+/** The line under the title of a call: its type in its colour, then when it ends. */
+private fun FlowContent.callKicker(item: Call) {
+    p(classes = "kicker") {
+        span(classes = "meaning m-${meaningOf(item.type).css}") { +callTypeLabels.getValue(item.type) }
+        +" · ${item.territory}"
+        item.dueAt?.let { due -> +" · "; dateTime(due) }
+    }
+}
+
 /** The list of the open calls; separate from the route so that tests render it without a server. */
 fun HTML.callsDocument(type: CallType?, territory: String?, calls: List<Call>) {
-    siteLayout(pageTitle = "Appels à agir", currentSpace = Space.AGIR) {
-        h1 { +"Appels à agir" }
-        p { +"Grèves, manifestations, soutiens, blocages, pétitions, collectes : les appels ouverts, publiés par l’équipe, par les organisations vérifiées ou relus avant publication. Pour répondre ou lancer un appel, utilisez l’application." }
-        form(action = AgirLinks.CALLS, method = FormMethod.get) {
+    siteLayout(pageTitle = "Appels", currentSpace = Space.AGIR, currentPath = AgirLinks.CALLS, wide = true) {
+        h1 { +"Appels" }
+        form(action = AgirLinks.CALLS, method = FormMethod.get, classes = "filter-form") {
             attributes["role"] = "search"
             attributes["aria-label"] = "Filtrer les appels"
             label { htmlFor = "appels-type"; +"Type" }
@@ -175,26 +229,57 @@ fun HTML.callsDocument(type: CallType?, territory: String?, calls: List<Call>) {
                     else -> "${calls.size} appels ouverts"
                 }
             }
-            calls.forEach { item ->
-                article(classes = "agenda-event") {
-                    h3 { a(href = callPath(item)) { +item.title.trim() } }
-                    callFacts(item)
-                    item.summary?.let { p { +it } }
+            // One call, one card, its cover included (D-245).
+            div(classes = "object-grid") {
+                calls.forEach { item ->
+                    article(classes = "object-card") {
+                        callCover(item)
+                        div(classes = "object-body") {
+                            callKicker(item)
+                            h3 { a(href = callPath(item)) { +item.title.trim() } }
+                            item.fields[CallFields.ORGANIZER]?.let { organizer -> p(classes = "muted") { +organizer } }
+                            callFigures(item)
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-/** The page of one call: what, when, where, who, the text, and the legal notice of a call to block (D-199). */
+/**
+ * The page of one call (D-246): its cover, what, when, where, who; « En bref » always shown whole, then the
+ * long text behind « Tout lire »; the key figures; the legal notice of a call to block (D-199).
+ */
 fun HTML.callDocument(item: Call) {
-    siteLayout(pageTitle = item.title.trim(), currentSpace = Space.AGIR) {
+    siteLayout(pageTitle = item.title.trim(), currentSpace = Space.AGIR, currentPath = AgirLinks.CALLS) {
         p { a(href = AgirLinks.CALLS) { +"Tous les appels" } }
-        h1 {
-            if (item.status == CallStatus.CLOSED) strong { +"Clos : " }
-            +item.title.trim()
+        article(classes = "object-card") {
+            callCover(item)
+            div(classes = "object-body") {
+                callKicker(item)
+                h1 {
+                    if (item.status == CallStatus.CLOSED) strong { +"Clos : " }
+                    +item.title.trim()
+                }
+                callFigures(item)
+                val lines = item.text.lines().filter { it.isNotBlank() }
+                val brief = item.summary?.trim()?.takeIf { it.isNotEmpty() }
+                if (brief != null) {
+                    h2 { +"En bref" }
+                    p(classes = "en-bref") { +brief }
+                }
+                if (brief != null && lines.isNotEmpty()) {
+                    details(classes = "read-all") {
+                        summary { +"Tout lire" }
+                        lines.forEach { line -> p { +line } }
+                    }
+                } else {
+                    lines.forEach { line -> p { +line } }
+                }
+                callFacts(item)
+            }
         }
-        callFacts(item)
         if (item.type == CallType.BLOQUER) {
             section {
                 attributes["aria-labelledby"] = "loi"
@@ -202,7 +287,6 @@ fun HTML.callDocument(item: Call) {
                 p { +"Sont légaux : la grève, un piquet de grève qui laisse passer celles et ceux qui veulent travailler, la fermeture volontaire de son commerce. Exposent à des poursuites : entraver la circulation sur une voie publique (code de la route, article L412-1) et entraver la liberté du travail de manière concertée, par des menaces ou des violences (code pénal, article 431-1). Laissez toujours passer les secours." }
             }
         }
-        item.text.lines().filter { it.isNotBlank() }.forEach { line -> p { +line } }
         item.slots.takeIf { it.isNotEmpty() }?.let { slots ->
             section {
                 attributes["aria-labelledby"] = "creneaux"
@@ -220,13 +304,15 @@ fun HTML.callDocument(item: Call) {
             }
         }
         item.report?.let { report ->
-            h2 { +"Bilan" }
-            report.lines().filter { it.isNotBlank() }.forEach { line -> p { +line } }
+            section {
+                h2 { +"Bilan" }
+                report.lines().filter { it.isNotBlank() }.forEach { line -> p { +line } }
+            }
         }
         item.links.firstOrNull(::isWebLink)?.let { link ->
             p { a(href = link) { attributes["rel"] = "noopener noreferrer nofollow external"; +"Lien de l’appel (site extérieur)" } }
         }
-        p { +"Pour répondre à cet appel, le partager ou le signaler, ouvrez-le dans l’application Politisation Populaire Française." }
+        p(classes = "muted") { +"Pour répondre à cet appel, le partager ou le signaler, ouvrez-le dans l’application Politisation Populaire Française." }
     }
 }
 
@@ -246,9 +332,9 @@ private fun FlowContent.callFacts(item: Call) {
 /** The directory of the organisations: verified by the team, their territory, their contacts. */
 fun HTML.organisationsDocument(type: String?, territory: String?, entries: List<Organisation>) {
     siteLayout(pageTitle = "Annuaire des organisations", currentSpace = Space.AGIR) {
-        h1 { +"Annuaire des organisations" }
-        p { +"Associations, syndicats, collectifs, legal teams, street medics : les organisations vérifiées par l’équipe de PPF, avec leur territoire et leurs contacts publics." }
-        form(action = "/organisations", method = FormMethod.get) {
+        h1 { +"Organisations" }
+        p(classes = "muted") { +"Vérifiées par l’équipe de PPF." }
+        form(action = "/organisations", method = FormMethod.get, classes = "filter-form") {
             attributes["role"] = "search"
             attributes["aria-label"] = "Filtrer l’annuaire"
             label { htmlFor = "orgs-type"; +"Type" }

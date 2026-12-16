@@ -38,7 +38,8 @@ import org.politisationpopulairefrancaise.core.comprendre.GlossaryEntry
 import org.politisationpopulairefrancaise.core.comprendre.GlossaryIndex
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
 import org.politisationpopulairefrancaise.ui.components.PageHeader
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfRichRow
+import androidx.compose.ui.graphics.Color
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.components.SystemBack
@@ -68,7 +69,7 @@ fun GlossaryScreen(state: GlossaryState, windowClass: WindowClass, onBack: () ->
     // The system's back closes the entry first (one pane), then the glossary.
     SystemBack(enabled = true) { if (selected != null && !twoPanes) state.select(null) else onBack() }
     CompositionLocalProvider(LocalContentColor provides PpfTheme.palette.ink) {
-    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(GlossaryTags.SCREEN)) {
+    Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0).testTag(GlossaryTags.SCREEN)) {
         when {
             twoPanes -> Row(Modifier.fillMaxSize()) {
                 GlossaryList(state, selected?.slug, onBack, Modifier.width(400.dp).fillMaxHeight(), compact = false)
@@ -108,8 +109,8 @@ private fun GlossaryList(state: GlossaryState, selected: String?, onBack: () -> 
         Column(Modifier.widthIn(max = 720.dp)) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.glossaire_back_to_comprendre), onBack, Modifier.testTag(GlossaryTags.BACK), tint = palette.ink)
             Spacer(Modifier.height(8.dp))
-            PageHeader(stringResource(Res.string.glossaire_kind), stringResource(Res.string.glossaire_description))
-            Spacer(Modifier.height(16.dp))
+            PageHeader(stringResource(Res.string.glossaire_kind))
+            Spacer(Modifier.height(12.dp))
             PpfTextField(
                 value = query,
                 onValueChange = { state.query = it },
@@ -134,28 +135,23 @@ private fun GlossaryList(state: GlossaryState, selected: String?, onBack: () -> 
                 if (current != letter) {
                     letter = current
                     Spacer(Modifier.height(16.dp))
-                    Text(current, style = MaterialTheme.typography.titleLarge, color = palette.brand, modifier = Modifier.semantics { heading() }.testTag(GlossaryTags.letter(current)))
-                    Spacer(Modifier.height(8.dp))
+                    Text(current, style = MaterialTheme.typography.titleMedium, color = palette.brand, modifier = Modifier.semantics { heading() }.testTag(GlossaryTags.letter(current)))
                 }
                 GlossaryRow(entry, selected = entry.slug == selected, onOpen = { state.select(entry.slug) })
-                Spacer(Modifier.height(8.dp))
             }
         }
     }
 }
 
+/** A word as a simple row: the term, the start of its definition. */
 @Composable
 private fun GlossaryRow(entry: GlossaryEntry, selected: Boolean, onOpen: () -> Unit) {
-    val palette = PpfTheme.palette
-    PpfCard(onClick = onOpen, selected = selected, modifier = Modifier.fillMaxWidth().testTag(GlossaryTags.row(entry.slug))) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(entry.term, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            if (entry.example) {
-                Spacer(Modifier.width(8.dp))
-                ExampleBadge()
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(entry.definition, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
+    PpfRichRow(
+        title = entry.term,
+        onClick = onOpen,
+        detail = entry.definition,
+        titleLines = 2,
+        example = entry.example,
+        modifier = Modifier.background(if (selected) PpfTheme.palette.brandTint else Color.Transparent).testTag(GlossaryTags.row(entry.slug)),
+    )
 }

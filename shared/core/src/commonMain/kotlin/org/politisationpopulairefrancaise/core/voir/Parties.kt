@@ -66,8 +66,11 @@ data class PoliticalParty(
     /** The short name or acronym (`ppf-acronym`). */
     val acronym: String?,
     val founded: CivilDate?,
-    /** Mandatory: a party is read only with its financing structure, the same official criterion for all. */
-    val financing: Financing,
+    /**
+     * Its financing structure, the same official criterion for all; null when the sources read do not give it (a
+     * party of a candidate known only by its accounts code): the sheet then says it is not given, never guesses it.
+     */
+    val financing: Financing?,
     /** The public aid of the State, latest year first. */
     val publicFunding: List<PublicFunding>,
     val europeanParty: String?,
@@ -110,7 +113,9 @@ data class PoliticalParty(
         fun from(article: Article): PoliticalParty? {
             if (article.type != ArticleType.PARTI) return null
             val event = article.event
-            val financing = event.fields(VoirTags.FINANCING).firstNotNullOfOrNull(::financingOf) ?: return null
+            val lines = event.fields(VoirTags.FINANCING)
+            // A financing line that cannot be read is never ignored: the party is then not read at all.
+            val financing = if (lines.isEmpty()) null else lines.firstNotNullOfOrNull(::financingOf) ?: return null
             return PoliticalParty(
                 article = article,
                 acronym = event.value(VoirTags.ACRONYM),

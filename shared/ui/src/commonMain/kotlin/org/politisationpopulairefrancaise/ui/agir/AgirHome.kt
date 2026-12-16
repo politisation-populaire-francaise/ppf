@@ -1,112 +1,52 @@
 package org.politisationpopulairefrancaise.ui.agir
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import org.politisationpopulairefrancaise.core.agir.AgirHighlights
-import org.politisationpopulairefrancaise.core.agir.kits.KitGoal
-import org.politisationpopulairefrancaise.ui.components.PpfTextButton
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
+import org.politisationpopulairefrancaise.core.agir.AgirHighlights
 import org.politisationpopulairefrancaise.core.agir.agenda.ParisTime
+import org.politisationpopulairefrancaise.core.agir.kits.KitGoal
 import org.politisationpopulairefrancaise.core.time.CivilDate
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.ui.agir.engagement.EngagementFeatured
+import org.politisationpopulairefrancaise.ui.agir.kits.goalLabel
 import org.politisationpopulairefrancaise.ui.agir.timer.TimerHomeBlock
-import org.politisationpopulairefrancaise.ui.components.BadgeStyle
-import org.politisationpopulairefrancaise.ui.components.PageHeader
-import org.politisationpopulairefrancaise.ui.components.PpfBadge
-import org.politisationpopulairefrancaise.ui.components.PpfCard
+import org.politisationpopulairefrancaise.ui.components.PpfInfoRow
+import org.politisationpopulairefrancaise.ui.components.PpfListRow
+import org.politisationpopulairefrancaise.ui.components.PpfTextButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
-import org.politisationpopulairefrancaise.ui.resources.Res
-import org.politisationpopulairefrancaise.ui.resources.agir_agenda_text
-import org.politisationpopulairefrancaise.ui.resources.agir_soon_hide
-import org.politisationpopulairefrancaise.ui.resources.agir_soon_show
-import org.politisationpopulairefrancaise.ui.resources.agir_agenda_title
-import org.politisationpopulairefrancaise.ui.resources.agir_calls_text
-import org.politisationpopulairefrancaise.ui.resources.agir_calls_title
-import org.politisationpopulairefrancaise.ui.resources.agir_collectives_text
-import org.politisationpopulairefrancaise.ui.resources.agir_collectives_title
-import org.politisationpopulairefrancaise.ui.resources.agir_guides_text
-import org.politisationpopulairefrancaise.ui.resources.agir_guides_title
-import org.politisationpopulairefrancaise.ui.resources.agir_help_text
-import org.politisationpopulairefrancaise.ui.resources.agir_help_title
-import org.politisationpopulairefrancaise.ui.resources.agir_intro
-import org.politisationpopulairefrancaise.ui.resources.agir_material_text
-import org.politisationpopulairefrancaise.ui.resources.agir_material_title
-import org.politisationpopulairefrancaise.ui.resources.agir_offline_text
-import org.politisationpopulairefrancaise.ui.resources.agir_offline_title
-import org.politisationpopulairefrancaise.ui.resources.agir_organisations_text
-import org.politisationpopulairefrancaise.ui.resources.agir_organisations_title
-import org.politisationpopulairefrancaise.ui.resources.agir_protest_mode_text
-import org.politisationpopulairefrancaise.ui.resources.agir_protest_mode_title
-import org.politisationpopulairefrancaise.ui.resources.agir_safety_text
-import org.politisationpopulairefrancaise.ui.resources.agir_safety_title
-import org.politisationpopulairefrancaise.ui.resources.agir_solidarity_text
-import org.politisationpopulairefrancaise.ui.resources.agir_solidarity_title
-import org.politisationpopulairefrancaise.ui.resources.agir_soon_badge
-import org.politisationpopulairefrancaise.ui.resources.agir_soon_state
-import org.politisationpopulairefrancaise.ui.resources.agir_soon_text
-import org.politisationpopulairefrancaise.ui.resources.agir_soon_title
-import org.politisationpopulairefrancaise.ui.resources.agir_testify_text
-import org.politisationpopulairefrancaise.ui.resources.agir_testify_title
-import org.politisationpopulairefrancaise.ui.resources.engager_rubric_text
-import org.politisationpopulairefrancaise.ui.resources.engager_rubric_title
-import org.politisationpopulairefrancaise.ui.resources.federer_rubric_text
-import org.politisationpopulairefrancaise.ui.resources.agir_section_federate
-import org.politisationpopulairefrancaise.ui.resources.agir_section_hold
-import org.politisationpopulairefrancaise.ui.resources.agir_section_mobilize
-import org.politisationpopulairefrancaise.ui.resources.agir_section_protect
-import org.politisationpopulairefrancaise.ui.resources.gather_rubric_text
-import org.politisationpopulairefrancaise.ui.resources.greve_entry_text
-import org.politisationpopulairefrancaise.ui.resources.kits_rubric_text
-import org.politisationpopulairefrancaise.ui.resources.kits_rubric_title
-import org.politisationpopulairefrancaise.ui.resources.greve_entry_title
-import org.politisationpopulairefrancaise.ui.resources.harcelement_help_text
-import org.politisationpopulairefrancaise.ui.resources.harcelement_help_title
-import org.politisationpopulairefrancaise.ui.resources.gather_rubric_title
-import org.politisationpopulairefrancaise.ui.resources.federer_rubric_title
-import org.politisationpopulairefrancaise.ui.resources.proches_rubric_text
-import org.politisationpopulairefrancaise.ui.resources.proches_rubric_title
-import org.politisationpopulairefrancaise.ui.resources.space_agir
+import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /** A rubric of the home of "Agir": its route when it opens something, its label, its explanation, its icon. */
@@ -190,6 +130,13 @@ object AgirTags {
 
     /** The plain rooms (salons) reached from the directory of the collectifs. */
     const val ROOMS = "agir-rooms"
+
+    /** « Que voulez-vous faire ? »: the block of the rows of the home. */
+    const val WANTS = "agir-wants"
+
+    /** « Tout voir »: unfolds every tool of « Agir » under the home. */
+    const val ALL = "agir-all"
+    const val ALL_TOOLS = "agir-all-tools"
 }
 
 /** How many cards a row of the home holds for a given width: 1 on phones, 2 on tablets, 3 on wide windows. */
@@ -199,9 +146,27 @@ fun agirColumns(width: Dp): Int = when {
     else -> 3
 }
 
+/** One answer to « Que voulez-vous faire ? »: a goal of the kits (D-232) or a rubric of « Agir ». */
+internal class AgirWant(val label: StringResource, val icon: ImageVector, val goal: KitGoal? = null, val rubric: AgirRubric? = null) {
+    val tag: String get() = goal?.let { AgirNowTags.GOAL + it.id } ?: (AgirTags.RUBRIC + requireNotNull(rubric).id)
+}
+
+/** The six rows of the home, in the order of the validated mockup (15 December 2026). */
+internal val agirWants: List<AgirWant> = listOf(
+    AgirWant(Res.string.agir_want_protest, Lucide.Flag, goal = KitGoal.MANIFESTER),
+    AgirWant(Res.string.agir_want_strike, Lucide.HandFist, goal = KitGoal.GREVE),
+    AgirWant(Res.string.agir_want_help, Lucide.HandHelping, rubric = AgirRubrics.HELP),
+    AgirWant(Res.string.agir_want_convince, Lucide.MessagesSquare, rubric = AgirRubrics.FEDERER),
+    AgirWant(Res.string.agir_want_testify, Lucide.Camera, rubric = AgirRubrics.TESTIFY),
+    AgirWant(Res.string.agir_want_protect, Lucide.ShieldCheck, goal = KitGoal.SE_PROTEGER),
+)
+
 /**
- * The home of "Agir": a sentence of the vision, then the rubrics that open today, then those in
- * preparation, disabled, with one honest line of explanation and no date.
+ * The home of "Agir", decluttered (D-245): three blocks at most. « Que voulez-vous faire ? » as six simple
+ * rows; what is happening now, near the person first, as tinted cards (with the next milestone of the
+ * electoral calendar, D-213); then « Tout voir », which unfolds every tool of the space as rows, by
+ * section, with the rubrics in preparation: nothing that opened from the old home has disappeared (D-210).
+ * The alerts of « Sans nouvelles de moi » (AG-55) stay above everything when there is one.
  */
 @Composable
 internal fun AgirHome(
@@ -217,118 +182,117 @@ internal fun AgirHome(
     onChooseTerritory: (() -> Unit)? = null,
     isMine: (org.politisationpopulairefrancaise.core.agir.agenda.Mobilization) -> Boolean = { false },
 ) {
+    var allOpen by rememberSaveable { mutableStateOf(false) }
     var soonOpen by rememberSaveable { mutableStateOf(false) }
     val palette = PpfTheme.palette
     val compact = windowClass.width == WindowWidthClass.COMPACT
-    Column(modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
-        Column(Modifier.widthIn(max = 1100.dp).testTag(AgirTags.HOME)) {
-            PageHeader(stringResource(Res.string.space_agir), stringResource(Res.string.agir_intro))
+    // A goal opens the kits that serve it; without the kits (a screen shown alone), its rubric.
+    val shownWants = agirWants.filter { it.rubric != null || onGoal != null }
+    val onHome = shownWants.mapNotNull { it.rubric?.id }.toSet()
+    Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 20.dp else 24.dp)) {
+        Column(Modifier.widthIn(max = 720.dp).testTag(AgirTags.HOME)) {
             // AG-55 « Sans nouvelles de moi »: the alerts of relatives first, then the person's own timer and the discreet lines.
-            TimerHomeBlock(onOpenOwn = { onOpen(AgirRubrics.MANIFESTATION) }, modifier = Modifier.padding(top = 16.dp))
-            // « En ce moment »: what is happening this week, one tap away; or the two ways to start something.
+            TimerHomeBlock(onOpenOwn = { onOpen(AgirRubrics.MANIFESTATION) }, modifier = Modifier.padding(bottom = 12.dp))
+
+            // Block 1: « Que voulez-vous faire ? »
+            Text(stringResource(Res.string.agir_home_question), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(6.dp))
+            Column(Modifier.testTag(AgirTags.WANTS)) {
+                shownWants.forEachIndexed { index, want ->
+                    PpfListRow(
+                        title = stringResource(want.label),
+                        icon = want.icon,
+                        onClick = { want.goal?.let { goal -> onGoal?.invoke(goal) } ?: want.rubric?.let(onOpen) },
+                        divider = index < shownWants.lastIndex,
+                        modifier = Modifier.testTag(want.tag),
+                    )
+                }
+            }
+
+            // Block 2: what is happening now, near the person first, and the next milestone of the calendar (D-213).
+            Spacer(Modifier.height(20.dp))
             if (highlights != null && nowActions != null) {
-                AgirNowCard(highlights, now, nowActions, Modifier.padding(top = 16.dp).widthIn(max = 720.dp), territory, onChooseTerritory, isMine)
+                AgirNowCard(highlights, now, nowActions, Modifier, territory, onChooseTerritory, isMine)
+                Spacer(Modifier.height(10.dp))
             }
-            // « Je veux… »: from a goal straight to its kits.
-            if (onGoal != null) AgirGoals(onGoal, Modifier.padding(top = 16.dp).widthIn(max = 720.dp))
-            // D-213: « S'engager en politique » put forward, with the next milestone of the electoral calendar.
-            EngagementFeatured(today, onOpen = { onOpen(AgirRubrics.ENGAGER) }, modifier = Modifier.padding(top = 16.dp).widthIn(max = 720.dp))
-            // D-232: every kit and guide in one place, filtered by goal.
-            RubricCard(AgirRubrics.KITS, onClick = { onOpen(AgirRubrics.KITS) }, Modifier.padding(top = 12.dp).widthIn(max = 720.dp).fillMaxWidth(), compact)
-            AgirRubrics.sections.forEach { section ->
-                Spacer(Modifier.height(24.dp))
-                SectionTitle(stringResource(section.title), Modifier.testTag(AgirTags.SECTION + section.id))
-                Spacer(Modifier.height(12.dp))
-                RubricGrid(section.rubrics) { rubric, cardModifier -> RubricCard(rubric, onClick = { onOpen(rubric) }, cardModifier, compact) }
+            EngagementFeatured(today, onOpen = { onOpen(AgirRubrics.ENGAGER) })
+
+            // Block 3: « Tout voir », every tool of the space.
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.agir_home_all_title), style = MaterialTheme.typography.titleMedium, color = palette.ink, modifier = Modifier.weight(1f).semantics { heading() })
+                Text(
+                    text = stringResource(if (allOpen) Res.string.agir_home_all_hide else Res.string.agir_home_all),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.brand,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) { allOpen = !allOpen }
+                        .heightIn(min = 48.dp)
+                        .padding(start = 12.dp, top = 14.dp, bottom = 14.dp)
+                        .testTag(AgirTags.ALL),
+                )
             }
-            Spacer(Modifier.height(32.dp))
-            // The rubrics in preparation stay listed (« tout reste visible »), folded under one line so that they do not take a screen.
-            PpfTextButton(
-                onClick = { soonOpen = !soonOpen },
-                text = if (soonOpen) stringResource(Res.string.agir_soon_hide) else stringResource(Res.string.agir_soon_show, AgirRubrics.inPreparation.size),
-                modifier = Modifier.testTag(AgirNowTags.SOON_TOGGLE),
-            )
-            if (soonOpen) {
-                Spacer(Modifier.height(8.dp))
-                SectionTitle(stringResource(Res.string.agir_soon_title), Modifier.testTag(AgirTags.SOON_TITLE))
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(Res.string.agir_soon_text), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
-                Spacer(Modifier.height(12.dp))
-                RubricGrid(AgirRubrics.inPreparation) { rubric, cardModifier -> RubricCard(rubric, onClick = null, cardModifier, compact) }
+            if (allOpen) {
+                Column(Modifier.testTag(AgirTags.ALL_TOOLS)) {
+                    // D-232: every kit and guide in one place, then the goals that are not on the home.
+                    RubricRow(AgirRubrics.KITS, onOpen)
+                    if (onGoal != null) {
+                        KitGoal.entries.filter { goal -> shownWants.none { it.goal == goal } }.forEach { goal ->
+                            PpfListRow(
+                                title = stringResource(Res.string.kits_filter_title) + " " + stringResource(goalLabel(goal)).replaceFirstChar { it.lowercase() },
+                                icon = Lucide.ListChecks,
+                                onClick = { onGoal(goal) },
+                                modifier = Modifier.testTag(AgirNowTags.GOAL + goal.id),
+                            )
+                        }
+                    }
+                    AgirRubrics.sections.forEach { section ->
+                        val rubrics = section.rubrics.filter { it.id !in onHome }
+                        if (rubrics.isNotEmpty()) {
+                            SectionTitle(stringResource(section.title), Modifier.testTag(AgirTags.SECTION + section.id))
+                            rubrics.forEach { rubric -> RubricRow(rubric, onOpen) }
+                        }
+                    }
+                    // The rubrics in preparation stay listed (« tout reste visible »), folded under one line.
+                    PpfTextButton(
+                        onClick = { soonOpen = !soonOpen },
+                        text = if (soonOpen) stringResource(Res.string.agir_soon_hide) else stringResource(Res.string.agir_soon_show, AgirRubrics.inPreparation.size),
+                        modifier = Modifier.padding(top = 8.dp).testTag(AgirNowTags.SOON_TOGGLE),
+                    )
+                    if (soonOpen) {
+                        SectionTitle(stringResource(Res.string.agir_soon_title), Modifier.testTag(AgirTags.SOON_TITLE))
+                        Text(stringResource(Res.string.agir_soon_text), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                        AgirRubrics.inPreparation.forEach { rubric ->
+                            PpfInfoRow(
+                                title = stringResource(rubric.title),
+                                detail = stringResource(rubric.text),
+                                icon = rubric.icon,
+                                unavailable = true,
+                                modifier = Modifier.testTag(AgirTags.SOON + rubric.id),
+                            )
+                        }
+                    }
+                }
             }
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = modifier.semantics { heading() })
+    Text(text, style = MaterialTheme.typography.titleSmall, color = PpfTheme.palette.inkMuted, modifier = modifier.padding(top = 20.dp, bottom = 2.dp).semantics { heading() })
 }
 
-/** The cards in rows of equal height, 1 to 3 per row depending on the width available. */
+/** One tool of « Agir » as a row: its icon, its name, one line of explanation. */
 @Composable
-private fun RubricGrid(rubrics: List<AgirRubric>, card: @Composable (AgirRubric, Modifier) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = agirColumns(maxWidth)
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            rubrics.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { rubric -> card(rubric, Modifier.weight(1f).fillMaxHeight()) }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}
-
-/** One rubric: an icon, its name, one line of explanation. [onClick] null: in preparation, disabled. */
-@Composable
-private fun RubricCard(rubric: AgirRubric, onClick: (() -> Unit)?, modifier: Modifier, compact: Boolean = false) {
-    val palette = PpfTheme.palette
-    val title = stringResource(rubric.title)
-    val enabled = onClick != null
-    // An open rubric is one button whose name is its title and explanation; one in preparation says it is not available yet.
-    val semantics = if (enabled) {
-        Modifier.semantics { role = Role.Button }
-    } else {
-        val state = stringResource(Res.string.agir_soon_state)
-        Modifier.semantics(mergeDescendants = true) {
-            disabled()
-            stateDescription = state
-        }
-    }
-    PpfCard(
-        onClick = onClick,
-        modifier = modifier.then(semantics).testTag((if (enabled) AgirTags.RUBRIC else AgirTags.SOON) + rubric.id),
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Box(
-                Modifier.size(44.dp).background(if (enabled) palette.brandTint else palette.surface1, MaterialTheme.shapes.small),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(rubric.icon, contentDescription = null, tint = if (enabled) palette.brand else palette.inkMuted, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, color = if (enabled) palette.ink else palette.inkMuted)
-                if (!enabled) {
-                    Spacer(Modifier.height(4.dp))
-                    PpfBadge(stringResource(Res.string.agir_soon_badge), BadgeStyle.NEUTRAL)
-                }
-                Spacer(Modifier.height(4.dp))
-                // On phones two lines of explanation; the screen reader still reads it whole.
-                Text(
-                    stringResource(rubric.text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.inkMuted,
-                    maxLines = if (compact) 2 else Int.MAX_VALUE,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (enabled) {
-                Spacer(Modifier.width(8.dp))
-                Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-            }
-        }
-    }
+private fun RubricRow(rubric: AgirRubric, onOpen: (AgirRubric) -> Unit) {
+    PpfListRow(
+        title = stringResource(rubric.title),
+        detail = stringResource(rubric.text),
+        icon = rubric.icon,
+        onClick = { onOpen(rubric) },
+        modifier = Modifier.testTag(AgirTags.RUBRIC + rubric.id),
+    )
 }

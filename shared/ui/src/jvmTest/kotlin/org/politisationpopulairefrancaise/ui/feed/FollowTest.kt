@@ -236,6 +236,9 @@ class FollowTest {
         // Signing out warns that the followed accounts go too, then erases them with the keys.
         onNodeWithTag(ShellTags.navItem(Space.MON_ESPACE)).performClick()
         waitForIdle()
+        // D-245: signing out is behind the row « Mon compte » of « Mon espace ».
+        onNodeWithTag(org.politisationpopulairefrancaise.ui.account.MySpaceTags.section(org.politisationpopulairefrancaise.ui.account.MySpaceSection.ACCOUNT)).performScrollTo().performClick()
+        waitForIdle()
         onNodeWithTag(AccountTags.SIGN_OUT).performScrollTo().performClick()
         waitForIdle()
         assertTrue(seesText("La liste des comptes que vous suivez et celle de vos salons seront aussi effacées"))
@@ -245,7 +248,7 @@ class FollowTest {
         waitUntil(timeoutMillis = 5_000) { follows.count() == 0L }
 
         // Back in the feed, the card offers to follow again.
-        onNodeWithTag(ShellTags.navItem(Space.FIL)).performClick()
+        openSpace(Space.FIL)
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { hasNode(FeedTags.FOLLOW + suffix) }
         onAllNodesWithTag(FeedTags.FOLLOW + suffix).onFirst().performScrollTo().assert(hasText("Suivre"))
