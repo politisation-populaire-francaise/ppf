@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.components.readingFrame
 import org.politisationpopulairefrancaise.ui.feed.VideosScreen
 import org.politisationpopulairefrancaise.ui.agir.MyTerritory
 import org.politisationpopulairefrancaise.core.text.FrenchText
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -39,7 +39,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -62,7 +61,6 @@ import org.politisationpopulairefrancaise.ui.components.WordmarkTags
 import org.politisationpopulairefrancaise.ui.decider.DeciderSection
 import org.politisationpopulairefrancaise.ui.messages.MessagesView
 import org.politisationpopulairefrancaise.ui.resources.menu_soon
-import org.politisationpopulairefrancaise.ui.resources.menu_title
 import org.politisationpopulairefrancaise.ui.resources.rubric_views
 import org.politisationpopulairefrancaise.ui.voir.VoirDestination
 import androidx.compose.runtime.remember
@@ -82,7 +80,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -118,6 +115,7 @@ import org.politisationpopulairefrancaise.ui.account.rememberMailboxSetting
 import org.politisationpopulairefrancaise.ui.agir.AgirRoute
 import org.politisationpopulairefrancaise.ui.agir.AgirScreen
 import org.politisationpopulairefrancaise.ui.agir.AgirPlugged
+import androidx.compose.material3.TextButton
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaLibrary
 import org.politisationpopulairefrancaise.ui.agir.agenda.AgendaScreen
 import org.politisationpopulairefrancaise.ui.agir.agenda.OrganisationAgenda
@@ -140,6 +138,8 @@ import org.politisationpopulairefrancaise.ui.agir.camera.rememberProtectedCamera
 import org.politisationpopulairefrancaise.ui.agir.proches.ProchesState
 import org.politisationpopulairefrancaise.ui.agir.proches.rememberProchesState
 import org.politisationpopulairefrancaise.ui.agir.harassment.HarassmentKitLayer
+import org.politisationpopulairefrancaise.ui.agir.harassment.HarassmentKitPane
+import org.politisationpopulairefrancaise.ui.agir.harassment.harassmentKitShown
 import org.politisationpopulairefrancaise.ui.agir.harassment.rememberHarassmentKitState
 import org.politisationpopulairefrancaise.core.voir.VoirDeviceData
 import org.politisationpopulairefrancaise.ui.agir.security.rememberDeviceSecurity
@@ -240,6 +240,8 @@ object ShellTags {
     const val BOTTOM_BAR = "nav-bottom-bar"
     const val NAV_RAIL = "nav-rail"
     const val NAV_DRAWER = "nav-side-bar"
+    /** The search to come, in the bar of wide windows. */
+    const val SEARCH = "nav-search"
     const val CONTENT = "content"
 
     /** The bell of the top bar, which opens the notification centre. */
@@ -533,6 +535,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
             // A tab, a line of the menu or a link of a page: each opens its real page (D-244). [reset] brings
             // a space back to its home even when it comes from elsewhere (the current rubric touched again).
             val applyTarget: (MenuTarget, Boolean) -> Unit = { target, reset ->
+                // Another page chosen while the kit against harassment is open in the shell (tablets, computers) closes it.
+                if (target != MenuTarget.HarassmentKit) help.closeHarassmentKit()
                 when (target) {
                     is MenuTarget.OpenSpace -> {
                         if (target.space == Space.FIL) videosOpen = false
@@ -751,7 +755,9 @@ fun AdaptiveShell(dependencies: AppDependencies) {
             }
             // AG-59: the kit against harassment, opened from the AIDE sheet, is drawn over the shell.
             CompositionLocalProvider(LocalMenuTargetHandler provides openMenuTarget) {
-            HarassmentKitLayer(help, windowClass) {
+            // On tablets and computers the kit opens inside the shell, its side menu and top bar kept.
+            val kitInShell = windowClass.width != WindowWidthClass.COMPACT
+            HarassmentKitLayer(help, windowClass, overlay = !kitInShell) {
                 when {
                     // The tutorial takes the whole window; « Passer » or the end lead to « En direct » or to the chosen space.
                     tutorial.isOpen -> FirstLaunchTutorial(
@@ -774,9 +780,10 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                             rubric = shownRubric,
                             view = if (centerOpen) null else Rubric.viewOf(place),
                             mySpace = selected == Space.MON_ESPACE && !centerOpen,
-                            onRubric = openRubric,
+                            // A rubric, a tab or « Mon espace » chosen while the kit is open in the shell closes it.
+                            onRubric = { help.closeHarassmentKit(); openRubric(it) },
                             onView = { applyTarget(it.target, false) },
-                            onMySpace = { navigate(Space.MON_ESPACE) },
+                            onMySpace = { help.closeHarassmentKit(); navigate(Space.MON_ESPACE) },
                             account = account,
                             bell = bell,
                         )
@@ -785,9 +792,19 @@ fun AdaptiveShell(dependencies: AppDependencies) {
                             windowClass.width == WindowWidthClass.COMPACT && centerScreen != null -> centerScreen(Modifier.fullWindowSafeArea())
                             windowClass.width == WindowWidthClass.COMPACT -> CompactShell(nav, content)
                             // A phone in landscape or a tablet: the same top bar with its menu, and the rail.
-                            windowClass.width == WindowWidthClass.MEDIUM ->
-                                MediumShell(nav, low = windowClass.height == WindowHeightClass.COMPACT, content = centerScreen ?: content)
-                            else -> ExpandedShell(nav, centerScreen ?: content)
+                            else -> {
+                                val shown = centerScreen ?: content
+                                val inShell: @Composable (Modifier) -> Unit = if (help.harassmentKitShown()) {
+                                    { slot -> HarassmentKitPane(help, windowClass, slot, shown) }
+                                } else {
+                                    shown
+                                }
+                                if (windowClass.width == WindowWidthClass.MEDIUM) {
+                                    MediumShell(nav, low = windowClass.height == WindowHeightClass.COMPACT, content = inShell)
+                                } else {
+                                    ExpandedShell(nav, inShell)
+                                }
+                            }
                         }
                     }
                 }
@@ -965,8 +982,9 @@ private fun SpaceContent(
                 onRouteRequestHandled = onAgirRequestHandled,
                 requestedLink = agirRequest?.link,
                 onRouteChanged = onAgirRouteChanged,
-                agenda = { slotModifier, onBack ->
-                    AgirPlugged(stringResource(Res.string.agenda_in_agir_title), onBack, slotModifier) { inner ->
+                // « Agenda » and « Appels » are tabs of « Agir »: the tab row names them, no way back above them.
+                agenda = { slotModifier, _ ->
+                    AgirPlugged(stringResource(Res.string.agenda_in_agir_title), onBack = null, slotModifier) { inner ->
                         AgendaScreen(
                             dependencies, accountSession, windowClass, inner, onNavigate, agenda = agendaLibrary, organisationName = organisationName,
                             // A call read on a poster (AG-61, D-190): "Agir" sees it selected and opens its calls.
@@ -975,9 +993,9 @@ private fun SpaceContent(
                         )
                     }
                 },
-                calls = { slotModifier, onBack ->
+                calls = { slotModifier, _ ->
                     CallsScreen(
-                        callsLibrary, accountSession, windowClass, onBack, slotModifier,
+                        callsLibrary, accountSession, windowClass, onBack = null, modifier = slotModifier,
                         // Verified organisations and PPF itself may call for donations (decision of the owner, 7 November 2026).
                         isVerifiedOrganisation = { key -> organisationsLibrary.verified.isVerified(key) || dependencies.editorialTrust.isTrusted(key) },
                         onCreateAccount = { onNavigate(Space.MON_ESPACE) },
@@ -1134,7 +1152,8 @@ private fun ViewTabs(nav: ShellNav, modifier: Modifier = Modifier) {
             tabs = views.map { view -> PpfTextTab(stringResource(view.label), ShellTags.view(rubric, view), soon.takeIf { view.isSoon }) },
             selected = views.indexOf(nav.view).takeIf { it >= 0 },
             onSelect = { nav.onView(views[it]) },
-            modifier = Modifier.semantics { contentDescription = label }.testTag(ShellTags.VIEW_TABS),
+            // On a wide window the tabs line up with the centred reading column of the page below.
+            modifier = Modifier.readingFrame().semantics { contentDescription = label }.testTag(ShellTags.VIEW_TABS),
         )
         HorizontalDivider(color = palette.border)
     }
@@ -1242,27 +1261,18 @@ private fun ExpandedShell(nav: ShellNav, content: @Composable (Modifier) -> Unit
     }
 }
 
-/** The side bar of wide windows: the five rubrics, then the full menu, then the disclaimer at the bottom. */
+/**
+ * The side bar of wide windows: one list of the rubrics, each unfolding its lines (one at a time),
+ * then the disclaimer at the bottom. It no longer lists the five rubrics above a full menu that
+ * repeated them (owner, 16 December 2026: the desktop was « trop surchargé »).
+ */
 @Composable
 private fun SideBar(nav: ShellNav, modifier: Modifier) {
     val palette = PpfTheme.palette
     val spacing = PpfTheme.spacing
     Column(modifier.background(palette.surface0).sideNavigationSafeArea()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = spacing.sm, vertical = spacing.md)) {
-            Column(Modifier.selectableGroup()) {
-                Rubric.entries.forEach { rubric ->
-                    NavRow(rubric.icon, stringResource(rubric.title), rubric == nav.rubric, { nav.onRubric(rubric) }, Modifier.testTag(ShellTags.rubric(rubric)))
-                    Spacer(Modifier.height(spacing.xxs))
-                }
-            }
-            HorizontalDivider(Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs), color = palette.border)
-            Text(
-                stringResource(Res.string.menu_title),
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.inkSubtle,
-                modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs).semantics { heading() },
-            )
-            RubricMenu(nav.place)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = spacing.sm, vertical = spacing.md).selectableGroup()) {
+            SideBarMenu(nav.place, nav.rubric, nav.onRubric)
             // Last of all, and only on the application of a member of the team (D-258).
             TeamAdminMenuEntry()
         }
@@ -1411,29 +1421,20 @@ private fun DesktopTopBar(nav: ShellNav) {
                 Spacer(Modifier.width(10.dp))
                 Wordmark(Modifier.testTag(WordmarkTags.WORDMARK), large = true)
             }
-            Spacer(Modifier.width(16.dp))
-            Row(
-                modifier = Modifier.weight(1f).widthIn(max = 560.dp).heightIn(min = PpfTheme.dimens.touchTarget)
-                    .background(palette.surface1, CircleShape)
-                    .border(1.dp, palette.border, CircleShape)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Lucide.Search, contentDescription = null, tint = palette.inkSubtle, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.nav_search_soon), style = MaterialTheme.typography.bodyLarge, color = palette.inkSubtle, maxLines = 1)
-            }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.weight(1f))
+            // The search waits for its module: a quiet disabled icon that says so to screen readers, not a wide
+            // empty field (owner, 16 December 2026: the desktop was « trop surchargé »).
+            PpfIconButton(Lucide.Search, stringResource(Res.string.nav_search_soon), onClick = { }, enabled = false, modifier = Modifier.testTag(ShellTags.SEARCH))
+            Spacer(Modifier.width(4.dp))
             BellButton(nav.bell)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(12.dp))
             HelpButton()
             Spacer(Modifier.width(12.dp))
-            OutlinedButton(
+            TextButton(
                 onClick = nav.onMySpace,
                 shape = CircleShape,
-                border = BorderStroke(1.dp, if (nav.mySpace) palette.brand else palette.borderStrong),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = if (nav.mySpace) palette.brandTint else palette.surface2, contentColor = palette.ink),
-                contentPadding = PaddingValues(start = 6.dp, end = 16.dp),
+                colors = ButtonDefaults.textButtonColors(containerColor = if (nav.mySpace) palette.brandTint else Color.Transparent, contentColor = if (nav.mySpace) palette.brand else palette.ink),
+                contentPadding = PaddingValues(start = 6.dp, end = 12.dp),
                 modifier = Modifier.heightIn(min = PpfTheme.dimens.touchTarget).testTag(ShellTags.navItem(Space.MON_ESPACE)),
             ) {
                 if (account != null) {
@@ -1443,7 +1444,7 @@ private fun DesktopTopBar(nav: ShellNav) {
                         Icon(Lucide.CircleUserRound, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(24.dp))
                     }
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.space_mon_espace), style = MaterialTheme.typography.labelLarge)
             }
         }

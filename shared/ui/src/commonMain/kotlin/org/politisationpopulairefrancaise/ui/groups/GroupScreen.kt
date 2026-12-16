@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.groups
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.account.PublishBlockedNotice
 import org.politisationpopulairefrancaise.ui.account.LocalCanPublish
 import androidx.compose.foundation.background
@@ -316,7 +317,7 @@ private fun Header(groups: GroupsLibrary, room: Group, joined: Boolean, onBack: 
 private fun RoomIntro(room: Group, empty: Boolean) {
     val palette = PpfTheme.palette
     var expanded by rememberSaveable(room.id) { mutableStateOf(false) }
-    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(bottom = 8.dp)) {
+    Column(Modifier.readingWidth().padding(bottom = 8.dp)) {
         room.about?.let { about ->
             Text(
                 about,

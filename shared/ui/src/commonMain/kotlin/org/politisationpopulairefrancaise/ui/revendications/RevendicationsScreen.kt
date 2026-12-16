@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.revendications
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -466,7 +467,7 @@ private fun WallPage(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(RevendicationTags.PAGE + view.id),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // MVP 1 (Galaxy A34, 360 dp): the first card must show high on the screen. Filters, sort and
             // "Personnaliser" share one row of chips, the number of demands sits beside "Proposer", and the
             // explanation folds into one line "Comment ça marche ?".
@@ -847,7 +848,7 @@ private fun RevendicationDetail(
     val palette = PpfTheme.palette
     val example = revendication.title.startsWith(FeedPost.EXAMPLE_MARKER)
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(RevendicationTags.DETAIL)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.revendication_back), onBack, Modifier.testTag(RevendicationTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

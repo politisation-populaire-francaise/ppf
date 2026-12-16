@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.feed
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -98,51 +100,84 @@ fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
     val compact = windowClass.width == WindowWidthClass.COMPACT
     val soon = stringResource(Res.string.ensemble_soon)
 
-    Box(modifier.fillMaxSize().background(dark.surface0), contentAlignment = Alignment.Center) {
-        Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-            // On a wide window the video keeps the shape of a phone, centred.
-            Box(Modifier.widthIn(max = 440.dp).fillMaxHeight()) {
-                VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize().testTag(VideosTags.PAGER)) { page ->
-                    VideoPage(videos[page], page, videos.size, soon)
-                }
-                // « Bientôt » and why, above every page of the series.
-                Column(Modifier.align(Alignment.TopStart).padding(16.dp)) {
+    if (!compact) {
+        // Tablets and computers (owner, 16 December 2026: the preview was « peu soigné »): the page keeps the colours of
+        // the theme, « Bientôt » is a quiet line above the player, and the player is a rounded phone-shaped frame.
+        val palette = PpfTheme.palette
+        Column(
+            modifier.fillMaxSize().background(palette.surface0).padding(horizontal = PpfTheme.spacing.pageMargin, vertical = PpfTheme.spacing.md),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(Modifier.widthIn(max = 440.dp + 60.dp).fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = stringResource(Res.string.ensemble_videos_title) + " · " + soon,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = dark.surface0,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(dark.ink)
-                            .padding(horizontal = 12.dp, vertical = 5.dp)
-                            .semantics { heading() }
-                            .testTag(VideosTags.SOON),
+                        text = stringResource(Res.string.ensemble_videos_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.ink,
+                        modifier = Modifier.semantics { heading() },
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(Res.string.ensemble_videos_soon_detail), style = MaterialTheme.typography.bodySmall, color = dark.inkMuted)
+                    Spacer(Modifier.width(4.dp))
+                    // A plain muted word, not a label shaped like a tag (D-245).
+                    Text("· $soon", style = MaterialTheme.typography.titleMedium, color = palette.inkMuted, modifier = Modifier.testTag(VideosTags.SOON))
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(Res.string.ensemble_videos_soon_detail), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+                Spacer(Modifier.height(PpfTheme.spacing.md))
+            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                // The shape of a phone (9:16), as high as the page allows, never wider than 440 dp.
+                val playerWidth = minOf(440.dp, maxHeight * 9f / 16f, maxWidth - 60.dp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(playerWidth, playerWidth * 16f / 9f).clip(RoundedCornerShape(16.dp))) {
+                        VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize().testTag(VideosTags.PAGER)) { page ->
+                            VideoPage(videos[page], page, videos.size, soon)
+                        }
+                    }
+                    // With a mouse or a keyboard nothing swipes: two plain arrows, in the colours of the page.
+                    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PpfIconButton(
+                            icon = Lucide.ChevronUp,
+                            contentDescription = stringResource(Res.string.ensemble_videos_previous),
+                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                            enabled = pagerState.currentPage > 0,
+                            tint = palette.ink,
+                            modifier = Modifier.testTag(VideosTags.PREVIOUS),
+                        )
+                        PpfIconButton(
+                            icon = Lucide.ChevronDown,
+                            contentDescription = stringResource(Res.string.ensemble_videos_next),
+                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+                            enabled = pagerState.currentPage < videos.lastIndex,
+                            tint = palette.ink,
+                            modifier = Modifier.testTag(VideosTags.NEXT),
+                        )
+                    }
                 }
             }
-            if (!compact) {
-                // With a mouse or a keyboard nothing swipes: two plain arrows.
-                Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PpfIconButton(
-                        icon = Lucide.ChevronUp,
-                        contentDescription = stringResource(Res.string.ensemble_videos_previous),
-                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-                        enabled = pagerState.currentPage > 0,
-                        tint = dark.ink,
-                        modifier = Modifier.testTag(VideosTags.PREVIOUS),
-                    )
-                    PpfIconButton(
-                        icon = Lucide.ChevronDown,
-                        contentDescription = stringResource(Res.string.ensemble_videos_next),
-                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
-                        enabled = pagerState.currentPage < videos.lastIndex,
-                        tint = dark.ink,
-                        modifier = Modifier.testTag(VideosTags.NEXT),
-                    )
-                }
+        }
+        return
+    }
+    Box(modifier.fillMaxSize().background(dark.surface0), contentAlignment = Alignment.Center) {
+        Box(Modifier.widthIn(max = 440.dp).fillMaxHeight()) {
+            VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize().testTag(VideosTags.PAGER)) { page ->
+                VideoPage(videos[page], page, videos.size, soon)
+            }
+            // « Bientôt » and why, above every page of the series.
+            Column(Modifier.align(Alignment.TopStart).padding(16.dp)) {
+                Text(
+                    text = stringResource(Res.string.ensemble_videos_title) + " · " + soon,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = dark.surface0,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(dark.ink)
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                        .semantics { heading() }
+                        .testTag(VideosTags.SOON),
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(Res.string.ensemble_videos_soon_detail), style = MaterialTheme.typography.bodySmall, color = dark.inkMuted)
             }
         }
     }

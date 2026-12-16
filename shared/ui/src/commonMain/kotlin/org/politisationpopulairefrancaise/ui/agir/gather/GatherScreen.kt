@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.gather
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.heightIn
@@ -109,7 +110,7 @@ fun GatherScreen(
             GuideReader(guide, onBack = { reading = false })
             return@Column
         }
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.gather_back), onBack, Modifier.testTag(GatherTags.BACK), tint = palette.ink)
             }

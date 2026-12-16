@@ -103,12 +103,13 @@ class RubricsScreenshotTest {
         settle()
     }
 
-    private fun lines(width: Int, height: Int, dark: Boolean, prefix: String) {
+    private fun lines(width: Int, height: Int, dark: Boolean, prefix: String, only: Set<String>? = null) {
         if (directory == null) return
         // The lines announced « Bientôt » open nothing.
         // One start for several lines, as the bundled contents (hundreds of signed events) take a while to load;
         // not one for all, which outlasts the time a single test is given.
-        for (some in FullMenu.entries.filter { it.target != MenuTarget.Soon }.chunked(LINES_PER_START)) {
+        val wanted = FullMenu.entries.filter { it.target != MenuTarget.Soon && (only == null || it.id in only) }
+        for (some in wanted.chunked(LINES_PER_START)) {
             runDesktopComposeUiTest(width, height, testTimeout = 10.minutes) {
                 start(width, height, dark)
                 settle(realMillis = 15_000)
@@ -132,15 +133,29 @@ class RubricsScreenshotTest {
     fun tabletLight() = views(800, 1180, dark = false, prefix = "tablette-clair")
 
     @Test
-    fun desktopLight() = views(1280, 800, dark = false, prefix = "ordinateur-clair")
+    fun desktopLight() = views(1180, 780, dark = false, prefix = "ordinateur-1180-clair")
 
     @Test
-    fun desktopDark() = views(1280, 800, dark = true, prefix = "ordinateur-sombre")
+    fun desktopDark() = views(1180, 780, dark = true, prefix = "ordinateur-1180-sombre")
+
+    @Test
+    fun wideDesktopLight() = views(1440, 900, dark = false, prefix = "ordinateur-1440-clair")
+
+    @Test
+    fun wideDesktopDark() = views(1440, 900, dark = true, prefix = "ordinateur-1440-sombre")
+
+    /** The pages opened from the side bar of a computer: a practical sheet, a call, the agenda, the kit against harassment. */
+    @Test
+    fun desktopMenuLines() = lines(1180, 780, dark = false, prefix = "ordinateur-1180", only = DESKTOP_LINES)
+
+    @Test
+    fun desktopMenuLinesDark() = lines(1440, 900, dark = true, prefix = "ordinateur-1440-sombre", only = DESKTOP_LINES)
 
     @Test
     fun menuLines() = lines(360, 760, dark = false, prefix = "telephone")
 
     private companion object {
         const val LINES_PER_START = 12
+        val DESKTOP_LINES = setOf("droits", "cinq-minutes", "kits", "harcelement", "manifestation", "organisations", "mes-elus", "petitions", "partis")
     }
 }

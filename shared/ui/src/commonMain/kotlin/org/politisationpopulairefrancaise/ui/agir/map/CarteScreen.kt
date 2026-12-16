@@ -1,5 +1,8 @@
 package org.politisationpopulairefrancaise.ui.agir.map
 
+import org.politisationpopulairefrancaise.ui.components.gridColumns
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -224,14 +227,19 @@ private fun CarteList(
     val now = agenda.now
     val shown = remember(agenda.mobilizations, agenda.query, now) { agenda.shown() }
     val side = if (compact) 16.dp else 24.dp
-    Box(modifier, contentAlignment = Alignment.TopCenter) {
+    val gap = 12.dp
+    // A computer has room for two or three cards a row (owner, 16 December 2026: one card across the whole
+    // window was « pas assez bien présenté »); a phone keeps one column.
+    val listWidth = if (compact) 640.dp else PpfTheme.dimens.pageMaxWidth
+    BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
+        val columns = if (compact) 1 else gridColumns(minOf(maxWidth, listWidth) - side * 2, PpfTheme.dimens.gridCellMinWidth, gap)
         LazyColumn(
-            modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = side).testTag(CarteTags.LIST),
+            modifier = Modifier.fillMaxHeight().widthIn(max = listWidth).fillMaxWidth().padding(horizontal = side).testTag(CarteTags.LIST),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = 24.dp),
         ) {
             item(key = "search") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CarteSearchLine(agenda, shown.size, onOpenFilters, floating = false)
                     CarteWords(agenda, floating = false, switchLabel = onShowMap?.let { stringResource(Res.string.carte_view_map) }, onSwitch = { onShowMap?.invoke() })
                     // Where no map can be drawn, an honest sentence; the list holds every mobilization.
@@ -239,8 +247,14 @@ private fun CarteList(
                 }
             }
             when {
-                shown.isNotEmpty() -> items(shown, key = { it.address.toString() }) { m ->
+                shown.isNotEmpty() && columns == 1 -> items(shown, key = { it.address.toString() }) { m ->
                     MapEventCard(m, AgendaMapPoints.stateOf(m, now), onOpen = { agenda.open(m) })
+                }
+                shown.isNotEmpty() -> items(shown.chunked(columns), key = { it.first().address.toString() }) { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        row.forEach { m -> MapEventCard(m, AgendaMapPoints.stateOf(m, now), onOpen = { agenda.open(m) }, modifier = Modifier.weight(1f)) }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
                 agenda.status == LibraryStatus.Loading && agenda.mobilizations.isEmpty() -> item(key = "loading") {
                     PpfStateMessage(sentence = stringResource(Res.string.carte_list_loading), loading = true, modifier = Modifier.testTag(CarteTags.LIST_EMPTY))

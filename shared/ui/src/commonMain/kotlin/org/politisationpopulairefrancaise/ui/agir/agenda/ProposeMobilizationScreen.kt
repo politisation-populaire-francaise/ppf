@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.agenda
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -222,7 +223,7 @@ internal fun ProposeMobilizationScreen(
 
     Box(modifier.fillMaxSize().background(palette.surface1).testTag(ProposeTags.FORM)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
-            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+            Column(Modifier.readingWidth()) {
                 val outcome = composer.outcome
                 if (outcome != null) {
                     ResultCard(

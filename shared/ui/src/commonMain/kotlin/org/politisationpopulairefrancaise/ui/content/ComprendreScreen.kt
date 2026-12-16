@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.content
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +71,6 @@ import org.politisationpopulairefrancaise.ui.comprendre.displayTitle
 import org.politisationpopulairefrancaise.ui.comprendre.progressLine
 import org.politisationpopulairefrancaise.ui.components.BadgeStyle
 import org.politisationpopulairefrancaise.ui.components.ExampleBadge
-import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfBadge
 import org.politisationpopulairefrancaise.ui.components.PpfCard
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
@@ -145,7 +145,6 @@ import org.politisationpopulairefrancaise.ui.resources.content_type_decryptage
 import org.politisationpopulairefrancaise.ui.resources.content_type_dossier
 import org.politisationpopulairefrancaise.ui.resources.content_type_fiche
 import org.politisationpopulairefrancaise.ui.resources.content_updated
-import org.politisationpopulairefrancaise.ui.resources.desc_comprendre
 import org.politisationpopulairefrancaise.ui.resources.glossaire_home_intro
 import org.politisationpopulairefrancaise.ui.resources.glossaire_home_open
 import org.politisationpopulairefrancaise.ui.resources.glossaire_kind
@@ -328,16 +327,12 @@ fun ComprendreScreen(
         when {
             // The full glossary takes the whole space, with its own list and detail (D-048).
             glossary != null && glossary.browsing -> GlossaryScreen(glossary, windowClass, onBack = glossary::stopBrowsing, modifier = Modifier.fillMaxSize())
-            twoPanes -> Row(Modifier.fillMaxSize()) {
+            // Two panes only once something is open: before, the list in a narrow column beside an empty pane was
+            // « pas assez bien présenté » (owner, 16 December 2026); the home then takes the centred reading column.
+            twoPanes && hasDetail -> Row(Modifier.fillMaxSize()) {
                 ComprendreHome(library, comprendre, actions, Modifier.width(400.dp).fillMaxSize(), compact = false, withHeader = false, home = homeState, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
                 VerticalDivider(color = PpfTheme.palette.border)
-                if (hasDetail) {
-                    Detail(onBack = false, detailModifier = Modifier.fillMaxSize())
-                } else {
-                    Column(Modifier.fillMaxSize().padding(24.dp)) {
-                        PageHeader(stringResource(Res.string.space_comprendre), stringResource(Res.string.desc_comprendre))
-                    }
-                }
+                Detail(onBack = false, detailModifier = Modifier.fillMaxSize())
             }
             hasDetail -> Detail(onBack = true, detailModifier = Modifier.fillMaxSize())
             else -> ComprendreHome(library, comprendre, actions, Modifier.fillMaxSize(), compact = compact, withHeader = true, home = homeState, scrollTo = sectionToScroll, onScrolled = { sectionToScroll = null })
@@ -468,7 +463,7 @@ private fun ComprendreHome(
     val listKeys = listOf(ComprendreSection.CAP.name, ComprendreSection.COURSES.name, ComprendreSection.WHO.name, ComprendreSection.CHECKS.name, ComprendreSection.RIGHTS.name, ComprendreSection.HISTORY.name, RUBRIC_DOSSIERS)
 
     Column(modifier.background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ComprendreTags.HOME)) {
-        Column(Modifier.widthIn(max = 760.dp)) {
+        Column(Modifier.readingWidth()) {
             if (openRubric != null) {
                 // One rubric: its title, its contents as rows, and the way back to the home.
                 PpfBackLink(stringResource(Res.string.space_comprendre), { rubric = null }, Modifier.testTag(ComprendreTags.RUBRIC_BACK))
@@ -804,7 +799,7 @@ private fun GuideDetail(guide: Article, onBack: (() -> Unit)?, compact: Boolean,
     // Where each section starts in the scrolled column, for the outline. A plain map, not a state.
     val anchors = remember(guide.slug) { HashMap<Int, Int>() }
     Column(modifier.background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ContentTags.GUIDE_DETAIL)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.content_back), onBack, Modifier.testTag(ContentTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

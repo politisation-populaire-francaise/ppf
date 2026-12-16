@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.kits
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.resources.kits_group_tools
 import org.politisationpopulairefrancaise.ui.resources.kits_group_guides
 import androidx.compose.foundation.background
@@ -155,13 +156,14 @@ fun KitsScreen(
             GuideReader(guideOf(slug), onBack = { readingSlug = null })
             return@Column
         }
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (onBack != null) {
+        Column(Modifier.readingWidth()) {
+            // As the tab « Kits » of « Agir », the tab row of the shell names the page: no way back, no title repeated.
+            if (onBack != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.kits_back), onBack, Modifier.testTag(KitsTags.BACK), tint = palette.ink)
                     Spacer(Modifier.width(4.dp))
+                    Text(stringResource(Res.string.kits_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.weight(1f).semantics { heading() })
                 }
-                Text(stringResource(Res.string.kits_title), style = MaterialTheme.typography.headlineSmall, color = palette.ink, modifier = Modifier.weight(1f).semantics { heading() })
             }
 
             // « Je veux… » as text tabs (D-245): one goal at a time, « Tout » first; they scroll on a narrow phone.

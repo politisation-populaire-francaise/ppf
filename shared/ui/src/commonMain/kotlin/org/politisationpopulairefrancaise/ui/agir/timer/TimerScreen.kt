@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.timer
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -169,7 +170,7 @@ fun TimerScreen(state: TimerState, windowClass: WindowClass, onBack: () -> Unit,
         modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState())
             .padding(if (compact) 16.dp else 24.dp).testTag(TimerTags.SCREEN),
     ) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.timer_back), onBack, Modifier.testTag(TimerTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

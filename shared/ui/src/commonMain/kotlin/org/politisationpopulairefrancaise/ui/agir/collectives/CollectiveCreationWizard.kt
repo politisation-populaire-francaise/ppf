@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.collectives
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -171,7 +172,7 @@ internal fun CollectiveCreationWizard(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(CollectivesTags.WIZARD),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+        Column(Modifier.readingWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.collectifs_wizard_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
                 PpfIconButton(Lucide.X, stringResource(Res.string.collectifs_wizard_close), library::cancelCreation, Modifier.testTag(CollectivesTags.WIZARD_CLOSE), tint = palette.ink)

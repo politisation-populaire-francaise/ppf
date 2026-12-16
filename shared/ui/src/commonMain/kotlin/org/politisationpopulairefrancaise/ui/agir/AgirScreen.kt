@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.components.CommuneChoiceDialog
 import org.politisationpopulairefrancaise.ui.components.rememberCommuneChoice
 import androidx.compose.runtime.remember
@@ -431,10 +432,12 @@ fun AgirScreen(
                     windowClass = windowClass,
                     agenda = agendaOfCollectives,
                     calls = callsOfCollectives,
-                    // Opened from « S'engager en politique » (running mates), the directory leads back to it.
-                    onBack = {
-                        route = returnTo ?: AgirRoute.HOME
-                        returnTo = null
+                    // As the tab « Collectifs », no way back; opened from « S'engager en politique » (running mates), it leads back there.
+                    onBack = returnTo?.let { back ->
+                        {
+                            route = back
+                            returnTo = null
+                        }
                     },
                     onNavigate = onNavigate,
                     onOpenRooms = {
@@ -529,7 +532,8 @@ fun AgirScreen(
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
-                    onBack = home,
+                    // The tab « Kits » names the page: no way back, no title repeated.
+                    onBack = null,
                     filters = kitsFilters,
                 )
                 AgirRoute.GATHER -> GatherScreen(
@@ -638,9 +642,10 @@ private fun BackTitle(title: String, onBack: () -> Unit, modifier: Modifier = Mo
  * to the home of the space, then the screen itself, which fills the rest.
  */
 @Composable
-fun AgirPlugged(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
+fun AgirPlugged(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
     Column(modifier) {
-        BackTitle(title, onBack, Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp))
+        // A screen shown as a tab of its rubric (« Agenda ») has no way back and no title: the tab names it.
+        if (onBack != null) BackTitle(title, onBack, Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp))
         content(Modifier.fillMaxWidth().weight(1f))
     }
 }
@@ -650,7 +655,7 @@ fun AgirPlugged(title: String, onBack: () -> Unit, modifier: Modifier = Modifier
 private fun PendingRubric(title: StringResource, windowClass: WindowClass, onBack: () -> Unit) {
     val compact = windowClass.width == WindowWidthClass.COMPACT
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(AgirTags.PENDING)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.agir_back), onBack, Modifier.testTag(AgirTags.BACK), tint = PpfTheme.palette.ink)
             Spacer(Modifier.height(8.dp))
             PageHeader(stringResource(title))

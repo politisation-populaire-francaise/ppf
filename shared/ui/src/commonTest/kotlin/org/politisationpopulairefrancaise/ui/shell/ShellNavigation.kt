@@ -60,7 +60,18 @@ fun ComposeUiTest.openMenuLine(id: String) {
         if (onAllNodesWithTag(ShellTags.MENU_BUTTON).fetchSemanticsNodes().isNotEmpty() && onAllNodesWithTag(rubricTag(Rubric.INFORMER)).fetchSemanticsNodes().isEmpty()) {
             touch(ShellTags.MENU_BUTTON)
         }
-        FullMenu.groupOf(entry)?.let { group -> if (onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) touch(rubricTag(group.rubric)) }
+        FullMenu.groupOf(entry)?.let { group ->
+            // The side bar of computers shows the first lines of a long rubric, then « N de plus ».
+            val more = sideBarMoreTag(group.rubric)
+            fun hidden() = onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()
+            fun hasMore() = onAllNodesWithTag(more).fetchSemanticsNodes().isNotEmpty()
+            if (hidden() && !hasMore()) touch(rubricTag(group.rubric))
+            if (hidden() && hasMore()) touch(more)
+        }
+        // In the side bar the line of the map is the entry of its rubric.
+        if (onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) {
+            Rubric.entries.firstOrNull { it.views.isEmpty() && it.home == entry.target }?.let { touch(ShellTags.rubric(it)); return }
+        }
     }
     touch(tag)
     // Let the menu of phones finish closing: its scrim would swallow the next touch.

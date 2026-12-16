@@ -54,6 +54,8 @@ class DeciderScreenTest {
     private class Seen {
         val navigations = mutableListOf<Space>()
         val opened = mutableListOf<ContentAddress>()
+        /** The state of the screen, to go back as the tab « À la une » of the shell does. */
+        var state: org.politisationpopulairefrancaise.ui.decider.DeciderState? = null
     }
 
     private fun ComposeUiTest.show(width: Int, height: Int = 740, today: CivilDate = CivilDate(2026, 11, 7)): Seen {
@@ -68,6 +70,7 @@ class DeciderScreenTest {
             Box(Modifier.requiredSize(width.dp, height.dp)) {
                 val library = rememberContentLibrary(dependencies)
                 val state = rememberDeciderState(dependencies)
+                seen.state = state
                 DeciderScreen(
                     library, state, WindowClass.of(width.toFloat(), height.toFloat()),
                     onNavigate = { seen.navigations += it },
@@ -101,7 +104,9 @@ class DeciderScreenTest {
         onNodeWithTag(DeciderTags.open("petitions")).performScrollTo().assert(has("8 pétitions ouvertes")).performClick()
         waitForIdle()
         onNodeWithTag(DeciderTags.section("petitions")).assertIsDisplayed()
-        onNodeWithTag(DeciderTags.BACK).performClick()
+        // « Pétitions » is a tab of « Décider »: no way back nor title repeated, the tab « À la une » is beside it.
+        onNodeWithTag(DeciderTags.BACK).assertDoesNotExist()
+        runOnIdle { seen.state?.back() }
         waitForIdle()
         onNodeWithTag(DeciderTags.section("petitions")).assertDoesNotExist()
 

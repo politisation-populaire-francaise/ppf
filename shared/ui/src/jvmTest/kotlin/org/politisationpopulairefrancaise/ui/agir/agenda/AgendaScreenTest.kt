@@ -293,7 +293,8 @@ class AgendaScreenTest {
             runComposeUiTest {
                 setContent { TestAgenda(AgendaDevice(withAccount = false), width, 740) }
                 awaitCards()
-                if (twoPanes) onNodeWithTag(AgendaTags.SELECT_HINT).assertExists() else onNodeWithTag(AgendaTags.DETAIL).assertDoesNotExist()
+                // Nothing open: one column, the list, on every width (no empty second pane on a computer).
+                onNodeWithTag(AgendaTags.DETAIL).assertDoesNotExist()
                 open(lyon)
                 if (twoPanes) {
                     onNodeWithTag(AgendaTags.LIST).assertExists()

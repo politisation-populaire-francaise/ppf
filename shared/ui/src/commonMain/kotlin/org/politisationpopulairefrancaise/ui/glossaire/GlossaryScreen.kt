@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.glossaire
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,7 +107,7 @@ private fun GlossaryList(state: GlossaryState, selected: String?, onBack: () -> 
     val query = state.query
     val results = remember(index, query) { index.search(query) }
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(GlossaryTags.LIST)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.glossaire_back_to_comprendre), onBack, Modifier.testTag(GlossaryTags.BACK), tint = palette.ink)
             Spacer(Modifier.height(8.dp))
             PageHeader(stringResource(Res.string.glossaire_kind))

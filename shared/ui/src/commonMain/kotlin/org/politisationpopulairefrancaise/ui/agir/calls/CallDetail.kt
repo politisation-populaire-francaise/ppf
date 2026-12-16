@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.calls
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -148,7 +149,7 @@ internal fun CallDetail(
     val published = own == null || own.state == OwnDemandState.PUBLISHED
 
     Column(modifier.background(palette.surface0).verticalScroll(rememberScrollState()).testTag(CallTags.DETAIL)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             Row(Modifier.padding(start = if (onBack != null) 4.dp else padding, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
                     PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.appels_back), onBack, Modifier.testTag(CallTags.DETAIL_BACK), tint = palette.ink)

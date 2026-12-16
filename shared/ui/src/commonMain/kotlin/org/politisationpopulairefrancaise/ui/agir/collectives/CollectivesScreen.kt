@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.collectives
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -199,7 +200,8 @@ fun CollectivesScreen(
     windowClass: WindowClass,
     agenda: AgendaLibrary,
     calls: CallsLibrary,
-    onBack: () -> Unit,
+    /** Null when the directory is the tab « Collectifs » of « Ensemble »: the tab names it, nothing to go back to. */
+    onBack: (() -> Unit)?,
     onNavigate: (Space) -> Unit,
     /** The plain rooms (salons) of "Messages", open to all. */
     onOpenRooms: () -> Unit,
@@ -316,7 +318,7 @@ fun CollectiveComposerNote(collective: CollectiveLink?, modifier: Modifier = Mod
 private fun CollectivesDirectory(
     library: CollectivesLibrary,
     compact: Boolean,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onOpenRooms: () -> Unit,
     onCreate: (VoterStatus?) -> Unit,
 ) {
@@ -336,13 +338,16 @@ private fun CollectivesDirectory(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item(key = "header") {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 20.dp).testTag(CollectivesTags.DIRECTORY)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.collectifs_back), onBack, Modifier.testTag(AgirTags.BACK), tint = palette.ink)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Res.string.collectifs_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                Column(Modifier.readingWidth().padding(horizontal = 20.dp).testTag(CollectivesTags.DIRECTORY)) {
+                    // As the tab « Collectifs », the tab row above names the page: no way back, no title repeated.
+                    if (onBack != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.collectifs_back), onBack, Modifier.testTag(AgirTags.BACK), tint = palette.ink)
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(Res.string.collectifs_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                        }
+                        Spacer(Modifier.height(8.dp))
                     }
-                    Spacer(Modifier.height(8.dp))
                     PpfTextField(
                         value = query.text,
                         onValueChange = library::search,
@@ -367,7 +372,7 @@ private fun CollectivesDirectory(
                 }
             }
             item(key = "filters") {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
+                Column(Modifier.readingWidth().padding(horizontal = 16.dp)) {
                     // Folded by default (D-233): on a phone the list starts on the first screen; the count says what applies.
                     val active = listOf(query.theme, query.type, query.scope).count { it != null }
                     val filtersLabel = stringResource(Res.string.collectifs_filters_toggle)
@@ -471,7 +476,7 @@ private fun CollectiveCard(collective: Collective, joined: Boolean, near: Boolea
 @Composable
 private fun MissingCollective(compact: Boolean, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(if (compact) 16.dp else 24.dp).testTag(CollectivesTags.MISSING), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+        Column(Modifier.readingWidth()) {
             PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.collectifs_back), onBack, Modifier.testTag(CollectivesTags.PAGE_BACK), tint = PpfTheme.palette.ink)
             Spacer(Modifier.height(8.dp))
             Text(stringResource(Res.string.collectifs_missing_text), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)

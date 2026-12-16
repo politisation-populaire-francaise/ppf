@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.notifications
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -139,7 +140,7 @@ fun NotificationCenterScreen(
         modifier = modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState())
             .padding(horizontal = if (compact) 20.dp else 24.dp, vertical = 8.dp),
     ) {
-        Column(Modifier.widthIn(max = 720.dp).testTag(NotificationCenterTags.SCREEN)) {
+        Column(Modifier.readingWidth().testTag(NotificationCenterTags.SCREEN)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.notif_center_back), onBack, Modifier.testTag(NotificationCenterTags.BACK), tint = palette.ink)
                 Spacer(Modifier.width(4.dp))

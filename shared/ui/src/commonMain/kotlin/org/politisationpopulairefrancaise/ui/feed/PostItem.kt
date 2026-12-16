@@ -232,9 +232,9 @@ fun PostItem(
             Spacer(Modifier.height(6.dp))
             PostMedia(post, pagerState.currentPage, wide) { mediaModifier ->
                 if (post.slides.size == 1) {
-                    Slide(post.slides.single(), mediaModifier)
+                    Slide(post.slides.single(), mediaModifier, soft = wide)
                 } else {
-                    HorizontalPager(state = pagerState, modifier = mediaModifier) { page -> Slide(post.slides[page], Modifier.fillMaxSize()) }
+                    HorizontalPager(state = pagerState, modifier = mediaModifier) { page -> Slide(post.slides[page], Modifier.fillMaxSize(), soft = wide) }
                 }
             }
             if (post.slides.size > 1 && wide) {
@@ -372,13 +372,19 @@ private fun PostMedia(post: PostView, current: Int, wide: Boolean, content: @Com
     }
 }
 
-/** One slide: its ground, the headline in very large type at the bottom, an optional line under it. */
+/**
+ * One slide: its ground, the headline in very large type at the bottom, an optional line under it.
+ * [soft] (wide windows): a strong slide takes the light tint of its meaning instead of a full block of
+ * colour, which fills half a computer screen (owner, 16 December 2026: the desktop was « trop surchargé »).
+ */
 @Composable
-private fun Slide(slide: PostSlide, modifier: Modifier = Modifier) {
+private fun Slide(slide: PostSlide, modifier: Modifier = Modifier, soft: Boolean = false) {
     val palette = PpfTheme.palette
     val ground: Color
     val ink: Color
     when {
+        soft && slide.meaning == null -> { ground = palette.surface1; ink = palette.ink }
+        soft -> { ground = slide.meaning!!.tint(); ink = slide.meaning.ink() }
         slide.meaning == null && slide.strong -> { ground = palette.ink; ink = palette.surface0 }
         slide.meaning == null -> { ground = palette.surface1; ink = palette.ink }
         slide.strong && slide.meaning == PpfMeaning.URGENT -> { ground = palette.accent; ink = palette.onAccent }

@@ -60,8 +60,13 @@ class FeedScreenTest {
         assertTrue(hasNode(FeedTags.LIVE))
         assertTrue(hasNode(FeedTags.CREATE_ACCOUNT))
         assertTrue(!hasNode(FeedTags.COMPOSER))
+        // The views are one quiet filter (« Tout ⌄ »): its menu marks the current one.
+        onNodeWithTag(FeedTags.FILTER).performClick()
+        waitForIdle()
         onNodeWithTag(FeedTags.TAB + FeedFilter.ALL.id).assertIsSelected()
         onNodeWithTag(FeedTags.TAB + FeedFilter.MINE.id).assertDoesNotExist() // no account, no "my publications"
+        onNodeWithTag(FeedTags.TAB + FeedFilter.ALL.id).performClick()
+        waitForIdle()
         // Reactions stay local: the heart toggles.
         val first = store.recent(kinds = listOf(1)).first()
         onAllNodesWithTag(FeedTags.LIKE + first.id.take(8)).onFirst().performScrollTo().performClick()
@@ -76,9 +81,7 @@ class FeedScreenTest {
         // The feed, "Actu", is no longer the first screen (D-215).
         openSpace(Space.FIL)
         waitForPosts(store)
-        onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).performClick()
-        waitForIdle()
-        onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).assertIsSelected()
+        chooseFeedView(FeedFilter.REVENDICATIONS)
         // Newest first, then by title (the lazy list composes only the first cards).
         // The real demands of 16 December 2026 are the newest: they lead, in the order of their titles.
         waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "cars-zone-rurale-trois-passages") }
@@ -116,9 +119,7 @@ class FeedScreenTest {
         // "Mes publications" only shows the user's own note; the live banner stays.
         val livePost = store.recent(kinds = listOf(1)).first { it.pubkey != pending.single().pubkey }
         assertTrue(hasNode(FeedTags.POST + livePost.id.take(8)))
-        onNodeWithTag(FeedTags.TAB + FeedFilter.MINE.id).performClick()
-        waitForIdle()
-        onNodeWithTag(FeedTags.TAB + FeedFilter.MINE.id).assertIsSelected()
+        chooseFeedView(FeedFilter.MINE)
         waitUntil(timeoutMillis = 5_000) { hasNode(FeedTags.LIST + FeedFilter.MINE.id) }
         assertTrue(onAllNodesWithText("Mon premier message").fetchSemanticsNodes().isNotEmpty())
         assertTrue(hasNode(FeedTags.LIVE))
