@@ -79,8 +79,63 @@ fun main(args: Array<String>) {
     signFollowUps(content, output, keys) // content/suites -> suites.json (FollowUpContent.kt, AG-62)
 
     checkUniqueAddresses(output)
+    signTestBundles(content, keys)
     println("author public key (hex): ${keys.publicKey.hex}")
     println("author public key (npub): ${keys.publicKey.npub}")
+}
+
+/**
+ * The fictional contents the tests of the interface read, under the content directory: the [EXEMPLE] mobilizations,
+ * organisations, demands and follow-ups, and the example funds that name an example organisation. The application
+ * bundles none of them (it bundles the real contents of these rubrics); they are signed apart, with the real ones,
+ * into the resources of the tests, never bundled with the application.
+ */
+internal const val EXAMPLES_DIRECTORY: String = "tests/exemples"
+
+/** The bundles the examples of [EXAMPLES_DIRECTORY] belong to, among those of [prepareBundles]. */
+internal val EXAMPLE_BUNDLES: Set<String> = setOf("revendications.json", "organisations.json")
+
+/**
+ * Where the bundles with the examples go: the resources of the tests of shared/ui, at the very path the
+ * application reads its bundled contents from, so that the tests read these files in place of the bundled ones
+ * (the outputs of the tests come before those of the application on their classpath).
+ */
+internal fun testBundlesOutput(content: Path): Path = content.toAbsolutePath().normalize().parent
+    .resolve("shared/ui/src/jvmTest/resources/composeResources/org.politisationpopulairefrancaise.ui.resources/files/contents")
+
+/**
+ * A temporary copy of [content] (its `tests` directory aside) with the files of [EXAMPLES_DIRECTORY] laid over
+ * it, a file of the same name replacing the real one; null when there are no examples. Every check of the
+ * tool then runs on it exactly as on [content].
+ */
+internal fun contentWithExamples(content: Path): Path? {
+    val examples = content.resolve(EXAMPLES_DIRECTORY)
+    if (!examples.isDirectory()) return null
+    val copy = Files.createTempDirectory("ppf-content-with-examples")
+    fun lay(source: Path, skip: Path?) = Files.walk(source).use { paths ->
+        paths.filter { skip == null || !it.startsWith(skip) }.forEach { path ->
+            val target = copy.resolve(source.relativize(path).toString())
+            if (Files.isDirectory(path)) Files.createDirectories(target) else Files.copy(path, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+    lay(content, content.resolve("tests"))
+    lay(examples, null)
+    return copy
+}
+
+/** Signs the bundles of the tests: the real contents and the examples of [EXAMPLES_DIRECTORY] together. */
+internal fun signTestBundles(content: Path, keys: IdentityKeys) {
+    val withExamples = contentWithExamples(content) ?: return
+    val output = testBundlesOutput(content)
+    Files.createDirectories(output)
+    val signer = LocalEventSigner(keys)
+    prepareBundles(withExamples, keys.publicKey).filter { it.file in EXAMPLE_BUNDLES }
+        .forEach { bundle -> write(output.resolve(bundle.file), bundle.events.map { signer.signChecked(it) }) }
+    signAgenda(withExamples, output, keys)
+    signSolidarity(withExamples, output, keys)
+    signFollowUps(withExamples, output, keys)
+    checkUniqueAddresses(output)
+    println("tests: bundles with the examples of $EXAMPLES_DIRECTORY written to $output")
 }
 
 /** The events of one bundled JSON file, before signature, in the order of the file. */

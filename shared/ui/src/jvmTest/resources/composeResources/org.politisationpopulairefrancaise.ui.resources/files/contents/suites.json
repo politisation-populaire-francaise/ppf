@@ -1,0 +1,339 @@
+[
+    {
+        "id": "8765f8cfd714faa19490d2ae5b1c68c89c11a4be9b1336dc74a0d17164846210",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-projection-rennes-second-debat"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Un second débat serait prévu en décembre, sur le projet de loi relatif à l'ordre public"
+            ],
+            [
+                "summary",
+                "Un média local fictif rapporte que les organisateurs prépareraient un second débat ; ils ne l'ont pas encore confirmé."
+            ],
+            [
+                "published_at",
+                "1793793600"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:projection-debat-rennes-2026-11-03",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "annonce"
+            ],
+            [
+                "ppf-date",
+                "2026-11-04"
+            ],
+            [
+                "ppf-fact-status",
+                "allegue"
+            ],
+            [
+                "ppf-source",
+                "medias",
+                "Article d'un média local (exemple)",
+                "https://example.org/exemple/suites/media-local-second-debat",
+                "2026-11-04"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:chrono-49-3-ordre-public",
+                "",
+                "chronologie"
+            ]
+        ],
+        "content": "[EXEMPLE] Suite fictive de démonstration : ni le débat ni l'article n'existent, et aucune organisation réelle n'est concernée.\n\nElle montre une suite « alléguée » : une seule source, un article de presse, rapporte l'annonce, que les organisateurs n'ont pas confirmée. Elle deviendra « établie » quand une source primaire, leur communiqué, sera publiée.\n",
+        "sig": "c1c909627a7ff65cd844b2c065512349ead46cc418f6ddba5bdba69c3a25504d9c3ee154fdcbe361f992d41c9e1aed65e73867a733f5997321208d7723502e10"
+    },
+    {
+        "id": "9caf7469921f83ceac882008044f011b89fb5765e178f4564827422d81fd255e",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-projection-rennes-reponse-deputee"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Une députée fictive répond par écrit aux questions posées pendant le débat"
+            ],
+            [
+                "summary",
+                "Camille Exemple, députée fictive, répond par une lettre publique aux trois questions de la salle, dont la publication de l'agenda des élus."
+            ],
+            [
+                "published_at",
+                "1793966400"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:projection-debat-rennes-2026-11-03",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "reponse-elu"
+            ],
+            [
+                "ppf-date",
+                "2026-11-06"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "declaration",
+                "Lettre publique de la députée (exemple)",
+                "https://example.org/exemple/suites/lettre-deputee",
+                "2026-11-06"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:transparence-agenda-elus",
+                "",
+                "revendication"
+            ]
+        ],
+        "content": "[EXEMPLE] Suite fictive de démonstration : la députée, la lettre et le débat sont fictifs.\n\nElle montre la réponse d'un élu : sa fiche dans « Voir » est liée, pour que le droit de réponse s'applique, de même que la revendication dont parle la lettre.\n",
+        "sig": "1a223d86f162521d41f42284dbefea2a7d0ae7f81a1675509f9b2e82578085ceb6d306e6782c266c817989abbf3baf68ff53e3e0fc283921fefc992f3a66cf56"
+    },
+    {
+        "id": "866a7d9ba1ff320d3bf04fb3eddb8e40efed0c59a7a7f24c8c439fd1318feb44",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-conference-sociale-smic-2026-11-09"
+            ],
+            [
+                "title",
+                "Conférence sociale du 9 novembre 2026 : le SMIC augmente de 1,6 % en décembre"
+            ],
+            [
+                "summary",
+                "Quatre jours après la mobilisation du 5 novembre, le gouvernement réunit une conférence sociale et annonce une hausse du SMIC de 1,6 %."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mobilisation-interprofessionnelle-2026-11-05",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "annonce"
+            ],
+            [
+                "ppf-date",
+                "2026-11-09"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Force ouvrière, « Salaires : des négociations, vite ! », 23 novembre 2026",
+                "https://www.force-ouvriere.fr/salaires-des-negociations-vite",
+                "2026-12-16"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mouvement-hausse-du-smic",
+                "",
+                "revendication"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir d'un article de Force ouvrière publié le 23 novembre 2026, lu le 16 décembre 2026.\n\nSelon cet article, le gouvernement a réuni une conférence sociale le 9 novembre 2026. Il y a annoncé « une revalorisation du Smic de 1,6 % en décembre », dont « un coup de pouce (inédit depuis 2012) de 0,6 % ». L'article précise : « Le Smic passera à 1 502 euros net par mois (+ 24 euros) ».\n\nLe lien avec la mobilisation est celui que fait Force ouvrière : « Massive, la mobilisation interprofessionnelle du 5 novembre a amené le gouvernement à devoir organiser dès le 9 novembre une conférence sociale ». C'est la lecture du syndicat ; la page officielle du gouvernement sur cette conférence n'a pas pu être lue le 16 décembre 2026.\n\nL'article ajoute qu'un décret publié le 10 novembre prévoit des sanctions pour les branches dont les salaires minimaux sont sous le SMIC. Ce décret n'a pas été lu au Journal officiel.\n",
+        "sig": "b32eec8975fdb14fda6a46eb72a2baf5809d23919e9400f671b5eab6072543606eb9fcc214fa3a8566572c8df240441b2f02dcbf99cf63ab3bcf6d17f09ca553"
+    },
+    {
+        "id": "d83dca16220c30c9d3889e4462c9e2bbcfab5b6818ba5681e6af9b81d18f6bc3",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1794225600,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-projection-rennes-proposition-de-loi"
+            ],
+            [
+                "title",
+                "[EXEMPLE] Une proposition de loi fictive sur l'agenda public des élus est déposée"
+            ],
+            [
+                "summary",
+                "La députée fictive dépose une proposition de loi qui reprend la revendication évoquée pendant le débat."
+            ],
+            [
+                "published_at",
+                "1794225600"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:projection-debat-rennes-2026-11-03",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "texte-depose"
+            ],
+            [
+                "ppf-date",
+                "2026-11-09"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "parlement",
+                "Proposition de loi déposée (exemple)",
+                "https://example.org/exemple/suites/proposition-de-loi",
+                "2026-11-09"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
+                "",
+                "personne"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:transparence-agenda-elus",
+                "",
+                "revendication"
+            ]
+        ],
+        "content": "[EXEMPLE] Suite fictive de démonstration : la proposition de loi n'existe pas.\n\nElle montre un texte déposé, relié à la revendication qu'il reprend. Son parcours au Parlement se suivra dans « Voir », avec les autres textes en discussion.\n",
+        "sig": "471797354e05bda72c64a16d4664f8c8e2d37eb21031e8acf2ab484a68e0f372863c371c10a1a0347bc36ec800a19a6bd56cf8284162b95849ef5ef3c85b8f05"
+    },
+    {
+        "id": "83dd0f15435c37a3952e21da98818b599d055983e0acdc6f04a4ea0712ec9e2a",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-comite-suivi-salaires-2026-11-12"
+            ],
+            [
+                "title",
+                "Un comité de suivi des salaires se réunit pour la première fois le 12 novembre 2026"
+            ],
+            [
+                "summary",
+                "Après la conférence sociale, un comité de suivi des salaires est installé ; d'autres réunions sont annoncées à la mi-décembre et en janvier."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mobilisation-interprofessionnelle-2026-11-05",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "annonce"
+            ],
+            [
+                "ppf-date",
+                "2026-11-12"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Force ouvrière, « Salaires : des négociations, vite ! », 23 novembre 2026",
+                "https://www.force-ouvriere.fr/salaires-des-negociations-vite",
+                "2026-12-16"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mouvement-negociations-salariales",
+                "",
+                "revendication"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir d'un article de Force ouvrière publié le 23 novembre 2026, lu le 16 décembre 2026.\n\nSelon cet article, le comité de suivi sur les salaires a tenu sa première réunion le 12 novembre 2026 ; « il se réunira encore mi-décembre puis en janvier ». L'article parle aussi du « lancement de négociations flash sur toutes les grilles de salaires dans les branches » et indique que, selon le ministère, 128 branches sur 179 ont des minima sous le SMIC.\n\nAucun compte rendu officiel de ces réunions n'a été lu le 16 décembre 2026.\n",
+        "sig": "c4f29e2048a04c6c07dff5ac09bbe7ba0934f206dbd72334cdd7fec6da1c7842781334a410fdda746cdc8ad0639ae1023bec8a79c8d6a818c6f4aac63d5232f0"
+    }
+]

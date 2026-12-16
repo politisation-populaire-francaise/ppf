@@ -6,7 +6,7 @@ fund_type: greve
 territory: France
 beneficiary: Livreurs à vélo grévistes, partout en France, dans cet exemple fictif
 sector: Livraison
-manager_entry: syndicat-livreurs-velo
+manager: Syndicat fictif des livreurs à vélo
 donation_link: https://example.org/caisse-livreurs
 verified: 2026-11-06
 no_party: oui

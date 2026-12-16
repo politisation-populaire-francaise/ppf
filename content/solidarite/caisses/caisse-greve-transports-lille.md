@@ -8,7 +8,6 @@ beneficiary: Grévistes fictifs des transports urbains de Lille
 sector: Transports
 strike: Grève fictive des transports urbains de novembre 2026
 manager: Union locale fictive de Lille
-manager_entry: union-locale-lille
 donation_link: https://example.org/caisse-greve-transports-lille
 verified: 2026-11-05
 no_party: oui

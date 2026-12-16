@@ -59,7 +59,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\nDans cet exemple, quand une grève dure, c'est toute la famille qui compte ses euros. La caisse ne verse pas d'argent : elle achète et distribue.\n\n- Des paniers de courses chaque vendredi : légumes, pâtes, lait, produits d'hygiène.\n- La cantine des enfants, payée directement à l'école pour les familles qui le demandent.\n- Des fournitures scolaires et des couches.\n\n## Où elle en est\n\nAu 6 novembre, dans cet exemple : 7 300 euros reçus, 140 paniers distribués en quatre semaines, 38 enfants dont la cantine est prise en charge.\n\n## Qui s'en occupe\n\nUn collectif fictif d'habitants des quartiers, avec douze bénévoles. Les paniers sont remis sans justificatif : la parole suffit.\n\n## Transparence\n\nLes tickets de caisse sont affichés au local chaque semaine. Les dons en nature (légumes de jardins, invendus de commerçants) sont notés à part. Aucun parti ni candidat ne gère ou ne finance cette caisse.\n\nCette fiche montre une caisse de type « autre », ni caisse de grève ni caisse juridique.\n",
-        "sig": "fcc806b4e77b5dbbfd816399813b387b627708c9c542d3b5293cbe0985c649460c049a18cf525c4a7100d85220de7af65575b24369550394a6babb76b4c510fa"
+        "sig": "140bd58bf97357964b62f384c29c6d3c83e256753cd4f457cb5574312ce589ef8652be783c8363980a230a72669576d8bff6aeba456e22909d63d799f83bae38"
     },
     {
         "id": "2e9ae0da6e6f64c0a9710fb883c3e1d0c3624e54717dbec5e3efb0769e84b3fd",
@@ -125,10 +125,10 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer une caisse close. Elle ne reçoit plus de dons.**\n\n## À quoi a servi la caisse\n\nDans cet exemple, les agents des cantines scolaires ont fait neuf jours de grève en octobre pour obtenir le remplacement des collègues absents. La caisse a compensé une partie des salaires perdus.\n\n## Le bilan\n\n- 14 320 euros reçus de 610 donateurs, dont beaucoup de parents d'élèves.\n- 13 100 euros versés à 96 agents, soit environ 15 euros par jour de grève.\n- 1 220 euros restants, reversés à une autre caisse de grève fictive, par un vote de l'assemblée générale.\n\n## Pourquoi elle est close\n\nLa grève s'est terminée par un accord écrit : huit postes de remplaçants créés. L'intersyndicale fictive a clos la caisse dix jours plus tard, une fois les derniers versements faits.\n\n## Transparence\n\nLe bilan complet, sans aucun nom, a été présenté en assemblée générale et affiché dans les cantines. Aucun parti ni candidat n'a géré ou financé cette caisse.\n\nUne caisse close reste visible : chacun peut vérifier ce qu'est devenu l'argent donné.\n",
-        "sig": "392d05aa4f84cc0e2a4328cd7b75df65a08b6c9c1e553883529393add7799be5241a9613f102721cee121d596955150ed5f8594198c3079ebb7b6617a50f11eb"
+        "sig": "d3cbefd29a850e81e07bc88d18ad4a3f394228248c0bd3de70e97a88c1e627338af6914db17f11b5f7b87d7c4d4abb2289252de5400003f936f898f8fd0002a1"
     },
     {
-        "id": "d91c4b38e3e73e80e4d5d022b9281e4198ad6e1d88f52a756cff5e76c5d29c45",
+        "id": "6c11d953a6fce6ed4ba91bfcc842149ca6293a4fe7df2a2bbade63a4525fbb6f",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1794139200,
         "kind": 30023,
@@ -182,8 +182,8 @@
                 "Livraison"
             ],
             [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:syndicat-livreurs-velo"
+                "ppf-manager",
+                "Syndicat fictif des livreurs à vélo"
             ],
             [
                 "r",
@@ -191,10 +191,10 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\nLes livreurs indépendants ne touchent rien les jours où ils ne roulent pas. Dans cet exemple, la caisse verse 35 euros par jour de grève déclaré au syndicat, dans la limite de cinq jours par mois, en commençant par les livreurs qui n'ont pas d'autre revenu.\n\n## Où elle en est\n\nAu 6 novembre, dans cet exemple : 18 400 euros reçus de 1 120 donateurs, 11 900 euros versés à 214 livreurs, 6 500 euros en réserve. Objectif : 30 000 euros avant la prochaine journée de grève.\n\n## Qui décide des versements\n\nUne commission de cinq livreurs élus en assemblée générale, renouvelée tous les six mois. Aucun membre ne peut décider de son propre versement.\n\n## Transparence\n\nLe syndicat publie chaque mois le total reçu, le total versé et le nombre de livreurs aidés, sans aucun nom. Ni les donateurs ni les bénéficiaires ne sont listés. Aucun parti ni candidat ne gère ou ne finance cette caisse.\n\n## Si la grève s'arrête\n\nL'argent restant est gardé pour la grève suivante ; l'assemblée générale peut décider de le reverser à une autre caisse de grève.\n",
-        "sig": "c2a1ec82a3046513b4e79d5416644eab925baa725f9d60def89d3c897bcdcce18c8479dc265ba032300b24fff67440db79ef47b42b1ab0f8def065caa5c6652b"
+        "sig": "0b9e88a917de4731a594fd9eec44c6c74634e49fe94524020b944f92f8086b0c1908fc624d9b35a54d4153640c7962f1c835c4c9b0e3b284794d85f6ee16b04a"
     },
     {
-        "id": "b6986b9ba38b714c7632336e69e05c4992a9893c1c875c941cb392121d8bb565",
+        "id": "700143432d8035d14257212b2e5a8488b03eadcd219f1636dc417371671cfd44",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1794139200,
         "kind": 30023,
@@ -256,19 +256,15 @@
                 "Union locale fictive de Lille"
             ],
             [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:union-locale-lille"
-            ],
-            [
                 "r",
                 "https://example.org/caisse-greve-transports-lille"
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\nDans cet exemple, une journée de grève coûte à un conducteur environ 85 euros de salaire. La caisse compense une partie de cette perte : 40 euros par jour de grève, sur présentation du bulletin de paie qui montre la retenue.\n\n## Où elle en est\n\nAu 6 novembre, dans cet exemple : 27 650 euros reçus, dont 9 200 euros collectés sur les piquets et les marchés ; 480 grévistes ont fait une demande. Objectif : 45 000 euros pour couvrir les deux journées de novembre.\n\n## Qui décide des versements\n\nUne commission de l'union locale fictive, avec deux grévistes tirés au sort dans chaque dépôt. Les plus bas salaires et les parents isolés sont servis en premier.\n\n## Transparence\n\nLe total reçu et le total versé sont affichés chaque semaine dans les dépôts et publiés ici, sans aucun nom. Les comptes sont contrôlés par deux personnes extérieures à la commission. Aucun parti ni candidat ne gère ou ne finance cette caisse.\n\n## Bon à savoir\n\nPour comprendre ce que l'employeur peut retenir sur un salaire en cas de grève, voyez la fiche « Faire grève : vos droits » et le simulateur de l'espace « Agir ».\n",
-        "sig": "86e50807540cf0c893815f941a312dc7fd2e734335a60c9618974af90000b68cde0317d5ee060f36a1061f75c75f835c92e3a2041309e0ff2975be5d2fec0db8"
+        "sig": "21af35d86453abc7631ff91f02af008a89ff94e481ee9b3564e2b4422ce1c9cd5a546f8464dbf44d6438fc86bbce946e4334510167e66cc9efdcf1ded2edeb14"
     },
     {
-        "id": "5a4c35981b2e26fd5502fbf64fdd453148ba5418c23f52840890006912d21532",
+        "id": "181c4f0ce8563ba8c83ea661f7e330e800bb5a8e5ab49eaa37935457d20941c0",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1794139200,
         "kind": 30023,
@@ -318,8 +314,8 @@
                 "ai-assisted"
             ],
             [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:legal-team-nord"
+                "ppf-manager",
+                "Legal team fictive du Nord"
             ],
             [
                 "r",
@@ -327,7 +323,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette fiche décrit une caisse imaginaire, créée pour montrer l'annuaire des caisses. Son lien de dons ne mène nulle part.**\n\n## À quoi sert la caisse\n\nDans cet exemple, la caisse aide les personnes poursuivies après une manifestation à payer ce que l'aide juridictionnelle ne couvre pas : une partie des frais d'avocat, les frais de déplacement au tribunal, parfois une amende.\n\n## Qui peut demander une aide\n\nToute personne poursuivie pour des faits liés à une manifestation dans le Nord, quelles que soient ses opinions. La caisse ne prend pas en charge les violences contre les personnes.\n\n## Où elle en est\n\nAu 6 novembre, dans cet exemple : 9 800 euros reçus, 6 150 euros versés pour 23 dossiers. Aide moyenne : 270 euros.\n\n## Qui décide\n\nUne commission de trois bénévoles de la legal team fictive et d'un avocat, qui ne voit que le numéro du dossier, jamais le nom.\n\n## Transparence\n\nLe total reçu, le total versé et le nombre de dossiers sont publiés chaque trimestre, sans aucun nom. Aucun parti ni candidat ne gère ou ne finance cette caisse.\n\n## Avant de demander\n\nVérifiez d'abord vos droits à l'aide juridictionnelle : voyez la fiche « L'aide juridictionnelle ».\n",
-        "sig": "c920ecbbbb1ab5f01d70ceacc5a915c736506d6e65758f15ac202b8227c6e93db4d48ed1354c19beafec69419799a421d7c54b33b233c404aa6e0cf06c1af3dd"
+        "sig": "21bcba4f517ec4bf7ee47f5e4b9c33aa60e5557cdc7675cb763fcb8eb79da4821129bebb1c70290529c8425281ba3e3f996da978dbc29cb33643b13f00048598"
     },
     {
         "id": "57b444152f3e45f0a971ceebfeec282813ab26027a9d88a29db37a0e869ab604",
@@ -385,7 +381,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## La mission\n\nTenir, à deux, le stand de démonstration de PPF un samedi : répondre aux questions des passants, montrer l'application, aider à l'installer.\n\n## Ce que vous ferez\n\n- Expliquer en une minute à quoi sert PPF, avec vos mots.\n- Montrer trois choses : une fiche pratique, la carte, l'agenda.\n- Aider à installer l'application, sans jamais toucher au téléphone de la personne sans son accord.\n- Noter les questions auxquelles vous n'avez pas su répondre.\n\n## Ce qu'il faut\n\nAimer parler aux gens. Aucune compétence technique : une formation d'une heure a lieu la veille, en visioconférence.\n\n## Ce que l'équipe attend\n\nNe jamais parler au nom d'un parti ou d'un candidat, et ne demander à personne ses opinions.\n",
-        "sig": "6741bca41a52733db1f81560dc2cb9a524eebc0f1df71c88d5fc65da634f1b4e78d9252ee00f61300379987fa51d2bfdc83ce49292ab3c3f9a4268c90b533b54"
+        "sig": "6c66afb7eb9be096dbfc8bed585cbaf2f8890a11fdc8f49d4b1d017382222a6616de9dab49d931145ada08b87c4bd959619bf4c8ae286d6835f849701c7c5428"
     },
     {
         "id": "317601a39f3e7fed5edbc876711d0f9af43d7b8171a814fa03edf2f62059a37c",
@@ -439,7 +435,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## La mission\n\nL'application est un logiciel libre : son code est public. Deux façons d'aider, à votre rythme.\n\n- Développement : corriger de petits défauts signalés par les utilisateurs, améliorer l'accessibilité d'un écran, écrire un test.\n- Graphisme : dessiner des visuels simples et lisibles pour les fiches pratiques, en clair et en sombre.\n\n## Ce qu'il faut\n\nPour le code : connaître Kotlin ou vouloir l'apprendre. Pour les visuels : savoir produire un dessin vectoriel. Dans les deux cas, lire la charte d'accessibilité avant de commencer.\n\n## Ce que l'équipe attend\n\nDe petites contributions, relues par une autre personne avant d'être intégrées. Aucun traceur, aucune dépendance vers un service tiers.\n\nCette mission n'a ni date limite ni nombre de personnes : elle montre une mission ouverte en continu.\n",
-        "sig": "e079fa841d2db33c405ebb404ae89a52b6484f23465be1cf5601dddb69461cd87b13b6d14a2a43a227d93a03222aee2fedb41d27c4f18b81d7755002d4398639"
+        "sig": "a74c58cda6363558b669010ee60854a8733dbd0ecf538fab4f70fe0d99642654d6c3ddbd6139440d9fcb57cd02d4121662a31128597b807a09c2914f8bdb326d"
     },
     {
         "id": "2f780bed3136e8a8895ab5dd0320c5ad5745ae1bd0895c08c6c85b12745b7c0e",
@@ -493,7 +489,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## La mission\n\nRejoindre l'équipe qui veille sur les salons publics : lire les signalements, appliquer la charte de contenu, expliquer chaque décision.\n\n## Ce que vous ferez\n\n- Traiter les signalements des utilisateurs, à deux pour les cas difficiles.\n- Masquer provisoirement ce qui est manifestement illégal, et seulement cela.\n- Écrire à la personne concernée pourquoi son message est masqué, et comment contester.\n\n## Ce qu'il faut\n\nDu sang-froid, de l'écoute, et trois heures par semaine. Une formation de deux soirées à la charte est obligatoire.\n\n## Ce que l'équipe attend\n\nNe jamais modérer une opinion parce qu'on ne la partage pas. Les échanges privés chiffrés ne sont lus par personne.\n\nCette mission est pourvue : elle montre la mention « Pourvue ».\n",
-        "sig": "00fb28526c5d20b7fc36dc669a392750d436d61693c2185be3ff73612cd1935284559f1b3faaf9f5441fa8d315b83e5cb3c4dca6ced1e20b7fb66720580c2c24"
+        "sig": "995f9d86a67a1594e54bd0c34cccc8928f93d6e2704d58bbf3eacaa0a66dd89c9b00f62d11e19ceb4acf454deeb34ba29235da975626a672d8cf1fd09518a4a0"
     },
     {
         "id": "6c158d321b588ed4a72e3efc081ce44a4eeb2313cba1f59c1de5390b56d30749",
@@ -551,7 +547,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## La mission\n\nRelire les fiches pratiques sur la garde à vue, le contrôle d'identité et les droits en manifestation, et signaler ce qui n'est plus à jour.\n\n## Ce que vous ferez\n\n- Vérifier chaque règle citée dans le texte en vigueur, article par article.\n- Proposer une correction sourcée quand une règle a changé.\n- Signaler une phrase qu'un lecteur pourrait mal comprendre.\n\n## Ce qu'il faut\n\nÊtre juriste, avocat ou étudiant en droit à partir du master. Compter une à deux heures par fiche.\n\n## Ce que l'équipe attend\n\nChaque remarque donne sa source : l'article, sa version et la date de consultation. Cette relecture bénévole ne remplace pas l'avis de l'avocat prévu avant le lancement public.\n",
-        "sig": "66b4fb69c53a4a2fbe3a6f8ea3e4183415e9267bc2b3f9c26c44d1dfa4ca57a9dc77858fd84f87edd80e7f84a4c9908b1a29a5b3b8b39fc71cbe4d21794e3425"
+        "sig": "0e17075c2650a04f52ddf8c616321293537ff4ee0e6589403e403e2593d864df3ea19a2cf0a46e39cb47ba6f81d04f5d6d79d0a394132659a7f30e4dd156e98b"
     },
     {
         "id": "0afc418bfd1cd794ff94a837afcbe859589054dbafbb8cb20bd4148233fb4506",
@@ -609,7 +605,7 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## La mission\n\nTraduire la fiche « Vos droits en manifestation » en anglais, en arabe ou en espagnol, pour les personnes qui lisent mal le français.\n\n## Ce que vous ferez\n\n- Traduire le texte en gardant des phrases courtes et des mots simples.\n- Garder tels quels les numéros d'articles de loi et les noms des institutions, avec une explication entre parenthèses.\n- Faire relire votre traduction par une deuxième personne de la même langue.\n\n## Ce qu'il faut\n\nBien connaître les deux langues. Aucune formation juridique n'est demandée : en cas de doute sur un terme, l'équipe répond.\n\n## Ce que l'équipe attend\n\nUne traduction fidèle, sans ajout ni commentaire. Compter trois à quatre heures en tout. Deux personnes par langue.\n",
-        "sig": "cfc7cd7e0d84fd6563baed2db14ea32975fc3689ec80c39ad4a7238bb261ebc6cae026c8e13305ff3636c2a1b57b9e4cb96d9ffe5381b10e60ecd105560380c2"
+        "sig": "0271cd1556bda4d880cf711ac52f6e4d55731874ff4d6cd25ad45cc346f4729a6e1f38250660e27129fad8ad5a74de5f42d7a2420e0772e07a5c47aa4d7daac9"
     },
     {
         "id": "563a650aa1392c03298fd4416b7a3c5b2d7888a2f614dd6fb438ecc60383bc6b",
@@ -663,6 +659,6 @@
             ]
         ],
         "content": "**[EXEMPLE] Cette mission est imaginaire, créée pour montrer « Je veux aider ».**\n\n## La mission\n\nAprès chaque journée de mobilisation, comparer les chiffres publiés par les organisateurs, par les autorités et par la presse, et les noter avec leur source.\n\n## Ce que vous ferez\n\n- Relever chaque chiffre, ville par ville, avec qui le donne, où et à quelle heure.\n- Garder l'adresse de la page et la date de consultation.\n- Signaler un chiffre repris partout sans source d'origine.\n\n## Ce qu'il faut\n\nDe la rigueur et deux heures par semaine. Savoir utiliser un tableur. Une courte formation à la méthode de vérification est proposée.\n\n## Ce que l'équipe attend\n\nNe jamais choisir « le bon chiffre » : PPF publie les chiffres côte à côte, chacun avec sa source. Voyez la page « Notre méthode ».\n",
-        "sig": "f22be4cf17dbb2dca545bf77569d4524cbc12903fb113468d68dddbaf34d9866c45bf64d680ab78e1176bd9bdf94bd39d1f96b9838372aa6bd9a3b37e991e3d6"
+        "sig": "38865f500fbe2ce7431a47bcac016c5b7b0204c2e48b0e16c6fa4187730a56f40c34e2799bde1126e9631622623f2dfcffa75db05b237a2730de2f57d21f947d"
     }
 ]

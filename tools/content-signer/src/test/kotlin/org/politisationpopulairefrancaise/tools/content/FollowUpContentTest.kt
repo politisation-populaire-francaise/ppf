@@ -32,7 +32,8 @@ class FollowUpContentTest {
     @Test
     fun theExamplesBuildAndReadBackAsTheApplicationReadsThem() {
         val signer = LocalEventSigner(keys)
-        val signed = followUpEvents(root.resolve("content"), author).map { signer.signChecked(it) }
+        // The examples of the tests are laid over the bundled contents (content/tests/exemples).
+        val signed = followUpEvents(contentWithExamples(root.resolve("content"))!!, author).map { signer.signChecked(it) }
         val trust = EditorialTrust(setOf(author.hex))
         signed.forEach { assertNotNull(FollowUp.from(it, trust), it.firstTagValue("d")) }
         // The real follow-ups (a real mobilization, real sources) are checked apart, below.

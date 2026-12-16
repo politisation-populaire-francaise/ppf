@@ -5,7 +5,7 @@ summary: Aider à payer les frais d'avocat et les amendes des personnes poursuiv
 fund_type: juridique
 territory: Nord (59)
 beneficiary: Personnes poursuivies après des manifestations dans le Nord, dans cet exemple fictif
-manager_entry: legal-team-nord
+manager: Legal team fictive du Nord
 donation_link: https://example.org/caisse-juridique-nord
 verified: 2026-11-04
 no_party: oui
