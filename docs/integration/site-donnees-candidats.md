@@ -33,6 +33,17 @@ Monter le dossier en lecture seule dans le conteneur du serveur et donner son ch
 `/srv/ppf/<environnement>/decider_data` monté sur `/data/decider_data`, avec `PPF_DECIDER_DATA_DIR=/data/decider_data`.
 Un dossier par environnement (préproduction et production séparées).
 
+## Pour l'application (D-276)
+
+Le même dossier sert aussi l'application : `GET /api/v1/decider/donnees` renvoie, en un seul paquet JSON
+(`ppf-decider-paquet/1`, `docs/FORMATS.md`, section 4 novodecies), les fichiers que le serveur a acceptés au démarrage
+(index, actes, mesures, fiches lisibles nommées par l'index ; jamais `README.md`, `actes-hors-format.json` ni une fiche
+refusée). Réponse `404 decider_data_absent` sans la variable : l'application garde ses fiches [EXEMPLE].
+L'application télécharge le paquet entier, le garde sur l'appareil et le relit hors ligne ; elle redemande le paquet
+à chaque ouverture de la vue « Élections » avec son empreinte (`If-None-Match`), sauf en mode économie de données
+quand elle en a déjà une copie. Pour l'activer sur un serveur, il suffit que `PPF_DECIDER_DATA_DIR` soit définie
+(section « Sur le serveur ») et que l'application soit reliée à ce serveur ; rien d'autre à configurer.
+
 ## Vérifier un dossier avant de le déposer
 
 Avec la variable définie dans l'environnement de la commande, le test

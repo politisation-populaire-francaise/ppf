@@ -151,6 +151,7 @@ Reporté par la propriétaire (7 novembre 2026) : rien n'est bloqué en attendan
 - Minuteur « Sans nouvelles de moi » (D-088) : deux téléphones Android et deux comptes : alerte qui s'affiche à l'heure chez le proche, téléphone de la personne éteint ; vrai code, code de détresse (même écran, rien d'envoyé), « Repousser » ; armement hors ligne puis retour du réseau.
 - Autotest du vote anonyme sur un vrai téléphone Android (D-110, condition b) : installer l'APK de test et lire la ligne en bas de « Mon espace » (« Vote anonyme : vérification réussie sur cet appareil ») ; en cas d'échec, repli sur les signatures RSA aveugles (RFC 9474).
 - Édition des liens de libsodium pour iOS, sur un Mac (D-110, condition e).
+- Vraies fiches de Décider dans l'application (D-276) : avec la préproduction reliée et `PPF_DECIDER_DATA_DIR` défini, ouvrir « Élections » : liste des 51 personnes et 32 partis, une fiche, la comparaison mesure par mesure ; puis mode avion et réouverture (les fiches restent) ; puis lien « Voir la démonstration [EXEMPLE] » et retour.
 
 ## Publication des applications
 
