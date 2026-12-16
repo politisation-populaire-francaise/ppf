@@ -1,4 +1,4 @@
-package org.politisationpopulairefrancaise.web.decider.candidats
+package org.politisationpopulairefrancaise.core.decider.reel
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -8,8 +8,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import org.politisationpopulairefrancaise.core.time.CivilDate
-import java.nio.file.Files
-import java.nio.file.Path
 
 /*
  * The data of the candidates shown by the site: the acts measure by measure (format `ppf-actes/1`, D-246,
@@ -168,7 +166,7 @@ data class MeasureRecord(val candidate: String, val measure: ActMeasure, val act
         }
 }
 
-internal fun plural(count: Int, one: String, many: String): String = "$count ${if (count > 1) many else one}"
+fun plural(count: Int, one: String, many: String): String = "$count ${if (count > 1) many else one}"
 
 /** What the team did to get the answer of one candidate to the Constitution Citoyenne et Démocratique. */
 data class ConstitutionOutreach(
@@ -495,32 +493,14 @@ class DeciderData(
         /** The name of the environment variable that gives the directory of the data. */
         const val DIRECTORY_VARIABLE: String = "PPF_DECIDER_DATA_DIR"
 
-        private const val BUNDLED: String = "decider-exemple"
-
-        /** The fictional set bundled with the site, every person and fact marked [EXEMPLE]. */
-        fun bundled(): DeciderData {
-            val loader = DeciderData::class.java.classLoader
-            return read { name -> loader.getResourceAsStream("$BUNDLED/$name")?.use { it.readBytes().toString(Charsets.UTF_8) } }
-        }
-
         /**
-         * The data of [directory]: `index.json`, `actes.json`, `mesures.json` (optional), and the files of the
-         * persons and of the parties the index names. Refuses the whole directory when its index or its acts
-         * cannot be read ([DeciderDataException]); a sheet that cannot be read is refused alone and listed in
-         * [DeciderData.refused]. A file named outside the directory is never opened.
+         * Reads the data from [file], which gives the text of a file of the directory by its name (`index.json`,
+         * `actes.json`, `mesures.json`, `personnes/<slug>.json`, `partis/<slug>.json`), or null when there is none.
+         * The site reads a directory (web, `DeciderDataFiles.kt`), the application the package of the server
+         * ([DeciderDataPackage]): the same rules for both. Refuses the whole data when the index or the acts cannot
+         * be read ([DeciderDataException]); a sheet that cannot be read is refused alone and listed in [refused].
          */
-        fun load(directory: Path): DeciderData {
-            val root = directory.toAbsolutePath().normalize()
-            if (!Files.isDirectory(root)) throw DeciderDataException("$DIRECTORY_VARIABLE : le dossier $root n’existe pas.")
-            return read { name ->
-                val file = root.resolve(name).normalize()
-                if (!file.startsWith(root) || !Files.isRegularFile(file)) null else Files.readString(file)
-            }
-        }
-
-        /** The data of the variable [DIRECTORY_VARIABLE] when it is set, the bundled example otherwise. */
-        fun fromEnvironment(env: (String) -> String? = System::getenv): DeciderData =
-            env(DIRECTORY_VARIABLE)?.trim()?.takeIf { it.isNotEmpty() }?.let { load(Path.of(it)) } ?: bundled()
+        fun parse(file: (String) -> String?): DeciderData = read(file)
 
         private fun read(file: (String) -> String?): DeciderData {
             val index = file("index.json")?.let(::parseObject) ?: throw DeciderDataException("index.json est absent ou n’est pas un objet JSON.")

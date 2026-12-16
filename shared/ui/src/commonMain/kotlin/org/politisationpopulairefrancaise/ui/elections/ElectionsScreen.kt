@@ -3,6 +3,16 @@ package org.politisationpopulairefrancaise.ui.elections
 import org.politisationpopulairefrancaise.ui.elections.actes.ActsCandidate
 import org.politisationpopulairefrancaise.ui.elections.actes.ActsPage
 import org.politisationpopulairefrancaise.ui.elections.actes.rememberActsCatalog
+import org.politisationpopulairefrancaise.ui.elections.reel.RealDeciderScreen
+import org.politisationpopulairefrancaise.ui.elections.reel.RealTags
+import org.politisationpopulairefrancaise.ui.components.PpfTextLink
+import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.reel_back_to_real
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import org.politisationpopulairefrancaise.ui.elections.reel.rememberRealDeciderSheets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +64,35 @@ fun ElectionsScreen(
     // The caller's modifier may carry its own test tag (the shell's, and the first one wins): the screen's goes on an inner box.
     Box(modifier.fillMaxSize().background(PpfTheme.palette.surface1)) { Box(Modifier.fillMaxSize().testTag(ElectionsTags.SCREEN)) {
         val page = Modifier.fillMaxSize()
+        // The real sheets of the server (D-277), when the device holds them: the home of the space, the
+        // demonstration [EXEMPLE] one link away. Without them, the comparator of the examples as before.
+        val real = rememberRealDeciderSheets(dependencies)
+        if (real != null && state.current == ElectionsDestination.Comparator && !state.real.showExamples) {
+            RealDeciderScreen(real, state.real, onOpenExamples = { state.real.showExamples = true }, modifier = page)
+            return@Box
+        }
+        // The demonstration opened from the real sheets: one link, and the back button, lead back to them.
+        val backToReal = real != null && state.real.showExamples && state.current == ElectionsDestination.Comparator
+        SystemBack(enabled = backToReal) { state.real.showExamples = false }
+        if (backToReal) {
+            Column(page) {
+                PpfTextLink(
+                    stringResource(Res.string.reel_back_to_real),
+                    { state.real.showExamples = false },
+                    Modifier.padding(horizontal = PpfTheme.spacing.pageMargin).testTag(RealTags.BACK_TO_REAL),
+                )
+                ElectionsComparatorPage(
+                    dependencies = dependencies,
+                    onOpenCandidate = { state.openCandidate(it) },
+                    onOpenParty = onOpenParty,
+                    onOpenCandidateTab = { candidate, tab -> state.openCandidate(candidate, tab) },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    state = state.comparator,
+                    onOpenActs = { candidate, name, measure -> state.open(ElectionsDestination.Acts(candidate, name, measure)) },
+                )
+            }
+            return@Box
+        }
         when (val destination = state.current) {
             // The home and the comparator opened above a page: the same page, the same comparison.
             ElectionsDestination.Comparator, is ElectionsDestination.CompareFrom -> ElectionsComparatorPage(

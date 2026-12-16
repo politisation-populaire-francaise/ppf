@@ -1185,6 +1185,34 @@ Le même fichier peut porter, pour la fiche de chaque candidat :
 
 Le bloc en haut de la fiche affiche l'un de ces quatre états, avec les mêmes mots pour tous : « A signé le… » (ou « A signé en partie », avec le nombre de mesures), « A refusé de signer le… », « N'a pas signé » (premier contact, relances, « Sans réponse à ce jour »), « Pas encore de contact ». La réponse publiée comme contenu signé (section 4, `engagement`) passe avant ces dates ; sans elle et sans date, la fiche dit « Pas encore de contact ». Aucune date n'est déduite.
 
+## 4 novodecies. Paquet des fiches de Décider (`ppf-decider-paquet/1`, D-277)
+
+Servi sans compte par `GET /api/v1/decider/donnees` quand le serveur détient de vraies données
+(`PPF_DECIDER_DATA_DIR`, `docs/integration/site-donnees-candidats.md`) ; `404 decider_data_absent` sinon.
+`ETag: "<sha256 du corps>"`, `If-None-Match` répond `304`, corps compressé en gzip pour un client qui l'accepte,
+`Cache-Control: public, no-cache`, `X-Robots-Tag: noindex, nofollow`.
+
+```json
+{
+  "format": "ppf-decider-paquet/1",
+  "fichiers": {
+    "index.json":               { "schema": "ppf-decider-reel/1", "…": "…" },
+    "actes.json":               { "format": "ppf-actes/1", "…": "…" },
+    "mesures.json":             { "…": "…" },
+    "personnes/<slug>.json":    { "schema": "ppf-decider-reel/1", "…": "…" },
+    "partis/<slug>.json":       { "schema": "ppf-decider-reel/1", "…": "…" }
+  }
+}
+```
+
+- Chaque fichier est le document JSON du dossier, tel quel, sous son nom relatif. Seuls entrent l'index, les actes,
+  les mesures et les fiches que l'index nomme et que le serveur a pu lire ; un nom qui sort du dossier (`..`, chemin
+  absolu, barre oblique inverse) n'entre jamais.
+- L'application lit le paquet avec le même lecteur que le site (`DeciderData.parse`, `shared/core/.../decider/reel`) :
+  un paquet dont l'index ou les actes sont illisibles est ignoré entier, une fiche illisible est écartée seule, et un
+  paquet du jeu fictif (`"origine": "exemple"` dans les actes) n'est jamais montré comme de vraies données.
+- Les fiches ne sont pas signées par la plateforme (D-277, limite) : leur intégrité repose sur HTTPS et sur notre serveur.
+
 ## 5. API du serveur (version 1)
 
 Toutes les réponses sont en JSON. Aucune information sur l'expéditeur n'est journalisée.

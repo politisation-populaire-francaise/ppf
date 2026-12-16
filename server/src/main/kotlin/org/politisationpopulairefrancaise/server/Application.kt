@@ -97,6 +97,8 @@ import org.politisationpopulairefrancaise.server.decider.DeciderDashboardFigures
 import org.politisationpopulairefrancaise.server.decider.ComparatorPhotosConfig
 import org.politisationpopulairefrancaise.server.decider.CompromisedAuthors
 import org.politisationpopulairefrancaise.server.decider.comparatorPhotosRoutes
+import org.politisationpopulairefrancaise.server.decider.DeciderDataServed
+import org.politisationpopulairefrancaise.server.decider.deciderDataApi
 import org.politisationpopulairefrancaise.server.decider.EditorialDeciderSource
 import org.politisationpopulairefrancaise.server.decider.PetitionLinks
 import org.politisationpopulairefrancaise.server.decider.PetitionLinksQueue
@@ -177,7 +179,10 @@ import org.politisationpopulairefrancaise.web.verifyPages
 import org.politisationpopulairefrancaise.web.securityPages
 import org.politisationpopulairefrancaise.web.voir.VoirSource
 import org.politisationpopulairefrancaise.web.LegalPages
-import org.politisationpopulairefrancaise.web.decider.candidats.DeciderData
+import org.politisationpopulairefrancaise.core.decider.reel.DeciderData
+import org.politisationpopulairefrancaise.web.decider.candidats.directoryOf
+import org.politisationpopulairefrancaise.web.decider.candidats.packageOf
+import org.politisationpopulairefrancaise.web.decider.candidats.fromEnvironment
 import org.politisationpopulairefrancaise.web.webRoutes
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
@@ -365,6 +370,11 @@ fun Application.module(
      * PPF_DECIDER_DATA_DIR, else the fictional set bundled with the site. Real persons stay outside the repository.
      */
     candidateData: DeciderData = DeciderData.fromEnvironment(),
+    /**
+     * The same data as the package the application downloads (D-277, `GET /api/v1/decider/donnees`): the accepted
+     * files of PPF_DECIDER_DATA_DIR; null without the variable, and the application keeps its [EXEMPLE] sheets.
+     */
+    candidatePackage: String? = DeciderData.directoryOf()?.let { DeciderData.packageOf(it, candidateData) },
 ) {
     // The contents signed by a working key certified by the root for their use are platform contents (D-129,
     // step 6, server side): accepted by the policy, and kept out of the legal register like the editorial ones.
@@ -675,6 +685,7 @@ fun Application.module(
             )
             tilesRoutes(tiles)
             comparatorPhotosRoutes(ComparatorPhotosConfig.fromEnvironment()) // Official photos of the comparators (DE-16, Q3).
+            deciderDataApi(candidatePackage?.let(::DeciderDataServed)) // The sheets of Décider for the application (D-277).
             parlementRoutes() // Parliamentary open data, read-only from PPF_OPEN_DATA_DIR (D-064).
             securityPages(securityContact) // security.txt (RFC 9116) and the disclosure policy (S-92).
             // The pages of "Voir" and "Comprendre": contents of the editorial keys only (D-034, D-091).

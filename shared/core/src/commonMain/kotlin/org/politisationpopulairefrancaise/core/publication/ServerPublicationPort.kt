@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.core.publication
 
+import org.politisationpopulairefrancaise.core.decider.reel.DeciderDataPackage
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
@@ -339,6 +340,31 @@ class ServerPublicationPort(
             null
         }
         return elusAnswer(response.status.value, body, response.headers[HttpHeaders.ETag], isPackage = code != null)
+    }
+
+    /** `GET /api/v1/decider/donnees` (D-277): the exact bytes of the package, which the caller reads. */
+    override suspend fun fetchDeciderData(etag: String?): ElusDownload {
+        val response: HttpResponse = try {
+            client.get("$baseUrl${DeciderDataPackage.PATH}") {
+                etag?.trim()?.takeIf { it.isNotEmpty() }?.let { header(HttpHeaders.IfNoneMatch, "\"$it\"") }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return ElusDownload.Unavailable(e)
+        }
+        val body = if (response.status.value in 200..299) {
+            try {
+                response.bodyAsBytes()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return ElusDownload.Unavailable(e)
+            }
+        } else {
+            null
+        }
+        return elusAnswer(response.status.value, body, response.headers[HttpHeaders.ETag], isPackage = true)
     }
 
     /** `GET /api/v1/territoires` or `GET /api/v1/territoires/{code}`: the exact bytes, which the caller checks. */
