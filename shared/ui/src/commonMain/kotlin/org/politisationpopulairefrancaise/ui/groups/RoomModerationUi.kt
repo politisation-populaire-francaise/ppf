@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.groups
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -381,7 +382,7 @@ internal fun RoomAboutPage(room: Group, state: RoomModeration?, me: String?, onC
         modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(padding).testTag(ModerationTags.ABOUT),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.groups_about_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
                 PpfIconButton(Lucide.X, stringResource(Res.string.groups_about_close), onClose, Modifier.testTag(ModerationTags.ABOUT_CLOSE), tint = palette.ink)

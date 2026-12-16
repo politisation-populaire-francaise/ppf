@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.onboarding
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -182,9 +184,14 @@ fun FirstLaunchTutorial(onFinish: (TutorialStart?) -> Unit, modifier: Modifier =
     SystemBack(enabled = true) { if (index > 0) index-- else onFinish(null) }
     val paneTitle = stringResource(step.title)
     // The blue of the identity around a white card (owner, 11 November 2026: « une belle card moderne, design a fond blanc »).
+    // In the dark theme the brand blue is a light, very bright one: the frame takes the dark page of the theme
+    // instead, the card a lighter surface (owner, 16 December 2026, review of the desktop).
+    val dark = PpfTheme.palette.surface0.luminance() < 0.5f
+    val frame = if (dark) palette.surface0 else palette.brand
+    val onFrame = if (dark) palette.ink else palette.onBrand
     Surface(
-        color = palette.brand,
-        contentColor = palette.onBrand,
+        color = frame,
+        contentColor = onFrame,
         modifier = modifier.fillMaxSize().semantics { this.paneTitle = paneTitle }.testTag(TutorialTags.SCREEN),
     ) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -196,22 +203,23 @@ fun FirstLaunchTutorial(onFinish: (TutorialStart?) -> Unit, modifier: Modifier =
                 Text(
                     text = stringResource(Res.string.tutorial_step, index + 1, steps.size),
                     style = MaterialTheme.typography.labelLarge,
-                    color = palette.onBrand,
+                    color = onFrame,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag(TutorialTags.STEP),
                 )
                 val skip = stringResource(Res.string.tutorial_skip_description)
                 TextButton(
                     onClick = { onFinish(null) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = palette.onBrand),
+                    colors = ButtonDefaults.textButtonColors(contentColor = onFrame),
                     modifier = Modifier.heightIn(min = PpfTheme.dimens.touchTarget).semantics { contentDescription = skip }.testTag(TutorialTags.SKIP),
                 ) { Text(stringResource(Res.string.tutorial_skip), style = MaterialTheme.typography.labelLarge) }
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                 val cardMax = maxHeight
                 Surface(
-                    color = palette.surface0,
+                    color = if (dark) palette.surface2 else palette.surface0,
                     contentColor = palette.ink,
                     shape = RoundedCornerShape(24.dp),
+                    border = if (dark) BorderStroke(1.dp, palette.border) else null,
                     modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = cardMax),
                 ) {
                     Column(Modifier.padding(horizontal = 22.dp, vertical = 20.dp)) {

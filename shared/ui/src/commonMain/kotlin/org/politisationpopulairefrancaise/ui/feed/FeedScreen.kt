@@ -1,5 +1,12 @@
 package org.politisationpopulairefrancaise.ui.feed
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import org.politisationpopulairefrancaise.ui.components.PpfFilterWord
+import org.politisationpopulairefrancaise.ui.resources.feed_filter_description
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -113,7 +120,8 @@ object FeedTags {
     const val PUBLISH = "feed-publish"
     const val CREATE_ACCOUNT = "feed-create-account"
     const val LIVE = "feed-live"
-    const val TAB = "feed-tab-" // followed by the view id
+    const val TAB = "feed-tab-" // followed by the view id: a choice of the filter menu
+    const val FILTER = "feed-filter" // the quiet filter « Tout ⌄ » that opens the views
     const val POST = "post-" // followed by the first 8 characters of the event id
     const val LIKE = "like-" // same suffix
     const val FOLLOW = "follow-" // same suffix: the "Suivre" / "Suivi" button of the card
@@ -164,45 +172,49 @@ fun FeedScreen(
         if (signer != null) scope.launch { if (library.publishNote(signer, text)) draft = "" }
     }
 
-    val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
-        PpfTabs(
-            labels = filters.map { stringResource(it.label()) },
-            selected = pagerState.currentPage.coerceIn(0, filters.lastIndex),
-            onSelect = { scope.launch { pagerState.animateScrollToPage(it) } },
-            modifier = tabsModifier,
-            tagFor = { FeedTags.TAB + filters[it].id },
-        )
+    // The views of the feed are one quiet filter (« Tout ⌄ »), not a second row of tabs under those of
+    // « Ensemble » (owner, 16 December 2026: the desktop was « trop surchargé »). Swiping still changes the view.
+    val filterLine: @Composable (Modifier) -> Unit = { lineModifier ->
+        val current = filters[pagerState.currentPage.coerceIn(0, filters.lastIndex)]
+        var open by remember { mutableStateOf(false) }
+        val description = stringResource(Res.string.feed_filter_description, stringResource(current.label()))
+        Box(lineModifier) {
+            PpfFilterWord(
+                text = stringResource(current.label()),
+                onClick = { open = true },
+                color = palette.ink,
+                description = description,
+                modifier = Modifier.testTag(FeedTags.FILTER),
+            )
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = palette.surface0) {
+                filters.forEachIndexed { index, filter ->
+                    val selected = filter == current
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(filter.label()),
+                                style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
+                                color = if (selected) palette.brand else palette.ink,
+                            )
+                        },
+                        onClick = {
+                            open = false
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        },
+                        leadingIcon = { Icon(Lucide.Check, contentDescription = null, tint = if (selected) palette.brand else Color.Transparent, modifier = Modifier.size(18.dp)) },
+                        modifier = Modifier.semantics { this.selected = selected }.testTag(FeedTags.TAB + filter.id),
+                    )
+                }
+            }
+        }
     }
 
     BoxWithConstraints(modifier.fillMaxSize().background(palette.surface0)) {
         val withAside = maxWidth >= 980.dp
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
             Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().fillMaxHeight()) {
-                if (compact) {
-                    // On phones the tabs sit right under the top bar, full width, as in the mock-up. The row
-                    // is wider than a phone, so it scrolls and follows the swiped view (first or second half).
-                    val tabsScroll = rememberScrollState()
-                    LaunchedEffect(pagerState.currentPage, filters.size) {
-                        tabsScroll.animateScrollTo(if (pagerState.currentPage > filters.size / 2) tabsScroll.maxValue else 0)
-                    }
-                    Surface(color = palette.surface0, contentColor = palette.ink) {
-                        Column {
-                            tabs(Modifier.horizontalScroll(tabsScroll).padding(horizontal = 16.dp))
-                            HorizontalDivider(color = palette.border)
-                        }
-                    }
-                } else {
-                    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
-                        Text(
-                            text = stringResource(Res.string.feed_title),
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        tabs(Modifier)
-                        HorizontalDivider(color = palette.border)
-                    }
-                }
+                // The tab « Fil » of the shell names the page: no title repeated, only the filter.
+                filterLine(Modifier.padding(start = if (compact) 4.dp else 12.dp, top = if (compact) 0.dp else 8.dp))
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), key = { filters[it].id }) { page ->
                     FeedPage(
                         filter = filters[page],

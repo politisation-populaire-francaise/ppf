@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.groups
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +143,7 @@ fun GroupCreationForm(
             Modifier.fillMaxSize().background(palette.surface1).verticalScroll(rememberScrollState()).padding(padding).testTag(GroupsTags.FORM),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+            Column(Modifier.readingWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(Res.string.groups_form_title),

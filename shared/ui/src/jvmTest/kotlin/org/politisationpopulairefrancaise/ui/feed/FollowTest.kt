@@ -85,11 +85,7 @@ class FollowTest {
         return store
     }
 
-    private fun ComposeUiTest.openView(filter: FeedFilter) {
-        onNodeWithTag(FeedTags.TAB + filter.id).performClick()
-        waitForIdle()
-        onNodeWithTag(FeedTags.TAB + filter.id).assertIsSelected()
-    }
+    private fun ComposeUiTest.openView(filter: FeedFilter) = chooseFeedView(filter)
 
     private fun firstPostSuffix(store: LocalEventStore): String = store.recent(kinds = listOf(1)).first().id.take(8)
 
@@ -215,10 +211,8 @@ class FollowTest {
         onAllNodesWithTag(FeedTags.FOLLOW + suffix).onFirst().assert(hasText("Suivi"))
         waitUntil(timeoutMillis = 5_000) { follows.all() == listOf(editor) }
 
-        // Five tabs no longer fit in 360 dp: the row scrolls to the last one, which still opens its view.
-        onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).performScrollTo().performClick()
-        waitForIdle()
-        onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).assertIsSelected()
+        // On a phone too, the last view opens from the quiet filter.
+        chooseFeedView(FeedFilter.REVENDICATIONS)
         waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "mouvement-carburants-energie") }
     }
 

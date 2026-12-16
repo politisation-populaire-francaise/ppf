@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.endirect
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.background
 import androidx.compose.runtime.remember
 import org.politisationpopulairefrancaise.core.endirect.LiveBlock
@@ -312,7 +314,7 @@ fun EnDirectScreen(
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag(EnDirectTags.SCREEN)) {
             if (!showBoard) {
                 // The landing screen: three blocks and no more.
-                Column(Modifier.padding(padding).widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(PpfTheme.spacing.md)) {
+                Column(Modifier.padding(padding).readingWidth(), verticalArrangement = Arrangement.spacedBy(PpfTheme.spacing.md)) {
                     if (shownNow.isNotEmpty()) {
                         NowFrame(shownNow, nowSeconds, boardState.board.now, onChoose = { choosingNow = true }, onOpen = { openNow[it.id]?.invoke() })
                     } else if (happeningNow.isNotEmpty()) {
@@ -408,7 +410,7 @@ fun EnDirectScreen(
                 }
                 if (twoColumns) {
                     // Wide windows: the figures and the facts on the left, what moves on the right, each in the chosen order.
-                    Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Row(Modifier.pageWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                         Column(Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             shown.filter { it in WIDE_BLOCKS }.forEach { block -> renderers.getValue(block)() }
                         }
@@ -417,7 +419,7 @@ fun EnDirectScreen(
                         }
                     }
                 } else {
-                    Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                         shown.forEach { block -> renderers.getValue(block)() }
                     }
                 }

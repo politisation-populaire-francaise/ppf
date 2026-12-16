@@ -1,5 +1,9 @@
 package org.politisationpopulairefrancaise.ui.shell
 
+import org.politisationpopulairefrancaise.ui.resources.menu_fewer_lines_description
+import org.politisationpopulairefrancaise.ui.resources.menu_fewer_lines
+import org.politisationpopulairefrancaise.ui.resources.menu_more_lines_description
+import org.politisationpopulairefrancaise.ui.resources.menu_more_lines
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -169,3 +173,138 @@ private fun SubRubricRow(label: String, current: Boolean, soon: Boolean, modifie
         }
     }
 }
+
+/** How many lines a folded-out rubric of the side bar shows before « N de plus ». */
+private const val SIDE_BAR_FIRST_LINES = 6
+
+/**
+ * The side bar of computers (owner, 16 December 2026: the desktop was « trop surchargé »): one
+ * list instead of the five rubrics followed by the full menu that repeated them. Each rubric is a
+ * head that opens its home and unfolds its lines (one rubric unfolded at a time, the current one
+ * at first); its chevron folds it without leaving the screen. A long rubric shows its first lines,
+ * then « N de plus »: every line stays one or two touches away, as in the full menu (D-210).
+ * The single lines (« Élections », « Carte », « Mon espace ») stay where the full menu has them.
+ */
+@Composable
+fun SideBarMenu(place: ShellPlace, currentRubric: Rubric?, onRubric: (Rubric) -> Unit) {
+    val onTarget = LocalMenuTargetHandler.current
+    var current by rememberSaveable { mutableStateOf<String?>(null) }
+    val chosen = FullMenu.entries.firstOrNull { it.id == current }?.takeIf { it.space == place.space }
+    val shown = chosen ?: FullMenu.entryFor(place)
+    val rubricOfScreen = shown?.let(FullMenu::groupOf)?.rubric ?: Rubric.of(place)
+    var open by rememberSaveable { mutableStateOf(rubricOfScreen?.id) }
+    var longOpen by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(rubricOfScreen) { rubricOfScreen?.let { open = it.id } }
+    val pick: (MenuEntry) -> Unit = { entry ->
+        current = entry.id
+        onTarget(entry.target)
+    }
+    Column {
+        FullMenu.items.forEach { item ->
+            when (item) {
+                is MenuItem.Line -> {
+                    // « Carte » is also the entry of its rubric: its line carries the tag of the rubric.
+                    val rubric = Rubric.entries.firstOrNull { it.views.isEmpty() && item.entry.target == it.home }
+                    NavRow(
+                        item.icon,
+                        stringResource(item.entry.label),
+                        selected = item.entry == shown || (rubric != null && rubric == currentRubric),
+                        onClick = { if (rubric != null) onRubric(rubric) else pick(item.entry) },
+                        modifier = Modifier.testTag(if (rubric != null) ShellTags.rubric(rubric) else ShellTags.subItem(item.entry.id)),
+                    )
+                }
+                is MenuItem.Group -> {
+                    val rubric = item.rubric
+                    val expanded = open == rubric.id
+                    SideRubricHead(
+                        rubric = rubric,
+                        selected = rubric == currentRubric,
+                        expanded = expanded,
+                        onOpen = {
+                            open = rubric.id
+                            onRubric(rubric)
+                        },
+                        onToggle = { open = if (expanded) null else rubric.id },
+                    )
+                    AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
+                        val all = item.entries
+                        val long = all.size > SIDE_BAR_FIRST_LINES + 2
+                        val showAll = !long || longOpen == rubric.id || (shown != null && all.indexOf(shown) >= SIDE_BAR_FIRST_LINES)
+                        val lines = if (showAll) all else all.take(SIDE_BAR_FIRST_LINES)
+                        Column(Modifier.padding(bottom = 6.dp)) {
+                            lines.forEach { entry ->
+                                SubRubricRow(stringResource(entry.label), entry == shown, entry.target == MenuTarget.Soon, Modifier.testTag(ShellTags.subItem(entry.id))) { pick(entry) }
+                            }
+                            if (long) MoreLinesRow(rubric, hidden = all.size - SIDE_BAR_FIRST_LINES, folded = !showAll) {
+                                longOpen = if (showAll) null else rubric.id
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(2.dp))
+        }
+    }
+}
+
+/** A rubric in the side bar: the row opens its home and unfolds it, the chevron only folds or unfolds it. */
+@Composable
+private fun SideRubricHead(rubric: Rubric, selected: Boolean, expanded: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) {
+    val palette = PpfTheme.palette
+    val title = stringResource(rubric.title)
+    val action = stringResource(if (expanded) Res.string.menu_collapse else Res.string.menu_expand, title)
+    val state = stringResource(if (expanded) Res.string.menu_state_expanded else Res.string.menu_state_collapsed)
+    NavRow(
+        icon = rubric.icon,
+        label = title,
+        selected = selected,
+        onClick = onOpen,
+        modifier = Modifier.testTag(ShellTags.rubric(rubric)),
+        iconTint = if (selected) palette.brand else palette.ink,
+        labelColor = if (selected) palette.brand else palette.ink,
+        trailing = {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
+                    .semantics {
+                        contentDescription = action
+                        stateDescription = state
+                    }
+                    .testTag(rubricTag(rubric)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (expanded) Lucide.ChevronUp else Lucide.ChevronDown, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(18.dp))
+            }
+        },
+    )
+}
+
+/** « N de plus » under the first lines of a long rubric, « Moins » once they are all shown. */
+@Composable
+private fun MoreLinesRow(rubric: Rubric, hidden: Int, folded: Boolean, onClick: () -> Unit) {
+    val palette = PpfTheme.palette
+    val title = stringResource(rubric.title)
+    val label = if (folded) stringResource(Res.string.menu_more_lines, hidden) else stringResource(Res.string.menu_fewer_lines)
+    val description = if (folded) stringResource(Res.string.menu_more_lines_description, hidden, title) else stringResource(Res.string.menu_fewer_lines_description, title)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 32.dp)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .heightIn(min = 40.dp)
+            .testTag(sideBarMoreTag(rubric)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.width(12.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = palette.brand)
+        Spacer(Modifier.width(4.dp))
+        Icon(if (folded) Lucide.ChevronDown else Lucide.ChevronUp, contentDescription = null, tint = palette.brand, modifier = Modifier.size(16.dp))
+    }
+}
+
+/** Test tag of « N de plus » under a rubric of the side bar. */
+fun sideBarMoreTag(rubric: Rubric): String = "nav-side-more-${rubric.id}"

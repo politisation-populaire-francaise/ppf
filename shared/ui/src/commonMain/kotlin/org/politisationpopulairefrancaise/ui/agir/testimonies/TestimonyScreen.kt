@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.testimonies
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -239,7 +240,7 @@ fun TestimonyScreen(
                 Column(Modifier.weight(2f)) { Mine(library) }
             }
         } else {
-            Column(Modifier.widthIn(max = 720.dp)) {
+            Column(Modifier.readingWidth()) {
                 Form(library, session, chooser, onCreateAccount, camera, openCamera)
                 Spacer(Modifier.height(24.dp))
                 Mine(library)

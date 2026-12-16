@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.agenda
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.resources.agenda_period_any
 import org.politisationpopulairefrancaise.ui.resources.appels_line_more
 import org.politisationpopulairefrancaise.ui.resources.agenda_propose_link
@@ -338,7 +339,7 @@ fun AgendaScreen(
                         detail(selected, null, Modifier.weight(1f).fillMaxHeight())
                     } else {
                         Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(24.dp)) {
-                            Column(Modifier.widthIn(max = 720.dp)) {
+                            Column(Modifier.readingWidth()) {
                                 PageHeader(stringResource(Res.string.agenda_title), stringResource(Res.string.agenda_intro))
                                 Spacer(Modifier.height(16.dp))
                                 Text(
@@ -453,7 +454,7 @@ private fun AgendaList(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = horizontal, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (agenda.tab == AgendaTab.MINE) {
                     MinePage(agenda, onPropose, onCreateAccount)
                 } else {

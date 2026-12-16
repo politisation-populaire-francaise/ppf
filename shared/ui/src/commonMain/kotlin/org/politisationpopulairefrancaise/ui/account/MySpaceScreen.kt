@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.account
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -164,7 +165,7 @@ fun MySpaceScreen(
         modifier = modifier.fillMaxSize().background(palette.surface0).verticalScroll(scroll).padding(horizontal = if (compact) 20.dp else 24.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        Column(Modifier.widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.space_mon_espace),

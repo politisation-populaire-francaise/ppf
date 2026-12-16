@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.collectives
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -126,7 +127,7 @@ internal fun CollectivePage(
         Modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).testTag(CollectivesTags.PAGE),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = if (compact) 20.dp else 24.dp)) {
+        Column(Modifier.readingWidth().padding(horizontal = if (compact) 20.dp else 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.collectifs_back), library::back, Modifier.testTag(CollectivesTags.PAGE_BACK), tint = palette.ink)
                 Spacer(Modifier.width(4.dp))

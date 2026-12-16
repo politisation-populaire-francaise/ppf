@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -190,7 +191,7 @@ internal fun AgirHome(
     val shownWants = agirWants.filter { it.rubric != null || onGoal != null }
     val onHome = shownWants.mapNotNull { it.rubric?.id }.toSet()
     Column(modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(if (compact) 20.dp else 24.dp)) {
-        Column(Modifier.widthIn(max = 720.dp).testTag(AgirTags.HOME)) {
+        Column(Modifier.readingWidth().testTag(AgirTags.HOME)) {
             // AG-55 « Sans nouvelles de moi »: the alerts of relatives first, then the person's own timer and the discreet lines.
             TimerHomeBlock(onOpenOwn = { onOpen(AgirRubrics.MANIFESTATION) }, modifier = Modifier.padding(bottom = 12.dp))
 

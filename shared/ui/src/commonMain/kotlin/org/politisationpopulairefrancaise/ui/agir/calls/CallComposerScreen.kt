@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.calls
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +138,7 @@ internal fun CallComposerScreen(
     val scope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(PpfTheme.palette.surface1).testTag(CallComposerTags.SCREEN)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
-            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+            Column(Modifier.readingWidth()) {
                 val outcome = composer.outcome
                 if (outcome != null) {
                     ResultCard(

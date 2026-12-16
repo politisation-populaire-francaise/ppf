@@ -30,6 +30,7 @@ import org.politisationpopulairefrancaise.ui.components.AuthorDialogTags
 import org.politisationpopulairefrancaise.ui.content.ContentTags
 import org.politisationpopulairefrancaise.ui.feed.FeedFilter
 import org.politisationpopulairefrancaise.ui.feed.FeedTags
+import org.politisationpopulairefrancaise.ui.feed.chooseFeedView
 import org.politisationpopulairefrancaise.ui.revendications.FilterPanelTags
 import org.politisationpopulairefrancaise.ui.revendications.ManageViewsTags
 import org.politisationpopulairefrancaise.ui.revendications.RevendicationTags
@@ -96,25 +97,25 @@ class ScreenshotTest {
 
         // The "Suivis" view: empty first, then the author box, then filled once the example account is followed.
         val firstPost = store.recent(kinds = listOf(1)).first().id.take(8)
-        onNodeWithTag(FeedTags.TAB + FeedFilter.FOLLOWED.id).performClick()
+        chooseFeedView(FeedFilter.FOLLOWED)
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Vous ne suivez encore aucun compte", substring = true).fetchSemanticsNodes().isNotEmpty() }
         save("$prefix-fil-suivis-vide")
-        onNodeWithTag(FeedTags.TAB + FeedFilter.ALL.id).performClick()
+        chooseFeedView(FeedFilter.ALL)
         waitForIdle()
         onAllNodesWithTag(FeedTags.AUTHOR + firstPost).onFirst().performScrollTo().performClick()
         waitForIdle()
         save("$prefix-fil-auteur")
         onNodeWithTag(AuthorDialogTags.FOLLOW).performClick()
         waitForIdle()
-        onNodeWithTag(FeedTags.TAB + FeedFilter.FOLLOWED.id).performClick()
+        chooseFeedView(FeedFilter.FOLLOWED)
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) {
             onAllNodes(hasTestTag(FeedTags.POST + firstPost) and hasAnyAncestor(hasTestTag(FeedTags.LIST + FeedFilter.FOLLOWED.id))).fetchSemanticsNodes().isNotEmpty()
         }
         save("$prefix-fil-suivis")
 
-        onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).performClick()
+        chooseFeedView(FeedFilter.REVENDICATIONS)
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(RevendicationTags.CARD + "mouvement-carburants-energie").fetchSemanticsNodes().isNotEmpty() }
         save("$prefix-fil-revendications")

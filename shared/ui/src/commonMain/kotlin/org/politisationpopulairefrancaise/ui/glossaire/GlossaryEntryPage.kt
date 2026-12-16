@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.glossaire
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,7 +131,7 @@ internal fun GlossaryEntryContent(
     // The page is shown in a dialog or beside a list: its texts take the ink of the theme, whatever is around.
     CompositionLocalProvider(LocalContentColor provides palette.ink) {
     Column(modifier.verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null || onClose != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onBack != null) PpfIconButton(Lucide.ArrowLeft, backLabel, onBack, Modifier.testTag(GlossaryTags.PAGE_BACK), tint = palette.ink)

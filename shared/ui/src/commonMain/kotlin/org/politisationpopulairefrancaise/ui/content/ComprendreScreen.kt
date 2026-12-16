@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.content
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -468,7 +469,7 @@ private fun ComprendreHome(
     val listKeys = listOf(ComprendreSection.CAP.name, ComprendreSection.COURSES.name, ComprendreSection.WHO.name, ComprendreSection.CHECKS.name, ComprendreSection.RIGHTS.name, ComprendreSection.HISTORY.name, RUBRIC_DOSSIERS)
 
     Column(modifier.background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ComprendreTags.HOME)) {
-        Column(Modifier.widthIn(max = 760.dp)) {
+        Column(Modifier.readingWidth()) {
             if (openRubric != null) {
                 // One rubric: its title, its contents as rows, and the way back to the home.
                 PpfBackLink(stringResource(Res.string.space_comprendre), { rubric = null }, Modifier.testTag(ComprendreTags.RUBRIC_BACK))
@@ -804,7 +805,7 @@ private fun GuideDetail(guide: Article, onBack: (() -> Unit)?, compact: Boolean,
     // Where each section starts in the scrolled column, for the outline. A plain map, not a state.
     val anchors = remember(guide.slug) { HashMap<Int, Int>() }
     Column(modifier.background(palette.surface0).verticalScroll(scroll).padding(if (compact) 16.dp else 24.dp).testTag(ContentTags.GUIDE_DETAIL)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.content_back), onBack, Modifier.testTag(ContentTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

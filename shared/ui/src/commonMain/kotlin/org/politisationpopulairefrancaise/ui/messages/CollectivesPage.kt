@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.messages
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.account.PublishBlockedNotice
 import org.politisationpopulairefrancaise.ui.account.LocalCanPublish
 import androidx.compose.foundation.horizontalScroll
@@ -182,7 +183,7 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
         contentPadding = PaddingValues(vertical = contentPadding),
     ) {
         item(key = "tools") {
-            Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 20.dp)) {
+            Column(Modifier.readingWidth().padding(horizontal = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PpfTextField(
                         value = query,
@@ -259,7 +260,7 @@ private fun RoomList(groups: GroupsLibrary, contentPadding: Dp) {
         }
 
         item(key = "create") {
-            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
+            Column(Modifier.readingWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
                 Text(stringResource(Res.string.groups_not_found_hint), style = MaterialTheme.typography.titleSmall, color = palette.ink)
                 Spacer(Modifier.height(8.dp))
                 val named = query.trim()

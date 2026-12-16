@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.agir.solidarity
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -104,7 +105,7 @@ internal fun FundPage(
     val link = fund.openableDonationLink
 
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(SolidarityPageTags.FUND_PAGE)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.solidarite_fund_back), onBack, Modifier.testTag(SolidarityPageTags.FUND_BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))
@@ -231,7 +232,7 @@ internal fun MissionPage(
 ) {
     val palette = PpfTheme.palette
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp).testTag(SolidarityPageTags.MISSION_PAGE)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.solidarite_mission_back), onBack, Modifier.testTag(SolidarityPageTags.MISSION_BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

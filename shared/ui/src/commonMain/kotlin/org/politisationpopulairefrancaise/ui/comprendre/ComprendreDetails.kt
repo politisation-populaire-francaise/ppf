@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.comprendre
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -491,7 +492,7 @@ private fun DetailColumn(
 ) {
     val palette = PpfTheme.palette
     Column(modifier.verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.readingWidth()) {
             if (onBack != null) {
                 PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.content_back), onBack, Modifier.testTag(ComprendreDetailTags.BACK), tint = palette.ink)
                 Spacer(Modifier.height(8.dp))

@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.messages
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -164,7 +165,7 @@ fun MessagesScreen(
         )
     }
     Column(modifier.fillMaxSize().background(palette.surface0)) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+        Column(Modifier.readingWidth()) {
             // The title, the text tabs and, at the end of their row, the new conversation as a plain icon.
             if (!compact) {
                 Text(

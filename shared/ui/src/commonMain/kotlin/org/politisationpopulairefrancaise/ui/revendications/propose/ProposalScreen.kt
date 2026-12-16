@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.revendications.propose
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -211,7 +212,7 @@ fun ProposalScreen(
             }
         } else {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+                Column(Modifier.readingWidth()) {
                     Form(composer, report, signer, onClose, onOpenDemand, onCreateAccount, send, withChecks = true)
                 }
             }

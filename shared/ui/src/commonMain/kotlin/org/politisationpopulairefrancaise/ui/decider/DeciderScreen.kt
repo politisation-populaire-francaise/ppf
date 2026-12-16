@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.decider
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.resources.decider_thresholds_link
 import org.politisationpopulairefrancaise.ui.resources.decider_closed_link
 import org.politisationpopulairefrancaise.ui.resources.decider_petitions_none_open
@@ -226,7 +227,7 @@ private fun DeciderHome(
     val consultations = catalog.currentConsultations(today, territories)
     val localPetitions = catalog.localPetitionsFor(territories)
     Column(Modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(padding)) {
-        Column(Modifier.widthIn(max = 760.dp)) {
+        Column(Modifier.readingWidth()) {
             PageHeader(stringResource(Res.string.space_decider))
             Spacer(Modifier.height(12.dp))
             // Block 1: the frame of the next election, and the one filled button of the page.
@@ -338,9 +339,12 @@ private fun DeciderSectionPage(
 ) {
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxSize().background(palette.surface0).verticalScroll(rememberScrollState()).padding(padding)) {
-        Column(Modifier.widthIn(max = 760.dp).testTag(DeciderTags.section(section.id))) {
-            PpfBackHeader(sectionTitle(section), stringResource(Res.string.content_back), onBack = { state.back() }, backTag = DeciderTags.BACK)
-            Spacer(Modifier.height(8.dp))
+        Column(Modifier.readingWidth().testTag(DeciderTags.section(section.id))) {
+            // « Pétitions » is a tab of « Décider »: the tab row names it and « À la une » is the tab beside it.
+            if (section != DeciderSection.PETITIONS) {
+                PpfBackHeader(sectionTitle(section), stringResource(Res.string.content_back), onBack = { state.back() }, backTag = DeciderTags.BACK)
+                Spacer(Modifier.height(8.dp))
+            }
             val intro: @Composable (String) -> Unit = {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
                 Spacer(Modifier.height(8.dp))
