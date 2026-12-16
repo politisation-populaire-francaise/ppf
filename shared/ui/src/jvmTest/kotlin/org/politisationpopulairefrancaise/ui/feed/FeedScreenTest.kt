@@ -36,12 +36,12 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class FeedScreenTest {
 
-    /** The five bundled posts are imported at start; the newest one (the live example) is at the top of the list. */
+    /** The five bundled posts are imported at start; the newest one (the live post) is at the top of the list. */
     private fun ComposeUiTest.waitForPosts(store: LocalEventStore) {
         waitUntil(timeoutMillis = 10_000) { store.recent(kinds = listOf(1)).size == 5 }
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) {
-            onAllNodesWithText("Rassemblement fictif en cours", substring = true).fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithText("des pétitions officielles sont ouvertes", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -55,8 +55,8 @@ class FeedScreenTest {
         openSpace(Space.FIL)
         waitForPosts(store)
         assertEquals(5, store.recent(kinds = listOf(1)).size)
-        // The [EXEMPLE] marker is shown as a badge, not in the text.
-        onNodeWithText("[EXEMPLE] Rassemblement fictif en cours", substring = true).assertDoesNotExist()
+        // The bundled posts are real ones: none carries the [EXEMPLE] marker.
+        onNodeWithText("[EXEMPLE]", substring = true).assertDoesNotExist()
         assertTrue(hasNode(FeedTags.LIVE))
         assertTrue(hasNode(FeedTags.CREATE_ACCOUNT))
         assertTrue(!hasNode(FeedTags.COMPOSER))

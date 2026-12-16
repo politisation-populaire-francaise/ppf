@@ -53,7 +53,7 @@ class FlowsTest {
         val store = dependencies.contentStore!!
         waitUntil(timeoutMillis = 10_000) { store.recent(kinds = listOf(1)).size == 5 }
         waitForIdle()
-        waitUntil(timeoutMillis = 10_000) { sees("Rassemblement fictif en cours") }
+        waitUntil(timeoutMillis = 10_000) { sees("des pétitions officielles sont ouvertes") }
         return store
     }
 

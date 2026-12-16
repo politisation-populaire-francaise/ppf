@@ -62,7 +62,7 @@
             ]
         ],
         "content": "[EXEMPLE] Suite fictive de démonstration : ni le débat ni l'article n'existent, et aucune organisation réelle n'est concernée.\n\nElle montre une suite « alléguée » : une seule source, un article de presse, rapporte l'annonce, que les organisateurs n'ont pas confirmée. Elle deviendra « établie » quand une source primaire, leur communiqué, sera publiée.\n",
-        "sig": "cce136cde3e00bbf76a0dd64d01023a58f1058a6f5697f54daf7d1ed08ca247c5db5ea7d25213fd36a65448d6d7aaeaf9530acc9e255a25fa9adb5b7aa363b87"
+        "sig": "2881e63e7f68ab220fcd911d5b261ca92c66d2c5c2c41ae720db648a761bf5d2a5100a15392b898aebf7d68bc2f372c547503a179cb8b677c0efa7855d2ce659"
     },
     {
         "id": "9caf7469921f83ceac882008044f011b89fb5765e178f4564827422d81fd255e",
@@ -133,7 +133,72 @@
             ]
         ],
         "content": "[EXEMPLE] Suite fictive de démonstration : la députée, la lettre et le débat sont fictifs.\n\nElle montre la réponse d'un élu : sa fiche dans « Voir » est liée, pour que le droit de réponse s'applique, de même que la revendication dont parle la lettre.\n",
-        "sig": "2be2963792df44eb54a35d27c2a006c5f3283883c1f0a6d113b24abcc04af04fdb963b139205450df70e5c210ee0d0db9b73a2c6427af64421ea4f9bedc67050"
+        "sig": "031e904b6fe28a912cc9ea924cc0f8f4f5bda2d7f0afd6727af0b3afddd0cd70eabdaa08301f1cd45250e7d9b8a1609a5aad55841c6e656e5dfe932c9883d68c"
+    },
+    {
+        "id": "866a7d9ba1ff320d3bf04fb3eddb8e40efed0c59a7a7f24c8c439fd1318feb44",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-conference-sociale-smic-2026-11-09"
+            ],
+            [
+                "title",
+                "Conférence sociale du 9 novembre 2026 : le SMIC augmente de 1,6 % en décembre"
+            ],
+            [
+                "summary",
+                "Quatre jours après la mobilisation du 5 novembre, le gouvernement réunit une conférence sociale et annonce une hausse du SMIC de 1,6 %."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mobilisation-interprofessionnelle-2026-11-05",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "annonce"
+            ],
+            [
+                "ppf-date",
+                "2026-11-09"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Force ouvrière, « Salaires : des négociations, vite ! », 23 novembre 2026",
+                "https://www.force-ouvriere.fr/salaires-des-negociations-vite",
+                "2026-12-16"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mouvement-hausse-du-smic",
+                "",
+                "revendication"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir d'un article de Force ouvrière publié le 23 novembre 2026, lu le 16 décembre 2026.\n\nSelon cet article, le gouvernement a réuni une conférence sociale le 9 novembre 2026. Il y a annoncé « une revalorisation du Smic de 1,6 % en décembre », dont « un coup de pouce (inédit depuis 2012) de 0,6 % ». L'article précise : « Le Smic passera à 1 502 euros net par mois (+ 24 euros) ».\n\nLe lien avec la mobilisation est celui que fait Force ouvrière : « Massive, la mobilisation interprofessionnelle du 5 novembre a amené le gouvernement à devoir organiser dès le 9 novembre une conférence sociale ». C'est la lecture du syndicat ; la page officielle du gouvernement sur cette conférence n'a pas pu être lue le 16 décembre 2026.\n\nL'article ajoute qu'un décret publié le 10 novembre prévoit des sanctions pour les branches dont les salaires minimaux sont sous le SMIC. Ce décret n'a pas été lu au Journal officiel.\n",
+        "sig": "bb2fa154f845d755e25677f89bb74826f7a2bf9265ed04412fa0f8b9cd0d6d85f468c682ffe0a8c3394731f7f34b7e52ae7dc9b56ed9a5a1226c3b4ceb981042"
     },
     {
         "id": "d83dca16220c30c9d3889e4462c9e2bbcfab5b6818ba5681e6af9b81d18f6bc3",
@@ -204,6 +269,71 @@
             ]
         ],
         "content": "[EXEMPLE] Suite fictive de démonstration : la proposition de loi n'existe pas.\n\nElle montre un texte déposé, relié à la revendication qu'il reprend. Son parcours au Parlement se suivra dans « Voir », avec les autres textes en discussion.\n",
-        "sig": "1463e3a4f7e6e2027d50911500c76a0500f3c7a9557567000866cbf30f41bc24ce69363ddf29bcb0ab62a700ef673cf9ac8fa9f4a006fd474186cff119939e5b"
+        "sig": "aac14e94c839fe783e61019fbff5fe7a3edb6fdc0db1570a0b67f641f3044bd68ae5a5a267363943d2d649b659719174299b0cfe2813b51ec21b634fdfa4c5ef"
+    },
+    {
+        "id": "83dd0f15435c37a3952e21da98818b599d055983e0acdc6f04a4ea0712ec9e2a",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "suite-comite-suivi-salaires-2026-11-12"
+            ],
+            [
+                "title",
+                "Un comité de suivi des salaires se réunit pour la première fois le 12 novembre 2026"
+            ],
+            [
+                "summary",
+                "Après la conférence sociale, un comité de suivi des salaires est installé ; d'autres réunions sont annoncées à la mi-décembre et en janvier."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "suite"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "a",
+                "31923:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mobilisation-interprofessionnelle-2026-11-05",
+                "",
+                "mobilisation"
+            ],
+            [
+                "ppf-suite-kind",
+                "annonce"
+            ],
+            [
+                "ppf-date",
+                "2026-11-12"
+            ],
+            [
+                "ppf-fact-status",
+                "etabli"
+            ],
+            [
+                "ppf-source",
+                "organisateurs",
+                "Force ouvrière, « Salaires : des négociations, vite ! », 23 novembre 2026",
+                "https://www.force-ouvriere.fr/salaires-des-negociations-vite",
+                "2026-12-16"
+            ],
+            [
+                "a",
+                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:mouvement-negociations-salariales",
+                "",
+                "revendication"
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir d'un article de Force ouvrière publié le 23 novembre 2026, lu le 16 décembre 2026.\n\nSelon cet article, le comité de suivi sur les salaires a tenu sa première réunion le 12 novembre 2026 ; « il se réunira encore mi-décembre puis en janvier ». L'article parle aussi du « lancement de négociations flash sur toutes les grilles de salaires dans les branches » et indique que, selon le ministère, 128 branches sur 179 ont des minima sous le SMIC.\n\nAucun compte rendu officiel de ces réunions n'a été lu le 16 décembre 2026.\n",
+        "sig": "4233c481be79b663652a42df0d1f437cc7477d45f6aa6f3251e13c7739310f4b9e53c5657336eec1bf81f1db500187afb7c7563106e87a992add335306996cc9"
     }
 ]

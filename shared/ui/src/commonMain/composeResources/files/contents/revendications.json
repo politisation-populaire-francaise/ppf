@@ -47,7 +47,65 @@
             ]
         ],
         "content": "## Pourquoi\n\nDe plus en plus de démarches se font uniquement en ligne. Les personnes qui ne sont pas à l'aise avec un ordinateur ou un téléphone restent sur le bord du chemin.\n\n## Ce que la revendication demande\n\n- Des ateliers gratuits, chaque semaine, dans chaque mairie ou dans un lieu public proche.\n- Un guichet tenu par une personne pour qui ne peut pas faire seul.\n\nCette revendication d'exemple sert uniquement à montrer une card « en débat » de deux thèmes.\n",
-        "sig": "d97c6b34acfc071550a9634e6c5f27b34d371c59ebb141504f932e9b517296c3468ecffd58b40e1373f45662663273f41c5e591b6e25d6ab6e19e4d0f23aa15b"
+        "sig": "57dc836eebd9dad26ce1ff1ae9896929f0464a5af2b0609f7189302797424aaeada61b406c66c98997f6715f67f91966ead4f04f2cf098a45ed7aaca47b91ffd"
+    },
+    {
+        "id": "3517736340b4b28bb592cf0eb03149a83c45bf197a362d608f2251925f767667",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "cantine-pour-tous-les-enfants"
+            ],
+            [
+                "title",
+                "Le droit d’accès à la cantine et à des repas de qualité pour tous les enfants"
+            ],
+            [
+                "summary",
+                "La FCPE, fédération de parents d’élèves, porte cette revendication et demande que les fonds sociaux des établissements soient utilisés en entier."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "revendication"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-status",
+                "en-debat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "t",
+                "education"
+            ],
+            [
+                "t",
+                "pouvoir-d-achat"
+            ],
+            [
+                "ppf-from",
+                "mouvement"
+            ],
+            [
+                "ppf-carried-by",
+                "FCPE, « Précarité : les fonds sociaux trop souvent sous-utilisés », page mise à jour le 31 août 2023"
+            ]
+        ],
+        "content": "## Ce qui est demandé\n\nLa FCPE présente comme une de ses revendications « le droit d’accès à la cantine et à des repas qualitatifs pour tous les enfants ». Sa page demande surtout que les fonds sociaux des collèges et des lycées soient utilisés en entier : elle indique qu’en 2019, 60 millions d’euros avaient été votés et 45 millions affectés. La page ne demande ni la gratuité ni un tarif précis.\n\nÀ savoir : l’État décrit sur le site du ministère des Solidarités le dispositif « cantine à 1 euro », une aide de 3 euros par repas facturé 1 euro ou moins aux familles, pour certaines petites communes. Cette page, qui donne des chiffres jusqu’en décembre 2023, ne dit pas si le dispositif est toujours ouvert.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée sur le site de l’organisation qui la porte, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Elle n’a pas été choisie parmi d’autres pour ses idées : elle remplace un exemple fictif sur le même sujet. Statut de l’information : établi (la demande est écrite sur la page citée). Texte rédigé par l’IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [FCPE, « Précarité : les fonds sociaux trop souvent sous-utilisés »](https://www.fcpe.asso.fr/actualite/precarite-les-fonds-sociaux-trop-souvent-sous-utilises), lue le 16 décembre 2026\n- [Ministère des Solidarités, « Proposer une tarification sociale dans les cantines : la cantine à 1 euro »](https://solidarites.gouv.fr/proposer-une-tarification-sociale-dans-les-cantines-la-cantine-1-euro), lue le 16 décembre 2026\n",
+        "sig": "556c3b0a710abd59b85d69aded1ff04659f3df20f8de02f94049ce46314e8ab18345ef072c089ba09262a0324d3f777185c0db991297df5f27466029594887d2"
     },
     {
         "id": "91245bf685148b4fd50e955607a1375f5abfd44554a73fdb2b81cb274ab04d56",
@@ -97,7 +155,65 @@
             ]
         ],
         "content": "## Pourquoi\n\nLe dispositif « cantine à 1 euro » existe depuis 2019 pour les petites communes rurales qui le choisissent ; ailleurs, le tarif dépend de la commune.\n\n## Ce que la revendication demande\n\n- Un tarif plafond d'un euro par repas pour les familles sous un seuil de revenus, dans toutes les communes.\n- Une compensation de l'État aux communes.\n\nCette revendication d'exemple sert uniquement à montrer à quoi ressemble une card « nouvelle » du mur des revendications.\n",
-        "sig": "c994f2ce35160dfab8b0c7112ba147ecaaeaba4665f88ff738ea4e2b1b14941f3632452634e184c3cbeaabef5c9c947c4ee224c57560780e3e0edc4cd35ecf86"
+        "sig": "4a1f5fe9806599d4d52ab12d3bc5934975caf54c5ded6be76ea11968d3690a04426aaeaa64ad2d83cc7aaec29b74f143e9e397ad5143cadaac9fbcfb8b2264c9"
+    },
+    {
+        "id": "c357f913061b82c0f997eb7e9322fcd8278f0676adec3d5887b54e9aaf000dcd",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "cars-zone-rurale-trois-passages"
+            ],
+            [
+                "title",
+                "Au moins un car le matin, le midi et le soir, dans les deux sens, en zone rurale"
+            ],
+            [
+                "summary",
+                "La Fédération nationale des associations d’usagers des transports (FNAUT) demande une desserte minimale par car en zone rurale."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "revendication"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-status",
+                "en-debat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "t",
+                "transports"
+            ],
+            [
+                "t",
+                "ruralite"
+            ],
+            [
+                "ppf-from",
+                "mouvement"
+            ],
+            [
+                "ppf-carried-by",
+                "FNAUT, « Les cars, le transport collectif au plus près des besoins », 23 mars 2026"
+            ]
+        ],
+        "content": "## Ce qui est demandé\n\nLa FNAUT demande, pour les lignes de car, « au minimum un passage dans les deux sens, matin, midi et soir, en zone rurale ». En zone dense, elle demande un car par heure.\n\nSon argument, tel qu’elle l’écrit : environ 40 % des habitants seraient à plus de 15 kilomètres d’une gare. La page ne cite pas la source de ce chiffre.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée sur le site de l’organisation qui la porte, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Elle n’a pas été choisie parmi d’autres pour ses idées : elle remplace un exemple fictif sur le même sujet. Statut de l’information : établi (la demande est écrite sur la page citée). Texte rédigé par l’IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [FNAUT, « Les cars, le transport collectif au plus près des besoins », 23 mars 2026](https://www.fnaut.fr/les-cars-le-transport-collectif-au-plus-pres-des-besoins/), lue le 16 décembre 2026\n",
+        "sig": "28698f354cd9ad45186e5dcf7872c9cfa8886172097a3e2c0b3a61bb58e1765df495730bec88c2869dd2b416e9b28d516e392ab25d333d3f02a72f293bbe42f6"
     },
     {
         "id": "e06e4b60c37efec65fb4950e54953741e5a8d133a8daf85e713f1261df295bd6",
@@ -151,7 +267,69 @@
             ]
         ],
         "content": "## Pourquoi\n\nLes parents qui commencent tôt ou finissent tard trouvent rarement un mode de garde adapté à leurs horaires.\n\n## Ce que la revendication demande\n\n- Des crèches ouvertes en horaires élargis dans chaque département.\n- Une priorité pour les familles monoparentales.\n\nCette revendication d'exemple sert uniquement à montrer une card des thèmes « Société » et « Travail ».\n",
-        "sig": "a59005f6b4f1a0fb29f40626c5aaea2e00e7616976db082762ae18b3863a968860b4408e42447b6dbe482fa9b7ee086cda59f151c199dedeb0f52dbee605eedd"
+        "sig": "8f8dbcb030b1cf8e7dac1d419c9c978941751606f1cadcc40f3a4b5f15966264d90531aeaf6cf7152c3617817e30aee410c4f61865671bb0b649ceac5fbffc5e"
+    },
+    {
+        "id": "5462ec7bacaaf2df20fb8b015131b7b5e1657415f0d62d77a9f087d049e44033",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "declaration-rendez-vous-lobbyistes"
+            ],
+            [
+                "title",
+                "Obliger les principaux responsables publics à déclarer leurs rendez-vous avec des lobbyistes"
+            ],
+            [
+                "summary",
+                "Transparency International France demande cette obligation, et des agendas ouverts pour les élus locaux."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "revendication"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-status",
+                "en-debat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "t",
+                "democratie"
+            ],
+            [
+                "t",
+                "transparence"
+            ],
+            [
+                "ppf-from",
+                "mouvement"
+            ],
+            [
+                "ppf-carried-by",
+                "Transparency International France, communiqué du 24 février 2025"
+            ],
+            [
+                "ppf-carried-by",
+                "Transparency International France, 10 engagements pour les municipales, 2 février 2026"
+            ]
+        ],
+        "content": "## Ce qui est demandé\n\nTransparency International France demande « la création d’une obligation de déclaration des rendez-vous avec des lobbyistes pour les principaux responsables publics ».\n\nPour les communes, elle propose aux candidats aux élections municipales de 2026 cet engagement : « Rendre publiques les rencontres entre décideurs locaux et représentants d’intérêts via un agenda ouvert. »\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée sur le site de l’organisation qui la porte, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Elle n’a pas été choisie parmi d’autres pour ses idées : elle remplace un exemple fictif sur le même sujet. Statut de l’information : établi (la demande est écrite sur la page citée). Texte rédigé par l’IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Transparency International France, « La France doit renforcer l’encadrement des lobbys… », 24 février 2025](https://transparency-france.org/2025/02/24/la-france-doit-renforcer-lencadrement-des-lobbys-apres-les-dernieres-revelations-sur-le-lobbying-opaque-de-nestle-waters/), lue le 16 décembre 2026\n- [Transparency International France, « Élections municipales 2026 : 10 engagements clés en main… », 2 février 2026](https://transparency-france.org/2026/02/02/elections-municipales-2026-10-engagements-cles-en-main-pour-faire-de-lintegrite-un-choix-politique-et-un-gage-de-confiance-democratique/), lue le 16 décembre 2026\n",
+        "sig": "86c10c83a6d702570cf2a06aaebad369a0a6dd4d9b8b485f9802e42bbcf71e8a6349d71b0cbf376591e80c4650b997fca4a86792d96ade4ac8ae4daa2879de7d"
     },
     {
         "id": "339c4217c42290552cc30cd63f54bbc7f4b9e1f0ac627da5acec629f00ee47cd",
@@ -205,7 +383,7 @@
             ]
         ],
         "content": "## Ce que demande la revendication\n\nQue le gouvernement en place, dirigé par Sébastien Lecornu, démissionne.\n\n## Qui la porte aussi publiquement\n\nLe NPA-L’Anticapitaliste, parti politique, appelle le 4 novembre 2026 à « faire tomber le gouvernement Lecornu », qu’il juge illégitime. Les autres organisations (partis, syndicats, collectifs) qui la porteront publiquement seront ajoutées ici, sources à l’appui. PPF informe de ces soutiens sans les reprendre à son compte.\n\nTexte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [NPA-L’Anticapitaliste, « Lecornu, démission ! », hebdomadaire L’Anticapitaliste, 4 novembre 2026](https://lanticapitaliste.org/actualite/politique/lecornu-demission), lue le 11 novembre 2026\n",
-        "sig": "60fac036c9cc8088348d7220a50668966e8e587742ee6939ff10c3a29d4f970852bc3e451d30ed8af98fff38c08359828ffa2657f1ede20a478acdd6f78fa178"
+        "sig": "4195e34b1ea3f8f3a5ea61745a967a18b728104061fb94a274758e61224fe3df0560ff9412a920b107f260c7bc20fe76e85c289cec46afe48ceaac083cb982dd"
     },
     {
         "id": "18c6630994ede114d8d287ecdc9ce84755d13148231b6587273b593d726c14f3",
@@ -255,7 +433,7 @@
             ]
         ],
         "content": "## Pourquoi\n\nPendant les vagues de chaleur, certaines salles de classe deviennent difficiles à supporter pour les élèves comme pour les enseignants.\n\n## Ce que la revendication demande\n\n- Un état des lieux public de chaque école du département.\n- Un calendrier de travaux d'isolation, d'ombrage et de végétalisation des cours.\n\nCette revendication d'exemple sert uniquement à montrer une card locale « retenue dans le Programme du peuple ».\n",
-        "sig": "f240fa81815151a2989f9ce95e3843189d123130b5456c6bba2d7b3cc36e27a8d0b78872c79d26b481f2b84917a0b25188c9c983cf7b9831c2532f997072ba20"
+        "sig": "4ebaa862f67fa86a3b6513729bf47466381dae7fbb4810db1c3239b49de630d11afef919cb2ca9f0835e58285cd0519056a6a34a35462909b05abf0a0c80a35c"
     },
     {
         "id": "a80328392cf70dcbde7ad88bb3fa0223258abc32f7a9d5a1c5fce1fa712d0aa6",
@@ -305,7 +483,7 @@
             ]
         ],
         "content": "## Pourquoi\n\nSe loger près de son lieu d'études pèse lourd dans le budget des étudiants, au point que certains renoncent à la formation qu'ils voulaient suivre.\n\n## Ce que la revendication demande\n\n- Un programme de résidences étudiantes à loyer modéré près de chaque campus.\n- La rénovation des résidences existantes.\n\nCette revendication d'exemple sert uniquement à montrer une card « devenue campagne ».\n",
-        "sig": "cd282b413e40aa52bfb2abd2333fecdafa5375c75385d673bf424752aeeb50ab88a58b99c1959b4ee3746d7d0e426bdd2569e7c4faa99993feaa97809f2e6694"
+        "sig": "ae47d7d75adcda9e6e3825fc187670820db863ef4b75e854bec075ddb41e54ded212835681c1b72389b7cc06ecfa5832dac57d57150f2f0c5a37d1ebac4d936c"
     },
     {
         "id": "c20ccc8ccbd3f5ac50d11d3fd0888d874d7f242d88ec797c72059ec6da433514",
@@ -355,7 +533,7 @@
             ]
         ],
         "content": "## Pourquoi\n\nLes personnes qui travaillent la nuit, les étudiants et les soignants dépendent de lignes qui s'arrêtent avant minuit.\n\n## Ce que la revendication demande\n\n- Métro et lignes de bus structurantes en service continu les nuits du vendredi et du samedi.\n- Une expérimentation d'un an, évaluée publiquement.\n\nCette revendication d'exemple sert à montrer une card locale « très soutenue » ; les compteurs de votes n'apparaîtront qu'avec la méthode « une personne, une voix ».\n",
-        "sig": "f9af4d6f17a6490637a073dd38fccf4e10803357bdda8d6fa79ff86774d716511e5550c97f1a925483e09229e32cede8f5a338967e3f7215775202cd8578dca1"
+        "sig": "cc6366dba0bd82908f749272764128fcaa991567ebfe5976aa1efce1d4538bc4f09a6abb88b9b570850d1ae92958cc02f3b7a33dc453e7a46f72e33dce77151d"
     },
     {
         "id": "3e3df2cbf30af631f1b0a5f271882a69f4e562026ed7c409936044da39acf6e5",
@@ -405,7 +583,7 @@
             ]
         ],
         "content": "## Pourquoi\n\nLe soir et le week-end, beaucoup d'habitants n'ont pas d'autre choix que les urgences de l'hôpital le plus proche, parfois lointain.\n\n## Ce que la revendication demande\n\n- Une permanence médicale de garde dans chaque bassin de vie, le soir et le week-end.\n- Un numéro unique pour savoir où consulter.\n\nCette revendication d'exemple sert uniquement à montrer une card du thème « Santé ».\n",
-        "sig": "1dfb173679bbbd413b08aba3a3ce3d32f8a7955e7a53f0dae0e73cfc87e2efbb83e3f06e630d42da2724f8137f7e6ea56ed976b2cd4fca06f57727274fdee362"
+        "sig": "bc14c3a551ed25848118c0975c85b8b82e8ad7010a42b36701baa4c7fc10e86dd762e31b2cbeacf91629171115c86837bb1469d1fb05ecccd04c590e224e5145"
     },
     {
         "id": "0015f44827d3e656c2064919a0fba54643ee8471fd0c138d20986c20276017ef",
@@ -463,7 +641,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande, avec la hausse du SMIC, celle des aides sociales : aides au logement, allocations familiales, bourses, RSA.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n",
-        "sig": "3452395beac7b8e63c40934f03ca6e9a7a1a56abeffb099bcf0cfc1d29bbe57118eb52cab95d97981585b09ff1ae1e9d02715403d7b2c0c80b2376c594d1f729"
+        "sig": "07a616346ec498554c8b2e72a958f4ba9df1a8d052bf221aa5b9b6fc6556957ae42018f2853c80a1158439378622c933efa411d05ddae132c45962848f203bd7"
     },
     {
         "id": "86a8210c1d53db0b4a7beb4205ad926a2dc23b8ff31ff7701666ca15e64d2e92",
@@ -521,7 +699,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLa coordination « 17 octobre gilet jaune » dénonce le prix du plein, des courses et des loyers, compare la hausse du gazole, du gaz, de l’électricité et du fioul à celle du SMIC depuis 2017, et refuse les superprofits pétroliers.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Coordination « 17 octobre gilet jaune » (Coordination régionale Bloquons tout Île-de-France, Peuple révolté, Maintenant !, Indignons-nous Bloquons tout), site de la coordination](https://17octobregiletjaune.net/), lue le 11 novembre 2026\n- [Lyon Mag, « Gilets jaunes : un nouvel appel à manifester le 24 octobre, ils reviendront place Bellecour », 19 octobre 2026](https://www.lyonmag.com/article/154471/gilets-jaunes-un-nouvel-appel-a-manifester-le-24-octobre-ils-reviendront-place-bellecour), lue le 11 novembre 2026\n",
-        "sig": "cfa745addc6b2f72a00536442bc7475edf6229c6eb8381c488654c0d1da9dc527bceab8f6b422f1015a3295dc118da29757d2cd5d96bd2b8ba6d350a8ef1402d"
+        "sig": "427d0d3a2d32c96bafebe9eca625fc5fda0499d70491ddfa70b1a8c6ff235f70ac11da623f22a9d9be8708ebfc36c65f8f997b8ce56f8aa52be2781d3baa6752"
     },
     {
         "id": "94b77c0ee44aa2ce015da3ebc8188b67a53b6853857e0e0141ba416d2a6a145b",
@@ -583,7 +761,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLa coordination « 17 octobre gilet jaune » appelle à manifester le 24 octobre en réclamant la démission d’Emmanuel Macron. Dans les cortèges du 17 octobre, des manifestants la demandaient déjà.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Coordination « 17 octobre gilet jaune » (Coordination régionale Bloquons tout Île-de-France, Peuple révolté, Maintenant !, Indignons-nous Bloquons tout), site de la coordination](https://17octobregiletjaune.net/), lue le 11 novembre 2026\n- [Lyon Mag, « Gilets jaunes : un nouvel appel à manifester le 24 octobre, ils reviendront place Bellecour », 19 octobre 2026](https://www.lyonmag.com/article/154471/gilets-jaunes-un-nouvel-appel-a-manifester-le-24-octobre-ils-reviendront-place-bellecour), lue le 11 novembre 2026\n- [Politis, « Manifestations du 17 octobre : “C’est la convergence des colères aujourd’hui” », 17 octobre 2026](https://www.politis.fr/articles/2026/10/manifestations-du-17-octobre-cest-la-convergence-des-coleres-aujourdhui/), lue le 11 novembre 2026\n",
-        "sig": "4a955ad351f6415115b519d924cce588a861cb634148d93ff0b463622e9c10006e730dc4316f16292f5f755b9bcd006f84a8bb355e949f3aaceaee122b91a9a5"
+        "sig": "2d521e8b206c965de55a159045d3516e188180923ba165d4951940319cfa136b9697fed82e089cf0386cdb96b2dcf27820a23e16bd6e93386841d4154b8d61d1"
     },
     {
         "id": "1fdbc5668bc9a0c9bf79e6602c2025ade7d8f379dd76d921e30c6af7225a97ef",
@@ -641,7 +819,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLa coordination « 17 octobre gilet jaune » rejette une démocratie où l’on vote tous les cinq ans et demande de transformer le fonctionnement démocratique.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Coordination « 17 octobre gilet jaune » (Coordination régionale Bloquons tout Île-de-France, Peuple révolté, Maintenant !, Indignons-nous Bloquons tout), site de la coordination](https://17octobregiletjaune.net/), lue le 11 novembre 2026\n- [Lyon Mag, « Gilets jaunes : un nouvel appel à manifester le 24 octobre, ils reviendront place Bellecour », 19 octobre 2026](https://www.lyonmag.com/article/154471/gilets-jaunes-un-nouvel-appel-a-manifester-le-24-octobre-ils-reviendront-place-bellecour), lue le 11 novembre 2026\n",
-        "sig": "2f0c307d807e1d12837817146aab02f15cd85addb81e73a04765f9d0181a604d5bf67ca753cdf2b1b4721c612a02f16641b477c8830ad3216e4efc143dd8e447"
+        "sig": "30c30669522cf184bdc7014ae70b46d07542326f89cad677b348b3bb2af77378fc6ba862386c29b28fd86ce2d79c5ff52574a4a7d2d9e635f6c18b589b3e8f40"
     },
     {
         "id": "06bc4e5fc58ac7e4f6e63e1c577d15c5015acafd1c50c512dc463d8a65f55153",
@@ -707,7 +885,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLa coordination « 17 octobre gilet jaune » défend la liberté de manifester, de se réunir et de faire grève, demande l’interdiction des lanceurs de balles de défense et des grenades de désencerclement et s’oppose aux interdictions de rassemblement. La plateforme de l’Union étudiante et de l’Union syndicale lycéenne demande des poursuites contre les policiers violents et qu’aucune absence liée à la mobilisation ne soit sanctionnée. Des manifestants du 17 octobre dénoncent les violences policières.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Coordination « 17 octobre gilet jaune » (Coordination régionale Bloquons tout Île-de-France, Peuple révolté, Maintenant !, Indignons-nous Bloquons tout), site de la coordination](https://17octobregiletjaune.net/), lue le 11 novembre 2026\n- [Lyon Mag, « Gilets jaunes : un nouvel appel à manifester le 24 octobre, ils reviendront place Bellecour », 19 octobre 2026](https://www.lyonmag.com/article/154471/gilets-jaunes-un-nouvel-appel-a-manifester-le-24-octobre-ils-reviendront-place-bellecour), lue le 11 novembre 2026\n- [L’Étudiant, « Mobilisation lycéenne : les lycéens et étudiants proposent 10 mesures d’urgence », 6 octobre 2026](https://www.letudiant.fr/lycee/mobilisation-lyceenne-la-jeunesse-propose-10-mesures-d-urgence.html), lue le 11 novembre 2026\n- [Politis, « Manifestations du 17 octobre : “C’est la convergence des colères aujourd’hui” », 17 octobre 2026](https://www.politis.fr/articles/2026/10/manifestations-du-17-octobre-cest-la-convergence-des-coleres-aujourdhui/), lue le 11 novembre 2026\n",
-        "sig": "4fa768fdf866eb3483b1a0b25550f5f4383c25fb25918c8f2744b455f5e312ee2d1bc31cb3e8260bd66440baf92895d503bdf138e34ee916a59ac0d6a81249cf"
+        "sig": "92c870e7bdd26fdcfc56bea16c7fcf0b1d7d74f753e7e86c75696c19806a4c0cbf0ce2b30f25862a904ec8493388e95d550ff068b3099f65573777b01c257f7e"
     },
     {
         "id": "ea01429a7b844071c20776a3c22d7c2812e56f5041c22aeae3277c0092b44bb0",
@@ -769,7 +947,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLa plateforme de l’Union étudiante et de l’Union syndicale lycéenne demande des bourses revalorisées de 200 euros par mois sur douze mois, avec 300 000 boursiers de plus, le repas à 1 euro garanti, l’abandon du gel des APL et leur revalorisation, et la suppression du plan « Bienvenue en France » pour les étudiants étrangers. Le site de la coordination « 17 octobre gilet jaune » reproduit ces mesures, dont le retour aux loyers des résidences universitaires d’avant 2023.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [L’Étudiant, « Mobilisation lycéenne : les lycéens et étudiants proposent 10 mesures d’urgence », 6 octobre 2026](https://www.letudiant.fr/lycee/mobilisation-lyceenne-la-jeunesse-propose-10-mesures-d-urgence.html), lue le 11 novembre 2026\n- [Coordination « 17 octobre gilet jaune » (Coordination régionale Bloquons tout Île-de-France, Peuple révolté, Maintenant !, Indignons-nous Bloquons tout), site de la coordination](https://17octobregiletjaune.net/), lue le 11 novembre 2026\n",
-        "sig": "0725f380a271d6627e2b1bc1d1ca8801f3c7baed50c0c320e0b9dd85cf92d44708ade23485c4de837e3dfcc8e7bd3ea50747d04590fcf654848d3a0fe5f489cc"
+        "sig": "4b0d07cea9ab7c474c57ef7b6d981e786fe7bf4e7dbb038ee958c9d6d2ff3f9974d31a20edbce645babacbb1d413f2be65d36f369f1724f58eab026a819d5718"
     },
     {
         "id": "527be2820b75a2799e323a3e95e1f9eff62c2fa08ee2af4a0a24f7faeae27919",
@@ -827,7 +1005,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLa plateforme de l’Union étudiante et de l’Union syndicale lycéenne demande la fin de la « sélection algorithmique » par Parcoursup et Mon Master, en gardant des plateformes nationales sans sélection, et 250 000 places de plus dès septembre 2027. Les lycéens mobilisés dénoncent Parcoursup (anxiété, contrôle continu, sélectivité).\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [L’Étudiant, « Mobilisation lycéenne : les lycéens et étudiants proposent 10 mesures d’urgence », 6 octobre 2026](https://www.letudiant.fr/lycee/mobilisation-lyceenne-la-jeunesse-propose-10-mesures-d-urgence.html), lue le 11 novembre 2026\n- [LCP, « Blocage des lycées : quelles sont les revendications des élèves ? », 6 octobre 2026, mis à jour le 8 octobre](https://lcp.fr/actualites/blocage-des-lycees-quelles-sont-les-revendications-des-eleves-442989), lue le 11 novembre 2026\n",
-        "sig": "3e95bb5e1f522b4cbe5a9104e61485bee4bc4f09b515da1b2af10d114b922189361d61880843da44b3cef5a6ef179b50341ce8a169084ea4723ef14e7e6b51c3"
+        "sig": "0a86eac6ae04e5ff001a121b7a490192bfc1dc49df1f80d0268310851c59a3a112deb5f269a75df3f9f1826ffd82839528721002d390c75e2bcd3bb16aa891b8"
     },
     {
         "id": "2fc676d8f790d3302976180a96270e8f99fa6b6128347f29d1a7143ec4d7dca3",
@@ -889,7 +1067,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande la hausse des pensions, du régime de base comme de la retraite complémentaire Agirc-Arrco. Le 10 novembre, la CGT demande de revaloriser les pensions.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n- [CGT, « Le 17 novembre : partout la grève… », 10 novembre 2026](https://www.cgt.fr/17-novembre), lue le 11 novembre 2026\n",
-        "sig": "974f1c53509e4ba178d117b4f78f3cdd4dad37c6f6f5fb0bad64eee4252b8729ef94304ad1c3293d56e3626601f2f1e1def6acf2ac0c9aacdb6f26a9acd75395"
+        "sig": "5849d906ee6885c69ff3893e53386ce9554fafbb547447be78b395226be410f67c6de84a262434413523fb63827d52edad975464b6d0ee6c364051c64ee09ee0"
     },
     {
         "id": "2e0ac36d2043dfdaf21535e115de247fba4dfbc6b6fbd5eb36ae5b972de2d5e6",
@@ -955,7 +1133,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande la hausse du SMIC, sans montant. Le 9 novembre, le gouvernement annonce un SMIC à 1 502 euros net au 1er décembre (1,6 % de hausse) ; la CFDT juge ce « coup de pouce » insuffisant, la CGT demande que les salaires augmentent au moins autant que les prix, FO en prend acte.\n\nMontants cités le 9 novembre par Sophie Binet, secrétaire générale de la CGT, sur France 2 : 150 euros pour la CGT, 100 euros pour la CFDT, 130 euros pour FO. Ces montants ne figurent pas dans les communiqués de la CFDT et de FO lus le même jour.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi (les montants : rapportés par la CGT). Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n- [CFDT, « Urgence pour les salaires : les négociations salariales doivent s’ouvrir dans tous les secteurs d’activité », 9 novembre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/urgence-pour-les-salaires-les-negociations-salariales-doivent-s-ouvrir-dans-tous-les-secteurs-d-activite), lue le 11 novembre 2026\n- [CGT, « Le 17 novembre : partout la grève… », 10 novembre 2026](https://www.cgt.fr/17-novembre), lue le 11 novembre 2026\n- [Force ouvrière, « La mobilisation paye », 9 novembre 2026](https://www.force-ouvriere.fr/la-mobilisation-paye), lue le 11 novembre 2026\n- [Franceinfo, « SMIC : une hausse à 1 502 euros net dès le 1er décembre, les syndicats réclament davantage », 9 novembre 2026](https://www.franceinfo.fr/economie/pouvoir-achat/smic-une-hausse-a-1-502-euros-net-des-le-1er-decembre-les-syndicats-reclament-davantage_8274533.html), lue le 11 novembre 2026\n",
-        "sig": "d1ce18afa73102aeec9795174491c45833bdb9acd16c7b9da8453b30d9d8963b4b2bbd2cef55a52c5ce296baec83cfba4cecd3e9a21c7d645f04fc435ce0351a"
+        "sig": "aef502127c4836c3b58feb5d613a40a3000870adbe4634dfedfa7e16ef73288e541e92447c657898a0e95b41061d077cb3cc31d2a466e3c66891c18691122ef1"
     },
     {
         "id": "284114d2a5834bcce38771bc1ead40452734d255886fe788bc4c3f76a25f75f1",
@@ -1017,7 +1195,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande la justice fiscale : taxation des patrimoines, des héritages et des dividendes. Dans les cortèges du 17 octobre, des pancartes demandent de « taxer les riches ».\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n- [Politis, « Manifestations du 17 octobre : “C’est la convergence des colères aujourd’hui” », 17 octobre 2026](https://www.politis.fr/articles/2026/10/manifestations-du-17-octobre-cest-la-convergence-des-coleres-aujourdhui/), lue le 11 novembre 2026\n",
-        "sig": "a0f23e0eba46544eabe55bae7776f425b2b6e440248231b7ee54a394d780b3eaac9203f41531bb761e46e07c9e42b8eecd897c2039b32d3404848f174397fc61"
+        "sig": "00685cebcaeaea650f34fab8fb53d1f6f63f9b7549886e46b95aeaf2722ec41fada83f44a0efdf2a13427939ad37c137540ce9771da88c994ae4091bfc650653"
     },
     {
         "id": "47338ef9f4d37d5729ccf2e5baa6cc349d939b1afb975749a94251e7ce803532",
@@ -1079,7 +1257,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nLes lycéens mobilisés dénoncent des classes de 30 à 35 élèves, des professeurs non remplacés, des journées de 8 h à 18 h et des bâtiments vétustes. La plateforme de l’Union étudiante et de l’Union syndicale lycéenne demande un plan d’urgence de rénovation des bâtiments scolaires et universitaires, un infirmier, un psychologue et un conseiller d’orientation pour 500 élèves, le remplacement des absents et une pause de midi d’au moins une heure trente.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [LCP, « Blocage des lycées : quelles sont les revendications des élèves ? », 6 octobre 2026, mis à jour le 8 octobre](https://lcp.fr/actualites/blocage-des-lycees-quelles-sont-les-revendications-des-eleves-442989), lue le 11 novembre 2026\n- [L’Étudiant, « Mobilisation lycéenne : les lycéens et étudiants proposent 10 mesures d’urgence », 6 octobre 2026](https://www.letudiant.fr/lycee/mobilisation-lyceenne-la-jeunesse-propose-10-mesures-d-urgence.html), lue le 11 novembre 2026\n",
-        "sig": "e16173fb7f9e5308716426316751588a61e283889dd3fe3f8fdecc84a196be8944047f828c142b883e3585554279d675e76efbd367330568ed364191118810d5"
+        "sig": "4e275b67dd38306a3c04b74918f5442df6cae5a926030300590e7b8879fc1976d69d47b2b5d1d6208cdbd1d81afa11e0c74d360faaeb5cf43ade789e7904bd92"
     },
     {
         "id": "7153069c594b13774ab7a708875c5eb1123bf9992492ed5505d9dd94cc8c5118",
@@ -1145,7 +1323,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande l’ouverture de négociations salariales dans les entreprises et les branches, et l’égalité salariale entre les femmes et les hommes. Le 9 novembre, la CFDT demande des négociations dans les 180 branches (grilles de salaires, classifications, mixité des métiers) et que les allègements de cotisations des entreprises dépendent d’engagements sur les salaires. Le 10 novembre, la CGT demande de supprimer les inégalités entre femmes et hommes et de revaloriser les métiers féminisés.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n- [CFDT, « Urgence pour les salaires : les négociations salariales doivent s’ouvrir dans tous les secteurs d’activité », 9 novembre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/urgence-pour-les-salaires-les-negociations-salariales-doivent-s-ouvrir-dans-tous-les-secteurs-d-activite), lue le 11 novembre 2026\n- [CGT, « Le 17 novembre : partout la grève… », 10 novembre 2026](https://www.cgt.fr/17-novembre), lue le 11 novembre 2026\n",
-        "sig": "0a8086ee4d5f255464a2b3c157f7b3fb5233aaf583d5dcf56c15e202ad29e84ab76bc8988429743c17472282737eac33aeebcf0e168f156243c6690a54fd620c"
+        "sig": "c051d50cf14276654fcd84066d1464e9a81270ae64e8d38038d3dcfbf66fc54d4e72e6d518d33f664baf0af321d89f804ae128f17e2833d28788532093275cf7"
     },
     {
         "id": "a0608d4fda443f3d9470c104fe085b57dc6b172f7ffa34746247013cf4dba71f",
@@ -1203,7 +1381,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre, pour les salaires, les services publics, l’emploi et l’industrie, demande une planification industrielle et environnementale.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n",
-        "sig": "986af77c85c54384e33b928630bd1ef29162508ea2c0c0c68385882e5cb9e6c76a9933330372111b0aee43334e7c9c2a4e077d87a3cce433bebf79a791f01041"
+        "sig": "54c6822b844e83d0909a555c67f841baf1ce60edfbf954e702882643fea92bc4ac1c3c2c71d47faeea566732cf31bbd7096c9bb3a45b159655ea22da661f995b"
     },
     {
         "id": "716b99d511c299480f3da7c7decbc2ede2eb64b49a41dce3e75a927df190da27",
@@ -1269,7 +1447,7 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande la hausse de la valeur du point d’indice et la revalorisation des carrières de la fonction publique. Le 10 novembre, la CGT demande d’augmenter le point d’indice. Le 9 novembre, FO demande pour les agents publics une « clause miroir » des annonces faites au privé : dégel du point d’indice et rétablissement de la garantie individuelle du pouvoir d’achat (GIPA).\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n- [CGT, « Le 17 novembre : partout la grève… », 10 novembre 2026](https://www.cgt.fr/17-novembre), lue le 11 novembre 2026\n- [Force ouvrière, « La mobilisation paye », 9 novembre 2026](https://www.force-ouvriere.fr/la-mobilisation-paye), lue le 11 novembre 2026\n",
-        "sig": "acdf1bb25e2d3a96dd3f7bb91876a7a8df5624cf8f5b13d98928cc266f9e92206b15a1161abdd9b242778add0c52ead4cfb14e25cf4c77c6a6d185fd4a06c24a"
+        "sig": "066be23b13365165bf85de208b48629c20104b81aef4a7b815e83cebe3c9dc02023c8d9229f2340681e4b1b7d4003f2d55890425528d56132f1d54ab4dd9f1a6"
     },
     {
         "id": "8287ca671551303a5ff0b1d1ec848723c96f4fde7f104b5c7d1f7b6d67d7b232",
@@ -1331,7 +1509,181 @@
             ]
         ],
         "content": "## Ce que demande le mouvement\n\nL’appel du 5 octobre demande des moyens pour les services publics ; la CGT le redemande le 10 novembre.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée dans les textes de celles et ceux qui la portent, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Statut de l’information : établi. Texte rédigé avec l’aide d’une IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [CFDT, CGT, FO, Unsa et FSU, « Appel à la mobilisation pour les salaires, les services publics, l’emploi et l’industrie », 5 octobre 2026](https://www.cfdt.fr/sinformer/communiques-de-presse/appel-a-la-mobilisation-pour-les-salaires-les-services-publics-l-emploi-et-l-industrie), lue le 11 novembre 2026\n- [CGT, « Le 17 novembre : partout la grève… », 10 novembre 2026](https://www.cgt.fr/17-novembre), lue le 11 novembre 2026\n",
-        "sig": "df77bd17a1eaf04f5e639b85102e48dbb92b46fbdada8055e5f3b2ed0cdf9de76ccbe5918580868b6f07520088d80d117ccf8ccf70d7c2531be48e784500c6bc"
+        "sig": "7766ac0e1d592ba186ac7ef38d03f30fcecdde78f37669adee4c9fbbe29efc33850b901bf86deeb4b3962f0dece58d98757d67d5209603da3b4f789a6869a198"
+    },
+    {
+        "id": "0c84339cd4170f75a2cab4e49a16f52fb968ef75e1ab5bb774add678b2ce01c5",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "permanence-des-soins-obligation"
+            ],
+            [
+                "title",
+                "Rétablir l’obligation, pour les médecins, de participer à la permanence des soins"
+            ],
+            [
+                "summary",
+                "France Assos Santé, qui réunit des associations de patients et d’usagers, demande le retour de cette obligation au niveau national."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "revendication"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-status",
+                "en-debat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "t",
+                "sante"
+            ],
+            [
+                "ppf-from",
+                "mouvement"
+            ],
+            [
+                "ppf-carried-by",
+                "France Assos Santé, manifeste pour les municipales 2026"
+            ],
+            [
+                "ppf-carried-by",
+                "France Assos Santé, communiqué du 27 mars 2025"
+            ]
+        ],
+        "content": "## Ce qui est demandé\n\nLa permanence des soins, ce sont les gardes des soirs, des nuits et des week-ends. Dans son manifeste pour les élections municipales de 2026, France Assos Santé parle du « nécessaire rétablissement, au niveau national, de l’obligation de participer à la permanence des soins ». Le 27 mars 2025, elle a aussi apporté son soutien à une proposition de loi contre les déserts médicaux.\n\nChiffres donnés par ses pages : moins de 40 % des médecins libéraux participeraient à la permanence des soins (sans source citée) ; dans les 10 % de territoires les moins bien dotés, il faut 11 jours pour voir un généraliste et 189 jours pour un ophtalmologue (chiffres attribués au ministère de la Santé).\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée sur le site de l’organisation qui la porte, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Elle n’a pas été choisie parmi d’autres pour ses idées : elle remplace un exemple fictif sur le même sujet. Statut de l’information : établi (la demande est écrite sur la page citée). Texte rédigé par l’IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [France Assos Santé, « Municipales 2026 : le Manifeste de France Assos Santé »](https://france-assos-sante.org/municipales-2026-le-manifeste-de-france-assos-sante/), lue le 16 décembre 2026\n- [France Assos Santé, « Pour lutter efficacement contre les déserts médicaux, soutien total à la Proposition de loi Garot ! », 27 mars 2025](https://france-assos-sante.org/actualite/pour-lutter-efficacement-contre-les-deserts-medicaux-soutien-total-a-la-proposition-de-loi-garot/), lue le 16 décembre 2026\n",
+        "sig": "58ce9c9d0e51727cc7d33852fa3b234282c53f073de56da42ec13d3b1efab243ab22d36f84bc06fb83cfb786b5baf09d7e56aa5dd2bcc37ece96b867d509cda5"
+    },
+    {
+        "id": "19a697770a10a8c37c4067d3945a147dd9de50a3c21266a7ae43b3084172ab59",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "plan-national-renovation-ecoles"
+            ],
+            [
+                "title",
+                "Un plan national de rénovation énergétique et écologique des écoles"
+            ],
+            [
+                "summary",
+                "L’Alliance écologique et sociale, qui réunit des syndicats et des associations, demande ce plan et 5 milliards d’euros d’investissements supplémentaires."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "revendication"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-status",
+                "en-debat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "t",
+                "education"
+            ],
+            [
+                "t",
+                "environnement"
+            ],
+            [
+                "ppf-from",
+                "mouvement"
+            ],
+            [
+                "ppf-carried-by",
+                "Alliance écologique et sociale (syndicats et associations, dont FSU, Sud Éducation, Greenpeace France et Oxfam France), rapport « L’École bien dans ses murs », 5 septembre 2025"
+            ]
+        ],
+        "content": "## Ce qui est demandé\n\nDans son rapport « L’École bien dans ses murs », l’Alliance écologique et sociale (FSU, Sud Éducation, CGT Éduc’action, Greenpeace France, Oxfam France, Les Amis de la Terre, Confédération paysanne et Attac) demande « un véritable plan national de rénovation énergétique et écologique des écoles » et « des investissements supplémentaires de 5 milliards d’euros ».\n\nChiffres donnés par la page, sans source précise pour chacun : plus de 2 200 écoles fermées en juin et juillet 2025 pendant les fortes chaleurs ; 14 % des écoles aux normes de basse consommation. Selon une enquête des syndicats signataires (environ 9 000 réponses), 95 % des enseignants jugent les températures trop élevées.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée sur le site de l’organisation qui la porte, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Elle n’a pas été choisie parmi d’autres pour ses idées : elle remplace un exemple fictif sur le même sujet. Statut de l’information : établi (la demande est écrite sur la page citée). Texte rédigé par l’IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Greenpeace France, espace presse, « Rapport : L’École bien dans ses murs, pour une rénovation écologique du bâti scolaire », 5 septembre 2025](https://www.greenpeace.fr/espace-presse/rapport-lecole-bien-dans-ses-murs-pour-une-renovation-ecologique-du-bati-scolaire/), lue le 16 décembre 2026\n",
+        "sig": "b0d5e499d8be4e59245e60830e800d901cea2d2dc60315a07ef3864405cc5e639291392bddb23f17a86708090600e10f90db73b67c58cc931409ee9f5b88b484"
+    },
+    {
+        "id": "99a5b1df056609102ee54e2524ac728642d77da5c6c0d6bc213dd6251247cad7",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 30023,
+        "tags": [
+            [
+                "d",
+                "services-publics-sans-ecran"
+            ],
+            [
+                "title",
+                "Garder des services publics accessibles sans passer par Internet"
+            ],
+            [
+                "summary",
+                "L’association Emmaüs Connect défend la « rematérialisation » des services publics et un droit à la connexion."
+            ],
+            [
+                "published_at",
+                "1797422400"
+            ],
+            [
+                "ppf-type",
+                "revendication"
+            ],
+            [
+                "ppf-origin",
+                "ai-assisted"
+            ],
+            [
+                "ppf-status",
+                "en-debat"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "t",
+                "numerique"
+            ],
+            [
+                "t",
+                "services-publics"
+            ],
+            [
+                "ppf-from",
+                "mouvement"
+            ],
+            [
+                "ppf-carried-by",
+                "Emmaüs Connect, « Manifeste : nos défis pour les 10 ans qui viennent », 8 janvier 2024"
+            ]
+        ],
+        "content": "## Ce qui est demandé\n\nDans son manifeste, Emmaüs Connect écrit : « Nous défendrons ainsi la “rematérialisation” des services publics ». L’association réclame aussi « un réel droit à la connexion effectif ».\n\nChiffres donnés par l’association elle-même : 40 % des Français seraient mal à l’aise avec le numérique ; elle dit avoir accompagné plus de 150 000 personnes en dix ans.\n\n## Comment cette revendication a été relevée\n\nPPF n’en est pas l’auteur : l’équipe l’a relevée sur le site de l’organisation qui la porte, sans la reprendre à son compte, et la soumet à votre vote comme les autres. Elle n’a pas été choisie parmi d’autres pour ses idées : elle remplace un exemple fictif sur le même sujet. Statut de l’information : établi (la demande est écrite sur la page citée). Texte rédigé par l’IA, relu sur ses sources le jour de sa publication.\n\n## Sources\n\n- [Emmaüs Connect, « Manifeste : nos défis pour les 10 ans qui viennent », 8 janvier 2024](https://emmaus-connect.org/2024/01/manifeste-10-prochaines-annees/), lue le 16 décembre 2026\n",
+        "sig": "94438c6ea672cb02503963b0a0b6823517d8faba000638b22c3834b91cc792f512283116d0120ab8efc212404af0efa7e3ca185163be5f63c0550f805564e92f"
     },
     {
         "id": "375dac726f1b21b066f5f03b4abd5620fa2ac5de85ddf094d687c8d8046f2461",
@@ -1381,6 +1733,6 @@
             ]
         ],
         "content": "## Pourquoi\n\nLes citoyens ne savent pas qui influence les décisions prises en leur nom. Le registre des représentants d'intérêts existe, mais il reste déclaratif et peu lisible.\n\n## Ce que la revendication demande\n\n- La publication hebdomadaire, en données ouvertes, de l'agenda des rendez-vous de chaque parlementaire et de chaque membre du gouvernement avec des représentants d'intérêts.\n- Un format commun, réutilisable par les médias et les associations.\n\n## Ce qui existe déjà\n\nLe répertoire des représentants d'intérêts tenu par la Haute Autorité pour la transparence de la vie publique (loi du 9 décembre 2016). Cette revendication d'exemple sert à montrer la structure d'une card : elle sera remplacée par les revendications réellement proposées et votées par les citoyens.\n",
-        "sig": "ecc0b8e9f2b411893c6c20cf7d2e00dcba641a264514295ecaf4c1e3dc66295d94ee9f327de288060a753ac9d10ae9147cdc9b310043276b1bc37a0769381af3"
+        "sig": "f14299de2e2e6a6f6bd36029ade02148dac4b19aae0017fdb26f48d95b97acb95d933eb963e581f476f2c3b8f60ffd022658069a4b3ad5cd7261c810993def6f"
     }
 ]

@@ -29,8 +29,8 @@ internal const val FOLLOW_UPS_BUNDLE: String = FollowUpSchema.BUNDLE
  * other examples): `mobilization: agenda:<slug>`, `demand: revendication:<slug>`, `call: appel:<slug>`,
  * `chronology: voir:<slug>` (a fact of the chronology) and `person: voir:<slug>` (a public person). The tool refuses
  * a link to a slug that does not exist or of the wrong kind, a follow-up dated before a mobilization it follows,
- * a title without [EXEMPLE] (the agenda keeps examples only, so their follow-ups are examples too) and a source
- * outside the domains reserved for examples.
+ * the follow-up of an example mobilization whose title lacks [EXEMPLE] (and a follow-up marked [EXEMPLE] of a real
+ * mobilization), a source of an example outside the domains reserved for examples, and a real follow-up that cites one.
  */
 internal fun signFollowUps(content: Path, output: Path, keys: IdentityKeys) {
     val signer = LocalEventSigner(keys)
@@ -48,8 +48,10 @@ internal fun followUpEvents(content: Path, author: PublicKey): List<UnsignedEven
     require(duplicates.isEmpty()) { "suites: the same slug is used twice: ${duplicates.joinToString()}" }
 
     // The start date (Paris time, AAAA-MM-JJ) of each mobilization of content/agenda, by slug.
-    val agenda = markdownFiles(content.resolve("agenda")).map { parseDocument(it.name, it.readText()) }
-        .associate { it.require("slug") to it.require("start").substringBefore('T') }
+    val mobilizations = markdownFiles(content.resolve("agenda")).map { parseDocument(it.name, it.readText()) }
+    val agenda = mobilizations.associate { it.require("slug") to it.require("start").substringBefore('T') }
+    // The mobilizations of content/agenda that are examples: a follow-up is an example exactly when what it follows is one.
+    val exampleMobilizations = mobilizations.filter { it.require("title").trimStart().startsWith(Mobilization.EXAMPLE_MARKER) }.map { it.require("slug") }.toSet()
     val voir = voirFiles(content.resolve("voir")).map { parseDocument(it.name, it.readText()) }
     val chronology = voir.filter { it.metadata["type"] == "fait" && FactKind.fromTag(it.metadata["fact"])?.inChronology == true }.mapNotNull { it.metadata["slug"] }.toSet()
     val persons = voir.filter { it.metadata["type"] == "personne" }.mapNotNull { it.metadata["slug"] }.toSet()
@@ -63,8 +65,13 @@ internal fun followUpEvents(content: Path, author: PublicKey): List<UnsignedEven
     val context = contentContext(content, author.hex)
 
     val events = documents.map { document ->
-        require(document.require("title").trimStart().startsWith(Mobilization.EXAMPLE_MARKER)) {
-            "${document.name}: the agenda holds examples only, so a follow-up is an example too: its title starts with [EXEMPLE]"
+        val example = document.require("title").trimStart().startsWith(Mobilization.EXAMPLE_MARKER)
+        val followed = document.entries.filter { it.first == FollowUpSchema.KEY_MOBILIZATION }.map { it.second.trim().removePrefix("agenda:").trim() }
+        require(example || followed.none { it in exampleMobilizations }) {
+            "${document.name}: the follow-up of an example mobilization is an example too: its title starts with [EXEMPLE]"
+        }
+        require(!example || followed.all { it in exampleMobilizations || it !in agenda }) {
+            "${document.name}: a follow-up marked [EXEMPLE] follows a real mobilization"
         }
         val entries = document.entries.map { (key, value) ->
             val target = targets[key] ?: return@map key to value
@@ -77,8 +84,9 @@ internal fun followUpEvents(content: Path, author: PublicKey): List<UnsignedEven
         }
         document.entries.filter { it.first == FollowUpSchema.KEY_SOURCE }.forEach { (_, value) ->
             val url = value.split('|').getOrNull(2)?.trim().orEmpty()
-            require(url.isEmpty() || isExampleAddress(url)) {
-                "${document.name}: a source of an example uses a domain reserved for examples (example.org, .invalid), not $url"
+            require(url.isEmpty() || isExampleAddress(url) == example) {
+                if (example) "${document.name}: a source of an example uses a domain reserved for examples (example.org, .invalid), not $url"
+                else "${document.name}: a real follow-up never cites a domain reserved for examples: $url"
             }
         }
         engineEvent(FollowUpSchema.SUITE, Document(document.name, entries, document.body), author, context)
