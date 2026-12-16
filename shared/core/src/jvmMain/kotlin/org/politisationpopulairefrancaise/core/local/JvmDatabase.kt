@@ -21,14 +21,20 @@ object JvmDatabase {
         }
         val driver = SharedMemoryDriver("jdbc:sqlite:${file.toAbsolutePath()}", settings)
         // Same bookkeeping as SQLDelight's own file driver: the version of the schema is in user_version.
-        val current = driver.executeQuery(null, "PRAGMA user_version", { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getLong(0) ?: 0L else 0L) }, 0).value
         val wanted = PpfDatabase.Schema.version
-        if (current == 0L) {
-            PpfDatabase.Schema.create(driver).value
-            driver.execute(null, "PRAGMA user_version = $wanted", 0).value
-        } else if (current < wanted) {
-            PpfDatabase.Schema.migrate(driver, current, wanted).value
-            driver.execute(null, "PRAGMA user_version = $wanted", 0).value
+        try {
+            val current = driver.executeQuery(null, "PRAGMA user_version", { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getLong(0) ?: 0L else 0L) }, 0).value
+            if (current == 0L) {
+                PpfDatabase.Schema.create(driver).value
+                driver.execute(null, "PRAGMA user_version = $wanted", 0).value
+            } else if (current < wanted) {
+                PpfDatabase.Schema.migrate(driver, current, wanted).value
+                driver.execute(null, "PRAGMA user_version = $wanted", 0).value
+            }
+        } catch (failure: Throwable) {
+            // A file left open could not be removed nor opened again by the caller.
+            runCatching { driver.close() }
+            throw failure
         }
         opened += driver
         return PpfDatabase(driver)
