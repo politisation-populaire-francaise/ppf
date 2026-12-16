@@ -2,6 +2,7 @@ package org.politisationpopulairefrancaise.server.seed
 
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import org.politisationpopulairefrancaise.core.signing.EventReplacement
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.server.events.EventRepository
 import org.politisationpopulairefrancaise.server.events.StoreOutcome
@@ -29,6 +30,8 @@ data class ExampleSeedReport(
     val superseded: Int = 0,
     /** Authentic events the database refused for another reason. */
     val failed: Int = 0,
+    /** Examples stored by an earlier loading that the directory no longer holds: deleted. */
+    val retired: Int = 0,
 )
 
 /**
@@ -45,6 +48,12 @@ data class ExampleSeedReport(
  *   preproduction lists its editor keys in PPF_EDITOR_KEYS.
  * - Idempotent: an event the server already holds is a [StoreOutcome.DUPLICATE], an older version of a
  *   content updated since is a [StoreOutcome.SUPERSEDED]. Restarting the server stores nothing twice.
+ * - What is no longer bundled is taken back: once every file is read and stored without any failure, the
+ *   events marked [EXEMPLE] of the authors of the directory that the directory no longer holds are deleted
+ *   (an example moved out of the bundle, replaced by a real content). Nothing else is deleted: no event of
+ *   another author, no event without the mark, no newer version of a content the directory still holds, and
+ *   nothing at all when a file was skipped or an event refused or forged, since a file that cannot be read
+ *   says nothing about what it held. The legal register is left as it is: it is a log of what was published.
  * - Never in production: example data must never reach it, so the server refuses to start when
  *   PPF_EXAMPLES_DIR is set there ([fromEnvironment]).
  */
@@ -94,6 +103,9 @@ object ExampleSeed {
             entries.filter { Files.isRegularFile(it) && it.name.endsWith(".json", ignoreCase = true) }.sorted().toList()
         }
         var report = ExampleSeedReport()
+        val bundled = mutableSetOf<String>()
+        val authors = mutableSetOf<String>()
+        val addresses = mutableSetOf<String>()
         for (file in files) {
             val events = read(file, warn)
             if (events == null) {
@@ -105,6 +117,9 @@ object ExampleSeed {
             var failures = 0
             var firstFailure: String? = null
             for (event in authentic) {
+                bundled += event.id
+                authors += event.pubkey
+                EventReplacement.replacementKey(event)?.let { addresses += it }
                 val outcome = try {
                     repository.store(event)
                 } catch (e: Exception) {
@@ -124,13 +139,33 @@ object ExampleSeed {
                 report = report.copy(failed = report.failed + failures)
             }
         }
+        if (report.files > 0 && report.skippedFiles.isEmpty() && report.failed == 0 && report.invalid == 0) {
+            try {
+                report = report.copy(retired = repository.deleteOfAuthors(authors, bundled) { isExample(it) && EventReplacement.replacementKey(it) !in addresses })
+            } catch (e: Exception) {
+                warn("Example contents: the examples no longer bundled could not be deleted (${e::class.qualifiedName}).")
+            }
+        } else if (report.files > 0) {
+            warn("Example contents: a file was skipped or an event refused, the examples no longer bundled are left as they are.")
+        }
         info(
             "Example contents: ${report.files} file(s) read from $directory, ${report.authentic} authentic event(s): " +
-                "${report.stored} stored, ${report.alreadyStored} already there, ${report.superseded} superseded by a newer version" +
+                "${report.stored} stored, ${report.alreadyStored} already there, ${report.superseded} superseded by a newer version, " +
+                "${report.retired} example(s) no longer bundled deleted" +
                 (if (report.failed > 0) ", ${report.failed} refused by the database" else "") +
                 "; ${report.invalid} event(s) with a bad signature ignored, ${report.skippedFiles.size} file(s) skipped.",
         )
         return report
+    }
+
+    /** The mark of a fictional content, at the start of its title or of its text. */
+    const val EXAMPLE_MARKER: String = "[EXEMPLE]"
+
+    /** Whether [event] is marked [EXEMPLE]: its title, or its text for a content without title (a note, an answer). */
+    internal fun isExample(event: SignedEvent): Boolean {
+        val title = event.tags.firstOrNull { it.size > 1 && it[0] == "title" }?.get(1)
+        val text = title ?: event.content
+        return text.trimStart().trimStart('*').trimStart().startsWith(EXAMPLE_MARKER)
     }
 
     /** The events of [file], or null (with a warning naming the file only) when it cannot be used. */
