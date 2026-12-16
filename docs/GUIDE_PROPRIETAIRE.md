@@ -102,7 +102,7 @@ Si une étape ne se passe pas comme décrit, notez l'étape et le message affich
 
 1. L'application s'ouvre sur le **Fil**. En haut : le bouton du menu, le nom « Politisation Populaire Française » en bleu sur deux lignes, la loupe et la cloche (grisées : la recherche et les notifications n'existent pas encore) et, tout à droite, l'avatar qui ouvre **Mon espace**. En bas : la barre fixe à cinq entrées, Fil, En direct, Carte, Messages, Revendications. Le menu contient les quatre piliers, et la mention « Plateforme citoyenne indépendante, sans lien avec l'État ni le gouvernement ».
 2. Sous la barre du haut, les onglets **Tout**, **Comptes PPF**, **Revendications** (et **Mes publications** quand vous avez un compte). Passez de l'un à l'autre en touchant l'onglet ou en glissant le doigt de droite à gauche sur le contenu. Puis le bandeau rouge **EN DIRECT** avec une publication d'exemple : il ouvre l'espace En direct.
-3. Sans compte, un encart bleu vous invite à créer le vôtre. Avec un compte, la zone « Partager une publication… » apparaît, avec la mention « Visible par : tout le monde » et le bouton **Publier**. Écrivez un message et publiez-le : il s'affiche en haut, signé « Vous », avec l'horloge « En attente d'envoi au serveur » (aucun serveur n'est encore en ligne).
+3. Sans compte, un encart bleu vous invite à créer le vôtre. Avec un compte, la zone « Partager une publication… » apparaît, avec la mention « Visible par : tout le monde » et le bouton **Publier**. Écrivez un message et publiez-le : il s'affiche en haut, signé « Vous », avec l'horloge « En attente d'envoi au serveur » (quand l'application n'est reliée à aucun serveur).
 4. Chaque publication montre l'avatar et le nom de l'auteur (« Politisation Populaire Française » avec la coche bleue de compte vérifié pour les publications de l'équipe), l'heure, « Public », et le badge jaune [EXEMPLE] pour les contenus de démonstration. Les thèmes apparaissent en bleu (#manifestation).
 5. Touchez **J'aime** : il passe en rouge carmin ; il ne compte que sur votre appareil pour l'instant. **Commenter** et **Relayer** sont grisés en attendant le cadrage de la vie privée.
 6. Tournez le téléphone : la barre du bas devient une colonne d'icônes à gauche ; l'avatar reste en haut à droite.
@@ -549,7 +549,7 @@ Sur l'ordinateur, la fiche d'un chiffre ou d'un texte place la méthode et « Et
 
 ### Ce qu'il faut savoir avant de commencer
 
-- Pour s'écrire, deux comptes doivent passer par le même serveur. Le serveur de développement ne fonctionne que sur votre ordinateur, et l'application Android n'est pas encore reliée à un serveur : **un échange entre votre téléphone et votre ordinateur n'est pas encore possible**. Il le sera quand le serveur de préproduction sera en ligne. Sur le téléphone, vous pouvez déjà écrire un message : il reste sur le téléphone, marqué « En attente d'envoi ».
+- Pour s'écrire, deux comptes doivent passer par le même serveur. Le serveur de développement ne fonctionne que sur votre ordinateur, et l'application Android ne joint la préproduction que lorsque le tunnel est actif sur le téléphone (section 6 bis). Sans tunnel, un message écrit sur le téléphone y reste, marqué « En attente d'envoi ».
 - Pour voir un vrai échange, le plus simple est d'ouvrir **deux fois l'application sur l'ordinateur, avec deux comptes d'essai**, reliées au serveur de développement. Chaque fenêtre garde ses données dans un dossier d'essai séparé : vos vraies données ne sont pas touchées.
 
 #### Conversations privées et flux sur le téléphone
@@ -564,7 +564,7 @@ Sur l'ordinateur, la fiche d'un chiffre ou d'un texte place la méthode et « Et
 
 ### Sur votre téléphone Android
 
-L'application installée sur le téléphone n'est encore reliée à aucun serveur : elle montre les salons enregistrés sur l'appareil (aucun pour l'instant) et explique que la création demande le serveur. Les essais complets (créer un salon, écrire, voir un doublon refusé) se feront sur l'ordinateur (ci-dessous), puis sur le téléphone dès que la préproduction existera.
+Sans tunnel, l'application installée sur le téléphone n'est reliée à aucun serveur : elle montre les salons enregistrés sur l'appareil (aucun pour l'instant) et explique que la création demande le serveur. Les essais complets (créer un salon, écrire, voir un doublon refusé) se feront sur l'ordinateur (ci-dessous), puis sur le téléphone avec le tunnel actif, sur la préproduction.
 
 1. Installez le nouvel APK comme d'habitude, puis ouvrez l'application.
 2. Touchez **Messages** dans la barre du bas, puis l'onglet **Collectifs** (ou glissez le doigt de droite à gauche).
@@ -734,7 +734,12 @@ Le site est la version de PPF pour les iPhone tant que l'application iOS n'exist
 
 ### Depuis votre ordinateur (sans installateur)
 
-Quand je l'ai préparée, l'application se trouve dans `C:\Users\clair\Documents\PPF\desktop\build\compose\binaries\main\app\PolitisationPopulaireFrancaise\` : double-cliquez sur `PolitisationPopulaireFrancaise.exe`. Le dossier contient tout le nécessaire (environ 130 Mo, dont le moteur Java) ; rien n'est installé sur l'ordinateur.
+Au 16 décembre 2026, la version la plus récente sur votre ordinateur, avec la nouvelle navigation, est dans `C:\Users\clair\Documents\PPF\.claude\worktrees\ux\desktop\build\compose\binaries\main\app\PolitisationPopulaireFrancaise\`.
+
+1. Ouvrez l'Explorateur de fichiers, collez ce chemin dans la barre d'adresse et appuyez sur Entrée.
+2. Double-cliquez sur `PolitisationPopulaireFrancaise.exe`.
+
+Ce dossier est une copie de travail temporaire : après un grand ménage, demandez-moi de préparer de nouveau l'application. Celle du dossier principal (`C:\Users\clair\Documents\PPF\desktop\...`) date du 6 novembre : ne l'utilisez pas. Lancée ainsi, l'application n'est reliée à aucun serveur : elle montre les contenus intégrés. Le dossier contient tout le nécessaire ; rien n'est installé sur l'ordinateur.
 
 ### Ce qu'il faut vérifier
 
@@ -807,13 +812,39 @@ La branche principale refuse toute modification directe, toute suppression et to
 
 ## 6 bis. La préproduction en ligne (ajouté le 7 novembre 2026)
 
-La **préproduction** est la version d'essai de PPF sur Internet, sur le vrai serveur, mais fermée au public : seuls vos appareils, reliés par un tunnel WireGuard, peuvent l'ouvrir, et elle ne contient que des données fictives [EXEMPLE]. C'est là que vous validez chaque nouveauté avant qu'elle parte en production.
+La **préproduction** est la version d'essai de PPF sur Internet, sur le vrai serveur, mais fermée au public : seuls vos appareils, reliés par un tunnel WireGuard, peuvent l'ouvrir, et elle ne contient aucune donnée personnelle d'un utilisateur ou d'un particulier. Elle peut montrer de vrais contenus publics (candidats, partis, actes, mesures), étiquetés « Rédigé par l'IA » (D-276). Le serveur est loué et la préproduction est en ligne depuis novembre 2026. C'est là que vous validez chaque nouveauté avant qu'elle parte en production.
 
 - **Adresse** : https://preprod.politisation-populaire-francaise.org (tunnel actif, puis identifiant `equipe` et le mot de passe ci-dessus).
 - **Mise en place**, dans l'ordre : `docs/guides/liaison-github.md` (GitHub), `docs/guides/serveur-hostinger-kvm1.md` (achat et configuration du serveur, après votre accord sur le prix), `docs/guides/wireguard-preproduction.md` (vos deux appareils). Avant l'ouverture au public : `docs/guides/creer-cles-equipe.md` (clé de la boîte de l'équipe et clé de l'équipe de sécurité, douze mots sur papier, avec moi dans la discussion).
 - **Mises à jour** : dès qu'un changement est accepté dans la branche principale, GitHub fabrique une nouvelle version du serveur, la signe, et la préproduction l'installe d'elle-même dans les 10 minutes. Si la nouvelle version ne démarre pas correctement, le serveur revient seul à la précédente.
 - **L'APK d'essai** se connecte tout seul à la préproduction quand le tunnel est actif sur le téléphone : fil, messages, salons et propositions passent alors par le vrai serveur, et deux téléphones peuvent échanger.
 - **La production** (le site public) ne reçoit une version qu'avec votre accord écrit, et seulement une version que vous avez vue tourner en préproduction.
+
+### Ouvrir ou refermer le site de démonstration (ajouté le 16 décembre 2026)
+
+Pour montrer le site à des personnes sans tunnel, il a deux positions. Les trois commandes se tapent **sur le serveur** (je peux le faire pour vous, sur votre demande). Elles ne sont pas encore installées sur le serveur au moment où ces lignes sont écrites : il faut d'abord relancer le script de préparation.
+
+Voir la position actuelle, sans rien changer :
+
+```bash
+sudo ppf-preprod-access status
+```
+
+Ouvrir : toute personne qui a l'adresse et le mot de passe (identifiant `equipe`) voit le site, sans tunnel.
+
+```bash
+sudo ppf-preprod-access open
+```
+
+Refermer et revenir au tunnel : seuls les appareils reliés par WireGuard peuvent de nouveau ouvrir le site.
+
+```bash
+sudo ppf-preprod-access close
+```
+
+- Chaque changement redémarre le relais web : quelques secondes d'interruption.
+- Dans les deux positions, le back-office, les pages de signature et les notifications restent derrière le tunnel, et le site demande aux moteurs de recherche de ne pas le référencer.
+- Un mot de passe partagé protège moins que le tunnel : refermez après la démonstration.
 
 ## 6 ter. Essayer le back-office de l'équipe sur votre ordinateur (ajouté le 13 novembre 2026)
 
@@ -843,7 +874,7 @@ Le back-office est l'espace réservé à l'équipe : tableau de bord, signalemen
 - **APK** : le fichier d'installation d'une application Android.
 - **Gradle** : l'outil qui compile le projet.
 - **SDK Android** : les outils fournis par Android pour compiler une application Android.
-- **Préproduction** : la copie d'essai de la plateforme, en ligne mais fermée au public, avec des données fictives.
+- **Préproduction** : la copie d'essai de la plateforme, en ligne mais fermée au public (sauf quand vous l'ouvrez pour une démonstration), avec des contenus publics ou d'exemple et aucune donnée personnelle d'utilisateur.
 - **WireGuard** : un logiciel de tunnel chiffré ; il relie un appareil au serveur comme un câble privé.
 - **Image** (Docker) : le serveur emballé avec tout ce qu'il faut pour tourner, identique en préproduction et en production.
 - **Empreinte** (digest) : le code unique d'une image ; deux images différentes n'ont jamais la même empreinte.
