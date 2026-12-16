@@ -15,7 +15,8 @@ import org.politisationpopulairefrancaise.server.agir.AgirFixtures.testAgir
 import org.politisationpopulairefrancaise.server.events.PublicationPolicy
 import org.politisationpopulairefrancaise.server.module
 import org.politisationpopulairefrancaise.server.testRevendications
-import org.politisationpopulairefrancaise.web.decider.candidats.DeciderData
+import org.politisationpopulairefrancaise.core.decider.reel.DeciderData
+import org.politisationpopulairefrancaise.web.decider.candidats.bundled
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -124,6 +124,15 @@ interface RemoteEvents : PublicationPort {
         ElusDownload.Unavailable(UnsupportedOperationException("This source has no directory of elected officials"))
 
     /**
+     * The package of the sheets of Décider (D-276, `GET /api/v1/decider/donnees`): candidates, parties, measures and
+     * acts, the same for everyone. [etag], the sha256 of the package already on the device, lets the source answer
+     * [ElusDownload.NotModified]; [ElusDownload.UnknownPackage] when the server holds no real data. Nothing personal
+     * is sent. Sources without it answer [ElusDownload.Unavailable].
+     */
+    suspend fun fetchDeciderData(etag: String? = null): ElusDownload =
+        ElusDownload.Unavailable(UnsupportedOperationException("This source has no sheets of Décider"))
+
+    /**
      * The referential of territories (D-090, docs/integration/territoires.md): the national level
      * (`GET /api/v1/territoires`) when [code] is null, otherwise the package of a department or
      * overseas collectivity, or `communes` for the index of the names (`GET /api/v1/territoires/{code}`).

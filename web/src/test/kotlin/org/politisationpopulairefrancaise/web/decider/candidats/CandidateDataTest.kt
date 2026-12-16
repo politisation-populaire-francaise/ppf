@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.web.decider.candidats
 
+import org.politisationpopulairefrancaise.core.decider.reel.*
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
@@ -148,5 +149,33 @@ class CandidateDataTest {
         assertNull(ActDate.parse("2025-13-01"))
         assertNull(ActDate.parse("hier"))
         assertNull(ActDate.parse(null))
+    }
+
+    /** The fictional set as if it were real data (`origine` other than `exemple`): every name stays an [EXEMPLE]. */
+    private fun realLike(changes: Map<String, String?> = emptyMap()): Path =
+        directory(mapOf("actes.json" to resource("actes.json").replaceFirst("\"origine\": \"exemple\"", "\"origine\": \"ia\"")) + changes)
+
+    @Test
+    fun thePackageForTheApplicationHoldsTheAcceptedFilesOnly() {
+        val root = realLike(mapOf("personnes/alex-modele.json" to "{ broken", "README.md" to "not served"))
+        Files.writeString(root.resolve("actes-hors-format.json"), "{\"secret\": true}")
+        val data = DeciderData.load(root)
+        val text = assertNotNull(DeciderData.packageOf(root, data))
+        val files = assertNotNull(DeciderDataPackage.files(text))
+        assertTrue("personnes/alex-modele.json" !in files, "a refused sheet is never served")
+        assertTrue("actes-hors-format.json" !in files && "README.md" !in files)
+        assertTrue(files.keys.containsAll(listOf("index.json", "actes.json", "mesures.json", "partis/parti-fictif-a.json")))
+        // The application reads the package with the very rules of the site.
+        val decoded = assertNotNull(DeciderDataPackage.decode(text))
+        assertEquals(data.persons.map { it.slug }, decoded.persons.map { it.slug })
+        assertEquals(data.parties.map { it.slug }, decoded.parties.map { it.slug })
+        assertEquals(data.acts.acts.size, decoded.acts.acts.size)
+        assertEquals(text, DeciderData.packageOf(root, DeciderData.load(root)), "the same files give the same bytes")
+    }
+
+    @Test
+    fun theFictionalSetIsNeverPackaged() {
+        val root = directory()
+        assertNull(DeciderData.packageOf(root, DeciderData.load(root)))
     }
 }

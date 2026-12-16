@@ -18,7 +18,8 @@ import kotlinx.html.ul
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.web.decider.DeciderSource
 import org.politisationpopulairefrancaise.web.decider.deciderPages
-import org.politisationpopulairefrancaise.web.decider.candidats.DeciderData
+import org.politisationpopulairefrancaise.core.decider.reel.DeciderData
+import org.politisationpopulairefrancaise.web.decider.candidats.bundled
 import org.politisationpopulairefrancaise.web.decider.candidats.candidatePages
 import org.politisationpopulairefrancaise.web.elections.electionsPages
 import org.politisationpopulairefrancaise.web.comprendre.ComprendreSource

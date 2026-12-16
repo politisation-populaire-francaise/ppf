@@ -1,0 +1,20 @@
+-- The package of the sheets of Décider downloaded from the server (D-276, GET /api/v1/decider/donnees): the
+-- candidates, the parties, the measures and the acts, the same for everyone. One row (id 0): the exact JSON, its
+-- sha256 (the ETag of the server) and when it was downloaded (seconds since 1970). Nothing personal: which sheet is
+-- read never leaves the device. Added in schema version 20: existing databases get it through migrations/19.sqm,
+-- which must stay identical to the CREATE statement below.
+CREATE TABLE decider_data_package (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 0),
+    sha256 TEXT NOT NULL,
+    json TEXT NOT NULL,
+    downloaded_at INTEGER NOT NULL
+);
+
+selectPackage:
+SELECT sha256, json, downloaded_at FROM decider_data_package WHERE id = 0;
+
+savePackage:
+INSERT OR REPLACE INTO decider_data_package(id, sha256, json, downloaded_at) VALUES (0, ?, ?, ?);
+
+deletePackage:
+DELETE FROM decider_data_package;

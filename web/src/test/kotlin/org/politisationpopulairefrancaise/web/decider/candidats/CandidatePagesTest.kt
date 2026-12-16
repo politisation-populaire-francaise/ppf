@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.web.decider.candidats
 
+import org.politisationpopulairefrancaise.core.decider.reel.*
 import kotlinx.html.HTML
 import kotlinx.html.html
 import kotlinx.html.stream.createHTML
