@@ -305,6 +305,32 @@ class EventRepository(internal val dataSource: DataSource, internal val register
         }
 
     /**
+     * Deletes, in one transaction, the events of [authors] that are not in [keep] and that [retired] accepts; their
+     * tag rows go with them (ON DELETE CASCADE). Returns how many were deleted. Nothing else is read or touched:
+     * no event of another author, no other table. Used by the example seed to take back what it no longer bundles.
+     */
+    fun deleteOfAuthors(authors: Collection<String>, keep: Set<String>, retired: (SignedEvent) -> Boolean): Int {
+        if (authors.isEmpty()) return 0
+        return transaction { connection ->
+            val ids = connection.prepareStatement("$SELECT WHERE pubkey = ANY(?)").use { statement ->
+                statement.setArray(1, connection.createArrayOf("text", authors.toTypedArray()))
+                val rows = statement.executeQuery()
+                buildList {
+                    while (rows.next()) {
+                        val event = rows.toEvent()
+                        if (event.id !in keep && retired(event)) add(event.id)
+                    }
+                }
+            }
+            if (ids.isEmpty()) return@transaction 0
+            connection.prepareStatement("DELETE FROM events WHERE id = ANY(?)").use { delete ->
+                delete.setArray(1, connection.createArrayOf("text", ids.toTypedArray()))
+                delete.executeUpdate()
+            }
+        }
+    }
+
+    /**
      * Keeps only the [keep] most recently received events of [kind] carrying the tag [name] = [value]
      * and deletes the older ones; returns how many were deleted. Bounds the mailbox of one recipient.
      */

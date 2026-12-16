@@ -5,6 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### 16 décembre 2026
+- Préproduction : au démarrage, le serveur retire les exemples [EXEMPLE] qu'il avait chargés et qui ne sont plus dans le paquet livré (ils restaient affichés sur /organisations et /revendications).
 - Plus d'exemples livrés là où du vrai contenu existe : les [EXEMPLE] de l'agenda, de l'annuaire, des revendications et des suites passent dans `content/tests/exemples`, signés à part pour les tests ; restent livrés en exemple les appels et la solidarité.
 - Contenus réels, « Rédigé par l'IA », lus le 16 décembre sur les sites officiels ou ceux des organisateurs : 10 pétitions (Assemblée, Sénat, CESE), 19 organisations nationales, 4 journées de l'agenda et 2 suites, 6 revendications attribuées, 5 publications du fil ; l'outil de signature accepte la suite réelle d'une mobilisation réelle.
 - Refonte de la navigation (application et site) entrée dans `main` (PR 21).
