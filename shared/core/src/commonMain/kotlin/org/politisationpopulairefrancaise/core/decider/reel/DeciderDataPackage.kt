@@ -76,17 +76,25 @@ object DeciderDataPackage {
     }
 
     /**
-     * The data of a package, read with the rules of the site; null when [text] is not a package, when its index or
+     * The sheets of a package, read with the rules of the site, with the text of its acts (which the screens of the
+     * application read with their own reader of `ppf-actes/1`); null when [text] is not a package, when its index or
      * its acts cannot be read, or when it holds the fictional set ([DeciderData.isExample]): the application then
      * keeps its own [EXEMPLE] sheets.
      */
-    fun decode(text: String): DeciderData? {
+    fun read(text: String): DeciderSheets? {
         val files = files(text) ?: return null
         val data = try {
             DeciderData.parse { name -> files[name] }
         } catch (refused: DeciderDataException) {
             return null
         }
-        return data.takeUnless { it.isExample }
+        if (data.isExample) return null
+        return DeciderSheets(data, files[ACTS] ?: return null)
     }
+
+    /** Like [read], the sheets only. */
+    fun decode(text: String): DeciderData? = read(text)?.data
 }
+
+/** The real sheets of a package and the text of its file of acts (`ppf-actes/1`). */
+class DeciderSheets(val data: DeciderData, val actsText: String)

@@ -63,10 +63,10 @@ class DeciderDataSync(
     private val clock: () -> Long,
 ) {
     /** The sheets of the copy of the device; null when there is none or it cannot be read. */
-    fun onDevice(): DeciderData? = storage.stored()?.let { DeciderDataPackage.decode(it.json) }
+    fun onDevice(): DeciderSheets? = storage.stored()?.let { DeciderDataPackage.read(it.json) }
 
     /** Asks [server] for the package and keeps what it answers; returns the sheets now on the device. */
-    suspend fun refresh(server: RemoteEvents?): DeciderData? {
+    suspend fun refresh(server: RemoteEvents?): DeciderSheets? {
         if (server == null) return onDevice()
         val held = storage.stored()
         when (val answer = server.fetchDeciderData(etag = held?.sha256)) {

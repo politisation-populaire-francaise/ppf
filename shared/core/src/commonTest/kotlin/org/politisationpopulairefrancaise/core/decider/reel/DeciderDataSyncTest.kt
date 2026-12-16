@@ -45,14 +45,14 @@ class DeciderDataSyncTest {
         val sync = DeciderDataSync(storage) { 1_800_000_000L }
         val server = FakeDeciderServer(DeciderDataFixtures.PACKAGE)
         assertNull(sync.onDevice(), "nothing before the first download")
-        assertEquals(2, assertNotNull(sync.refresh(server)).persons.size)
+        assertEquals(2, assertNotNull(sync.refresh(server)).data.persons.size)
         // Without network, the copy of the device is shown as it is.
         server.online = false
-        assertEquals(2, assertNotNull(sync.refresh(server)).persons.size)
-        assertEquals(2, assertNotNull(sync.refresh(null)).persons.size)
+        assertEquals(2, assertNotNull(sync.refresh(server)).data.persons.size)
+        assertEquals(2, assertNotNull(sync.refresh(null)).data.persons.size)
         // Back online: the sha256 held is sent, the package is not downloaded again.
         server.online = true
-        assertEquals(2, assertNotNull(sync.refresh(server)).persons.size)
+        assertEquals(2, assertNotNull(sync.refresh(server)).data.persons.size)
         assertEquals(assertNotNull(storage.stored()).sha256, server.etags.last())
     }
 
@@ -77,6 +77,6 @@ class DeciderDataSyncTest {
         val server = FakeDeciderServer(DeciderDataFixtures.PACKAGE)
         sync.refresh(server)
         server.packageText = "{ broken"
-        assertEquals(2, assertNotNull(sync.refresh(server)).persons.size)
+        assertEquals(2, assertNotNull(sync.refresh(server)).data.persons.size)
     }
 }
