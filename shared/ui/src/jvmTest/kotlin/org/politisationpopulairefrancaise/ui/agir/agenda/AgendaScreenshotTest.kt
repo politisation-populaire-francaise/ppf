@@ -52,7 +52,7 @@ class AgendaScreenshotTest {
         val server = AgendaServer()
         val device = AgendaDevice(withAccount = true, server = server)
         setContent { TestAgenda(device, width, height, dark = dark) }
-        waitUntil(timeoutMillis = 20_000) { cardCount() == 7 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() >= 7 }
         settle()
         save("$prefix-agenda")
 

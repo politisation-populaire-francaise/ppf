@@ -132,7 +132,8 @@ fun HTML.siteLayout(
         meta(name = "viewport", content = "width=device-width, initial-scale=1")
         meta(name = "color-scheme", content = "light dark")
         meta(name = "description", content = "Politisation Populaire Française : s’informer, agir, décider, ensemble.")
-        if (personData != null) meta(name = "robots", content = NO_INDEX)
+        // Nothing is indexed for the moment (decision of the owner, 16 December 2026): to lift at the public opening.
+        meta(name = "robots", content = NO_INDEX)
         title { +"$pageTitle | ${AppInfo.NAME}" }
         link(rel = "stylesheet", href = "/static/site.css")
         link(rel = "manifest", href = "/static/manifest.webmanifest")

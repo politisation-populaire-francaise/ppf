@@ -116,7 +116,7 @@ class ScreenshotTest {
 
         onNodeWithTag(FeedTags.TAB + FeedFilter.REVENDICATIONS.id).performClick()
         waitForIdle()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(RevendicationTags.CARD + "lyon-transports-nuit").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(RevendicationTags.CARD + "mouvement-carburants-energie").fetchSemanticsNodes().isNotEmpty() }
         save("$prefix-fil-revendications")
 
         openSpace(Space.REVENDICATIONS)
