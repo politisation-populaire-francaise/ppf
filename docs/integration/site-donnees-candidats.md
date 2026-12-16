@@ -7,7 +7,8 @@ Le site affiche le comparateur, « tous les actes » et les fiches des candidats
 
 `PPF_DECIDER_DATA_DIR` : chemin d'un dossier lisible par le serveur.
 
-- Absente ou vide : le site sert le jeu fictif du dépôt (`web/src/main/resources/decider-exemple/`), marqué [EXEMPLE].
+- Absente ou vide : le site ne montre aucune fiche et dit qu'elles ne sont pas encore publiées (D-279). Le jeu fictif
+  marqué [EXEMPLE] (`content/tests/decider-reel/decider-exemple/`) n'est lu que par les tests du site et du serveur.
 - Renseignée : le dossier est lu au démarrage. Pour recharger des données modifiées, redémarrer le serveur.
 - Dossier introuvable, `index.json` ou `actes.json` illisible : le serveur refuse de démarrer (jamais de repli
   silencieux sur l'exemple quand des données réelles sont attendues).

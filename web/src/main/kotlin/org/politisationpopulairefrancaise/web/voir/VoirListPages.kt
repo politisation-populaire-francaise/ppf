@@ -32,26 +32,33 @@ object VoirListLinks {
 /**
  * The lists of parties and persons. With the real data of the server ([real], PPF_DECIDER_DATA_DIR, D-277, D-278),
  * they list the real parties and persons and lead to their real sheets; the [EXEMPLE] sheets of "Voir" stay one link
- * away (`?demonstration`). Without real data, the [EXEMPLE] sheets as before.
+ * away (`?demonstration`) where examples are loaded (the tests: the site bundles none, D-279). Without real data, the
+ * [EXEMPLE] sheets as before.
  */
 fun Route.voirListPages(source: VoirSource, real: (() -> DeciderData)? = null) {
     get(VoirListLinks.PARTIES) {
         call.noIndex()
-        val data = real?.invoke()?.takeIf { !it.isExample }
-        if (data != null && !call.request.queryParameters.contains(DEMONSTRATION)) {
-            call.respondHtml { realPartiesDocument(data) }
+        // No sheet at all (no directory of data on the server) counts as no real data.
+        val data = real?.invoke()?.takeIf { !it.isExample && (it.persons.isNotEmpty() || it.parties.isNotEmpty()) }
+        val catalog = source.catalog()
+        // The site bundles no fictional sheet (D-279): the demonstration exists only where examples are loaded.
+        val examples = catalog.parties.isNotEmpty()
+        if (data != null && (!examples || !call.request.queryParameters.contains(DEMONSTRATION))) {
+            call.respondHtml { realPartiesDocument(data, demonstration = examples) }
         } else {
-            val catalog = source.catalog()
             call.respondHtml { partiesDocument(catalog, backToReal = data != null) }
         }
     }
     get(VoirListLinks.PERSONS) {
         call.noIndex()
-        val data = real?.invoke()?.takeIf { !it.isExample }
-        if (data != null && !call.request.queryParameters.contains(DEMONSTRATION)) {
-            call.respondHtml { realPersonsDocument(data) }
+        // No sheet at all (no directory of data on the server) counts as no real data.
+        val data = real?.invoke()?.takeIf { !it.isExample && (it.persons.isNotEmpty() || it.parties.isNotEmpty()) }
+        val catalog = source.catalog()
+        // The site bundles no fictional sheet (D-279): the demonstration exists only where examples are loaded.
+        val examples = catalog.persons.isNotEmpty()
+        if (data != null && (!examples || !call.request.queryParameters.contains(DEMONSTRATION))) {
+            call.respondHtml { realPersonsDocument(data, demonstration = examples) }
         } else {
-            val catalog = source.catalog()
             call.respondHtml { personsDocument(catalog, backToReal = data != null) }
         }
     }
@@ -63,7 +70,7 @@ const val DEMONSTRATION: String = "demonstration"
 private fun realNotice(data: DeciderData) = PersonDataNotice(data.dataDate, data.isExample)
 
 /** The real parties, alphabetical (order of the index), each with its leaders today when the file names them. */
-fun HTML.realPartiesDocument(data: DeciderData) {
+fun HTML.realPartiesDocument(data: DeciderData, demonstration: Boolean = true) {
     siteLayout(pageTitle = "Partis politiques", currentSpace = Space.VOIR, personData = realNotice(data)) {
         h1 { +"Partis politiques" }
         p(classes = "muted") { +"Fiches identiques pour tous, par ordre alphabétique. Aucun score, aucun classement." }
@@ -86,12 +93,12 @@ fun HTML.realPartiesDocument(data: DeciderData) {
             }
         }
         p { a(href = VoirListLinks.PERSONS) { +"Tous les responsables politiques" } }
-        p { a(href = "${VoirListLinks.PARTIES}?$DEMONSTRATION") { +"Voir la démonstration [EXEMPLE]" } }
+        if (demonstration) p { a(href = "${VoirListLinks.PARTIES}?$DEMONSTRATION") { +"Voir la démonstration [EXEMPLE]" } }
     }
 }
 
 /** The real persons, in the order of the index, with their role and their party. */
-fun HTML.realPersonsDocument(data: DeciderData) {
+fun HTML.realPersonsDocument(data: DeciderData, demonstration: Boolean = true) {
     siteLayout(pageTitle = "Responsables politiques", currentSpace = Space.VOIR, personData = realNotice(data)) {
         h1 { +"Responsables politiques" }
         p(classes = "muted") { +"Fiches identiques pour tous, par ordre alphabétique. Aucun score, aucun classement." }
@@ -105,7 +112,7 @@ fun HTML.realPersonsDocument(data: DeciderData) {
             }
         }
         p { a(href = VoirListLinks.PARTIES) { +"Les partis politiques" } }
-        p { a(href = "${VoirListLinks.PERSONS}?$DEMONSTRATION") { +"Voir la démonstration [EXEMPLE]" } }
+        if (demonstration) p { a(href = "${VoirListLinks.PERSONS}?$DEMONSTRATION") { +"Voir la démonstration [EXEMPLE]" } }
     }
 }
 

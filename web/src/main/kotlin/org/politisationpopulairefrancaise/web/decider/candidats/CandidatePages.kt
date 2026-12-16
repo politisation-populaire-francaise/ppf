@@ -203,6 +203,9 @@ private fun FlowContent.verdictWord(record: MeasureRecord) {
     p(classes = if (record.verdict == MeasureVerdict.CONTRADICTED) "verdict-word verdict-contradicted" else "verdict-word") { +record.verdict.label }
 }
 
+/** What the pages say when the server holds no sheet of candidates (PPF_DECIDER_DATA_DIR absent). */
+internal const val NO_SHEETS_YET: String = "Les fiches des candidats et des partis sont chargées depuis les données du serveur de PPF. Elles ne sont pas encore publiées ici."
+
 private const val METHOD_LINE: String = "Chaque acte renvoie à sa source. Ordre alphabétique, aucune note, aucun classement."
 
 // ---------------------------------------------------------------------------------------------
@@ -220,6 +223,8 @@ fun HTML.electionsDocument(data: DeciderData) {
             }
             p { a(href = CandidateLinks.COMPARE, classes = "button") { +"Comparer les candidats" } }
         }
+        // Without the data of the server, no sheet at all rather than fictional ones.
+        if (data.persons.isEmpty() && data.parties.isEmpty()) p(classes = "notice") { +NO_SHEETS_YET }
         CandidacyStatus.entries.forEach { status ->
             val persons = data.persons.filter { it.candidacy.status == status }
             if (persons.isEmpty()) return@forEach

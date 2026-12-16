@@ -8,13 +8,17 @@ import java.nio.file.Path
 
 /*
  * Where the site finds the data of the candidates: the directory named by PPF_DECIDER_DATA_DIR on the server, else
- * the fictional set bundled with the site, marked [EXEMPLE]. The reading itself is common to the site and the
+ * no sheet at all ([DeciderData.EMPTY]): no fictional person is served by the site. The fictional set marked [EXEMPLE]
+ * lives in content/tests/decider-reel, on the classpath of the tests only. The reading itself is common to the site and the
  * application ([DeciderData.parse], shared/core): only the files live here.
  */
 
 private const val BUNDLED: String = "decider-exemple"
 
-/** The fictional set bundled with the site, every person and fact marked [EXEMPLE]. */
+/**
+ * The fictional set of the tests, every person and fact marked [EXEMPLE]: on the classpath of the tests of the site
+ * and of the server only (content/tests/decider-reel), never in the site itself.
+ */
 fun DeciderData.Companion.bundled(): DeciderData {
     val loader = DeciderData::class.java.classLoader
     return parse { name -> loader.getResourceAsStream("$BUNDLED/$name")?.use { it.readBytes().toString(Charsets.UTF_8) } }
@@ -31,9 +35,9 @@ fun DeciderData.Companion.load(directory: Path): DeciderData {
     return parse(read)
 }
 
-/** The data of the variable [DeciderData.DIRECTORY_VARIABLE] when it is set, the bundled example otherwise. */
+/** The data of the variable [DeciderData.DIRECTORY_VARIABLE] when it is set, no sheet at all otherwise. */
 fun DeciderData.Companion.fromEnvironment(env: (String) -> String? = System::getenv): DeciderData =
-    directoryOf(env)?.let { load(it) } ?: bundled()
+    directoryOf(env)?.let { load(it) } ?: EMPTY
 
 /** The directory named by [DeciderData.DIRECTORY_VARIABLE]; null when the variable is absent or blank. */
 fun DeciderData.Companion.directoryOf(env: (String) -> String? = System::getenv): Path? =

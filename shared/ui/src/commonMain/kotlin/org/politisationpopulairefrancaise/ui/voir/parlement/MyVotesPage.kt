@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -110,7 +111,7 @@ internal fun MyVotesPage(state: ParliamentState, snapshot: ParliamentSnapshot, p
     val catalog = snapshot.catalog
     val mine = myVotes.parliamentarians(catalog)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(MyVotesTags.PAGE)) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(Res.string.my_votes_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             Text(stringResource(Res.string.my_votes_privacy), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
 

@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -127,7 +128,7 @@ fun ParliamentWeekPage(parliament: ParliamentState, padding: Dp) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 840.dp
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(WeekTags.PAGE)) {
-            Column(Modifier.widthIn(max = 980.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.pageWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(Res.string.week_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                     Text(stringResource(Res.string.week_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)

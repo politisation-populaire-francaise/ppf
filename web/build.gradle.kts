@@ -26,3 +26,7 @@ tasks.processResources {
         into("legal")
     }
 }
+
+// The fictional set of candidates (persons, parties, acts marked [EXEMPLE]) read by the tests only: never a resource
+// of the site itself (no fictional person is served).
+sourceSets.test { resources.srcDir(rootProject.layout.projectDirectory.dir("content/tests/decider-reel")) }

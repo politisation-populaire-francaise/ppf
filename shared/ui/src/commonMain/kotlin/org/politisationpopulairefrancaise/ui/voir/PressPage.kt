@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,7 +48,7 @@ object PressTags {
 internal fun PressPage(catalog: VoirCatalog, onTransparency: () -> Unit, onVictories: () -> Unit, modifier: Modifier = Modifier) {
     val palette = PpfTheme.palette
     val open = rememberOpenUrl()
-    Column(modifier.fillMaxWidth().widthIn(max = 860.dp).testTag(PressTags.PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.readingWidth().testTag(PressTags.PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(Res.string.press_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text(stringResource(Res.string.press_intro), style = MaterialTheme.typography.bodyMedium)
 

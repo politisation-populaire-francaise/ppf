@@ -1091,7 +1091,7 @@ Les liens portent l'adresse complète, et non un identifiant sous la clé de l'e
 
 ## 4 octodecies. Actes des candidats par mesure (`ppf-actes/1`, D-246)
 
-Un fichier JSON (UTF-8) par élection : les mesures sur lesquelles on compare les candidats, et, pour chaque couple (candidat, mesure), la liste de ses **actes** datés et sourcés (programme, vote au Parlement, discours, interview). Lu par `ActsCatalog.parse` (`shared/core/.../core/elections/actes/CandidateActs.kt`). Le fichier intégré au dépôt (`shared/ui/src/commonMain/composeResources/files/actes/actes.json`) ne contient que des personnes fictives marquées [EXEMPLE] ; les données sur des personnes réelles restent hors du dépôt (`C:\Users\clair\.ppf\donnees\decider-reel\actes.json`) et remplacent ce fichier dans la seule version de démonstration.
+Un fichier JSON (UTF-8) par élection : les mesures sur lesquelles on compare les candidats, et, pour chaque couple (candidat, mesure), la liste de ses **actes** datés et sourcés (programme, vote au Parlement, discours, interview). Lu par `ActsCatalog.parse` (`shared/core/.../core/elections/actes/CandidateActs.kt`). Le fichier fictif du dépôt, marqué [EXEMPLE], n'est lu que par les tests (`shared/ui/src/jvmTest/resources/composeResources/org.politisationpopulairefrancaise.ui.resources/files/actes/actes.json`, D-279) : l'application n'en livre aucun. Les données sur des personnes réelles restent hors du dépôt (`C:\Users\clair\.ppf\donnees\decider-reel\actes.json`) et arrivent par le paquet du serveur (D-277) ou dans la seule version de démonstration.
 
 ```json
 {

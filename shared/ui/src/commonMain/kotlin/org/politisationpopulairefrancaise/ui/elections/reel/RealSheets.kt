@@ -67,6 +67,7 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 /** Test tags of the real sheets. */
 object RealSheetTags {
+    const val COMING = "real-sheet-coming"
     const val PERSON = "reel-sheet-person"
     const val PARTY = "reel-sheet-party"
     const val TWO_COLUMNS = "reel-sheet-two-columns"
@@ -307,6 +308,14 @@ fun RealPersonSheet(data: DeciderData, acts: ActsCatalog, person: PersonSheet, a
                 JusticeSection(person)
                 MoneySection(person)
                 CandidacySourcesSection(person)
+                // What the detailed sheet of a candidate also showed and the data of the server do not hold yet:
+                // said plainly, never an empty tab (owner: what is coded stays visible).
+                Text(
+                    stringResource(Res.string.reelf_coming),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PpfTheme.palette.inkMuted,
+                    modifier = Modifier.padding(top = 12.dp).testTag(RealSheetTags.COMING),
+                )
             },
         )
     }

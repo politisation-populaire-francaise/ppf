@@ -6,7 +6,7 @@
     <string name="elections_cmp_rule">Mêmes rubriques pour tous, par ordre alphabétique. PPF ne dit pas pour qui voter.</string>
     <string name="elections_cmp_loading">Chargement des candidats…</string>
     <string name="elections_cmp_none">Aucun scrutin à comparer pour l’instant.</string>
-    <string name="elections_cmp_none_detail">Les candidats apparaîtront ici dès leur publication.</string>
+    <string name="elections_cmp_none_detail">Les fiches des candidats sont chargées depuis le serveur de PPF, à partir de sources officielles. Elles s’afficheront ici dès que l’application l’aura joint.</string>
     <string name="elections_cmp_failed">Impossible de lire les candidats sur cet appareil</string>
     <string name="elections_cmp_failed_detail">Réessayez. Si cela continue, redémarrez l’application.</string>
     <string name="elections_cmp_retry">Réessayer</string>

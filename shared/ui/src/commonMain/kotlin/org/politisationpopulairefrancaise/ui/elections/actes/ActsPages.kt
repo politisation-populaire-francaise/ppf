@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.elections.actes
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,7 +165,7 @@ fun ActsPage(
     SystemBack(enabled = true, onBack = onBack)
     val measure = catalog.measure(measureId)
     Box(modifier.fillMaxSize().background(palette.surface0).testTag(ActsTags.PAGE), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
+        Column(Modifier.readingWidth().fillMaxSize()) {
             PpfBackHeader(candidate.name, stringResource(Res.string.acts_back), onBack, Modifier.padding(horizontal = margin - 12.dp).padding(top = 4.dp))
             if (measure == null) {
                 Text(stringResource(Res.string.acts_no_measure), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted, modifier = side.padding(top = 16.dp).testTag(ActsTags.EMPTY))

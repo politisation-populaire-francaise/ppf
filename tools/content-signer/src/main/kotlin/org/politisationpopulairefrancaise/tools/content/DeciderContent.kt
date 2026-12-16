@@ -33,12 +33,19 @@ import kotlin.io.path.readText
  * application would leave out (a petition outside its official site, a pact without its
  * deadline), on a link to an unknown slug, or on a candidate without a sheet in "Voir".
  */
-internal fun signDecider(content: Path, output: Path, keys: IdentityKeys, voirEvents: List<UnsignedEvent>) {
+internal fun signDecider(
+    content: Path,
+    output: Path,
+    keys: IdentityKeys,
+    voirEvents: List<UnsignedEvent>,
+    /** « Voir » as the tests read it, its fictional texts and persons included: what the contents of the tests name. */
+    testVoirEvents: List<UnsignedEvent> = voirEvents,
+) {
     signDeciderDirectory(content.resolve("decider"), output.resolve("decider.json"), keys, voirEvents, "decider")
     // The fictional contents the tests read (owner's decision of 9 November 2026: real contents in the application,
     // fictional ones in the tests): signed apart, into the resources of the tests, never bundled with the application.
     val tests = content.resolve(DECIDER_TESTS_DIRECTORY)
-    if (tests.isDirectory()) signDeciderDirectory(tests, deciderTestsOutput(content).resolve(DECIDER_TESTS_FILE), keys, voirEvents, "decider (tests)")
+    if (tests.isDirectory()) signDeciderDirectory(tests, deciderTestsOutput(content).resolve(DECIDER_TESTS_FILE), keys, testVoirEvents, "decider (tests)")
 }
 
 /** The fictional contents of « Décider » for the tests, under the content directory. */

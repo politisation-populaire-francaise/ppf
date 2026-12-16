@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,7 +136,7 @@ fun ParliamentScreen(
 
 @Composable
 private fun NothingPage(state: ParliamentState, padding: Dp) {
-    Column(Modifier.padding(padding).widthIn(max = 720.dp).testTag(ParliamentTags.NOTHING), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(padding).readingWidth().testTag(ParliamentTags.NOTHING), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(Res.string.parl_nothing), style = MaterialTheme.typography.bodyLarge)
         PpfSecondaryButton(onClick = { state.load() }, text = stringResource(Res.string.parl_retry), icon = Lucide.RefreshCw)
         if ((state.opening as? ParliamentOpening.Nothing)?.refused != null) {
@@ -156,16 +158,16 @@ private fun ListPage(state: ParliamentState, snapshot: ParliamentSnapshot, colum
     val members = catalog.members(state.query, state.chamberFilter, state.groupFilter)
     LazyColumn(Modifier.fillMaxSize().testTag(ParliamentTags.LIST)) {
         item(key = "provenance") {
-            Column(Modifier.padding(start = padding, end = padding, top = padding).widthIn(max = 1100.dp)) {
+            Column(Modifier.padding(start = padding, end = padding, top = padding).pageWidth()) {
                 ProvenanceBlock(snapshot, state.today, chambers = null)
                 DownloadProblem(state.lastOutcome)
             }
         }
-        state.week?.let { week -> item(key = "week") { ParliamentWeekEntry(week, Modifier.padding(horizontal = padding, vertical = 12.dp).widthIn(max = 720.dp)) } }
+        state.week?.let { week -> item(key = "week") { ParliamentWeekEntry(week, Modifier.padding(horizontal = padding, vertical = 12.dp).readingWidth()) } }
         // The list of the members first: most pages need it (a gesture, its size shown).
         if (!membersHeld || membersRef != null && membersRef.name in snapshot.outdated) {
             item(key = "members-download") {
-                Column(Modifier.padding(horizontal = padding, vertical = 12.dp).widthIn(max = 720.dp)) {
+                Column(Modifier.padding(horizontal = padding, vertical = 12.dp).readingWidth()) {
                     if (!membersHeld) {
                         Text(stringResource(Res.string.parl_members_needed_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                         Spacer(Modifier.height(4.dp))
@@ -187,14 +189,14 @@ private fun ListPage(state: ParliamentState, snapshot: ParliamentSnapshot, colum
                 }
             }
         }
-        item(key = "my-votes") { MyVotesEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
-        item(key = "presence") { PresenceEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
-        item(key = "sponsorships") { SponsorshipsEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
-        item(key = "application") { ApplicationEntry(state, Modifier.padding(horizontal = padding).widthIn(max = 720.dp)) }
+        item(key = "my-votes") { MyVotesEntry(state, Modifier.padding(horizontal = padding).readingWidth()) }
+        item(key = "presence") { PresenceEntry(state, Modifier.padding(horizontal = padding).readingWidth()) }
+        item(key = "sponsorships") { SponsorshipsEntry(state, Modifier.padding(horizontal = padding).readingWidth()) }
+        item(key = "application") { ApplicationEntry(state, Modifier.padding(horizontal = padding).readingWidth()) }
         if (membersHeld) {
             item(key = "filters") {
                 Column(Modifier.padding(horizontal = padding, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SearchField(state.query, onChange = { state.query = it }, modifier = Modifier.widthIn(max = 720.dp))
+                    SearchField(state.query, onChange = { state.query = it }, modifier = Modifier.readingWidth())
                     // The assembly then its groups, as text tabs (D-245: no chip).
                     val chambers = catalog.chambers()
                     PpfTextTabs(
@@ -223,7 +225,7 @@ private fun ListPage(state: ParliamentState, snapshot: ParliamentSnapshot, colum
             val rows = members.chunked(columns)
             items(rows.size, key = { "row-" + rows[it].first().id }) { index ->
                 Row(
-                    Modifier.padding(horizontal = padding).widthIn(max = 1100.dp).fillMaxWidth().height(IntrinsicSize.Max),
+                    Modifier.padding(horizontal = padding).pageWidth().fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     rows[index].forEach { member ->
@@ -275,7 +277,7 @@ private fun BallotsSection(state: ParliamentState, snapshot: ParliamentSnapshot,
     val palette = PpfTheme.palette
     val months = Chamber.entries.flatMap { snapshot.months(it) }
     val ballots = snapshot.catalog.ballots()
-    Column(Modifier.padding(padding).widthIn(max = 760.dp).testTag(ParliamentTags.section("ballots")), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(padding).readingWidth().testTag(ParliamentTags.section("ballots")), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(Res.string.parl_ballots_title))
         Text(stringResource(Res.string.parl_ballots_intro), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
         months.forEach { month ->
@@ -346,7 +348,7 @@ private fun MemberPage(state: ParliamentState, snapshot: ParliamentSnapshot, id:
     val member = catalog.member(id)
     val leave = rememberLeave()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(ParliamentTags.MEMBER_PAGE)) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (member == null) {
                 Text(stringResource(Res.string.parl_unknown_member, id), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
                 ProvenanceBlock(snapshot, state.today, chambers = null)
@@ -467,7 +469,7 @@ private fun BallotPage(state: ParliamentState, snapshot: ParliamentSnapshot, id:
     val entry = catalog.ballot(id)
     val leave = rememberLeave()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(ParliamentTags.BALLOT_PAGE)) {
-        Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.readingWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (entry == null) {
                 Text(stringResource(Res.string.parl_ballots_none), style = MaterialTheme.typography.bodyLarge, color = palette.inkMuted)
                 return@Column

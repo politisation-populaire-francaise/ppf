@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.voir
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import org.politisationpopulairefrancaise.ui.voir.parlement.BillApplication
 import org.politisationpopulairefrancaise.ui.voir.parlement.BillOfficialVotes
 import org.politisationpopulairefrancaise.ui.voir.parlement.PersonOfficialVotesLink
@@ -183,8 +185,9 @@ private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirSta
     LaunchedEffect(pagerState.settledPage) { state.axis = axes[pagerState.settledPage] }
     val padding = if (compact) 16.dp else 24.dp
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(start = padding, end = padding, top = 12.dp)) {
-            SearchField(state.query, onChange = { state.query = it }, modifier = Modifier.widthIn(max = 720.dp))
+        // The search lines up with the column of the pages below it (PpfPageLayout).
+        Column(Modifier.pageWidth().padding(start = padding, end = padding, top = 12.dp)) {
+            SearchField(state.query, onChange = { state.query = it }, modifier = Modifier.widthIn(max = PpfTheme.dimens.readingWidth))
             FollowedStrip(catalog, state)
         }
         when {
@@ -197,7 +200,7 @@ private fun VoirHome(catalog: VoirCatalog, status: LibraryStatus, state: VoirSta
             )
             else -> HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), key = { axes[it].tagValue }) { page ->
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = padding, vertical = 12.dp).testTag(VoirTags.page(page))) {
-                    Column(Modifier.widthIn(max = 960.dp)) {
+                    Column(Modifier.pageWidth()) {
                         when (axes[page]) {
                             VoirAxis.MOUVEMENT -> MovementAxis(catalog, state, actions, compact, columns)
                             VoirAxis.POUVOIR -> PowerAxis(catalog, state, actions, columns, parliament, real)
@@ -371,16 +374,16 @@ private fun SearchResults(catalog: VoirCatalog, state: VoirState, actions: VoirA
     val results = catalog.search(state.query).filter { realData == null || (it !is VoirItem.OfPerson && it !is VoirItem.OfParty) }
     val realParties = realData?.let { DeciderSearch.parties(it, state.query) }.orEmpty()
     val realPersons = realData?.let { DeciderSearch.persons(it, state.query) }.orEmpty()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(VoirTags.SEARCH_RESULTS)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(VoirTags.SEARCH_RESULTS)) { Column(Modifier.pageWidth()) {
         Text(stringResource(Res.string.voir_search_results, state.query.trim()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(12.dp))
         if (results.isEmpty() && realParties.isEmpty() && realPersons.isEmpty()) Text(stringResource(Res.string.voir_search_none), style = MaterialTheme.typography.bodyLarge, color = PpfTheme.palette.inkMuted)
-        Column(Modifier.widthIn(max = 720.dp)) {
+        Column(Modifier.widthIn(max = PpfTheme.dimens.readingWidth)) {
             realParties.forEach { party -> LinkRow(party.name, Lucide.Landmark, onClick = { state.open(VoirDestination.RealParty(party.slug)) }, modifier = Modifier.testTag(RealTags.party(party.slug))) }
             realPersons.forEach { person -> LinkRow(person.name, Lucide.User, onClick = { state.open(VoirDestination.RealPerson(person.slug)) }, modifier = Modifier.testTag(RealTags.person(person.slug))) }
             results.forEach { item -> ItemRow(item, onClick = { actions.open(item.address) }) }
         }
-    }
+    } }
 }
 
 /** One content of "Voir" on one line: its icon, its title and what it is. */
@@ -468,7 +471,7 @@ private fun VoirDetail(
         }
         HorizontalDivider(color = palette.border)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(padding)) {
-        Column(Modifier.widthIn(max = if (wide) 1100.dp else 760.dp)) {
+        Column(if (wide) Modifier.pageWidth() else Modifier.readingWidth()) {
             when (current) {
                 is VoirDestination.Item -> {
                     val item = catalog.item(current.address)
@@ -511,13 +514,23 @@ private fun VoirDetail(
                 }
                 VoirDestination.Chronology -> ChronologyPage(catalog, state, actions)
                 VoirDestination.Liberties -> LibertiesPage(catalog, state, actions)
-                VoirDestination.People -> if (real != null && !state.showExampleSheets) RealPeoplePage(real, state) else {
-                    ExamplesHeader(real, state)
-                    PeoplePage(catalog, state, actions, columns)
+                // The real sheets of the server; the [EXEMPLE] ones only where examples are read (the application
+                // bundles none); without either, said plainly rather than an empty list.
+                VoirDestination.People -> when {
+                    real != null && !state.showExampleSheets -> RealPeoplePage(real, state, examples = catalog.persons.isNotEmpty())
+                    catalog.persons.isEmpty() -> ServerOnlySheets(stringResource(Res.string.voir_people))
+                    else -> {
+                        ExamplesHeader(real, state)
+                        PeoplePage(catalog, state, actions, columns)
+                    }
                 }
-                VoirDestination.Parties -> if (real != null && !state.showExampleSheets) RealPartiesPage(real, state) else {
-                    ExamplesHeader(real, state)
-                    PartiesPage(catalog, actions, columns)
+                VoirDestination.Parties -> when {
+                    real != null && !state.showExampleSheets -> RealPartiesPage(real, state, examples = catalog.parties.isNotEmpty())
+                    catalog.parties.isEmpty() -> ServerOnlySheets(stringResource(Res.string.voir_parties))
+                    else -> {
+                        ExamplesHeader(real, state)
+                        PartiesPage(catalog, actions, columns)
+                    }
                 }
                 is VoirDestination.RealPerson -> {
                     val person = real?.data?.person(current.slug)

@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.elections.comparateur
 
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import org.politisationpopulairefrancaise.ui.voir.withoutExample
 import org.politisationpopulairefrancaise.core.elections.actes.ActsCatalog
 import org.politisationpopulairefrancaise.ui.components.PpfTextLink
@@ -453,7 +454,7 @@ private fun TwoPanes(
             val acts = actions.acts
             if (acts != null && !state.allCriteria) {
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
-                    MeasuresByCandidate(acts, sources, state, actions, Modifier.widthIn(max = 760.dp).fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT), header = null)
+                    MeasuresByCandidate(acts, sources, state, actions, Modifier.readingWidth().fillMaxSize().testTag(ElectionsComparatorTags.STEP_RESULT), header = null)
                 }
             } else BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
                 // Face to face needs two readable columns (about 140 dp each) beside the margins: not in a narrow pane.

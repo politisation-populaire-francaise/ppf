@@ -1,5 +1,7 @@
 package org.politisationpopulairefrancaise.ui.elections.scrutin
 
+import org.politisationpopulairefrancaise.ui.components.pageWidth
+import org.politisationpopulairefrancaise.ui.components.readingWidth
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -245,7 +247,7 @@ internal fun ScrutinPageContent(
         val scrutin = contents?.scrutins?.of(kind)
         // The scrolling box takes the whole window; the content in it is centred and 1200 dp wide at most.
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            Column(Modifier.widthIn(max = 1200.dp).fillMaxWidth().padding(padding)) {
+            Column(Modifier.pageWidth().padding(padding)) {
                 // No summary under the title: « L'essentiel », just below, already says it.
                 PageHeader(scrutin?.title ?: stringResource(kind.fallbackTitle), null)
                 when {
@@ -396,7 +398,7 @@ private fun EssentialBlock(scrutin: Scrutin, modifier: Modifier = Modifier) {
         )
         AnimatedVisibility(expanded) {
             // A reading width: about 70 characters a line on a computer.
-            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().testTag(ScrutinPageTags.DETAIL)) {
+            Column(Modifier.readingWidth().fillMaxWidth().testTag(ScrutinPageTags.DETAIL)) {
                 Spacer(Modifier.height(4.dp))
                 // The last vote, first of the detail: it counts most where no vote is announced (the referendums).
                 scrutin.lastVote?.let {

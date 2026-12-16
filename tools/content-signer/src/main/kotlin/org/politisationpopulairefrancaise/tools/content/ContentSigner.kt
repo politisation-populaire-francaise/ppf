@@ -73,7 +73,8 @@ fun main(args: Array<String>) {
     val bundles = prepareBundles(content, keys.publicKey)
     bundles.forEach { bundle -> write(output.resolve(bundle.file), bundle.events.map { signer.signChecked(it) }) }
     signAgenda(content, output, keys) // content/agenda -> agenda.json (AgendaContent.kt)
-    signDecider(content, output, keys, bundles.single { it.file == VOIR_BUNDLE }.events) // content/decider -> decider.json (DeciderContent.kt)
+    val voirWithExamples = contentWithExamples(content)?.let { copy -> prepareBundles(copy, keys.publicKey).single { it.file == VOIR_BUNDLE }.events }
+    signDecider(content, output, keys, bundles.single { it.file == VOIR_BUNDLE }.events, voirWithExamples ?: bundles.single { it.file == VOIR_BUNDLE }.events) // content/decider -> decider.json (DeciderContent.kt)
     signElections(content, output, keys, bundles.single { it.file == VOIR_BUNDLE }.events) // content/decider/elections (scrutin, resultats-election) -> elections.json (ElectionsContent.kt)
     signSolidarity(content, output, keys) // content/solidarite -> solidarite.json (SolidarityContent.kt)
     signFollowUps(content, output, keys) // content/suites -> suites.json (FollowUpContent.kt, AG-62)
@@ -143,8 +144,14 @@ internal fun signTestBundles(content: Path, keys: IdentityKeys) {
     val output = testBundlesOutput(content)
     Files.createDirectories(output)
     val signer = LocalEventSigner(keys)
-    prepareBundles(withExamples, keys.publicKey).filter { it.file in EXAMPLE_BUNDLES }
+    val bundles = prepareBundles(withExamples, keys.publicKey)
+    bundles.filter { it.file in EXAMPLE_BUNDLES }
         .forEach { bundle -> write(output.resolve(bundle.file), bundle.events.map { signer.signChecked(it) }) }
+    // The fictional candidates, their comparator, their pact and their answers name the fictional persons of « Voir »:
+    // read by the tests only, with them (no fictional person or party is bundled with the application).
+    val voir = bundles.single { it.file == VOIR_BUNDLE }.events
+    signDecider(withExamples, output, keys, voir)
+    signElections(withExamples, output, keys, voir)
     signAgenda(withExamples, output, keys)
     signSolidarity(withExamples, output, keys)
     signFollowUps(withExamples, output, keys)

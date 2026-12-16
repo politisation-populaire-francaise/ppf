@@ -1,546 +1,5 @@
 [
     {
-        "id": "d7bef389156cedcf3f332d4b39e8d6ff718881ecb24be36afe04d2bc706469b6",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794139200,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "comparateur-election-exemple"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Comparateur de l’élection d’exemple"
-            ],
-            [
-                "summary",
-                "Les mêmes thèmes, dans le même ordre, pour chaque candidat, avec ses propres mots et leur source."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "comparateur"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "t",
-                "élections"
-            ],
-            [
-                "ppf-election",
-                "election-exemple",
-                "Élection présidentielle d’exemple",
-                ""
-            ],
-            [
-                "ppf-theme",
-                "democratie"
-            ],
-            [
-                "ppf-theme",
-                "sante"
-            ],
-            [
-                "ppf-theme",
-                "logement"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "candidat"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "candidat"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "candidat"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-round",
-                "1",
-                "2027-03-07",
-                "",
-                "20:00"
-            ],
-            [
-                "ppf-round",
-                "2",
-                "2027-03-21",
-                "2027-03-20",
-                "20:00"
-            ],
-            [
-                "ppf-addition-delay",
-                "7"
-            ],
-            [
-                "ppf-request",
-                "alex-modele",
-                "2026-10-01",
-                "2026-10-03"
-            ],
-            [
-                "ppf-request",
-                "camille-exemple",
-                "2026-10-02",
-                "2026-10-03"
-            ],
-            [
-                "ppf-request",
-                "dominique-fictif",
-                "2026-10-10",
-                "2026-10-14"
-            ],
-            [
-                "ppf-request",
-                "sacha-temoin",
-                "2026-10-20",
-                "2026-10-21"
-            ],
-            [
-                "ppf-theme-words",
-                "democratie",
-                "motion de censure",
-                "référendum",
-                "élections"
-            ],
-            [
-                "ppf-theme-words",
-                "sante",
-                "santé",
-                "hôpital",
-                "médicament"
-            ],
-            [
-                "ppf-theme-words",
-                "logement",
-                "logement",
-                "loyer",
-                "habitat"
-            ],
-            [
-                "ppf-words-version",
-                "1",
-                "2026-11-08",
-                "[EXEMPLE] Première version des mots"
-            ],
-            [
-                "ppf-party",
-                "alex-modele",
-                "an:PO910201",
-                "2012-06-01",
-                ""
-            ],
-            [
-                "ppf-party",
-                "alex-modele",
-                "pe-org:990101",
-                "2019-07-01",
-                ""
-            ],
-            [
-                "ppf-party",
-                "camille-exemple",
-                "an:PO910202",
-                "2012-06-01",
-                ""
-            ],
-            [
-                "ppf-party",
-                "camille-exemple",
-                "senat-grp:EXB",
-                "2006-10-01",
-                ""
-            ],
-            [
-                "ppf-party",
-                "dominique-fictif",
-                "an:PO910102",
-                "2012-06-01",
-                ""
-            ],
-            [
-                "ppf-party",
-                "sacha-temoin",
-                "pe-org:990103",
-                "2019-07-01",
-                ""
-            ]
-        ],
-        "content": "Contenu de démonstration : l’élection, les candidats et leurs positions sont fictifs. Chaque candidat a les mêmes thèmes, dans le même ordre ; les candidats sont rangés par ordre alphabétique ; une case vide dit qu’aucune position n’a été publiée. Les dates des tours, des demandes et des ajouts sont fictives elles aussi.\n",
-        "sig": "e979de9e5eed0566026f49f04dd00d03bdbdf93c752e62ba28deca4147ac41921df3e93f1ef51e2070d8143169e5e3c8e0eef8b011b5c48df68584a7c0210327"
-    },
-    {
-        "id": "41631ad0db0b0b5e4f54158b57a0ed1405f9bea19a4aab59b29c7ce39449ef7a",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-alex-democratie"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Propose un référendum d’initiative citoyenne à partir de 700 000 signatures."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "democratie"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Le peuple doit pouvoir proposer lui-même les lois qui le concernent.",
-                "https://example.org/exemple/programme-alex",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "d6d0dade67815eb256e3536d6be61649f02cd921e333eb93a1ddb38d8199845132e8167fe82534c4a0becd7a8f4047c23cb16e96f798bff0778d9216daa20c37"
-    },
-    {
-        "id": "15759cf64cab6001f5c087b46f738c1bd7d6281dd610b29189d83dc741b9441b",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-alex-sante"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Veut rouvrir les urgences de nuit fermées depuis 2020 dans les petites villes."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "sante"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Aucune ville moyenne ne doit rester sans urgences la nuit.",
-                "https://example.org/exemple/programme-alex",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "9beeabcda7096e304d0ebc4a20678027f18010277f041d1d7b4752e7858578eb5da4ec24ee02a9a5f5033c4aadb1083f244b91f83095c2bdd670b63c4f97868c"
-    },
-    {
-        "id": "6866df9a5bdcf57c843311b8c05cb66b682c0d4632464e149efc74632bccb7ca",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-camille-democratie"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Préfère des conventions citoyennes tirées au sort à un référendum d’initiative citoyenne."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "democratie"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Le tirage au sort donne la parole à ceux qu’on n’entend jamais.",
-                "https://example.org/exemple/programme-camille",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "cdf40054548d23f7272c2c98cd45ef80ef1fffa52281b08c2fd91962211f00b0e9c9491aba26d0c5f257145c2f367703ead9c113e7e319f35ede46f895c27207"
-    },
-    {
-        "id": "69052a9430e5b3583d9185cf6350ab41532edfcc48c35b5b9b941753f695ff2c",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-camille-logement"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Veut encadrer les loyers dans toutes les villes de plus de 50 000 habitants."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "logement"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Le loyer ne doit plus dépasser un tiers du salaire.",
-                "https://example.org/exemple/programme-camille",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "3ea347c82783053ea29eacc9dd14e781c10375740d24b48a2f24d9d1502076b8124a124622ed8f0aee0bd5321d7879c930b3cd5ec90c1e4ce7be3ead2c0e72e0"
-    },
-    {
-        "id": "8d277838fb65366488e043d05cfdb1171ee0125062b83f61bb890cb79b5ae3a6",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-dominique-logement"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Veut construire 150 000 logements sociaux par an pendant le mandat."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "logement"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Chaque année sans construire, ce sont des familles de plus à la rue.",
-                "https://example.org/exemple/programme-dominique",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "23885cdf0a88f7158cfc17653f83cb7f29ce33afb803eed16047f14acfa2abdb775fa548c2b71e46e5e97b9088fd7783bfd286f7951f2ba2a435973dc6c6b81b"
-    },
-    {
-        "id": "54c6fa7a9ffcb9eb5d6f50a9b2c24906fd87f78f292cba67a14851d64902b4dc",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-dominique-sante"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Propose de supprimer les dépassements d’honoraires en cinq ans."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "sante"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Se soigner ne doit jamais dépendre de son compte en banque.",
-                "https://example.org/exemple/programme-dominique",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "16f9a29da368bd32d2a5baa28f5da8a3f878b906780494a99e34495167f97a29a6e81f30c479205d7eb4795d43f71a1f2783f16769002ba267ba9b22be1142be"
-    },
-    {
-        "id": "518c36f1c4c3dda6087f4bb3421d94991b54077e243e62097315efd341700fe1",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1794052800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "position-sacha-democratie"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Veut reconnaître le vote blanc comme un suffrage exprimé."
-            ],
-            [
-                "published_at",
-                "1794052800"
-            ],
-            [
-                "ppf-type",
-                "position"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "ppf-election",
-                "election-exemple"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-theme",
-                "democratie"
-            ],
-            [
-                "ppf-quote",
-                "[EXEMPLE] Voter blanc, c’est voter : il faut enfin le compter.",
-                "https://example.org/exemple/programme-sacha",
-                "2026-10-20"
-            ]
-        ],
-        "content": "Contenu de démonstration : la position et la citation sont fictives.\n",
-        "sig": "81022ad5b496c19d770a313ea70e57206af24da5a1a7d309d0c7f55e5ac77eade2dc638eef703a4a76fbabad564a2cf1a04039109fae9423b0bf1eeee7fbc403"
-    },
-    {
         "id": "d7dbf400710596497035c6c0fe61f54ac54bee450de856355fe550236180a6a5",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
         "created_at": 1794225600,
@@ -630,7 +89,7 @@
             ]
         ],
         "content": "## Ce que c’est\n\nLa Région Réunion, qui porte le projet de train Réunion Express, a saisi la Commission nationale du débat public (CNDP). Cette autorité administrative indépendante veille à la participation du public à l’élaboration des grands projets ; elle organise ce débat du 19 août au 26 novembre 2026, sur l’opportunité du projet et ses variantes.\n\n## Comment participer\n\n1. Posez vos questions à la Région Réunion et donnez votre avis sur la plateforme du débat, « Mi partisip » (participer-debat-projet-train-reunion-express.cndp.fr) : la CNDP annonce une réponse officielle en quinze jours.\n2. Découvrez le projet par le parcours en ligne de la CNDP (alon-koze-projet-train-reunion-express.cndp.fr) et la carte du tracé publiée par la Région.\n3. Venez aux rencontres annoncées dans le calendrier du débat : un atelier à La Possession le 10 novembre, un atelier sur les variantes Nord à Saint-Denis le 12 novembre, une réunion publique à Saint-Paul le 16 novembre 2026.\n4. Les organisations peuvent publier un cahier d’acteur.\n",
-        "sig": "2558d370f9afa722acb72668999c090362f273a1ad130ccb440fc2ce8168194b4c0d1524eb63f6c8b6aca080d5de943a3930e61cf886c53bf3b8c604cd1bae29"
+        "sig": "20d1edfa4bbb2939a163fd94dfb04341c3ff3228ec2fb1783a0d702a17a8428544c7458b5ebd226dd464de1f1956f96a8e5dfc08527a30c090a57005fa5aa4d8"
     },
     {
         "id": "cd6cf919637c4025320e06aa3c14674110631cd35cd0a0a9333942b29eb6741d",
@@ -725,7 +184,7 @@
             ]
         ],
         "content": "{commune}, le {date}\n\nÀ l’attention de {elu}\n\nObjet : votre vote sur [titre du texte]\n\nMadame, Monsieur,\n\nJ’habite {commune} et je vous écris au sujet de [titre du texte], qui sera bientôt soumis à votre vote.\n\n[Dites en deux ou trois phrases pourquoi ce texte vous concerne.]\n\nPourriez-vous me dire comment vous comptez voter, et pour quelles raisons ? Votre réponse m’aidera à comprendre les choix faits en mon nom.\n\nJe vous remercie de votre attention et vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations respectueuses.\n\n[Votre nom]\n",
-        "sig": "3a94d265d157f99274053618ebe00415a3c779ee3724e07fe89931ff5baec3374d181e692914753f1ccba50f11cbb6902d65dd96d8bc3a5c2816b1c604b492f3"
+        "sig": "fb44aa21b5b7f8b79e91847efdf592573a8ebedee3ca4e1da98f96391bed0d10daea5fadaa54055384ba54875300b30c2fcd4333e99f304d1abd81c1fe1bd52c"
     },
     {
         "id": "495e0969e9556760cf70c65e051adddc2aecb4ae3e7a6574dbc8ced166fa126d",
@@ -841,419 +300,7 @@
             ]
         ],
         "content": "## Les dates\n\nLe premier tour est annoncé le **dimanche 18 avril 2027** et le second tour le **dimanche 2 mai 2027** (service-public.gouv.fr). En Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, on vote la veille, les samedis 17 avril et 1er mai 2027, à cause du décalage horaire. À La Réunion, à Mayotte, en Nouvelle-Calédonie et à Wallis-et-Futuna, on vote les mêmes jours qu’en métropole. Pour les Français de l’étranger, les jours précis ne sont pas encore indiqués.\n\nCes dates sont **annoncées** : le 9 novembre 2026, aucune des pages officielles consultées ne cite encore le décret de convocation des électeurs. Ce décret, publié au Journal officiel, convoque les électeurs au moins dix semaines avant le premier tour ; c’est lui qui fixe les dates pour de bon.\n\n## S’inscrire sur les listes électorales\n\nVous pouvez vous inscrire jusqu’au **vendredi 12 mars 2027**, en ligne ou en mairie : c’est le sixième vendredi avant le premier tour, selon la règle générale du code électoral (article L17). Le décret de convocation le confirmera. Dans certaines situations particulières, décrites sur service-public.gouv.fr, la date limite est reportée au dixième jour avant le premier tour. Vérifiez votre inscription et votre bureau de vote sur le service officiel.\n\n## Voter par procuration\n\nLa demande se fait en ligne sur le service officiel, puis se confirme en personne au commissariat ou à la gendarmerie. Le service public conseille de la faire au plus tôt, pour être sûr de pouvoir voter par procuration le jour du vote.\n\n## Les horaires\n\nPour une élection présidentielle, on peut voter de 8 h à 19 h. Un arrêté du préfet peut avancer l’ouverture ou retarder la fermeture, sans dépasser 20 h : c’est l’heure retenue ici pour la fermeture des derniers bureaux.\n\n## Les autres élections\n\nSelon service-public.gouv.fr, aucune autre élection générale n’est prévue avant 2028 : les élections départementales et régionales sont annoncées en mars 2028, les élections européennes et législatives en 2029 (sauf dissolution de l’Assemblée nationale).\n",
-        "sig": "d1873a110ec26b0f93ff824f8351ec6c3b54746f23a34c38bf32c805a7aa987b849bd3999fb4a6ea1ee389aa50c32f7de435fa13b40a48107fd0c27615abbffc"
-    },
-    {
-        "id": "9588c2dd3a924dda325f36dffdc8bb564ad256880a61406535d784d4dd566a47",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793880000,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "reponse-pacte-alex"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Réponse d’Alex Modèle à la Constitution Citoyenne et Démocratique"
-            ],
-            [
-                "published_at",
-                "1793880000"
-            ],
-            [
-                "ppf-type",
-                "engagement"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pacte-election-exemple",
-                "",
-                "pacte"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-received",
-                "2026-11-05"
-            ],
-            [
-                "ppf-answer",
-                "ric",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "vote-blanc",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "petitions",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "referendum-constitution",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "conventions",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "archives",
-                "signe"
-            ],
-            [
-                "ppf-archive",
-                "3b7d6f0a9c2e41d58f6a7b0c1d2e3f405162738495a6b7c8d9e0f1a2b3c4d5e6",
-                "reponse-alex.pdf.ots",
-                "https://example.org/exemple/archives/reponse-alex.pdf",
-                "2026-11-05"
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Courrier signé du candidat (exemple)",
-                "https://example.org/exemple/reponse-alex",
-                "2026-11-05"
-            ],
-            [
-                "ppf-pacte-text",
-                "21065dcf3676567ec95c6448ff519427659b941f7b2c93739a32902a79527769"
-            ]
-        ],
-        "content": "Contenu de démonstration : la réponse est fictive.\n",
-        "sig": "2b0d26e851aff5afa3e88f77491646fe98ca800c6cfb0743a4f99e97590ef7fab144c64b951931469f4fb92850a4bb96771092663e705436409dc42b63934fb7"
-    },
-    {
-        "id": "eac3f9f568c8af807552b6f7251713e6f163ecc91c78bf6c04b7cdfadfd10a09",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793188800,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "reponse-pacte-camille"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Réponse de Camille Exemple à la Constitution Citoyenne et Démocratique"
-            ],
-            [
-                "published_at",
-                "1793188800"
-            ],
-            [
-                "ppf-type",
-                "engagement"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pacte-election-exemple",
-                "",
-                "pacte"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-received",
-                "2026-10-28"
-            ],
-            [
-                "ppf-answer",
-                "ric",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "vote-blanc",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "petitions",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "referendum-constitution",
-                "refuse",
-                "Souhaite garder le Congrès pour les révisions techniques (exemple)."
-            ],
-            [
-                "ppf-answer",
-                "conventions",
-                "signe"
-            ],
-            [
-                "ppf-answer",
-                "archives",
-                "signe"
-            ],
-            [
-                "ppf-archive",
-                "9e1c2b3a4d5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
-                "reponse-camille.pdf.ots",
-                "https://example.org/exemple/archives/reponse-camille.pdf",
-                "2026-10-28"
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Courrier signé du candidat (exemple)",
-                "https://example.org/exemple/reponse-camille",
-                "2026-10-28"
-            ],
-            [
-                "ppf-pacte-text",
-                "21065dcf3676567ec95c6448ff519427659b941f7b2c93739a32902a79527769"
-            ]
-        ],
-        "content": "Contenu de démonstration : la réponse est fictive.\n",
-        "sig": "a22434e5df2c993a33dbe059116ea2c5b7502a0b85d238976d994f3309307b14edcc11dc9ecf4ab2e8cb431b37ec9993881c177843612d806b5589050a5c4c05"
-    },
-    {
-        "id": "35e634a56cb5afc011be5d3f1ca611c32f43c5a360ce156c23f363a8022a8690",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793707200,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "reponse-pacte-dominique"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Réponse de Dominique Fictif à la Constitution Citoyenne et Démocratique"
-            ],
-            [
-                "published_at",
-                "1793707200"
-            ],
-            [
-                "ppf-type",
-                "engagement"
-            ],
-            [
-                "ppf-origin",
-                "human"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:pacte-election-exemple",
-                "",
-                "pacte"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-received",
-                "2026-11-03"
-            ],
-            [
-                "ppf-answer",
-                "ric",
-                "refuse",
-                "Préfère renforcer les pétitions existantes (exemple)."
-            ],
-            [
-                "ppf-answer",
-                "vote-blanc",
-                "refuse"
-            ],
-            [
-                "ppf-answer",
-                "petitions",
-                "signe"
-            ],
-            [
-                "ppf-archive",
-                "5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b",
-                "reponse-dominique.pdf.ots",
-                "https://example.org/exemple/archives/reponse-dominique.pdf",
-                "2026-11-03"
-            ],
-            [
-                "ppf-source",
-                "declaration",
-                "Courrier signé du candidat (exemple)",
-                "https://example.org/exemple/reponse-dominique",
-                "2026-11-03"
-            ],
-            [
-                "ppf-pacte-text",
-                "21065dcf3676567ec95c6448ff519427659b941f7b2c93739a32902a79527769"
-            ]
-        ],
-        "content": "Contenu de démonstration : la réponse est fictive. Le candidat n’a pas répondu sur les trois dernières mesures : elles restent « en attente » jusqu’à la date limite.\n",
-        "sig": "b403e64e196306916d72abe358b7d6187a8e7a2320a65353086bf9bb6fecc2f1d925f388c62a734f0323edaf6e3e16f759fb1e3ae87648ee5f7138b309abb072"
-    },
-    {
-        "id": "221409cf086f9cf1ca4948f902740840e22ff07232b84d176dfc2bcf9a202278",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793966400,
-        "kind": 30023,
-        "tags": [
-            [
-                "d",
-                "pacte-election-exemple"
-            ],
-            [
-                "title",
-                "[EXEMPLE] Constitution Citoyenne et Démocratique pour l’élection d’exemple"
-            ],
-            [
-                "summary",
-                "Six engagements précis et vérifiables, envoyés le même jour à tous les candidats, avec le même délai."
-            ],
-            [
-                "published_at",
-                "1792065600"
-            ],
-            [
-                "ppf-type",
-                "pacte"
-            ],
-            [
-                "ppf-origin",
-                "ai-assisted"
-            ],
-            [
-                "t",
-                "démocratie"
-            ],
-            [
-                "t",
-                "élections"
-            ],
-            [
-                "ppf-election",
-                "election-exemple",
-                "Élection présidentielle d’exemple",
-                ""
-            ],
-            [
-                "ppf-pacte-status",
-                "envoye"
-            ],
-            [
-                "ppf-sent",
-                "2026-10-15"
-            ],
-            [
-                "ppf-deadline",
-                "2026-11-30"
-            ],
-            [
-                "ppf-measure",
-                "ric",
-                "Référendum d’initiative citoyenne",
-                "Déposer, dans les six mois suivant l’élection, un projet de révision de la Constitution de 1958 permettant aux citoyens de provoquer un référendum législatif, abrogatoire ou constituant, à partir d’un nombre de signatures fixé par une loi organique.",
-                "Constitution, articles 3, 11 et 89"
-            ],
-            [
-                "ppf-measure",
-                "vote-blanc",
-                "Reconnaissance du vote blanc",
-                "Faire adopter, dans la première année du mandat, une loi qui compte les bulletins blancs comme suffrages exprimés et organise un nouveau scrutin tant qu’ils sont majoritaires.",
-                "Constitution, article 7 ; Code électoral, article L. 65"
-            ],
-            [
-                "ppf-measure",
-                "petitions",
-                "Vote obligatoire sur les grandes pétitions",
-                "Proposer, dans la première année du mandat, une révision qui impose un débat suivi d’un vote en séance pour toute pétition dépassant 500 000 signatures.",
-                "Constitution, article 48 ; Règlement de l’Assemblée nationale, articles 147 à 151 ; Règlement du Sénat, articles 87 et 88"
-            ],
-            [
-                "ppf-measure",
-                "referendum-constitution",
-                "Référendum pour toute révision de la Constitution de 1958",
-                "Ne jamais soumettre une révision de la Constitution de 1958 au Congrès : la soumettre au référendum.",
-                "Constitution, article 89"
-            ],
-            [
-                "ppf-measure",
-                "conventions",
-                "Conventions citoyennes tirées au sort",
-                "Créer par la loi des conventions citoyennes tirées au sort dont les propositions sont soumises sans filtre au Parlement ou au référendum, avec une réponse motivée dans les six mois.",
-                "Loi à créer"
-            ],
-            [
-                "ppf-measure",
-                "archives",
-                "Transparence des archives",
-                "Faire adopter une loi qui supprime les protocoles de remise des archives des anciens présidents et ministres et fixe par la loi tous les délais d’accès.",
-                "Code du patrimoine, articles L. 213-2 et L. 213-4"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:alex-modele",
-                "",
-                "candidat"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:camille-exemple",
-                "",
-                "candidat"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:dominique-fictif",
-                "",
-                "candidat"
-            ],
-            [
-                "a",
-                "30023:23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f:sacha-temoin",
-                "",
-                "candidat"
-            ],
-            [
-                "ppf-source",
-                "texte-officiel",
-                "Constitution du 4 octobre 1958",
-                "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur",
-                "2026-11-07"
-            ],
-            [
-                "ppf-next",
-                "Proposer une mesure pour la prochaine Constitution Citoyenne et Démocratique",
-                "space:revendications"
-            ],
-            [
-                "ppf-next",
-                "Comprendre la révision de la Constitution de la République",
-                "space:comprendre"
-            ]
-        ],
-        "content": "Contenu de démonstration : l’élection, les candidats et leurs réponses sont fictifs. Les mesures reprennent la liste de départ proposée au vote, qui n’a pas encore été validée.\n\n## Comment la Constitution Citoyenne et Démocratique est envoyée\n\nLe même texte est envoyé le même jour à tous les candidats, sans exception, avec le même délai de réponse. Pour chaque mesure, un candidat signe ou refuse ; sans réponse avant la date limite, la case indique « Sans réponse ».\n\n## Après l’élection\n\nPour chaque élu, chaque mesure est suivie : propositions de loi déposées, votes, déclarations. Chaque fait est sourcé dans « Voir ».\n",
-        "sig": "f10d3d016b389d91af0cd909bd3ff0ea7f3d43a00cba877a37092b035ac6ced8634f87ef53e0a814907827b0935027964ae7d1e3843051d9edfb092aec228112"
+        "sig": "28e1fff147e6ddd8be964c307f1f692fd32a8cbb9c09b298dee3bc68254f2048da376a2ccb64f7e4a53cffd2ed504b37fa45e8e1aba824a3118d1899136ec4dd"
     },
     {
         "id": "6461531ba5095311d93aa2c9c5377c83221c439fb073cfb18b9e6a729babe939",
@@ -1341,7 +388,7 @@
             ]
         ],
         "content": "Contenu de démonstration : la commune, le projet, les chiffres et les organisateurs sont fictifs.\n\n## Ce que demande la pétition\n\nQue le conseil municipal inscrive à son ordre du jour l’organisation d’une consultation des électeurs de la commune sur le projet de parking d’exemple.\n\n## Ce qui se passe ensuite\n\nQuand un dixième des électeurs inscrits a signé, la demande est déposée auprès du maire. Le conseil municipal décide librement d’organiser ou non la consultation ; s’il l’organise, son résultat est un avis.\n",
-        "sig": "0c7c95c884209d094d4963686423f987b780315637be8feb26ddc984852987ac9ef9209780a6b69764eb4315135ce617b90dc930d461bc2e3a3d766936665df9"
+        "sig": "b5d22e9a73edce7a3e181f81916629e0f54b620cbed32ca3c298d11e9875e5875ec9d8c2219e9446713421265459585d2059fdd12dcfa42a6296cc35fb4a23b6"
     },
     {
         "id": "79a069c1412d69581d972480084d788c3bf8347748a2fe34df9c1ee408668b2c",
@@ -1439,7 +486,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions de l’Assemblée nationale. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pour rendre obligatoire l’affichage du Nutri-Score sur les emballages des aliments en France ». Elle demande de rendre obligatoire l’affichage du Nutri-Score sur les emballages des aliments. Le texte complet, rédigé par son auteur, est sur le site officiel. Elle a été renvoyée à la commission des affaires sociales.\n\n## Où elle en est\n\n120 514 signatures lues sur le site officiel le 16 décembre 2026. La page porte la date du 20 novembre 2025 et indique une date limite de recueil au 19 juin 2029.\n\n## Ce que peut obtenir une pétition à l’Assemblée\n\nAu-delà de 100 000 signatures, la pétition est mise en ligne sur le site de l’Assemblée nationale. Au-delà de 500 000 signatures venant d’au moins 30 départements ou collectivités d’outre-mer, la Conférence des présidents peut décider d’un débat en séance publique. Ce débat se termine sans vote.\n",
-        "sig": "8df9177ac7108e3a4c4a4045bcc2ecfc2d7ea17ab576393e1bfa1a6262bf422a73047b96f980121e7ade1fd4b2177990ff86ba906fd05971d60b476c8b50dcc0"
+        "sig": "3c9372916661a03ba95d968f06df45ae114185ebe94e678748179462f826558f8ed38279304d32037ce8360e0c664b1546683a13a4e7e7da99be8cff84dc4a2d"
     },
     {
         "id": "b48c23a45310150b49e5e4580ab9e5d19ec6a167da496c31e16a3fa1ea8427ea",
@@ -1539,7 +586,7 @@
             ]
         ],
         "content": "PPF relaie cette pétition parce qu’elle était, le 9 novembre 2026, l’une des deux pétitions ouvertes les plus signées sur le site de l’Assemblée nationale. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Non c’est Non, Monsieur Duplomb ! ». Le texte complet, rédigé par son auteur, est sur le site officiel. Elle a été renvoyée à la commission des affaires économiques.\n\n## Où elle en est\n\n446 290 signatures lues sur le site officiel le 9 novembre 2026, puis 449 746 le 16 décembre 2026. La collecte est ouverte jusqu’au 2 février 2027, date indiquée sur le site.\n\n## Ce que peut obtenir une pétition à l’Assemblée\n\nAu-delà de 100 000 signatures, la pétition est mise en ligne sur le site de l’Assemblée nationale. Au-delà de 500 000 signatures venant d’au moins 30 départements ou collectivités d’outre-mer, la Conférence des présidents peut décider d’un débat en séance publique. Ce débat se termine sans vote.\n",
-        "sig": "a4ce6ffa5c2cc0a44accd12fcb324271be6f01518a27cc6bc399b77ebcd3144522285aa62503b610c21b6e39abcda3c1cd54ed2fc594c65a290535824a744f9b"
+        "sig": "744d6b28563ce2e56ee8dca45dea6f30527a34166b8758b75a1e08e672bb09e79ea420a2b0cbc2430a1405819fc70f0c5d4df637cf24172620f5c3a2194f3308"
     },
     {
         "id": "ab1e1592613de84270b978b3bf1d8d68e638222164d75c719c92d78fa0b109a1",
@@ -1633,7 +680,7 @@
             ]
         ],
         "content": "PPF relaie cette pétition parce qu’elle était, le 9 novembre 2026, l’une des deux pétitions ouvertes les plus signées sur le site de l’Assemblée nationale. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Supprimer CNews de l’audiovisuel français ». Le texte complet, rédigé par son auteur, est sur le site officiel. Elle a été renvoyée à la commission des affaires culturelles et de l’éducation.\n\n## Où elle en est\n\n1 022 150 signatures lues sur le site officiel le 9 novembre 2026. La collecte est ouverte jusqu’au 19 juin 2029, date indiquée sur le site.\n\n## Ce que peut obtenir une pétition à l’Assemblée\n\nAu-delà de 100 000 signatures, la pétition est mise en ligne sur le site de l’Assemblée nationale. Au-delà de 500 000 signatures venant d’au moins 30 départements ou collectivités d’outre-mer, la Conférence des présidents peut décider d’un débat en séance publique. Ce débat se termine sans vote.\n",
-        "sig": "811ad085bc6575a0a511a9270debd80589bf765985d484a293b68171e91154f284572fe9901bc72d3814d15343fe905dd8eccf56f05bebb3e0abeee9954a7c5d"
+        "sig": "b015f4faace400bebb520620f048ed585ad38ac09a96459502b6ae549d1333aa7ab79daa7216a8db16831ced2dacaaecab42110751a676ccd1e0a915d0fc686e"
     },
     {
         "id": "55204d8ed4dfc066321d015510b7962c2f9bf29afb58e109f2b0009460168d2d",
@@ -1731,7 +778,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions de l’Assemblée nationale. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « La Loi Duplomb via la Loi d’Urgence Agricole, c’est toujours NON ! ». Elle demande de renoncer au projet de loi d’urgence agricole qui, selon ses auteurs, réintroduit des néonicotinoïdes, et de soutenir une agriculture moins dépendante des produits de synthèse. Le texte complet, rédigé par son auteur, est sur le site officiel. Elle a été renvoyée à la commission des affaires économiques.\n\n## Où elle en est\n\n145 397 signatures lues sur le site officiel le 16 décembre 2026. La page porte la date du 6 juillet 2026 et indique une date limite de recueil au 19 juin 2029.\n\n## Ce que peut obtenir une pétition à l’Assemblée\n\nAu-delà de 100 000 signatures, la pétition est mise en ligne sur le site de l’Assemblée nationale. Au-delà de 500 000 signatures venant d’au moins 30 départements ou collectivités d’outre-mer, la Conférence des présidents peut décider d’un débat en séance publique. Ce débat se termine sans vote.\n",
-        "sig": "34e3814979db02859fa4d75c30231a1ece1b3c215e35fc7b9c1d492baa1ed78ed71e85896af001d38b2dee9ab6069eb5a7650a2540511bb0acdab007b1c62ce1"
+        "sig": "44c616cac02bdf37f98e22b6fa1da418d3c21c2a08ca6b1e59976ec76145d1eecaaac57d1cea5fc45e139f3a4dbb9564f2b064bda26186a3bfec0c4d88e3f111"
     },
     {
         "id": "e9d8e98180273a1dd80104e9d3b1ac0edf0820e2340a9b1c08edaebc6f6ec8c7",
@@ -1825,7 +872,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions de l’Assemblée nationale. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pour l’abolition de la chasse à courre ». Elle demande d’interdire la chasse à courre, en supprimant sa mention dans le code de l’environnement et en prévoyant des sanctions. Le texte complet, rédigé par son auteur, est sur le site officiel. Elle a été renvoyée à la commission du développement durable et de l’aménagement du territoire.\n\n## Où elle en est\n\n143 345 signatures lues sur le site officiel le 16 décembre 2026. La page porte la date du 3 novembre 2026 et indique une date limite de recueil au 19 juin 2029.\n\n## Ce que peut obtenir une pétition à l’Assemblée\n\nAu-delà de 100 000 signatures, la pétition est mise en ligne sur le site de l’Assemblée nationale. Au-delà de 500 000 signatures venant d’au moins 30 départements ou collectivités d’outre-mer, la Conférence des présidents peut décider d’un débat en séance publique. Ce débat se termine sans vote.\n",
-        "sig": "1828dbfd7b4cc4ae8affe7cc8786290aa25257692992934dd718e506e56f783bcabd52a805838e7fece87e7d9e7895a5959473230c5034346659f1d4816e8a39"
+        "sig": "d5e404ef4359cae1bfec81b2379e1d95f704390bec0951fb76f313492678b04f8a57ca6191501e4e0013a02071b06137b982c8242c78e174f91200a579305915"
     },
     {
         "id": "999ad0ea92e95cc2c14afbad9db795726f1ea735d9d6750ca268aed0994c7a58",
@@ -1923,7 +970,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions de l’Assemblée nationale. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Interdiction des armes mutilantes et des techniques d’immobilisation létales dans les manifestations lycéennes ». Elle demande d’interdire, dans les manifestations lycéennes, les techniques d’immobilisation qui présentent un risque d’asphyxie, et de retirer les armes que ses auteurs jugent mutilantes (lanceurs de balles de défense, grenades, pistolets à impulsion électrique). Le texte complet, rédigé par son auteur, est sur le site officiel. Elle a été renvoyée à la commission des lois.\n\n## Où elle en est\n\n172 932 signatures lues sur le site officiel le 16 décembre 2026. La page porte la date du 5 octobre 2026 et indique une date limite de recueil au 19 juin 2029.\n\n## Ce que peut obtenir une pétition à l’Assemblée\n\nAu-delà de 100 000 signatures, la pétition est mise en ligne sur le site de l’Assemblée nationale. Au-delà de 500 000 signatures venant d’au moins 30 départements ou collectivités d’outre-mer, la Conférence des présidents peut décider d’un débat en séance publique. Ce débat se termine sans vote.\n",
-        "sig": "cd1eaff82c07c6e12157934e2cc91d8974e1043579dc065b4192b45d71c9ee505b1cab84284f9dccb5a80852fcc5d7c7a5cb84ad7bfd1f979075290f894efd5d"
+        "sig": "e94a041e9d042d810fc417dec1d6f849f4b9b32c944e9905fc093fc56f001c307714692d01eca06bbad88f75f6835e040a768df3a98c1d02a5d141b88e602f96"
     },
     {
         "id": "3fe6dfc980f0d97f35a3d1a4066d6d43bd841c303a6fc7a475d9f370c29ed31d",
@@ -2021,7 +1068,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions du Conseil économique, social et environnemental. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pour une Convention citoyenne sur l’Intelligence Artificielle ». Elle demande l’organisation d’une convention citoyenne sur l’intelligence artificielle, suivie d’un référendum. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n6 467 signatures lues sur le site officiel le 16 décembre 2026, sur les 150 000 demandées. La collecte est ouverte du 13 mars 2026 au 13 mars 2027.\n\n## Ce que peut obtenir une pétition au CESE\n\nLe site officiel l’écrit ainsi : toute personne, à partir de 16 ans, peut saisir le CESE par une pétition qui a réuni 150 000 signatures. Le CESE est une assemblée consultative : il rend des avis, il ne vote pas la loi.\n",
-        "sig": "8e4251e1c41829e6777ff364e52b9ca7a8bfeb8790e8e84d57ddced0cb00c7e355f6d2890264ba8bc222587689310cd991375f70b74e4753a4aa1f0759af9257"
+        "sig": "da2eccd0d55eac786a6bffa87c8ede5d8ae23bc583e87e5628ab9d7a9fc7819c074cd175ae07b5834ecdf48e0b095aab411decf53445b448c0d5f80cca5e6017"
     },
     {
         "id": "975690a4e187cd8c1c96abc18e3233a9b43d5e9c3412a004b5940b607dca3e00",
@@ -2119,7 +1166,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions du Conseil économique, social et environnemental. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pas de nouvelle Constitution sans les citoyen.ne.s ! Déclenchons un processus constituant d’initiative citoyenne avant l’élection présidentielle ». Elle demande que le CESE organise une assemblée citoyenne tirée au sort pour définir un processus constituant citoyen avant l’élection présidentielle de 2027. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n516 signatures lues sur le site officiel le 16 décembre 2026, sur les 150 000 demandées. La collecte est ouverte du 8 septembre 2026 au 8 septembre 2027.\n\n## Ce que peut obtenir une pétition au CESE\n\nLe site officiel l’écrit ainsi : toute personne, à partir de 16 ans, peut saisir le CESE par une pétition qui a réuni 150 000 signatures. Le CESE est une assemblée consultative : il rend des avis, il ne vote pas la loi.\n",
-        "sig": "1b732dde2082a731c8565948622504d6547d149c6d8fcca35b8263575eed50471f827db75b0ecb1d5cd782173cfb09fee056c92c651349af8a5c6db96d653baa"
+        "sig": "e7fc35b6ea4087e578d7798d611e8a203a4f0037e5ee900f37e7fefcaf5ddd16850595189b180e273bf0dc117cc04ca5397c78d0eb01a8200d64c95bca08af8c"
     },
     {
         "id": "e238ecbd2e0f9d00d637806b55d898e963ce1415f4bc57a4317cbb6eb6e86d96",
@@ -2217,7 +1264,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions du Conseil économique, social et environnemental. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Après 50 ans, garantir un accès effectif à l’emploi sans discrimination liée à l’âge ». Elle demande que le CESE examine l’accès à l’embauche et le retour à l’emploi des personnes de 50 à 64 ans, et fasse des recommandations. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n218 signatures lues sur le site officiel le 16 décembre 2026, sur les 150 000 demandées. La collecte est ouverte du 24 septembre 2026 au 24 septembre 2027.\n\n## Ce que peut obtenir une pétition au CESE\n\nLe site officiel l’écrit ainsi : toute personne, à partir de 16 ans, peut saisir le CESE par une pétition qui a réuni 150 000 signatures. Le CESE est une assemblée consultative : il rend des avis, il ne vote pas la loi.\n",
-        "sig": "767ad25b00fd675366e0ca74fc9176d48c8dfce7e3306c40a957b5c8081586318009b32aafea258344d90e3d0a4a493a50577775986ea4b2b8bfa4ef2fde570c"
+        "sig": "ce960d385da7016a70f6502e6d1ca1b4d680c323e5980f9043da35749f99a2168b573e4cc1216d3e4e3eb96fbc07b3d23f7e42e66bfa79e657235c982fdb103e"
     },
     {
         "id": "8d313f4797b816829e8abde8e13ee43659421a45053ff8b7079a9b6e8b2ebf73",
@@ -2311,7 +1358,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions du Sénat. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pour la suspension de la chasse et des coupes d’arbres en forêt de Fontainebleau et des Trois Pignons pour la saison 2026/2027 ». Elle demande de suspendre la chasse et les coupes d’arbres non essentielles dans les zones touchées par l’incendie, avec un suivi écologique. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n2 219 signatures lues sur le site officiel le 16 décembre 2026, sur les 100 000 demandées. La collecte est ouverte du 23 juillet 2026 au 23 janvier 2027.\n\n## Ce que peut obtenir une pétition au Sénat\n\nUne pétition qui recueille au moins 100 000 signatures dans un délai de six mois est transmise à la Conférence des présidents, qui peut décider d’y donner suite, ou non.\n",
-        "sig": "e7f346ca52b080fa80b2ae077cff8e6c53c44adbdc40f75bb2df2aa79f68768628b39452c8ee2e2f0317e8a170ee2ff5e15fb36e511eb584444c952ab7349a0d"
+        "sig": "b3f6cf0c9cb43d79c31c9e6c510297970e6db4ade77797f86d93858cbfa6646e3a7f4eeab6e0374ba8dc79d381bd8d3b5d30e1a4a32bbecb0fd82c7d99e1bc7b"
     },
     {
         "id": "b8ba3b0f471df53dfdbcd9eef02c1a7254ad67fd3fda65ad5409abe101ea5feb",
@@ -2409,7 +1456,7 @@
             ]
         ],
         "content": "PPF relaie cette pétition parce qu’elle était, le 9 novembre 2026, l’une des deux pétitions ouvertes les plus signées sur le site du Sénat. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Demande d’ouverture d’une enquête parlementaire sur la crise du travail à travers le syndrome d’épuisement professionnel ». Elle demande une mission de contrôle. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n2 331 signatures lues sur le site officiel le 9 novembre 2026, sur les 100 000 demandées. La collecte est ouverte du 23 juillet 2026 au 23 janvier 2027.\n\n## Ce que peut obtenir une pétition au Sénat\n\nUne pétition qui recueille au moins 100 000 signatures dans un délai de six mois est transmise à la Conférence des présidents, qui peut décider d’y donner suite, ou non.\n",
-        "sig": "cac1d59e6fb8d6e75f566750e197cd539594699e963c7b850ced22d6925648bd119d17a5de7dcbfae313b122725e9a24f1d77bd6a8ef879ace4d983999f0e957"
+        "sig": "49b619a4fc3112aa3a659356237d2492fd65c4da4517c5423018970582fd1e146431cbb224275ebe6cf128dcb4a0637b7bb1528ad138adf833e311d03afe1435"
     },
     {
         "id": "a4ec2062a52cf62e59b46932d25ea04cd7369a966bd5c50bea3124635de29dbc",
@@ -2503,7 +1550,7 @@
             ]
         ],
         "content": "PPF relaie cette pétition parce qu’elle était, le 9 novembre 2026, l’une des deux pétitions ouvertes les plus signées sur le site du Sénat. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pour la fermeture de BFM TV et CNews : pour une information plus transparente et pluraliste ». Elle demande une mission de contrôle. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n4 867 signatures lues sur le site officiel le 9 novembre 2026, sur les 100 000 demandées. La collecte est ouverte du 30 octobre 2026 au 30 avril 2027.\n\n## Ce que peut obtenir une pétition au Sénat\n\nUne pétition qui recueille au moins 100 000 signatures dans un délai de six mois est transmise à la Conférence des présidents, qui peut décider d’y donner suite, ou non.\n",
-        "sig": "0476f640041c7f816276ad205817297094ed642282cfdc515a350d7a890462740d3999719a36a93f17a95c8f67c8543b392e904896f9bdb7d3a79f12b565239a"
+        "sig": "664cad0d331527b729b42bb2d4bf92874af5239160ae9cba1a64ca61c118bddb3bb8d6767c99e6c7e1e7104c6ebebfe57af746baa49b59183f1515a271c769f8"
     },
     {
         "id": "66dba00ca044934b6b7a3990bd498dff3be6c5971994d41b369a34b0b2620d70",
@@ -2601,7 +1648,7 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions du Sénat. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Pour nos enfants, pour l’inclusion : un vrai statut pour les AESH (accompagnants d’élèves en situation de handicap) ». Elle demande une loi qui crée un corps de fonctionnaires de catégorie B pour les accompagnants d’élèves en situation de handicap. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n3 949 signatures lues sur le site officiel le 16 décembre 2026, sur les 100 000 demandées. La collecte est ouverte du 17 novembre 2026 au 17 mai 2027.\n\n## Ce que peut obtenir une pétition au Sénat\n\nUne pétition qui recueille au moins 100 000 signatures dans un délai de six mois est transmise à la Conférence des présidents, qui peut décider d’y donner suite, ou non.\n",
-        "sig": "e871008085e7e75fb37cfc8e2d408845e5b0678941bb79f83bb492659eb4f32677ace811870ecca9a3b87a5fdf6c7abdf8a9beb96c2649730ea9f146c9aec7c9"
+        "sig": "c9fd0a962d88d60d86144ecacd2c17a771628c35d1482b2daae98f82b1d1643f50fddd6a3aaf43ab7283cfcee042cac416dda2f65c95a78f17d0c2e9f9ec6dd1"
     },
     {
         "id": "94a858852e864c687d89fd339a5b368126bef8a27b337296d9b9fe7eb8541260",
@@ -2699,6 +1746,6 @@
             ]
         ],
         "content": "Rédigé par l’IA. PPF relaie cette pétition parce qu’elle était, le 16 décembre 2026, l’une des pétitions ouvertes les plus signées sur le site des pétitions du Sénat. Ce relais n’est pas une prise de position de PPF : la même règle vaut pour toutes les pétitions, quel que soit leur sujet.\n\n## Ce que demande la pétition\n\nSon titre : « Mission d’information sur le niveau de vie des bénéficiaires de l’AAH ». Elle demande une mission d’information sur le niveau de vie des bénéficiaires de l’allocation aux adultes handicapés (AAH), le chiffrage d’une revalorisation d’au moins 150 euros par mois et l’étude d’une indexation sur les prix. Le texte complet, rédigé par son auteur, est sur le site officiel.\n\n## Où elle en est\n\n1 906 signatures lues sur le site officiel le 16 décembre 2026, sur les 100 000 demandées. La collecte est ouverte du 17 novembre 2026 au 17 mai 2027.\n\n## Ce que peut obtenir une pétition au Sénat\n\nUne pétition qui recueille au moins 100 000 signatures dans un délai de six mois est transmise à la Conférence des présidents, qui peut décider d’y donner suite, ou non.\n",
-        "sig": "845d6cc63bf1f8b3e156659d8cecb59db2e11956b5549942c263daa877557aeb0464ef5261fb0c89e33004f1628aad61ff30400bb6793c16cf2f41689ffa01b1"
+        "sig": "949b6ff1ff630f992ea02bc963516a7b9ff6c53b3fe430de8cf00cf35ea272c1f5d11dc9a01daebaf13396ee5442ae6c98f0819c04715dfe11367f4032580ea5"
     }
 ]

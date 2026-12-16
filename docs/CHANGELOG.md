@@ -5,6 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### 16 décembre 2026
+- Plus aucune personne ni aucun parti fictif livré (D-279) : fiches, comparateur, candidatures et actes d'exemple passent dans les ressources des tests ; sans le serveur, Voir et Élections disent que les fiches arrivent avec lui. Voir et Élections suivent la colonne de lecture commune.
 - Voir : 37 contenus réels sourcés (9 chiffres, 12 faits de chronologie, 6 faits sur les libertés, 4 textes, 2 victoires, 2 fiches « monde », 2 dossiers) remplacent 30 exemples, passés dans `content/tests/exemples/voir` ; le test du site sur les revendications lit le paquet de test.
 - Préproduction : au démarrage, le serveur retire les exemples [EXEMPLE] qu'il avait chargés et qui ne sont plus dans le paquet livré (ils restaient affichés sur /organisations et /revendications).
 - Plus d'exemples livrés là où du vrai contenu existe : les [EXEMPLE] de l'agenda, de l'annuaire, des revendications et des suites passent dans `content/tests/exemples`, signés à part pour les tests ; restent livrés en exemple les appels et la solidarité.

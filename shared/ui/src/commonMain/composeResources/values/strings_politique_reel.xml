@@ -56,6 +56,9 @@
     <string name="reelf_list_rule">Ordre alphabétique, fiches identiques pour tous. Aucun score, aucun classement.</string>
     <string name="reelf_demo">Voir la démonstration [EXEMPLE]</string>
     <string name="reelf_back_to_real">Revenir aux vraies fiches</string>
+    <string name="reelf_coming">Sondages, résultats des élections passées et revue de presse : pas encore dans les données du serveur. Ils s’afficheront ici dès qu’ils y seront, sourcés comme le reste de la fiche.</string>
+    <string name="reelf_server_only_title">Les fiches arrivent avec le serveur</string>
+    <string name="reelf_server_only">Les fiches des responsables et des partis sont chargées depuis le serveur de PPF, à partir de sources officielles. Elles s’afficheront ici dès que l’application l’aura joint.</string>
     <string name="reelf_filter_all">Tous</string>
     <string name="reelf_constitution_no_answer_short">n’a pas signé</string>
     <string name="reelf_constitution_not_contacted_short">pas encore de contact</string>

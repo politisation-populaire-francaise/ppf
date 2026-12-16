@@ -89,11 +89,12 @@ class CandidateDataTest {
         val data = DeciderData.load(directory())
         assertEquals(DeciderData.bundled().persons.map { it.slug }, data.persons.map { it.slug })
         assertTrue(data.refused.isEmpty())
-        // The variable gives the directory; without it, the bundled example.
+        // The variable gives the directory; without it, no sheet at all, never the fictional set (D-279).
         val root = directory()
         assertEquals(5, DeciderData.fromEnvironment { if (it == DeciderData.DIRECTORY_VARIABLE) root.toString() else null }.persons.size)
-        assertTrue(DeciderData.fromEnvironment { null }.isExample)
-        assertTrue(DeciderData.fromEnvironment { " " }.isExample)
+        for (empty in listOf(DeciderData.fromEnvironment { null }, DeciderData.fromEnvironment { " " })) {
+            assertTrue(empty.persons.isEmpty() && empty.parties.isEmpty() && !empty.isExample)
+        }
     }
 
     @Test

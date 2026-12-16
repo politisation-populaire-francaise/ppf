@@ -1,5 +1,6 @@
 package org.politisationpopulairefrancaise.ui.voir.parlement
 
+import org.politisationpopulairefrancaise.ui.components.pageWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,7 +78,7 @@ internal fun PresencePage(snapshot: ParliamentSnapshot, padding: Dp) {
     val catalog = snapshot.catalog
     val presence = remember(catalog) { PresenceAndDelegations.of(catalog, Chamber.AN) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).testTag(PresenceTags.PAGE)) {
-        Column(Modifier.widthIn(max = 860.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.pageWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(Res.string.presence_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             InfoBox(Lucide.Info, Modifier.testTag(PresenceTags.DEFINITION)) {
                 Text(stringResource(Res.string.presence_definition_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
