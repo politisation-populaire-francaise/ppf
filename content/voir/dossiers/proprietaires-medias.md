@@ -2,26 +2,29 @@
 slug: dossier-proprietaires-medias
 type: dossier
 axis: libertes
-title: [EXEMPLE] À qui appartiennent les médias ?
-summary: Les grands groupes qui possèdent les journaux, les radios et les chaînes, leurs autres activités et la méthode pour analyser les lignes éditoriales.
+title: Concentration des médias : ce qu'a proposé la commission d'enquête du Sénat
+summary: En 2022, une commission d'enquête du Sénat a étudié la concentration des médias en France et formulé 32 propositions.
 topics: medias, contre-pouvoirs
-origin: human
-published_at: 2026-10-25
-updated_at: 2026-10-25
+origin: ai-assisted
+published_at: 2026-12-16
+updated_at: 2026-12-16
 ---
 ::: en-bref
-- Une poignée de groupes possède la plupart des médias nationaux.
-- Leurs propriétaires ont souvent d'autres activités (industrie, banque, télécommunications) qui dépendent de décisions publiques.
-- PPF analyse les lignes éditoriales selon une méthode publique et chiffrée, jamais par simple appréciation.
+- En mars 2022, une commission d'enquête du Sénat a rendu un rapport sur la concentration des médias.
+- Elle formule 32 propositions, classées en onze thèmes.
+- Ce dossier ne dit pas encore qui possède quel média : nous n'avons pas relu de source officielle qui le liste.
 :::
 
-**[EXEMPLE] Brouillon de démonstration : les groupes cités sont fictifs.**
+## Le rapport du Sénat
 
-## Les groupes (exemple)
+Le rapport n° 593 a été déposé le 29 mars 2022 par la commission d'enquête sur la concentration des médias en France. Ses 32 propositions portent notamment sur l'indépendance et l'éthique, les conflits d'intérêts, l'autorité du régulateur, les aides à la presse et la réforme de la loi du 30 septembre 1986.
 
-- **Groupe Exemple Médias** : un quotidien national, deux radios, une chaîne d'information ; son actionnaire principal est aussi présent dans la construction.
-- **Modèle Presse** : une vingtaine de titres régionaux ; il appartient à une banque.
+Le rapport chiffre les aides à la presse à 420 millions d'euros en 2022.
 
-## La méthode
+## Ce qui manque
 
-Pour chaque média : temps de parole par sujet, choix des sujets, invités. Les relevés sont publiés avec leurs données, pour que chacun puisse les refaire.
+La liste des propriétaires des grands médias, les seuils de concentration fixés par la loi et les suites données aux propositions ne figurent pas encore ici. Ils seront ajoutés quand ils auront été vérifiés sur des sources officielles.
+
+## Sources
+
+- Sénat, rapport n° 593 (2021-2022) de la commission d'enquête sur la concentration des médias en France : https://www.senat.fr/rap/r21-593-1/r21-593-1.html, consulté le 2026-12-16

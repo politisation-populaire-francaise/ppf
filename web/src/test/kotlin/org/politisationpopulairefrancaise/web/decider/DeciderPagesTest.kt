@@ -117,7 +117,8 @@ class DeciderPagesTest {
     /** D-152: the wall on the site, the demands of the movement first, with who carries them and their sources. */
     @Test
     fun theDemandsOfTheMovementComeFirstWithWhoCarriesThemAndTheirSources() {
-        val demands = read(DIRECTORY, "revendications.json").mapNotNull(Article::from).filter { it.event.pubkey == EditorialTrust.EXAMPLE_EDITOR }
+        // The demands with their examples: the bundle of the tests (content/tests/exemples), not the one the application ships.
+        val demands = read(EXAMPLES_DIRECTORY, "revendications.json").mapNotNull(Article::from).filter { it.event.pubkey == EditorialTrust.EXAMPLE_EDITOR }
         val html = render { revendicationsDocument(demands) }
         checkPage(html)
         assertTrue(html.contains("Ce que le mouvement demande déjà"))
@@ -174,6 +175,9 @@ class DeciderPagesTest {
         const val FILE = "decider.json"
         const val TESTS_DIRECTORY = "shared/ui/src/jvmTest/resources/contents"
         const val TESTS_FILE = "decider-tests.json"
+
+        /** The bundles signed with the [EXEMPLE] contents of content/tests/exemples, as the tests of the interface read them. */
+        const val EXAMPLES_DIRECTORY = "shared/ui/src/jvmTest/resources/composeResources/org.politisationpopulairefrancaise.ui.resources/files/contents"
 
         /** The types whose bundled contents are real: the tests read their fictional ones instead. */
         val FIXTURE_TYPES = setOf(ArticleType.PETITION, ArticleType.ELECTION, ArticleType.MODELE_COURRIER, ArticleType.CONSULTATION)

@@ -31,7 +31,7 @@ import kotlin.time.Duration
 /** The contents of "Voir" read from PostgreSQL for the site: the editorial keys only, checked at reading time. */
 class EditorialVoirSourceTest {
     private val events = EventRepository(TestDatabase.dataSource)
-    private val examples = BundledContents.load(BundledContents.VOIR_FILE)
+    private val examples = BundledContents.loadWithExamples(BundledContents.VOIR_FILE)
     private val stranger = LocalEventSigner(IdentityKeys.generate())
 
     @BeforeTest
