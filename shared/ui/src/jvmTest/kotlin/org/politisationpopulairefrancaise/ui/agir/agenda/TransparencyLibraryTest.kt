@@ -40,7 +40,7 @@ class TransparencyLibraryTest {
         val device = AgendaDevice(withAccount = false)
         val agenda = library(device)
         agenda.start()
-        awaitUntil { agenda.mobilizations.size == 11 && agenda.status == LibraryStatus.Offline }
+        awaitUntil { agenda.mobilizations.size == 15 && agenda.status == LibraryStatus.Offline }
         val meeting = agenda.mobilizations.single { it.identifier == strasbourg }
         assertEquals(setOf(meeting.address.toString()), agenda.participations.acceptedBy(EditorialTrust.EXAMPLE_EDITOR))
         val hosting = agenda.participations.hosting(meeting) { it == EditorialTrust.EXAMPLE_EDITOR }

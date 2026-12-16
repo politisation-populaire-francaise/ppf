@@ -1,22 +1,62 @@
 [
     {
-        "id": "a8eeaa2497c1b7d32e34dcde38ab0c28d607397e0897a5ac7e84eac9d1d04cc7",
+        "id": "ac6a0e5480a35e679172a57cccc388ef4b4f024d95ca8b7fbdfe62e8f9bab857",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793815200,
+        "created_at": 1797418800,
         "kind": 1,
         "tags": [
             [
                 "t",
-                "ppf"
+                "annuaire"
+            ],
+            [
+                "t",
+                "droits"
             ]
         ],
-        "content": "[EXEMPLE] Bienvenue sur le fil de Politisation Populaire Française. Ici, vous verrez les publications des comptes que vous suivez, les mobilisations du moment et les contenus qui vous aident à comprendre et à agir. Tout est lisible sans compte ; publier demande un compte, créé sur votre téléphone en douze mots.",
-        "sig": "3afc9ef1eb299314fc5e685e6aed45cacf7c0966a24eaf303e22c2c6b7117584ba1ca1f170feda8f2fabba6e75db056b3b5afccd9ff260b2564f88e1ae53aa4e"
+        "content": "L'annuaire d'Agir compte maintenant 21 organisations réelles : syndicats, associations d'entraide et de défense des droits, institutions publiques. Leurs coordonnées viennent de leurs sites officiels, lus le 16 décembre 2026. Exemple : la Ligue des droits de l'Homme tient une permanence juridique gratuite par téléphone. Rédigé par l'IA.",
+        "sig": "114227d11ae3df4f687ac6a8fe8992e6b09a0d94ba267d3222f7e5f574a95357f3a13c8d48d416bc729fa9c0d42ccd0ce95499a2084321c95b9ea5eac7a59502"
     },
     {
-        "id": "6ae8fd610eb64b0316668b77c530de752ad4049b3f523823e21427add2fad3a4",
+        "id": "26bf3ad0235b55a1b0d4cc04ae814bd9940348880f2ab97b4fe7f480043dd6eb",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793907000,
+        "created_at": 1797408000,
+        "kind": 1,
+        "tags": [
+            [
+                "t",
+                "elections"
+            ],
+            [
+                "t",
+                "droits"
+            ]
+        ],
+        "content": "Présidentielle 2027 : pour voter les 18 avril et 2 mai, il faut demander son inscription sur les listes électorales au plus tard le vendredi 12 mars 2027. C'est possible en ligne, à la mairie ou par courrier. Source : service-public.gouv.fr, fiche F34240. La marche à suivre est dans la fiche « S'inscrire sur les listes électorales ». Rédigé par l'IA.",
+        "sig": "5c21f5bf55a4b8e7d50e3e1f2037050f0b1c3828f013efbde881ee462a1e8a97305cb7a0986aa76af9155702d4548c717e5f43a55f9ec13b0cfd5ca7bbe98b25"
+    },
+    {
+        "id": "7fae0f504884be0d779d50c798dd9c80cb25b377161b439b25ac1627bae87737",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797415200,
+        "kind": 1,
+        "tags": [
+            [
+                "t",
+                "mobilisation"
+            ],
+            [
+                "t",
+                "agenda"
+            ]
+        ],
+        "content": "Agenda : le 18 décembre 2026, des organisations dont la CGT, la FSU, La Cimade, la LDH et Solidaires appellent à manifester « à Paris et partout en France » pour la Journée internationale des migrants. Source : page publiée par la CGT le 15 décembre 2026. PPF relaie sans être organisateur. Rédigé par l'IA.",
+        "sig": "ba9b545317ba0a939636021b0d0ad9a8698628acfc0f6aab10177a844a6e97e293c9e491bbfb1eeedf1c57bf11ab5f9ca7b0c67a4761cf9456347f9316c611d2"
+    },
+    {
+        "id": "b27d6e5e9ecb6df7566e8ca7cdaa06264b22d3e5f59bd00f3b69f032345f0b01",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797424200,
         "kind": 1,
         "tags": [
             [
@@ -25,56 +65,32 @@
             ],
             [
                 "t",
-                "mobilisation"
-            ]
-        ],
-        "content": "[EXEMPLE] Rassemblement fictif en cours place de la République à Paris : le cortège est parti à 14 h, ambiance calme et beaucoup de monde. Suivez les mises à jour dans En direct.",
-        "sig": "56dcdb37915202a4018d154ed490d2b78a84596f1eceba3a3ddc955705d241bbcb524e39437780ccdad7659829e13b937bd33c0585aef84bb6dd6ea69af8e998"
-    },
-    {
-        "id": "9ab270a4a814c5c8cdcdf25e1a459c54a55c9c5d1f18a227a0ae944d2e3377b1",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793871000,
-        "kind": 1,
-        "tags": [
-            [
-                "t",
-                "droits"
+                "petitions"
             ],
             [
                 "t",
-                "manifestation"
+                "democratie"
             ]
         ],
-        "content": "[EXEMPLE] Nouvelle fiche pratique : « Vos droits en manifestation ». Ce qui est permis, ce qui est interdit, et les réflexes avant de partir. À lire hors ligne dans Comprendre, puis Fiches pratiques.",
-        "sig": "0262de2b8141b6d537f80b937b8e3e6e26b891d74be9dda7306e314f54816fd3179054bcb5a0c16e6cdaf57884568a34aac0718cf772d42e6fca30f31afdcefe"
+        "content": "En ce moment : des pétitions officielles sont ouvertes à la signature, et dix de plus sont dans Décider. Relevé du 16 décembre 2026 sur le site de l'Assemblée nationale : la pétition n° 7231 compte 172 932 signatures, la n° 6392 en compte 145 397 et la n° 7121 en compte 143 345. PPF les relaie parce qu'elles sont les plus signées, sans prendre position. Rédigé par l'IA.",
+        "sig": "1811074f8c42c92e77acaa3d3110195f800516fdc770428a68b589a898a171fe27ee7a927114b189505fa9909d30a3a4ebfc0bc79ad245e5e2f9e1b54266babc"
     },
     {
-        "id": "25efccf492e8a9857fb41db94829a700e2ca8d55379a22d94616ea2a926b655f",
+        "id": "45a4aa5d15f982880bbc1f455aafc5fef8a50e61f9ff1e5328863005b992d8dd",
         "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793900700,
+        "created_at": 1797422400,
         "kind": 1,
         "tags": [
+            [
+                "t",
+                "salaires"
+            ],
             [
                 "t",
                 "mobilisation"
             ]
         ],
-        "content": "[EXEMPLE] Rassemblement fictif de démonstration : samedi 14 novembre, 14 h, place de la République à Paris. Cette publication sert uniquement à montrer à quoi ressemblera une annonce de mobilisation dans le fil.",
-        "sig": "aea8c9e24db2592905764bd983c207ce1316f563e8a5342a9ec3db338bbf772d7798fa774c77ea54245d3bc6ab7850acef40a61d15fcce6e1c2761e460fef6e5"
-    },
-    {
-        "id": "362f12b996a596dad487ffafb56b7c6bf59247094ba49b466b2d54ca2ab43c76",
-        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
-        "created_at": 1793888100,
-        "kind": 1,
-        "tags": [
-            [
-                "t",
-                "participation"
-            ]
-        ],
-        "content": "[EXEMPLE] Quelle fiche pratique vous manque le plus ? Droits au travail pendant une grève, premiers secours, nasse, filmer les forces de l'ordre : dites-le-nous, l'équipe éditoriale écrit en priorité ce que vous demandez.",
-        "sig": "49d4da6a0daa2b61878d1e216cfe688e25d6e11d5277c1853bdf1f2c771416031a59be9d99cdc6cde02fecc78b9f4fd16fe995b908df98b1af1fc7aa371d677e"
+        "content": "Et après ? Selon Force ouvrière, la mobilisation du 5 novembre 2026 a été suivie d'une conférence sociale le 9 novembre et d'une hausse du SMIC de 1,6 % en décembre, à 1 502 euros net par mois. Source : article de FO du 23 novembre 2026. À lire sous la journée du 5 novembre, dans l'agenda. Rédigé par l'IA.",
+        "sig": "f63f3dceaf8b050d3c4de55c5f0c48b4b2c10a215ac7bb57f43bcec3e417d297a76f3a278d9f6934abea1e8b483c3dd47d0a5856a7eb327161a60d676e0af7d1"
     }
 ]

@@ -190,6 +190,6 @@ class CallsLibraryTest {
         assertEquals(37, content.guides.size)
         assertTrue(content.guides.none { it.slug in callSlugs })
         assertTrue(content.revendications.none { it.slug in callSlugs })
-        assertEquals(24, content.revendications.size) // 8 examples and 16 real demands (D-152)
+        assertEquals(30, content.revendications.size) // 8 examples and 22 real demands (D-152, D-276)
     }
 }

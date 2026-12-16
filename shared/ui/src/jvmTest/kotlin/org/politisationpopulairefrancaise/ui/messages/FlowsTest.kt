@@ -53,7 +53,7 @@ class FlowsTest {
         val store = dependencies.contentStore!!
         waitUntil(timeoutMillis = 10_000) { store.recent(kinds = listOf(1)).size == 5 }
         waitForIdle()
-        waitUntil(timeoutMillis = 10_000) { sees("Rassemblement fictif en cours") }
+        waitUntil(timeoutMillis = 10_000) { sees("des pétitions officielles sont ouvertes") }
         return store
     }
 
@@ -91,9 +91,9 @@ class FlowsTest {
         onNodeWithTag(FlowsTags.row(editor)).performClick()
         waitForIdle()
         waitUntil(timeoutMillis = 5_000) { has(FlowsTags.SCREEN) }
-        // The newest publication sits at the bottom of the thread, marked as an example, with no way to answer.
+        // The newest publication sits at the bottom of the thread, labelled as written by the AI, with no way to answer.
         assertTrue(has(FlowsTags.POST + posts.first().id.take(8)))
-        assertTrue(sees("[EXEMPLE]"))
+        assertTrue(sees("Rédigé par l'IA"))
         onNodeWithTag(FlowsTags.PUBLIC).assert(hasText("vous ne répondez pas ici", substring = true))
         assertTrue(!has(ConversationTags.COMPOSER))
         // Desktop: the list stays next to the open flow.

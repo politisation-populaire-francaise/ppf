@@ -34,9 +34,15 @@ class FollowUpContentTest {
         val signer = LocalEventSigner(keys)
         val signed = followUpEvents(root.resolve("content"), author).map { signer.signChecked(it) }
         val trust = EditorialTrust(setOf(author.hex))
-        val followUps = signed.map { assertNotNull(FollowUp.from(it, trust), it.firstTagValue("d")) }
+        signed.forEach { assertNotNull(FollowUp.from(it, trust), it.firstTagValue("d")) }
+        // The real follow-ups (a real mobilization, real sources) are checked apart, below.
+        val real = signed.map { FollowUp.from(it, trust)!! }.filterNot { it.example }
+        assertEquals(2, real.size)
+        val fifthOfNovember = ContentAddress(31923, author.hex, "mobilisation-interprofessionnelle-2026-11-05")
+        assertTrue(real.all { it.mobilizations == listOf(fifthOfNovember) && it.status == FactStatus.ESTABLISHED })
+        assertTrue(real.flatMap { it.sources }.none { "example." in it.url!! })
+        val followUps = signed.map { FollowUp.from(it, trust)!! }.filter { it.example }
         assertEquals(3, followUps.size)
-        assertTrue(followUps.all { it.example }, "every follow-up of an example is an example")
         assertTrue(followUps.all { it.origin == ContentOrigin.AI_ASSISTED })
         // They all follow the past example of the agenda, under the key of the tool.
         val rennes = ContentAddress(31923, author.hex, "projection-debat-rennes-2026-11-03")
@@ -58,6 +64,11 @@ class FollowUpContentTest {
             Files.createDirectories(content.resolve("agenda")).resolve("passee.md"),
             "---\nslug: rassemblement-passe\ntitle: [EXEMPLE] Rassemblement passé\ntype: rassemblement\nstart: 2026-11-03T18:00\n" +
                 "location: Place fictive\nterritory: Villefictive\ncreated_at: 2026-10-28T12:00\n---\nTexte.\n",
+        )
+        Files.writeString(
+            content.resolve("agenda").resolve("reelle.md"),
+            "---\nslug: journee-reelle\ntitle: Journée réelle\ntype: autre\nstart: 2026-11-03T00:00\n" +
+                "location: Partout en France\nterritory: France\ncreated_at: 2026-10-28T12:00\n---\nTexte.\n",
         )
         Files.writeString(
             Files.createDirectories(content.resolve("voir/faits")).resolve("vote.md"),
@@ -113,6 +124,18 @@ class FollowUpContentTest {
     @Test
     fun aSourceOutsideTheExampleDomainsIsRefused() {
         assertContains(refused(followUp(source = "medias | Article | https://www.vrai-journal.fr/article | 2026-11-05")), "www.vrai-journal.fr")
+    }
+
+    @Test
+    fun aRealFollowUpOfARealMobilizationBuildsWithARealSource() {
+        val real = followUp(title = "Une annonce", mobilization = "agenda:journee-reelle", source = "organisateurs | Communiqué | https://www.vrai-syndicat.fr/communique | 2026-11-05")
+        assertEquals(1, followUpEvents(content(real), author).size)
+    }
+
+    @Test
+    fun aRealFollowUpWithAnExampleSourceAndAnExampleOfARealMobilizationAreRefused() {
+        assertContains(refused(followUp(title = "Une annonce", mobilization = "agenda:journee-reelle")), "example.org")
+        assertContains(refused(followUp(mobilization = "agenda:journee-reelle")), "follows a real mobilization")
     }
 
     @Test

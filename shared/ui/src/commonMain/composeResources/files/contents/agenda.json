@@ -51,7 +51,61 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nAu programme\n\n18 h 30 : accueil et soupe partagée. 19 heures : projection d'un documentaire fictif de 52 minutes, de 1936 aux années 2000, fait d'archives et de témoignages. 20 heures : discussion avec une historienne et deux anciens grévistes (personnages inventés). 21 heures : fin.\n\nPour qui\n\nPour tout le monde, à partir de 12 ans. Aucune connaissance n'est demandée : on vient pour apprendre, poser des questions et comparer avec aujourd'hui.\n\nPratique\n\nEntrée libre, sans inscription, dans la limite de 120 places. Salle de plain-pied, boucle magnétique pour les personnes malentendantes, film sous-titré. Garde d'enfants sur place jusqu'à 21 heures.\n\nPour préparer la soirée, lisez dans l'application les pages « Histoire des luttes », en particulier celle sur le Front populaire de 1936.\n\nCet événement est passé : il sert aussi à montrer l'onglet « Passés » et la rubrique « Et après ? ».",
-        "sig": "f486d25d3e20f39e11394a39d88eba85c94772eb6347b3eb9814ab710365550ff080d10d5d9c049618a6cd78b2031024cf481222eee9c4a59eb4dec396f4bd47"
+        "sig": "53cf53eaac838188431d71ab91bcfc4f09194540016496eb5cca7bc0ecda135a59aa8a59008e165b58dd42a94f1e4002decec3612703171acca96d627b833f37"
+    },
+    {
+        "id": "785fff9a14de3f9e2640d9b086d420a622032258566489321e8bd6460b6f27b3",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "mobilisation-interprofessionnelle-2026-11-05"
+            ],
+            [
+                "title",
+                "Journée de mobilisation interprofessionnelle du 5 novembre 2026"
+            ],
+            [
+                "start",
+                "1793833200"
+            ],
+            [
+                "end",
+                "1793919540"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Partout en France"
+            ],
+            [
+                "ppf-event-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.force-ouvriere.fr/salaires-des-negociations-vite"
+            ],
+            [
+                "summary",
+                "Journée de mobilisation interprofessionnelle appelée par huit organisations syndicales, dont Force ouvrière, selon l'article de FO lu le 16 décembre 2026."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir d'un article de Force ouvrière, « Salaires : des négociations, vite ! », publié le 23 novembre 2026 et lu le 16 décembre 2026. PPF n'est pas organisateur.\n\nSelon cet article, la journée du 5 novembre 2026 était une « journée de mobilisation interprofessionnelle », appelée par huit organisations syndicales, dont FO. L'article ne nomme pas les sept autres. Les heures et les lieux des cortèges n'y figurent pas : c'est pourquoi la journée est notée ici de 0 h à 23 h 59, partout en France.\n\nParticipation : l'article écrit « 1,6 million de manifestants sur le territoire », sans dire d'où vient ce chiffre. Aucun chiffre du ministère de l'Intérieur n'a été lu sur une source officielle.\n\nCe qui a suivi est sous cette description, dans « Et après ? ».\n\nSource : Force ouvrière, https://www.force-ouvriere.fr/salaires-des-negociations-vite",
+        "sig": "a09aec48a363c53913364c038cba339588eaec81cce604e24534ad3a6d90b646b01b586afa9d6cfd3d43c579d7bf6ac4897ee5ed3049c2d56888c6f7f1275b0f"
     },
     {
         "id": "22ee5852f4b8017c8026b9687f50d372d26934a9f18970a97eebf65352f27a23",
@@ -111,7 +165,61 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nPourquoi ce rassemblement\n\nDans cet exemple, des agents et des usagers des écoles, des hôpitaux, des transports et de la poste se retrouvent pour dire ce que la fermeture d'un guichet, d'une classe ou d'une ligne change dans une vie.\n\nLe déroulé\n\n14 heures : installation, stands d'information. 14 h 30 : prises de parole de trois minutes chacune, une agente puis un usager, en alternance. 16 heures : atelier « écrire à son élu » et mur de témoignages. 17 heures : fin et rangement de la place.\n\nPratique\n\nRassemblement statique, sans cortège. Venez avec de l'eau et des vêtements chauds. Un coin calme est prévu pour les enfants et les personnes fatiguées. Des secouristes bénévoles sont sur place.\n\nAvant de venir, lisez la fiche « Vos droits en manifestation ».\n\nIl est annoncé par un syndicat fictif de l'annuaire : sa page liste ce rassemblement avec la mention « Annoncée, non confirmée ».",
-        "sig": "2d47dfcd21b5a570e04996baa8b956361ba027cb6c5b72bec0ea08bbb8d96c844ef3d4e5e824bf55ee9d21c5de1fe4dbbaba550a8dceb9a5f927484edbcf586e"
+        "sig": "abb248a24d18b2fd8c49ea2ba092c4c2ee39600a37728fe449b18e74f078f13bbf0516b3b57410c7d8690ec2e7fb51a01766e619fd9f4a87aa868759be04f3b0"
+    },
+    {
+        "id": "44827e54cd1337747aef09def76a6f50e7dbe3d739ecbc7119872f5948e21cdd",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "mobilisation-agents-publics-2026-11-17"
+            ],
+            [
+                "title",
+                "Mobilisation des agents publics du 17 novembre 2026"
+            ],
+            [
+                "start",
+                "1794870000"
+            ],
+            [
+                "end",
+                "1794956340"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Partout en France"
+            ],
+            [
+                "ppf-event-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.force-ouvriere.fr/salaires-des-negociations-vite"
+            ],
+            [
+                "summary",
+                "Mobilisation des agents publics, à l'appel de FO-Fonction publique notamment, selon l'article de Force ouvrière lu le 16 décembre 2026."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir d'un article de Force ouvrière, « Salaires : des négociations, vite ! », publié le 23 novembre 2026 et lu le 16 décembre 2026. PPF n'est pas organisateur.\n\nSelon cet article, les agents publics se sont mobilisés le 17 novembre 2026 « à l'appel de FO-Fonction publique notamment », avec le soutien de la confédération. L'article ne donne ni les autres organisations, ni les lieux, ni les heures, ni un chiffre de participation : la journée est donc notée ici de 0 h à 23 h 59, partout en France.\n\nSource : Force ouvrière, https://www.force-ouvriere.fr/salaires-des-negociations-vite",
+        "sig": "e51b38ae73571aa7fd9809b52549ca8558f89c40d45f2419080c0da5bae4f5ad72fcde5031598dbf57699658cfdca3aeededb265d577590ed930e413e704d7a5"
     },
     {
         "id": "6a3efe6c299779834a5430a04810d6c1f22aaa0d242faca98e5d511b66ed7b9b",
@@ -171,7 +279,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nOrdre du jour\n\n18 heures : accueil, émargement libre (un prénom suffit). 18 h 15 : bilan du mois, en dix minutes, avec les comptes de la caisse commune. 18 h 30 : trois propositions à discuter : une permanence d'aide aux démarches, une lettre au bailleur sur le chauffage, une fête de quartier. 19 h 45 : votes. 20 h 15 : qui fait quoi, et date de la prochaine assemblée.\n\nComment on décide\n\nChacun peut prendre la parole, deux minutes au plus, et une personne ne reparle pas tant que d'autres attendent. Les votes se font à main levée. Une proposition qui divise l'assemblée en deux est retravaillée et représentée la fois suivante.\n\nPratique\n\nSalle accessible, traduction chuchotée possible, coin enfants. On peut venir sans avoir jamais participé : les dix premières minutes servent à expliquer les règles.\n\nPour animer une réunion de ce genre, lisez la fiche « Organiser une réunion publique ».",
-        "sig": "4d725373e4aa8fe08b58f7a18b254b967d6df945cb522e01da813e428c3d8a75651df31b1a846558842bc77bfc95a27e787b04a0f7810956db624e9fa6a2c4b3"
+        "sig": "dacde2d62fbb652f5ac9acf7eda571408a97253a5123a275b8f6583f7ba5179dd7fb9e02eb49d779bf05071650a36cd44226555ab3f5ba78d30bd42bb11a0393"
     },
     {
         "id": "e060754dc3ae11ed73933f2b707384800e3bfd6dfd9dacb0ba74b2d6c1924525",
@@ -233,7 +341,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle. Ne vous y rendez pas.\n\nLe parcours\n\nRendez-vous à 10 heures devant la gare (lieu fictif), départ à 10 h 30. Le cortège fait trois kilomètres et arrive devant l'hôpital vers 12 h 30. Prises de parole de soignants et d'usagers, fin à 13 heures.\n\nLa déclaration\n\nDans cet exemple, la marche a été déclarée en préfecture et les organisateurs ont reçu leur récépissé : c'est ce que signale la mention « Déclarée ». Pour savoir qui doit déclarer une manifestation, à qui et dans quel délai, lisez la fiche « Déclarer une manifestation ».\n\nPratique\n\nMarche familiale. Une voiture ferme le cortège pour les personnes qui fatiguent. Prévoyez de l'eau, de bonnes chaussures et une pièce d'identité. Des bénévoles reconnaissables encadrent le cortège et des secouristes sont présents.\n\nLe lien de cette fiche mène à une adresse réservée aux exemples, qui ne s'ouvre pas : il sert à montrer l'avertissement « Vous quittez PPF ».",
-        "sig": "1927762f1e109318515b275dca9f1194638f455671024f9882a807dd9a7d29596195fe019c5b011d93f2072f7917e40f78bff565bd72bc7d664b8f82e91f3c2b"
+        "sig": "ec7a44a3bfb5d3f2c0e58714f3173595804d2059a16d1150b8930711ba037033dc7c11a018d122e6900f2fa7c908ff168dcb262683519395aaa615fed7a6bcfa"
     },
     {
         "id": "e63606d6f6cb249017e1f03f51a325eba3a7c023d789e8fae1602b33f0e789f8",
@@ -287,7 +395,61 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nQui fait grève\n\nDans cet exemple, les conducteurs, les agents de maintenance et les agents des gares cessent le travail du jeudi 5 heures au vendredi 23 heures, pour leurs salaires et contre la suppression de postes de nuit.\n\nComment cela se passe\n\nChaque matin à 6 heures, une assemblée générale se tient devant chaque dépôt : on y fait le point et on vote la suite. Le piquet de grève fictif du dépôt central de Lille est ouvert aux soutiens de 6 heures à 20 heures : café, discussions, collecte pour la caisse de grève.\n\nSi vous êtes usager\n\nLe trafic sera très réduit les deux jours. Prévoyez un covoiturage ou le télétravail si vous le pouvez. Venir dire un mot sur un piquet, ou donner à la caisse de grève, sont deux façons de soutenir sans faire grève.\n\nSi vous êtes salarié\n\nLisez la fiche « Faire grève : vos droits » et utilisez le simulateur de retenue sur salaire de l'espace « Agir ».\n\nCet exemple montre un événement national et un événement de plusieurs jours.",
-        "sig": "e230b8fb468f6283648766d12de890b831367c23b986bb95f987758d68cb329732a562772347795163888f30a19eccf8dd48c99abb72aac9b823721558d2ca37"
+        "sig": "dbc6f05c17300c9d606d486c41b0ddc321378775df9f4fafb72b108bdf94dfc736fd841774bc0e2073e6e4e79021d0c1c7ed06027aa6a9b7d3b408f0a048b92d"
+    },
+    {
+        "id": "7878763f0ebacf773df79b118a5fbe140a6eb496088a96d41cda770d9c8f2a35",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "action-fonction-publique-2026-12-01"
+            ],
+            [
+                "title",
+                "Fonction publique : journée d'action du 1er décembre 2026 pour le dégel du point d'indice"
+            ],
+            [
+                "start",
+                "1796079600"
+            ],
+            [
+                "end",
+                "1796165940"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Partout en France"
+            ],
+            [
+                "ppf-event-type",
+                "autre"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.snes.edu/agissons/campagnes/le-1er-decembre-dans-laction-pour-le-degel-du-point-dindice"
+            ],
+            [
+                "summary",
+                "Rassemblements et grèves dans la fonction publique à l'appel de l'intersyndicale, selon la page du SNES-FSU lue le 16 décembre 2026."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir de la page du SNES-FSU, « Le 1er décembre, dans l'action pour le dégel (du point d'indice) ! », datée du 29 novembre 2026 et lue le 16 décembre 2026. PPF n'est pas organisateur.\n\nLe SNES-FSU, « dans l'intersyndicale fonction publique », y appelle à la mobilisation « sous des formes diverses (rassemblements, grèves …) le mardi 1er décembre ». La page ne nomme pas les autres organisations de l'intersyndicale et ne donne ni lieux ni heures : la journée est notée ici de 0 h à 23 h 59, partout en France.\n\nCe que demande la FSU, dans les mots de la page : « un plan pluriannuel de revalorisation générale par l'augmentation de 20 % de la valeur du point d'indice » et « l'attribution uniforme de 80 points sur toute la grille indiciaire ».\n\nLa page raconte aussi que la réunion du 27 novembre 2026 au ministère de l'Action publique « a tourné court » et annonce un rendez-vous avec le Premier ministre à la mi-décembre.\n\nSource : SNES-FSU, https://www.snes.edu/agissons/campagnes/le-1er-decembre-dans-laction-pour-le-degel-du-point-dindice",
+        "sig": "3358b7e4f6e05ce9443d644d2b0afd6236b251b060da3918cae1f3fbb0a06c6967a8dfd3a9f65e829befd9bae43abebeee7b71b70d7ce43f7980625211317cd1"
     },
     {
         "id": "9dd428ddbcfe7f0b3ca9df4645d33f31a97ff6f1b088785be9fdafa7311f191c",
@@ -345,7 +507,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nCe qui était prévu\n\nDans cet exemple, une assemblée générale de 600 étudiants et personnels avait voté, à main levée, le blocage pacifique de l'entrée principale du campus, de 8 heures à 18 heures, contre la hausse des frais d'inscription.\n\nPourquoi il est reporté\n\nUne seconde assemblée, le 27 novembre, a voté le report : des partiels étaient prévus ce jour-là et beaucoup d'étudiants craignaient pour leur année. La nouvelle date sera choisie à la rentrée de janvier. C'est ce que signale la mention « Reporté ».\n\nCe qui était convenu\n\nAucune dégradation, aucune violence, aucun contrôle d'identité entre étudiants. Les accès des secours, de la bibliothèque et du restaurant universitaire restent libres. Les personnes en situation de handicap et les personnels de sécurité passent toujours.\n\nAttention\n\nBloquer un lieu peut être puni par la loi, même sans violence. Avant de participer, lisez la fiche « Vos droits en manifestation ».",
-        "sig": "5681ba9aaca887477beb015fb4b831cfd469de53089874dc5d659a2d72a6f5203bf8fbf168c9a6bf49e0e228dd4857eb797a80101c6420112c0517a5f4a1c0a9"
+        "sig": "42178c906be5c90495fea4bb2026ad845811244d9b029084784523021d74700d4b6a63441b3fae1a205fb4b54dde69c1b1307c3388beea0441654eab7437c115"
     },
     {
         "id": "152428fa3f859ee76ad006aa079a4842434cfcd7cdf2ed7f406b6e1286cbbb70",
@@ -403,7 +565,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nCe qui était prévu\n\nDans cet exemple, des parents, des sages-femmes et des élus devaient se rassembler devant la maternité de proximité, menacée de fermeture, avec poussettes et banderoles.\n\nPourquoi il est annulé\n\nLe 2 décembre, la direction a reçu une délégation de familles et de soignantes et a suspendu le projet pour six mois, le temps d'une étude. Les organisateurs ont donc annulé le rassemblement : c'est ce que signale la mention « Annulé ». Ils préviennent qu'ils en convoqueront un autre si l'étude n'est pas publique.\n\nÀ la place\n\nUne réunion publique de compte rendu se tiendra à la mairie dans les jours qui suivent. Sa date sera annoncée dans l'agenda.\n\nCet exemple montre qu'un événement annulé reste visible, avec sa raison, au lieu de disparaître : personne ne se déplace pour rien.",
-        "sig": "4fc4807053cea63f35bf1b55970d264c35b7138d3a5ac3895792faaadcf501c17eaa863735897b25edbf2983033af454b120ccf01581b131b58f5da4014e7fde"
+        "sig": "935f6a89b51d2b87b472587afd6acc253714d7a08f46f66d551da99e4ab559cb8856ced7441f43cb05bd4a3a77d023c6742bffeb8ec2f418cd923b0174247df8"
     },
     {
         "id": "4f6a341abc638bf184a7e116c285721f141a90bb3d38ec0c4391879ad9477f62",
@@ -457,7 +619,7 @@
             ]
         ],
         "content": "[EXEMPLE] Événement fictif de démonstration : il n'aura pas lieu et ne correspond à aucune organisation réelle.\n\nAu programme\n\n19 heures : tour des collectifs présents, une minute chacun. 19 h 20 : le calendrier de l'hiver, ce qui est déjà annoncé et ce qui manque. 19 h 50 : travail en petits groupes : covoiturage, garde d'enfants, repas, information des habitants. 20 h 40 : chaque groupe dit ce qu'il fera, et qui s'en charge. 21 heures : fin.\n\nPour qui\n\nPour toute personne qui veut aider, même une heure par mois, même sans appartenir à un collectif.\n\nPratique\n\nSalle accessible en fauteuil roulant (exemple de précision utile à donner dans la description). Sans inscription. Un coin enfants est tenu par deux adultes.\n\nL'équipe éditoriale de PPF y annonce sa participation (réponse publique fictive, signée de sa clé) : elle sert à montrer la rubrique « Organisations participantes ».",
-        "sig": "e9a5ff2bec7963f1020000b460f82007f942b097a94db7d9dd940b8777051726b204350c57cb43987552633fb84220ff6263e1b2edf0bea9b487b158b9b1db62"
+        "sig": "03d2936030b3108710373a9d33fea997056d54263ef63c9e76ef9a3096a00248e8a2fd4a28636eac5cffd6a712f12f14dbb3d681dac77b29a1ec111ccc00e964"
     },
     {
         "id": "a07974a1e0f7ddc8a76c5a5e233c903a4e4fd390a5b01520ecec675f69ef5dbf",
@@ -487,7 +649,61 @@
             ]
         ],
         "content": "[EXEMPLE] Participation fictive de démonstration.",
-        "sig": "d51a07b227d70bd68c1a01325457e37f02f390b8aa3394ca662a5c4ce5679b9f5379c695a4f213a5cb376daf1746de058188c6c1f04b9e1a11ee25d90fa2ff28"
+        "sig": "8f87a175fcd067a86d5649cba19b780dd0f7e78dc7c8b9866b59029f189b55367b34480a105f2d127279071fcdebadb82787fc4df34dc214c73227896b951014"
+    },
+    {
+        "id": "23151653a1e817088c890c3a9a705664de799a47ea17ec751931b86ebb7c3409",
+        "pubkey": "23484985405d16929a93f9aea29135678ad0ced909bf5a264f7b923d619b012f",
+        "created_at": 1797422400,
+        "kind": 31923,
+        "tags": [
+            [
+                "d",
+                "journee-internationale-migrants-2026-12-18"
+            ],
+            [
+                "title",
+                "18 décembre 2026 : Journée internationale pour la dignité et les droits des migrant·es et de leurs familles"
+            ],
+            [
+                "start",
+                "1797548400"
+            ],
+            [
+                "end",
+                "1797634740"
+            ],
+            [
+                "start_tzid",
+                "Europe/Paris"
+            ],
+            [
+                "location",
+                "Paris et partout en France"
+            ],
+            [
+                "ppf-event-type",
+                "manifestation"
+            ],
+            [
+                "ppf-territory",
+                "France"
+            ],
+            [
+                "ppf-charter",
+                "1.0"
+            ],
+            [
+                "r",
+                "https://www.cgt.fr/actualites/france/solidarite/18-decembre-2026-journee-internationale-pour-la-dignite-et-les-droits-des-migrantes-et-de-leurs"
+            ],
+            [
+                "summary",
+                "Appel à manifester publié par la CGT le 15 décembre 2026, signé notamment par Attac, la FSU, La Cimade, la LDH, le Mrap, Oxfam France, SOS Racisme, l'Unef et Solidaires."
+            ]
+        ],
+        "content": "Rédigé par l'IA à partir de la page publiée par la CGT le 15 décembre 2026, lue le 16 décembre 2026. PPF relaie cette annonce sans en être organisateur ni signataire.\n\nL'appel dit : « Nos organisations appellent à une large mobilisation dans le cadre de la Journée internationale des migrant-es, le 18 décembre 2026, à Paris et partout en France. »\n\nPremiers signataires écrits sur la page : Attac, Confédération générale du travail (CGT), Collectif de lutte antifasciste contre le racisme et l'antisémitisme (CLARA), Femmes Égalité, Fédération syndicale unitaire (FSU), La Cimade, LDH (Ligue des droits de l'Homme), Mouvement contre le racisme et pour l'amitié entre les peuples (Mrap), Oxfam France, SOS Racisme, Union nationale des étudiants de France (Unef), Union syndicale Solidaires. La page liste d'autres signataires.\n\nCe que demandent les signataires, dans les mots de la page :\n- « Des titres de séjour pour tous les travailleurs et travailleuses sans papiers » ;\n- « Un accès rapide et sécurisé pour renouveler les titres de séjour » ;\n- « La continuité des droits sociaux pendant les renouvellements ».\n\nLa page ne donne ni heure ni lieu de rendez-vous : renseignez-vous auprès des organisations signataires près de chez vous. Elle renvoie vers l'appel complet, sur le site de la LDH. La journée est notée ici de 0 h à 23 h 59.\n\nAvant de partir, lisez la fiche « Vos droits en manifestation ».\n\nSource : CGT, https://www.cgt.fr/actualites/france/solidarite/18-decembre-2026-journee-internationale-pour-la-dignite-et-les-droits-des-migrantes-et-de-leurs",
+        "sig": "ae0d0000f28fbe48fd958b500885a62d8cb9aaf7e1d15055112cea2449e54240ba4430aa66424e4c82bb9a7e0d3dbe4c41089bc77420f665e353f19250c15eb3"
     },
     {
         "id": "baa2a637a15dd6c98b52eff889ced85357c6cf9ea6ed0422ea983c21876069b1",
@@ -541,7 +757,7 @@
             ]
         ],
         "content": "Rédigé par l'IA à partir de la page officielle service-public.gouv.fr (fiche F34240, vérifiée le 20 novembre 2026), consultée le 15 décembre 2026. Ce n'est pas une mobilisation : c'est une échéance officielle.\n\nPour voter à l'élection présidentielle de 2027, il faut être inscrit sur les listes électorales. La demande doit être faite au plus tard le 12 mars 2027 :\n- en ligne, si vous avez déjà 18 ans, avec un justificatif d'identité et un justificatif de domicile de moins de 3 mois ;\n- à la mairie, avec les mêmes justificatifs et le formulaire cerfa n° 12669 (disponible sur place) ;\n- par courrier : la mairie doit avoir reçu votre demande le 12 mars 2027 au plus tard.\n\nLa date est repoussée au 8 avril 2027 dans quelques cas : vous avez 18 ans entre le 13 mars et le 1er mai 2027, vous venez d'obtenir la nationalité française, ou vous déménagez après le 12 mars pour une raison professionnelle prévue par la loi (militaires, agents publics, retraités).\n\nEn Nouvelle-Calédonie, d'autres règles s'appliquent.\n\nVoyez aussi le parcours « S'inscrire et voter » dans l'application.",
-        "sig": "884bc0a557ff49075e237833a60527b2662ea15eeb9828a0c856892c901fee09ecf99b4ea37d6e45b074d41cdffe2577d65157a199275c099d16d1f685c4b60a"
+        "sig": "492500cfca92f05c0526cc95c1f00b31872053106b9f43a52de07c78f9d07d62ee5fbdc84143ca09c6a73ed4ffa58b553350ccb1099b2d3392f9f2cb6e481aaa"
     },
     {
         "id": "69d74c5c22b2afee8bafe00e29b3724a84939fa4fa84b35c8ace4de55192c97f",
@@ -595,7 +811,7 @@
             ]
         ],
         "content": "Rédigé par l'IA à partir des pages officielles de service-public.gouv.fr (actualité A15053, mise à jour le 10 décembre 2026 ; fiche F1939, vérifiée le 9 novembre 2026), consultées le 15 décembre 2026. Ce n'est pas une mobilisation : c'est une date officielle.\n\nLe premier tour de l'élection présidentielle a lieu le dimanche 18 avril 2027.\n\nEn Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, le vote a lieu la veille, le samedi 17 avril 2027, pour tenir compte du décalage horaire.\n\nCes dates ont été annoncées par le Gouvernement le 1er juillet 2026. Elles sont fixées officiellement par le décret de convocation des électeurs, qui doit être publié au plus tard dix semaines avant le scrutin. À la date de consultation, les pages officielles n'indiquaient pas encore le numéro de ce décret ni les heures d'ouverture des bureaux de vote : les heures affichées ici (toute la journée) sont donc provisoires.\n\nPour voter, il faut être inscrit sur les listes électorales au plus tard le 12 mars 2027. Si vous ne pouvez pas vous déplacer, voyez la fiche « Voter par procuration ».",
-        "sig": "3ee4e63e20d995e8d05f7722001b7b260eace9433e39e292a9036d7205c2bd2f104fa125c85024aa7aadad039ea6bd2345ad74b17c3272a5e9c039ed8bf44d77"
+        "sig": "36674350e94212ee864d53e34ccea468581e293aaa65e202ff8c062fc3d3c5b5ce8e3ba87fa96dc8ed5c3775eb1bd0579fa1039d273c0a180bd3f56b7fb24ae1"
     },
     {
         "id": "786cb12ec235933f930c2c35a6a7918e2df5d8d1276f92586de568b0d19dca10",
@@ -649,6 +865,6 @@
             ]
         ],
         "content": "Rédigé par l'IA à partir des pages officielles de service-public.gouv.fr (actualité A15053, mise à jour le 10 décembre 2026 ; fiche F1939, vérifiée le 9 novembre 2026), consultées le 15 décembre 2026. Ce n'est pas une mobilisation : c'est une date officielle.\n\nLe second tour de l'élection présidentielle a lieu le dimanche 2 mai 2027.\n\nEn Guadeloupe, en Guyane, en Martinique, en Polynésie française, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, le vote a lieu la veille, le samedi 1er mai 2027, pour tenir compte du décalage horaire.\n\nCes dates ont été annoncées par le Gouvernement le 1er juillet 2026. Elles sont fixées officiellement par le décret de convocation des électeurs, qui doit être publié au plus tard dix semaines avant le scrutin. À la date de consultation, les pages officielles n'indiquaient pas encore le numéro de ce décret ni les heures d'ouverture des bureaux de vote : les heures affichées ici (toute la journée) sont donc provisoires.\n\nUne personne qui a 18 ans entre le 18 avril et le 1er mai 2027 peut voter au second tour si elle s'est inscrite au plus tard le 8 avril 2027.",
-        "sig": "fc3c1af97c6bfbb1683d637a02680006904a73093e6079d213f62336948c8c279a8383f217510951f6b08176e503177cb1beaa0d7fc42bde273886e5685a2fda"
+        "sig": "7d0e1bb9b201b7c9fc6ecaf7cd0e671425ce3e2f2a1e83df18bcb028804b0f918538b4292d512c4711affaa46bcd2dbd116a3d3401a282583be310e6f2b4a88e"
     }
 ]

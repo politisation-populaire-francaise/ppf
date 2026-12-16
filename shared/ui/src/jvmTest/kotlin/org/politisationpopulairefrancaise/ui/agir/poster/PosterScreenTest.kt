@@ -189,7 +189,7 @@ class PosterScreenTest {
     fun onTheComputerTheScanOfAPosterIsNotOffered() = runComposeUiTest {
         assertFalse(canScanQr, "the computer has no camera here")
         setContent { PosterAgenda(AgendaDevice(withAccount = false), PosterExporter { PosterExportResult.DONE }) }
-        waitUntil(timeoutMillis = 20_000) { cardCount() == 10 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() == 13 }
         onNodeWithTag(AgendaTags.PROPOSE).assertExists()
         onNodeWithTag(PosterTags.SCAN).assertDoesNotExist()
     }
@@ -197,7 +197,7 @@ class PosterScreenTest {
     @Test
     fun noPosterOfACancelledOrPastMobilization() = runComposeUiTest {
         setContent { PosterAgenda(AgendaDevice(withAccount = false), PosterExporter { PosterExportResult.DONE }) }
-        waitUntil(timeoutMillis = 20_000) { cardCount() == 10 }
+        waitUntil(timeoutMillis = 20_000) { cardCount() == 13 }
         onNodeWithTag(AgendaTags.CARD + cancelled).performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(AgendaTags.DETAIL).assertExists()

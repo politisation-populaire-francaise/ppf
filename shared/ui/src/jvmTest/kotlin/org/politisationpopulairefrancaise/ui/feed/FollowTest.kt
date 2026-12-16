@@ -81,7 +81,7 @@ class FollowTest {
         val store = dependencies.contentStore!!
         waitUntil(timeoutMillis = 10_000) { store.recent(kinds = listOf(1)).size == 5 }
         waitForIdle()
-        waitUntil(timeoutMillis = 10_000) { seesText("Rassemblement fictif en cours") }
+        waitUntil(timeoutMillis = 10_000) { seesText("des pétitions officielles sont ouvertes") }
         return store
     }
 
@@ -213,7 +213,7 @@ class FollowTest {
 
         // On a phone too, the last view opens from the quiet filter.
         chooseFeedView(FeedFilter.REVENDICATIONS)
-        waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "mouvement-carburants-energie") }
+        waitUntil(timeoutMillis = 5_000) { hasNode(RevendicationTags.CARD + "cars-zone-rurale-trois-passages") }
     }
 
     @Test

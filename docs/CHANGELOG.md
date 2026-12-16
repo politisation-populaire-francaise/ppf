@@ -5,6 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### 16 décembre 2026
+- Contenus réels, « Rédigé par l'IA », lus le 16 décembre sur les sites officiels ou ceux des organisateurs : 10 pétitions (Assemblée, Sénat, CESE), 19 organisations nationales, 4 journées de l'agenda et 2 suites, 6 revendications attribuées, 5 publications du fil ; l'outil de signature accepte la suite réelle d'une mobilisation réelle.
 - Refonte de la navigation (application et site) entrée dans `main` (PR 21).
 - Contenus : la préproduction peut recevoir de vrais contenus publics sur les candidats, partis, actes et mesures, étiquetés « Rédigé par l'IA » (D-276).
 - Préproduction : deux positions, tunnel seul (par défaut) ou mot de passe seul, par `ppf-preprod-access` (D-249, PR 20) ; dossier en lecture seule pour les données des candidats (`/srv/ppf/preproduction/decider_data`). À appliquer sur le serveur.

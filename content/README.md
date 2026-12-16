@@ -179,7 +179,7 @@ La liste complète est dans `docs/FORMATS.md`, section 4 septies. L'outil refuse
 
 ## Espace « Agir » : mobilisations, appels, organisations
 
-Formats complets dans `docs/FORMATS.md`, section 4 sexies. Tous les exemples sont fictifs et marqués **[EXEMPLE]** : aucune organisation, personne ni élu réels ; lieux fictifs ou génériques ; sites et courriels en `example.org` ou `exemple.invalid` (noms réservés aux exemples) ; téléphones pris seulement dans les blocs que l'Arcep réserve aux œuvres audiovisuelles (racines 01 99 00, 02 61 91, 03 53 01, 04 65 71, 05 36 49 et 06 39 98 ; décision n° 2018-0881 modifiée, version du 1er janvier 2026, section 2.5).
+Formats complets dans `docs/FORMATS.md`, section 4 sexies. Depuis le 16 décembre 2026, l'annuaire, l'agenda et les suites contiennent aussi de vrais contenus (organisations nationales avec les coordonnées de leur site officiel, journées annoncées par leurs organisateurs, échéances officielles), sans [EXEMPLE], `origin: ai-assisted`, la source et sa date de lecture dans le texte ; une journée dont l'organisateur ne donne pas l'heure est notée de 00:00 à 23:59. Les publications du fil sont de vraies informations sourcées ; celle qui porte le thème `en-direct` alimente le bandeau « En direct ». Tous les exemples sont fictifs et marqués **[EXEMPLE]** : aucune organisation, personne ni élu réels ; lieux fictifs ou génériques ; sites et courriels en `example.org` ou `exemple.invalid` (noms réservés aux exemples) ; téléphones pris seulement dans les blocs que l'Arcep réserve aux œuvres audiovisuelles (racines 01 99 00, 02 61 91, 03 53 01, 04 65 71, 05 36 49 et 06 39 98 ; décision n° 2018-0881 modifiée, version du 1er janvier 2026, section 2.5).
 
 ### Format d'une mobilisation de l'agenda (`agenda/*.md`)
 
@@ -246,7 +246,7 @@ M35 (AG-10, AG-12), décision D-085 ; formats signés dans `docs/FORMATS.md`, se
 
 ### Format d'une suite de mobilisation (`suites/*.md`)
 
-AG-62 « Et après ? » (conception : `docs/integration/agir-et-apres.md` ; format signé : `docs/FORMATS.md`, section 4 septdecies). Une suite dit ce qui a suivi une mobilisation passée de l'agenda ; elle s'affiche sous la description de cette mobilisation, dans l'onglet « Passés ». **Les suites actuelles sont des exemples [EXEMPLE]** : elles suivent la projection-débat de Rennes de `agenda/`, et l'agenda reste fait d'exemples (décision de la propriétaire du 9 novembre 2026), donc ses suites aussi ; l'outil refuse un titre sans [EXEMPLE] et une source hors des domaines réservés aux exemples (`example.org`, `example.com`, `example.net`, `.invalid`).
+AG-62 « Et après ? » (conception : `docs/integration/agir-et-apres.md` ; format signé : `docs/FORMATS.md`, section 4 septdecies). Une suite dit ce qui a suivi une mobilisation passée de l'agenda ; elle s'affiche sous la description de cette mobilisation, dans l'onglet « Passés ». **Une suite est un exemple exactement quand la mobilisation qu'elle suit en est un** (depuis le 16 décembre 2026) : la suite d'une mobilisation [EXEMPLE] porte [EXEMPLE] dans son titre et ne cite que les domaines réservés aux exemples (`example.org`, `example.com`, `example.net`, `.invalid`) ; la suite d'une mobilisation réelle n'a pas [EXEMPLE] et ne cite jamais ces domaines. L'outil refuse tout mélange.
 
 | Champ | Rôle |
 |---|---|

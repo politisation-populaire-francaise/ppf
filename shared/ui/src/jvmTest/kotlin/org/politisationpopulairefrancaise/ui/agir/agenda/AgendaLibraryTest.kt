@@ -47,21 +47,25 @@ class AgendaLibraryTest {
         val device = AgendaDevice(withAccount = false)
         val agenda = library(device)
         agenda.start()
-        awaitUntil { agenda.mobilizations.size == 11 && agenda.status == LibraryStatus.Offline }
-        // Eight examples, and the three real election dates of 2027 (not marked [EXEMPLE]), all signed by the editorial key.
+        awaitUntil { agenda.mobilizations.size == 15 && agenda.status == LibraryStatus.Offline }
+        // Eight examples, the three real election dates of 2027 and four real days announced by their organisers
+        // (not marked [EXEMPLE]), all signed by the editorial key.
         assertTrue(agenda.mobilizations.all { it.event.pubkey == EditorialTrust.EXAMPLE_EDITOR })
         assertEquals(8, agenda.mobilizations.count { it.example })
         assertEquals(
-            setOf("date-limite-inscription-listes-electorales-2027-03-12", "presidentielle-premier-tour-2027-04-18", "presidentielle-second-tour-2027-05-02"),
+            setOf("date-limite-inscription-listes-electorales-2027-03-12", "presidentielle-premier-tour-2027-04-18", "presidentielle-second-tour-2027-05-02",
+                "mobilisation-interprofessionnelle-2026-11-05", "mobilisation-agents-publics-2026-11-17", "action-fonction-publique-2026-12-01",
+                "journee-internationale-migrants-2026-12-18",
+            ),
             agenda.mobilizations.filter { !it.example }.map { it.identifier }.toSet(),
         )
         assertEquals(setOf(MobilizationStatus.PREVU, MobilizationStatus.ANNULE, MobilizationStatus.REPORTE), agenda.mobilizations.map { it.status }.toSet())
         assertEquals(MobilizationType.entries.toSet(), agenda.mobilizations.map { it.type }.toSet(), "every type has an example")
-        // One past, ten to come (seven examples and the three election dates), on 13 November 2026.
-        assertEquals(1, agenda.mobilizations.count { it.isPast(AgendaClock.NOW) })
-        assertEquals(10, agenda.shown().size)
+        // Two past (an example and the real day of 5 November), thirteen to come, on 13 November 2026.
+        assertEquals(2, agenda.mobilizations.count { it.isPast(AgendaClock.NOW) })
+        assertEquals(13, agenda.shown().size)
         agenda.tab = AgendaTab.PAST
-        assertEquals(listOf("projection-debat-rennes-2026-11-03"), agenda.shown().map { it.identifier })
+        assertEquals(listOf("mobilisation-interprofessionnelle-2026-11-05", "projection-debat-rennes-2026-11-03"), agenda.shown().map { it.identifier })
         coroutineContext.cancelChildren()
     }
 
@@ -180,7 +184,7 @@ class AgendaLibraryTest {
         var now = AgendaClock.NOW
         val agenda = library(device, clock = { now })
         agenda.start()
-        awaitUntil { agenda.mobilizations.size == 12 }
+        awaitUntil { agenda.mobilizations.size == 16 }
         val m = agenda.mobilizations.single { it.event.id == gathering.id }
         val requests = server.received.size + server.fetches + server.heldQueries.size
 
