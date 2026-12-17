@@ -67,4 +67,21 @@
     <string name="reelf_contradicted_one">1 déclaration</string>
     <string name="reelf_source_one">1 source</string>
     <string name="reelf_sources_n">%1$d sources</string>
+    <string name="reelf_results">Résultats aux élections passées</string>
+    <string name="reelf_results_one">1 résultat officiel</string>
+    <string name="reelf_results_count">%1$d résultats officiels</string>
+    <string name="reelf_votes">%1$s voix</string>
+    <string name="reelf_share">%1$s des suffrages exprimés</string>
+    <string name="reelf_polls">Sondages publiés</string>
+    <string name="reelf_polls_one">1 sondage</string>
+    <string name="reelf_polls_count">%1$d sondages</string>
+    <string name="reelf_polls_rule">Qui a fait le sondage, pour qui, quand et auprès de combien de personnes, d’après sa notice à la Commission des sondages. Les chiffres sont dans la notice : aucun n’est repris ici, ni moyenne ni classement.</string>
+    <string name="reelf_poll_fieldwork">Terrain %1$s</string>
+    <string name="reelf_poll_sponsor">Pour %1$s</string>
+    <string name="reelf_poll_sample">Échantillon : %1$s personnes</string>
+    <string name="reelf_poll_notice">Notice n° %1$s</string>
+    <string name="reelf_press">Revue de presse</string>
+    <string name="reelf_press_one">1 article</string>
+    <string name="reelf_press_count">%1$d articles</string>
+    <string name="reelf_press_rule">Titre, média et date de chaque article, avec son lien. Le texte des articles n’est pas reproduit.</string>
 </resources>

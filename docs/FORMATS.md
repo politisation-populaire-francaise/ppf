@@ -1234,6 +1234,16 @@ comptes_campagne[]  { election (requis), annee, depenses_euros, remboursement_eu
                       decision: approuve | approuve-apres-reformation | rejete | en-cours, source }
 justice[].domaine   probite | violences | vss | diffamation | autre
 justice[].faits     ce qui est reproché, en mots neutres, jamais plus que la source
+resultats_elections[] { election (requis, « Élection présidentielle de 2022 »), date (requis, jour du tour), tour,
+                      territoire, voix (entier), pourcentage (part des suffrages exprimés telle que publiée,
+                      « 23,15 », chiffres et virgule seulement), issue (mots du fichier : « élue », « liste : 3 sièges »),
+                      source (Conseil constitutionnel, ministère de l'Intérieur) }
+sondages[]          { institut (requis), commanditaire, terrain_debut, terrain_fin (requis), echantillon (entier : personnes interrogées, inscrites sur les listes quand la notice les distingue),
+                      notice (numéro à la Commission des sondages), source (la notice) } ; d'après la notice
+                      seulement, sans aucun chiffre du sondage, ni moyenne ni classement (extension de D-278)
+sondages_note       texte : ce que couvre la liste (par exemple « sondages où la notice cite la personne »)
+revue_de_presse[]   { titre (requis), media (requis), date, url (requis, l'article lui-même) } ; jamais le texte de
+                      l'article
 ```
 
 Fiche de parti (`partis/<slug>.json`) :

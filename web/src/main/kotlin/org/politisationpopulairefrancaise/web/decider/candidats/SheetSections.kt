@@ -21,6 +21,7 @@ import org.politisationpopulairefrancaise.core.decider.reel.PersonSheet
 import org.politisationpopulairefrancaise.core.decider.reel.SourceRef
 import org.politisationpopulairefrancaise.core.decider.reel.eurosText
 import org.politisationpopulairefrancaise.core.decider.reel.groupedSources
+import org.politisationpopulairefrancaise.core.decider.reel.numberText
 import org.politisationpopulairefrancaise.core.decider.reel.plural
 import org.politisationpopulairefrancaise.web.voir.externalLink
 
@@ -129,6 +130,54 @@ internal fun FlowContent.moneySection(person: PersonSheet) {
                         listOf(a.spentEuros?.let { "Dépenses : ${eurosText(it)}" }, a.refundEuros?.let { "Remboursement : ${eurosText(it)}" }, a.decisionLabel),
                         notes.of(a.source),
                     )
+                }
+            }
+        }
+    }
+}
+
+internal fun FlowContent.resultsSection(person: PersonSheet) {
+    val results = person.details.electionResults
+    if (results.isEmpty()) return
+    foldSection("resultats", "Résultats aux élections passées", plural(results.size, "résultat officiel", "résultats officiels"), groupedSources(results.map { it.source })) { notes ->
+        ul(classes = "row-list") {
+            results.forEach { r ->
+                val figures = listOfNotNull(r.votes?.let { "${numberText(it)} voix" }, r.share?.let { "$it\u00A0% des suffrages exprimés" }).joinToString(", ").ifEmpty { null }
+                noteFact(r.title, listOf(r.territory, figures, r.outcome), notes.of(r.source), listOf(r.date.toFrench()))
+            }
+        }
+    }
+}
+
+internal fun FlowContent.pollsSection(person: PersonSheet) {
+    val polls = person.details.polls
+    if (polls.isEmpty()) return
+    foldSection("sondages", "Sondages publiés", plural(polls.size, "sondage", "sondages"), groupedSources(polls.map { it.source })) { notes ->
+        p(classes = "muted") { +"Qui a fait le sondage, pour qui, quand et auprès de combien de personnes, d’après sa notice à la Commission des sondages. Les chiffres sont dans la notice : aucun n’est repris ici, ni moyenne ni classement." }
+        person.details.pollsNote?.let { p(classes = "muted") { +it } }
+        ul(classes = "row-list") {
+            polls.forEach { poll ->
+                noteFact(
+                    poll.institute,
+                    listOf(poll.sponsor?.let { "Pour $it" }, "Terrain ${poll.fieldwork}", poll.sample?.let { "Échantillon : ${numberText(it)} personnes" }),
+                    notes.of(poll.source),
+                    listOf(poll.notice?.let { "notice n° $it" }),
+                )
+            }
+        }
+    }
+}
+
+internal fun FlowContent.pressSection(person: PersonSheet) {
+    val press = person.details.press
+    if (press.isEmpty()) return
+    foldSection("presse", "Revue de presse", plural(press.size, "article", "articles")) { _ ->
+        p(classes = "muted") { +"Titre, média et date de chaque article, avec son lien. Le texte des articles n’est pas reproduit." }
+        ul(classes = "row-list") {
+            press.forEach { article ->
+                li {
+                    p { externalLink(article.url, article.title) }
+                    p(classes = "muted") { +listOfNotNull(article.medium, article.date?.toFrench()).joinToString(" · ") }
                 }
             }
         }
