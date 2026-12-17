@@ -39,7 +39,7 @@ data class Column(val name: String, val type: ColumnType, val description: Strin
  * ([events], sorted by address), and the same as editorial articles. [derived] keeps a value built once
  * per export (the catalog of « Voir », shared by its datasets).
  */
-class ExportContents(val events: List<SignedEvent>) {
+class ExportContents(val events: List<SignedEvent>, val decider: org.politisationpopulairefrancaise.core.decider.reel.DeciderData? = null) {
     val articles: List<Article> by lazy { events.mapNotNull(Article::from) }
     private val memo = HashMap<String, Any>()
 

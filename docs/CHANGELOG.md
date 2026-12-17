@@ -4,6 +4,11 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 17 décembre 2026
+- Revendications relevées par PPF : l'étiquette « Du mouvement » est remplacée, dans l'application et sur le site, par l'organisation nommée dans le contenu (FCPE, FNAUT, Transparency International France, France Assos Santé, Alliance écologique et sociale, Emmaüs Connect, comme les syndicats pour les autres) ; sans organisation nommée, l'ancienne étiquette reste. Aucun contenu signé n'est modifié.
+- Export en données ouvertes : `voir-partis-aides` et `voir-partis-sieges` lisent aussi le paquet réel de Décider (`finances[]` et `elus[]` des fiches des partis), chaque ligne gardant sa source ; `content` vaut `decider-donnees:partis/<slug>` et `version` `decider-donnees:<date des données>`. Jeu fictif de test complété (`parti-fictif-a`).
+- Test `CompromisedContactTest` stabilisé : chaque état asynchrone (avis, messages suspects, envoi bloqué, vérification retirée, successeur) est attendu au lieu d'être lu aussitôt, avec des délais plus larges.
+
 ### 16 décembre 2026
 - Plus aucune personne ni aucun parti fictif livré (D-279) : fiches, comparateur, candidatures et actes d'exemple passent dans les ressources des tests ; sans le serveur, Voir et Élections disent que les fiches arrivent avec lui. Voir et Élections suivent la colonne de lecture commune.
 - Voir : 37 contenus réels sourcés (9 chiffres, 12 faits de chronologie, 6 faits sur les libertés, 4 textes, 2 victoires, 2 fiches « monde », 2 dossiers) remplacent 30 exemples, passés dans `content/tests/exemples/voir` ; le test du site sur les revendications lit le paquet de test.

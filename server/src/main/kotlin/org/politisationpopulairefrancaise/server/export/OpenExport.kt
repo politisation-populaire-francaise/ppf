@@ -129,6 +129,8 @@ class OpenExport(
     private val license: ExportLicense = ExportLicense.CHOSEN,
     private val ttl: Duration = 1.minutes,
     private val clock: Clock = Clock.systemUTC(),
+    /** The real package of the sheets of Décider (D-277), read at the start; null without data. */
+    private val deciderData: org.politisationpopulairefrancaise.core.decider.reel.DeciderData? = null,
 ) {
     private val lock = Mutex()
     private var cached: ExportBuild? = null
@@ -177,7 +179,7 @@ class OpenExport(
     }
 
     internal fun build(events: List<SignedEvent>): ExportBuild {
-        val contents = ExportContents(events)
+        val contents = ExportContents(events, deciderData)
         val files = LinkedHashMap<String, ServedFile>()
         val described = ArrayList<ExportDataset>()
 

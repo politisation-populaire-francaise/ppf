@@ -41,7 +41,8 @@ private const val EXAMPLE = "[EXEMPLE]"
 private fun FlowContent.attribution(article: Article) {
     if (MovementDemands.isMarked(article)) {
         p {
-            badge("Du mouvement", BadgeTone.BRAND)
+            // The organisation named in the content carries the demand, not an unnamed « movement ».
+            badge(MovementDemands.organisations(article).takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: "Du mouvement", BadgeTone.BRAND)
             +" Relevé par PPF, rédigé par l’IA."
         }
         MovementDemands.carriers(article).takeIf { it.isNotEmpty() }?.let { p(classes = "muted") { +"Portée par : ${it.joinToString(" ; ")}" } }

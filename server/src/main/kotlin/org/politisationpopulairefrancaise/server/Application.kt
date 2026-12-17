@@ -384,7 +384,7 @@ fun Application.module(
     val repository = dataSource?.let { EventRepository(it, LegalRegister(policy::isEditor)) }
     // The open export (M34, S-48): the contents of the editorial keys and the tables each pole registers.
     val openDatasets = OpenDatasets().also(VoirDatasets::registerOn)
-    val openExport = repository?.let { OpenExport(it, policy, openDatasets) }
+    val openExport = repository?.let { OpenExport(it, policy, openDatasets, deciderData = candidateData.takeUnless { data -> data.isExample }) }
     // Timestamped archive (D-111): its batches, upgrades and checks live and die with the application.
     val archives = dataSource?.let { ArchiveService.start(this, it, archive) }
     // Recovery keys and compromised accounts (S-146, D-134): a compromised key publishes and votes no more,

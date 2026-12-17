@@ -33,6 +33,33 @@ object MovementDemands {
     fun carriers(article: Article): List<String> =
         article.event.tagValues(TAG_CARRIED_BY).map { it.trim() }.filter { it.isNotEmpty() && it.length <= MAX_CARRIER }
 
+    /**
+     * The organisations named at the head of each carrier line (« FCPE, page du 31 août 2023 » gives « FCPE »),
+     * commas inside brackets or guillemets kept, duplicates left out, in the order of the sources. Empty when
+     * nothing is named; the screens then fall back to the generic « Du mouvement ».
+     */
+    fun organisations(article: Article): List<String> = organisationsOf(carriers(article))
+
+    fun organisationsOf(carriers: List<String>): List<String> =
+        carriers.map { headOf(it) }.filter { it.isNotEmpty() }.distinct()
+
+    private fun headOf(line: String): String {
+        // "Manifestants du 17 octobre 2026": the date is part of the source, not of the name.
+        var depth = 0
+        for ((index, char) in line.withIndex()) {
+            when (char) {
+                '(', '«' -> depth++
+                ')', '»' -> if (depth > 0) depth--
+                ',' -> if (depth == 0) {
+                    // The source clause starts at the first comma followed by a lower-case word, a digit or a quote.
+                    val next = line.substring(index + 1).trimStart().firstOrNull()
+                    if (next != null && (next.isLowerCase() || next.isDigit() || next == '«')) return line.substring(0, index).trim()
+                }
+            }
+        }
+        return line.trim().replace(Regex(" du \\d.*$"), "")
+    }
+
     /** Who else publicly supports it (parties, unions, collectives), in the order of the tags. */
     fun supporters(article: Article): List<String> =
         article.event.tagValues(TAG_SUPPORTED_BY).map { it.trim() }.filter { it.isNotEmpty() && it.length <= MAX_CARRIER }

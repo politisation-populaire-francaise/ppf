@@ -95,6 +95,7 @@ import org.politisationpopulairefrancaise.ui.resources.revendication_back
 import org.politisationpopulairefrancaise.ui.resources.revendications_intro
 import org.politisationpopulairefrancaise.ui.resources.rv_how_it_works
 import org.politisationpopulairefrancaise.ui.resources.rv_movement_badge
+import org.politisationpopulairefrancaise.ui.resources.rv_organisation_badge
 import org.politisationpopulairefrancaise.ui.resources.rv_supported_by
 import org.politisationpopulairefrancaise.ui.resources.rv_movement_carried_by
 import org.politisationpopulairefrancaise.ui.resources.rv_movement_gathered
@@ -758,7 +759,10 @@ private fun MovementLine(carriers: List<String>) {
     val palette = PpfTheme.palette
     Column(Modifier.testTag(RevendicationTags.MOVEMENT), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            PpfBadge(stringResource(Res.string.rv_movement_badge), BadgeStyle.BRAND, Modifier.align(Alignment.CenterVertically))
+            // The organisation named in the content carries the demand, not an unnamed « movement ».
+            val organisations = org.politisationpopulairefrancaise.core.revendications.MovementDemands.organisationsOf(carriers)
+            val badge = if (organisations.isEmpty()) stringResource(Res.string.rv_movement_badge) else stringResource(Res.string.rv_organisation_badge, organisations.joinToString(" · "))
+            PpfBadge(badge, BadgeStyle.BRAND, Modifier.align(Alignment.CenterVertically))
             Text(stringResource(Res.string.rv_movement_gathered), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.align(Alignment.CenterVertically))
         }
         if (carriers.isNotEmpty()) {

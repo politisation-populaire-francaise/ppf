@@ -123,8 +123,8 @@ class RevendicationViewsScreenTest {
     fun aDemandOfTheMovementSaysWhoCarriesIt() = runComposeUiTest {
         openWall(memory())
         inPage("tout", RevendicationTags.CARD + "mouvement-hausse-des-pensions").performScrollTo()
-            .assert(hasText("Du mouvement", substring = true))
             .assert(hasText("Portée par :", substring = true))
+            .assert(hasText("Relevé par PPF", substring = true))
         assertTrue(onAllNodes(hasTestTag(RevendicationTags.MOVEMENT) and hasAnyAncestor(hasTestTag(RevendicationTags.CARD + "mouvement-hausse-des-pensions")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue(onAllNodes(hasTestTag(RevendicationTags.MOVEMENT) and hasAnyAncestor(hasTestTag(RevendicationTags.CARD + "medecin-de-garde")), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
     }
