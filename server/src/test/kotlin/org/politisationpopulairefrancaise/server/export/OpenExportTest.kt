@@ -31,6 +31,7 @@ import org.politisationpopulairefrancaise.server.events.PublicationPolicy
 import org.politisationpopulairefrancaise.server.module
 import org.politisationpopulairefrancaise.server.testRevendications
 import org.politisationpopulairefrancaise.server.voir.VoirDatasets
+import org.politisationpopulairefrancaise.web.decider.candidats.bundled
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -138,6 +139,26 @@ class OpenExportTest {
         val first = funding.first { it["year"] == JsonPrimitive(2026) && it["party_name"]!!.jsonPrimitive.content.contains("Parti d'exemple A") }
         assertEquals("4210345.60", first["amount_eur"]!!.jsonPrimitive.content)
         assertTrue(build.files.getValue("voir-partis-aides.csv").bytes.decodeToString().contains(",2026,4210345.60,"))
+    }
+
+    /** The real package of Décider (`finances[]`, `elus[]`) feeds the tables of aid and seats, each line with its source. */
+    @Test
+    fun theTablesOfPartiesAlsoReadThePackageOfDecider() = runBlocking {
+        TestDatabase.reset() // no content at all: the lines can only come from the package
+        val build = OpenExport(events, policy, datasets, ttl = Duration.ZERO, deciderData = org.politisationpopulairefrancaise.core.decider.reel.DeciderData.bundled()).current()
+        val funding = Json.parseToJsonElement(build.files.getValue("voir-partis-aides.json").bytes.decodeToString()).jsonArray.map { it.jsonObject }
+        assertEquals(1, funding.size, "only the year with a public aid")
+        val line = funding.single()
+        assertEquals("decider-donnees:partis/parti-fictif-a", line["content"]!!.jsonPrimitive.content)
+        assertEquals(JsonPrimitive(2025), line["year"])
+        assertEquals("4210345.00", line["amount_eur"]!!.jsonPrimitive.content)
+        assertEquals("https://example.org/exemple/comptes-2025", line["source_url"]!!.jsonPrimitive.content)
+        val seats = Json.parseToJsonElement(build.files.getValue("voir-partis-sieges.json").bytes.decodeToString()).jsonArray.map { it.jsonObject }
+        assertEquals(listOf("assemblee", "senat"), seats.map { it["chamber"]!!.jsonPrimitive.content })
+        assertEquals(listOf("12", "3"), seats.map { it["seats"]!!.jsonPrimitive.content })
+        assertTrue(seats.all { it["source_url"]!!.jsonPrimitive.content.startsWith("https://") })
+        val schema = Json.parseToJsonElement(build.files.getValue("schemas/voir-partis-sieges-1.schema.json").bytes.decodeToString()).jsonObject
+        seats.forEach { conforms(schema, it, "voir-partis-sieges") }
     }
 
     /** A small check of a line against the schema the export writes (types, required, nothing more). */

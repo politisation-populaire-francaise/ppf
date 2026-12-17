@@ -37,7 +37,7 @@ Ce qui manque : un point d'entrée qui dit ce qui est publié et sous quelle lic
 | Jeu | Une ligne par | Colonnes principales |
 |---|---|---|
 | `voir-mesures` | valeur d'un indicateur (M2) | `indicator` (adresse), `indicator_title`, `unit`, `measure_id`, `date`, `value`, `part`, `occasion`, `place`, `reliability`, `source_kind`, `source_name`, `source_url`, `version` (identifiant de l'événement) |
-| `voir-partis-aides` | année d'aide publique d'un parti (VO-30) | `party`, `party_name`, `year`, `amount_eur`, `decree`, `source_url`, `version` |
+| `voir-partis-aides` | année d'aide publique d'un parti (VO-30) ; aussi les `finances[]` du paquet de Décider, avec `party` = `decider-donnees:partis/<slug>` et `version` = `decider-donnees:<date>` | `party`, `party_name`, `year`, `amount_eur`, `decree`, `source_url`, `version` |
 | `voir-partis-sieges` | nombre de sièges d'un parti dans une chambre | `party`, `party_name`, `chamber`, `seats`, `date`, `source_kind`, `source_name`, `source_url`, `version` |
 
 Pas de tableau du journal des corrections en version 1 : ses titres nomment des personnes (point 4 ci-dessus) ; le journal reste sur le site (`/voir/corrections`). Les chiffres du Parlement (votes, scrutins) sont déjà publiés en paquets signés par la clé d'import (D-064) : plus tard, le catalogue les annoncera comme jeux externes, sans les dupliquer.

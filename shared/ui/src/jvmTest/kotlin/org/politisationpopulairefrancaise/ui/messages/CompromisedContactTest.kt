@@ -88,27 +88,31 @@ class CompromisedContactTest {
         ContactVerificationStore(database).markVerified(bob)
         openConversationWithBob(server)
 
-        waitUntil(timeoutMillis = 10_000) { has(ConversationTags.COMPROMISED + bob.take(8)) }
-        assertTrue(onAllNodesWithText("déclaré compromis le", substring = true).fetchSemanticsNodes().isNotEmpty())
+        // The notice comes from the server asynchronously, and every state below is derived from it after the
+        // first frame: each one is awaited, never read right away (the full suite loads the machine, and a
+        // fixed read after a single wait made the test fail there while it passed alone).
+        waitUntil(timeoutMillis = 30_000) { has(ConversationTags.COMPROMISED + bob.take(8)) }
+        waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("déclaré compromis le", substring = true).fetchSemanticsNodes().isNotEmpty() }
         // Only the message dated after "compromis depuis" is marked.
-        assertTrue(has(ConversationTags.SUSPECT + after.id.take(8)))
+        waitUntil(timeoutMillis = 30_000) { has(ConversationTags.SUSPECT + after.id.take(8)) }
         assertFalse(has(ConversationTags.SUSPECT + before.id.take(8)))
         // Writing to the key is blocked, with the reason.
         onNodeWithTag(ConversationTags.COMPOSER).performTextInput("[EXEMPLE] Tu es là ?")
+        waitForIdle()
         onNodeWithTag(ConversationTags.SEND).assertIsNotEnabled()
-        assertTrue(onAllNodesWithText("aucun message ne peut lui être envoyé", substring = true).fetchSemanticsNodes().isNotEmpty())
+        waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("aucun message ne peut lui être envoyé", substring = true).fetchSemanticsNodes().isNotEmpty() }
         // The in-person check no longer proves anything.
-        waitUntil(timeoutMillis = 5_000) { !ContactVerificationStore(database).isVerified(bob) }
+        waitUntil(timeoutMillis = 30_000) { !ContactVerificationStore(database).isVerified(bob) }
         // The notice and its commitment are kept on the device.
         assertTrue(LocalEventStore(database).byTag(listOf(AccountRecovery.NOTICE_KIND), "p", bob).isNotEmpty())
 
         // The successor is only proposed: the user opens it.
         onNodeWithTag(ConversationTags.WRITE_SUCCESSOR + bob.take(8)).performClick()
-        waitForIdle()
-        assertFalse(has(ConversationTags.COMPROMISED + bob.take(8)))
+        waitUntil(timeoutMillis = 30_000) { !has(ConversationTags.COMPROMISED + bob.take(8)) }
+        waitUntil(timeoutMillis = 30_000) { has(ConversationTags.COMPOSER) }
         onNodeWithTag(ConversationTags.COMPOSER).performTextInput("[EXEMPLE] Bonjour")
         waitForIdle()
-        assertTrue(onNodeWithTag(ConversationTags.SEND).fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled).not())
+        waitUntil(timeoutMillis = 30_000) { onNodeWithTag(ConversationTags.SEND).fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled).not() }
     }
 
     @Test

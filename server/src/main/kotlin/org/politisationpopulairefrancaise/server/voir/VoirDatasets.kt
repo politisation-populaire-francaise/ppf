@@ -91,7 +91,39 @@ object VoirDatasets {
                         funding.decree?.name, funding.decree?.url, party.article.event.id,
                     )
                 }
+            } + packageRows(contents) { party ->
+                party.details.finances.sortedBy { it.year }.mapNotNull { f ->
+                    val euros = f.publicFundingEuros ?: return@mapNotNull null
+                    listOf(f.year, BigDecimal.valueOf(euros * 100, 2), null, f.source.url)
+                }.map { listOf<Any?>(party.name) + it }
             }
+    }
+
+    /**
+     * The lines of the real package of Décider (`finances[]` and `elus[]` of the sheets of the parties,
+     * docs/FORMATS.md), after those of the contents: `content` is the stable name of the sheet
+     * (`decider-donnees:partis/<slug>`) and `version` the date of the data, each line keeping its own source.
+     * [lines] gives, per party, the values from `party_name` to the last one before `version`.
+     */
+    private fun packageRows(
+        contents: ExportContents,
+        lines: (org.politisationpopulairefrancaise.core.decider.reel.PartySheet) -> List<List<Any?>>,
+    ): List<List<Any?>> {
+        val data = contents.decider ?: return emptyList()
+        val version = "decider-donnees:" + (data.dataDate?.let { "%04d-%02d-%02d".format(it.year, it.month, it.day) } ?: "sans-date")
+        return data.parties.sortedBy { it.slug }.flatMap { party ->
+            lines(party).map { values -> listOf<Any?>("decider-donnees:partis/${party.slug}") + values + version }
+        }
+    }
+
+    private fun chamberOf(mandate: String): String {
+        val text = org.politisationpopulairefrancaise.core.text.FrenchText.fold(mandate)
+        return when {
+            "europe" in text -> "parlement-europeen"
+            "senat" in text -> "senat"
+            "depute" in text -> "assemblee"
+            else -> "autre"
+        }
     }
 
     val PARTY_SEATS: OpenDataset = object : OpenDataset {
@@ -120,6 +152,11 @@ object VoirDatasets {
                         address(party.address), party.name, seats.chamber.tagValue, seats.count, seats.date?.toIso(),
                         seats.source?.kind?.tagValue, seats.source?.name, seats.source?.url, party.article.event.id,
                     )
+                }
+            } + packageRows(contents) { party ->
+                party.details.elected.sortedWith(compareBy({ chamberOf(it.mandate) }, { it.on?.toIso() ?: "" })).map { e ->
+                    // The mandate « Députés » of the sheet is the chamber; a group, when named, stays out (not a column).
+                    listOf<Any?>(party.name, chamberOf(e.mandate), e.count, e.on?.toIso(), null, e.source.publisher ?: e.source.title, e.source.url)
                 }
             }
     }

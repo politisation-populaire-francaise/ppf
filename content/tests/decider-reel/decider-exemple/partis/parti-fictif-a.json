@@ -16,6 +16,53 @@
       "statut": "candidat-declare"
     }
   ],
+  "elus": [
+    {
+      "mandat": "Députés",
+      "nombre": 12,
+      "au": "2026-11-01",
+      "groupe": "[EXEMPLE] Groupe fictif A",
+      "source": {
+        "editeur": "[EXEMPLE] Assemblée d’exemple",
+        "titre": "[EXEMPLE] Composition des groupes",
+        "url": "https://example.org/exemple/assemblee",
+        "consulte_le": "2026-12-16"
+      }
+    },
+    {
+      "mandat": "Sénateurs",
+      "nombre": 3,
+      "source": {
+        "editeur": "[EXEMPLE] Sénat d’exemple",
+        "titre": "[EXEMPLE] Liste des sénateurs",
+        "url": "https://example.org/exemple/senat",
+        "consulte_le": "2026-12-16"
+      }
+    }
+  ],
+  "finances": [
+    {
+      "annee": 2025,
+      "aide_publique_euros": 4210345,
+      "recettes_euros": 9000000,
+      "source": {
+        "editeur": "[EXEMPLE] Commission d’exemple",
+        "titre": "[EXEMPLE] Comptes 2025",
+        "url": "https://example.org/exemple/comptes-2025",
+        "consulte_le": "2026-12-16"
+      }
+    },
+    {
+      "annee": 2024,
+      "depenses_euros": 800000,
+      "source": {
+        "editeur": "[EXEMPLE] Commission d’exemple",
+        "titre": "[EXEMPLE] Comptes 2024",
+        "url": "https://example.org/exemple/comptes-2024",
+        "consulte_le": "2026-12-16"
+      }
+    }
+  ],
   "sources": [
     {
       "editeur": "[EXEMPLE] Source d’exemple",

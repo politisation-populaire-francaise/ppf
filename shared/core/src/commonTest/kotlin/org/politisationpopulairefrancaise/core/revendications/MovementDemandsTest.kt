@@ -35,6 +35,20 @@ class MovementDemandsTest {
     }
 
     @Test
+    fun theOrganisationsAreTheNamesAtTheHeadOfEachSource() {
+        val names = MovementDemands.organisationsOf(
+            listOf(
+                "CFDT, CGT, FO, Unsa et FSU, appel du 5 octobre 2026",
+                "FCPE, « Précarité : les fonds sociaux, sous-utilisés », 31 août 2023",
+                "Alliance écologique (syndicats, dont FSU, Sud), rapport « L’École », 5 septembre 2025",
+                "FCPE, autre page",
+                "Manifestants du 17 octobre 2026",
+            ),
+        )
+        assertEquals(listOf("CFDT, CGT, FO, Unsa et FSU", "FCPE", "Alliance écologique (syndicats, dont FSU, Sud)", "Manifestants"), names)
+    }
+
+    @Test
     fun anyDemandMayNameItsPublicSupportersApartFromItsOrigin() {
         val tags = MovementDemands.supporterTags(listOf("NPA-L’Anticapitaliste (parti politique), 4 novembre 2026", " "))
         assertEquals(listOf(listOf("ppf-supported-by", "NPA-L’Anticapitaliste (parti politique), 4 novembre 2026")), tags)
