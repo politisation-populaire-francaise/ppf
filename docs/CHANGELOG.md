@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 17 décembre 2026
+- Fiches réelles des personnes (Voir et Élections, application et site) : trois sections repliables de plus, lues dans le paquet si elles y sont, « Résultats aux élections passées » (chiffres officiels), « Sondages publiés » (institut, commanditaire, terrain, échantillon et notice, aucun chiffre du sondage) et « Revue de presse » (titre, média, date, lien). Champs `resultats_elections`, `sondages`, `sondages_note`, `revue_de_presse` décrits dans `docs/FORMATS.md`.
+
 ### 16 décembre 2026
 - Plus aucune personne ni aucun parti fictif livré (D-279) : fiches, comparateur, candidatures et actes d'exemple passent dans les ressources des tests ; sans le serveur, Voir et Élections disent que les fiches arrivent avec lui. Voir et Élections suivent la colonne de lecture commune.
 - Voir : 37 contenus réels sourcés (9 chiffres, 12 faits de chronologie, 6 faits sur les libertés, 4 textes, 2 victoires, 2 fiches « monde », 2 dossiers) remplacent 30 exemples, passés dans `content/tests/exemples/voir` ; le test du site sur les revendications lit le paquet de test.

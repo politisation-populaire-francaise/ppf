@@ -79,6 +79,53 @@ data class CampaignAccount(
     }
 }
 
+/**
+ * The official result of the person at one round of a past election (Conseil constitutionnel for the presidential
+ * elections, ministère de l'Intérieur for the others): the figures as published, never a rank.
+ */
+data class ElectionResult(
+    /** « Élection présidentielle de 2022 », « Élections législatives ». */
+    val election: String,
+    /** The day of the round. */
+    val date: ActDate,
+    val round: Int?,
+    /** The constituency, the list or the town, when the election has one. */
+    val territory: String?,
+    val votes: Long?,
+    /** The share of the votes cast, as written by the file (« 23,15 »), without the sign. */
+    val share: String?,
+    /** What the round gave, in the words of the file (« élue », « qualifié pour le second tour », « liste : 3 sièges »). */
+    val outcome: String?,
+    val source: SourceRef,
+) {
+    val title: String get() = listOfNotNull(election, round?.let { if (it == 1) "1er tour" else "${it}e tour" }).joinToString(", ")
+}
+
+/**
+ * A voting-intention poll published for the election, as its notice at the Commission des sondages describes it: who
+ * made it, for whom, when and with how many people. Never a figure of the poll, an average or a rank here.
+ */
+data class PublishedPoll(
+    val institute: String,
+    val sponsor: String?,
+    val fieldworkStart: ActDate?,
+    val fieldworkEnd: ActDate,
+    /** The number of people interviewed, as the notice gives it. */
+    val sample: Long?,
+    /** The number of the notice at the Commission des sondages. */
+    val notice: String?,
+    val source: SourceRef,
+) {
+    /** « du 12 novembre 2026 au 13 novembre 2026 », or the last day alone. */
+    val fieldwork: String
+        get() = fieldworkStart?.takeIf { it != fieldworkEnd }?.let { "du ${it.toFrench()} au ${fieldworkEnd.toFrench()}" } ?: fieldworkEnd.toFrench()
+}
+
+/** An article of the press about the person: its title, its medium, its date and its address, never its text. */
+data class PressArticle(val title: String, val medium: String, val date: ActDate?, val url: String) {
+    val source: SourceRef get() = SourceRef(title, url, medium)
+}
+
 /** The optional parts of the sheet of a person. */
 data class PersonDetails(
     /** The main function today, in one line (« Député de la Somme »). */
@@ -87,6 +134,14 @@ data class PersonDetails(
     val career: List<CareerStep> = emptyList(),
     val hatvp: List<HatvpDeclaration> = emptyList(),
     val campaignAccounts: List<CampaignAccount> = emptyList(),
+    /** The results at past elections, the latest first. */
+    val electionResults: List<ElectionResult> = emptyList(),
+    /** The polls published for the election that name the person, the latest first. */
+    val polls: List<PublishedPoll> = emptyList(),
+    /** What the list of polls covers and what it leaves out, written by the file. */
+    val pollsNote: String? = null,
+    /** The press review, the latest first. */
+    val press: List<PressArticle> = emptyList(),
 ) {
     /** The functions held today, the most recent first. */
     val currentSteps: List<CareerStep> get() = career.filter { it.current }
@@ -133,6 +188,38 @@ data class PersonDetails(
                     source = sourceOf(c) ?: return@mapNotNull null,
                 )
             }.sortedByDescending { it.year },
+            electionResults = o.objects("resultats_elections").mapNotNull { r ->
+                ElectionResult(
+                    election = r.string("election") ?: return@mapNotNull null,
+                    date = ActDate.parse(r.string("date")) ?: return@mapNotNull null,
+                    round = r.int("tour")?.takeIf { it in 1..3 },
+                    territory = r.string("territoire"),
+                    votes = r.euros("voix"),
+                    share = r.string("pourcentage")?.takeIf { s -> s.length <= 8 && s.all { it.isDigit() || it == ',' || it == '.' } },
+                    outcome = r.string("issue"),
+                    source = sourceOf(r) ?: return@mapNotNull null,
+                )
+            }.sortedWith(compareByDescending<ElectionResult> { it.date }.thenByDescending { it.round }),
+            polls = o.objects("sondages").mapNotNull { s ->
+                PublishedPoll(
+                    institute = s.string("institut") ?: return@mapNotNull null,
+                    sponsor = s.string("commanditaire"),
+                    fieldworkStart = ActDate.parse(s.string("terrain_debut")),
+                    fieldworkEnd = ActDate.parse(s.string("terrain_fin")) ?: return@mapNotNull null,
+                    sample = s.euros("echantillon")?.takeIf { it > 0 },
+                    notice = s.string("notice"),
+                    source = sourceOf(s) ?: return@mapNotNull null,
+                )
+            }.sortedByDescending { it.fieldworkEnd },
+            pollsNote = o.string("sondages_note"),
+            press = o.objects("revue_de_presse").mapNotNull { a ->
+                PressArticle(
+                    title = a.string("titre") ?: return@mapNotNull null,
+                    medium = a.string("media") ?: return@mapNotNull null,
+                    date = ActDate.parse(a.string("date")),
+                    url = a.string("url")?.takeIf(::isWebAddress) ?: return@mapNotNull null,
+                )
+            }.distinctBy { it.url }.sortedByDescending { it.date },
         )
     }
 }
@@ -232,9 +319,12 @@ fun groupedSources(vararg sources: SourceRef?): List<SourceRef> = sources.filter
 fun groupedSources(sources: Iterable<SourceRef?>): List<SourceRef> = sources.filterNotNull().distinctBy { it.url }
 
 /** « 1 234 567 € », with narrow no-break spaces, never rounded. */
-fun eurosText(amount: Long): String {
-    val digits = kotlin.math.abs(amount).toString().reversed().chunked(3).joinToString("\u202F").reversed()
-    return (if (amount < 0) "−" else "") + digits + "\u00A0€"
+fun eurosText(amount: Long): String = numberText(amount) + "\u00A0€"
+
+/** « 1 234 567 », with narrow no-break spaces between the groups of three digits. */
+fun numberText(value: Long): String {
+    val digits = kotlin.math.abs(value).toString().reversed().chunked(3).joinToString("\u202F").reversed()
+    return (if (value < 0) "−" else "") + digits
 }
 
 /** The source of a line: `source` (one object) or the first readable one of `sources`. */

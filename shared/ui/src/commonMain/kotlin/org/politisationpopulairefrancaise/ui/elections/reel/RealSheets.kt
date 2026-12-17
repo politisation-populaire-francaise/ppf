@@ -43,6 +43,7 @@ import org.politisationpopulairefrancaise.core.decider.reel.PersonSheet
 import org.politisationpopulairefrancaise.core.decider.reel.SourceRef
 import org.politisationpopulairefrancaise.core.decider.reel.eurosText
 import org.politisationpopulairefrancaise.core.decider.reel.groupedSources
+import org.politisationpopulairefrancaise.core.decider.reel.numberText
 import org.politisationpopulairefrancaise.core.elections.actes.ActsCatalog
 import org.politisationpopulairefrancaise.ui.components.PpfInitial
 import org.politisationpopulairefrancaise.ui.components.PpfListRow
@@ -307,10 +308,13 @@ fun RealPersonSheet(data: DeciderData, acts: ActsCatalog, person: PersonSheet, a
                 CareerSection(person)
                 JusticeSection(person)
                 MoneySection(person)
+                ResultsSection(person)
+                PollsSection(person)
+                PressSection(person)
                 CandidacySourcesSection(person)
                 // What the detailed sheet of a candidate also showed and the data of the server do not hold yet:
                 // said plainly, never an empty tab (owner: what is coded stays visible).
-                Text(
+                if (details.electionResults.isEmpty() && details.polls.isEmpty() && details.press.isEmpty()) Text(
                     stringResource(Res.string.reelf_coming),
                     style = MaterialTheme.typography.bodySmall,
                     color = PpfTheme.palette.inkMuted,
@@ -479,6 +483,81 @@ private fun MoneySection(person: PersonSheet) {
                         notes.of(account.source),
                     )
                 }
+            }
+        },
+    )
+}
+
+@Composable
+private fun ResultsSection(person: PersonSheet) {
+    val results = person.details.electionResults
+    if (results.isEmpty()) return
+    FoldSection(
+        id = "resultats",
+        title = stringResource(Res.string.reelf_results),
+        summary = if (results.size == 1) stringResource(Res.string.reelf_results_one) else stringResource(Res.string.reelf_results_count, results.size),
+        sources = groupedSources(results.map { it.source }),
+        content = { notes ->
+            results.forEach { result ->
+                Fact(
+                    result.title,
+                    listOf(
+                        result.territory,
+                        listOfNotNull(
+                            result.votes?.let { stringResource(Res.string.reelf_votes, numberText(it)) },
+                            result.share?.let { stringResource(Res.string.reelf_share, "$it\u00A0%") },
+                        ).joinToString(", ").ifEmpty { null },
+                        result.outcome,
+                    ),
+                    notes.of(result.source),
+                    muted = listOf(result.date.toFrench()),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun PollsSection(person: PersonSheet) {
+    val polls = person.details.polls
+    if (polls.isEmpty()) return
+    FoldSection(
+        id = "sondages",
+        title = stringResource(Res.string.reelf_polls),
+        summary = if (polls.size == 1) stringResource(Res.string.reelf_polls_one) else stringResource(Res.string.reelf_polls_count, polls.size),
+        sources = groupedSources(polls.map { it.source }),
+        content = { notes ->
+            Body(stringResource(Res.string.reelf_polls_rule), muted = true)
+            person.details.pollsNote?.let { Body(it, Modifier.padding(top = 4.dp), muted = true) }
+            polls.forEach { poll ->
+                Fact(
+                    poll.institute,
+                    listOf(
+                        poll.sponsor?.let { stringResource(Res.string.reelf_poll_sponsor, it) },
+                        stringResource(Res.string.reelf_poll_fieldwork, poll.fieldwork),
+                        poll.sample?.let { stringResource(Res.string.reelf_poll_sample, numberText(it)) },
+                    ),
+                    notes.of(poll.source),
+                    muted = listOf(poll.notice?.let { stringResource(Res.string.reelf_poll_notice, it) }),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun PressSection(person: PersonSheet) {
+    val press = person.details.press
+    if (press.isEmpty()) return
+    FoldSection(
+        id = "presse",
+        title = stringResource(Res.string.reelf_press),
+        summary = if (press.size == 1) stringResource(Res.string.reelf_press_one) else stringResource(Res.string.reelf_press_count, press.size),
+        sources = groupedSources(press.map { it.source }),
+        content = { notes ->
+            Body(stringResource(Res.string.reelf_press_rule), muted = true)
+            press.forEach { article ->
+                Fact(article.title, emptyList(), notes.of(article.source), muted = listOf(article.medium, article.date?.toFrench()))
             }
         },
     )

@@ -557,6 +557,9 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
             person.justiceNote?.let { p(classes = "muted") { +it } }
         }
         moneySection(person)
+        resultsSection(person)
+        pollsSection(person)
+        pressSection(person)
         val party = person.party
         foldSection("parti", "Son parti", party?.name ?: "aucun parti relevé") { _ ->
             if (party == null) p(classes = "muted") { +"Aucun parti relevé." }

@@ -101,6 +101,47 @@ class DeciderSheetDetailsTest {
     }
 
     @Test
+    fun resultsPollsAndPressNeedTheirFieldsAndComeTheLatestFirst() {
+        val data = data(
+            """"resultats_elections": [
+              {"election": "[EXEMPLE] Présidentielle", "date": "2022-04-10", "tour": 1, "voix": 1234, "pourcentage": "3,45", "source": ${source("r1")}},
+              {"election": "[EXEMPLE] Présidentielle", "date": "2022-04-24", "tour": 2, "voix": 5678, "pourcentage": "51,2", "issue": "[EXEMPLE] élue", "source": ${source("r2")}},
+              {"election": "[EXEMPLE] Législatives", "date": "2017-06-11", "tour": 1, "territoire": "[EXEMPLE] 1re circonscription", "voix": -4, "pourcentage": "<script>", "source": ${source("r3")}},
+              {"election": "[EXEMPLE] Sans date", "source": ${source("r4")}},
+              {"election": "[EXEMPLE] Sans source", "date": "2020-03-15"}
+            ],
+            "sondages": [
+              {"institut": "[EXEMPLE] Institut A", "commanditaire": "[EXEMPLE] Journal", "terrain_debut": "2026-11-12", "terrain_fin": "2026-11-13", "echantillon": 1500, "notice": "1", "source": ${source("s1")}},
+              {"institut": "[EXEMPLE] Institut B", "terrain_fin": "2026-12-03", "echantillon": 0, "source": ${source("s2")}},
+              {"institut": "[EXEMPLE] Sans fin", "terrain_debut": "2026-10-01", "source": ${source("s3")}}
+            ],
+            "sondages_note": "[EXEMPLE] Note.",
+            "revue_de_presse": [
+              {"titre": "[EXEMPLE] Article ancien", "media": "[EXEMPLE] Média", "date": "2025-01-02", "url": "https://example.org/exemple/p1"},
+              {"titre": "[EXEMPLE] Article récent", "media": "[EXEMPLE] Média", "date": "2026-09-18", "url": "https://example.org/exemple/p2"},
+              {"titre": "[EXEMPLE] Doublon", "media": "[EXEMPLE] Média", "date": "2026-09-18", "url": "https://example.org/exemple/p2"},
+              {"titre": "[EXEMPLE] Sans média", "url": "https://example.org/exemple/p3"},
+              {"titre": "[EXEMPLE] Adresse refusée", "media": "[EXEMPLE] Média", "url": "javascript:x"}
+            ]""",
+            """"personnes": []""",
+        )
+        val details = data.persons.single().details
+        assertEquals(listOf("2022-04-24", "2022-04-10", "2017-06-11"), details.electionResults.map { it.date.toIso() })
+        assertEquals("[EXEMPLE] Présidentielle, 2e tour", details.electionResults.first().title)
+        assertEquals("[EXEMPLE] élue", details.electionResults.first().outcome)
+        // A negative number of votes and a share that is not a number are not read; the line stays with the rest.
+        assertNull(details.electionResults.last().votes)
+        assertNull(details.electionResults.last().share)
+        assertEquals(listOf("[EXEMPLE] Institut B", "[EXEMPLE] Institut A"), details.polls.map { it.institute })
+        assertNull(details.polls.first().sample)
+        assertEquals("du 12 novembre 2026 au 13 novembre 2026", details.polls.last().fieldwork)
+        assertEquals("3 décembre 2026", details.polls.first().fieldwork)
+        assertEquals("[EXEMPLE] Note.", details.pollsNote)
+        assertEquals(listOf("[EXEMPLE] Article récent", "[EXEMPLE] Article ancien"), details.press.map { it.title })
+        assertEquals("[EXEMPLE] Média", details.press.first().source.publisher)
+    }
+
+    @Test
     fun theSearchFindsByNameWithoutAccentsAndNothingForAnEmptyQuery() {
         val data = data(""""fonction": "[EXEMPLE] Députée"""", """"sigle": "PE", "personnes": []""")
         assertEquals(listOf("lou-essai"), DeciderSearch.persons(data, "lou ESSAI").map { it.slug })
