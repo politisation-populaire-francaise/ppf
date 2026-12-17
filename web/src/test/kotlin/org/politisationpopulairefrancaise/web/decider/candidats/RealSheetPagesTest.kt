@@ -32,6 +32,9 @@ class RealSheetPagesTest {
           "parcours": [{"fonction": "[EXEMPLE] Députée", "debut": "2022-06", "en_cours": true, "source": ${source("mandat")}},
                        {"fonction": "[EXEMPLE] Sans source", "debut": "2001"}],
           "declarations_hatvp": [{"type": "interets", "publiee_le": "2022-10-03", "source": ${source("hatvp")}}],
+          "resultats_elections": [{"election": "[EXEMPLE] Élection présidentielle de 2022", "date": "2022-04-10", "tour": 1, "voix": 1234567, "pourcentage": "3,45", "source": ${source("resultat")}}],
+          "sondages": [{"institut": "[EXEMPLE] Institut", "commanditaire": "[EXEMPLE] Journal", "terrain_debut": "2026-11-12", "terrain_fin": "2026-11-13", "echantillon": 1500, "notice": "1", "source": ${source("notice")}}],
+          "revue_de_presse": [{"titre": "[EXEMPLE] Un article", "media": "[EXEMPLE] Média", "date": "2026-09-18", "url": "https://example.org/exemple/article"}],
           "justice": [{"affaire": "[EXEMPLE] Affaire", "statut": "appel-en-cours", "definitive": false, "faits": "[EXEMPLE] Faits reprochés.",
             "etapes": [{"date": "2025-03-10", "description": "[EXEMPLE] Jugement.", "source": ${source("jugement")}}]}]}""",
         "personnes/noa.json" to """{"schema": "ppf-decider-reel/1", "slug": "noa-maquette", "nom": "[EXEMPLE] Noa Maquette",
@@ -78,13 +81,23 @@ class RealSheetPagesTest {
         assertTrue(html.contains("Faits reprochés : </strong>[EXEMPLE] Faits reprochés."))
         assertTrue(html.contains("Présomption d’innocence."))
         assertTrue(html.contains("Déclaration d’intérêts"))
+        // Results, polls and press: their own folded sections, the figures of the polls never repeated.
+        val results = html.substringAfter("id=\"resultats\"").substringBefore("</section>")
+        assertTrue(results.contains("[EXEMPLE] Élection présidentielle de 2022, 1er tour"), results)
+        assertTrue(results.contains("1\u202F234\u202F567 voix, 3,45\u00A0% des suffrages exprimés"), results)
+        val polls = html.substringAfter("id=\"sondages\"").substringBefore("</section>")
+        assertTrue(polls.contains("Terrain du 12 novembre 2026 au 13 novembre 2026"), polls)
+        assertTrue(polls.contains("Échantillon : 1\u202F500 personnes"), polls)
+        val press = html.substringAfter("id=\"presse\"").substringBefore("</section>")
+        assertTrue(press.contains("href=\"https://example.org/exemple/article\""), press)
+        assertTrue(press.contains("[EXEMPLE] Média · 18 septembre 2026"), press)
     }
 
     @Test
     fun aSheetWithoutTheOptionalPartsWritesNoneOfThem() {
         val html = render { candidateDocument(data, assertNotNull(data.person("noa-maquette"))) }
         checkPage(html)
-        assertFalse(html.contains("id=\"parcours\""))
+        listOf("parcours", "resultats", "sondages", "presse").forEach { assertFalse(html.contains("id=\"$it\""), it) }
         // The parts every sheet has say in one line that nothing was found.
         assertTrue(html.contains("aucune procédure relevée"))
         val bare = render { partyDocument(data, assertNotNull(data.party("parti-nu"))) }
