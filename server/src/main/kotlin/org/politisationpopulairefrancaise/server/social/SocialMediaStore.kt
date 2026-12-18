@@ -1,6 +1,10 @@
 package org.politisationpopulairefrancaise.server.social
 
 import org.politisationpopulairefrancaise.core.media.MediaDigest
+import org.politisationpopulairefrancaise.core.media.ImageFormat
+import org.politisationpopulairefrancaise.core.media.MediaKind
+import org.politisationpopulairefrancaise.core.media.MediaSniffer
+import org.politisationpopulairefrancaise.core.media.MetadataStripper
 import org.politisationpopulairefrancaise.core.media.Mp4Cleaner
 import org.politisationpopulairefrancaise.core.social.SocialVideos
 import java.nio.file.Files
@@ -88,19 +92,29 @@ class SocialMediaStore(private val root: Path, private val config: SocialMediaCo
     fun file(sha256: String): Pair<Path, String>? {
         if (!MediaDigest.isHex(sha256)) return null
         val file = completeFile(sha256) ?: return null
-        return file to (if (file.name.endsWith(".mov")) "video/quicktime" else "video/mp4")
+        return file to when {
+            file.name.endsWith(".mov") -> "video/quicktime"
+            file.name.endsWith(".jpg") -> SocialVideos.IMAGE_MIME
+            else -> "video/mp4"
+        }
     }
 
     fun receive(sha256: String, offset: Long, total: Long, mimeType: String, chunk: ByteArray): MediaUpload {
         if (!MediaDigest.isHex(sha256)) return refused(400, "bad_parameter", "The name of a file is its SHA-256 in lowercase hexadecimal.")
-        if (mimeType !in SocialVideos.MIME_TYPES) return refused(415, "unsupported_type", "Only MP4 and QuickTime videos are accepted.")
-        if (total < 1 || total > config.maxFileBytes) return refused(413, "too_large", "A video is at most ${config.maxFileBytes} bytes.")
+        val image = mimeType == SocialVideos.IMAGE_MIME
+        if (mimeType !in SocialVideos.MIME_TYPES && !image) return refused(415, "unsupported_type", "Only MP4 and QuickTime videos and JPEG photos are accepted.")
+        val max = if (image) SocialVideos.MAX_IMAGE_BYTES else config.maxFileBytes
+        if (total < 1 || total > max) return refused(413, "too_large", "This file is at most $max bytes.")
         if (chunk.isEmpty() || chunk.size > SocialVideos.CHUNK_BYTES * 2) return refused(400, "bad_chunk", "A piece holds 1 to ${SocialVideos.CHUNK_BYTES * 2} bytes.")
         if (offset < 0 || offset + chunk.size > total) return refused(400, "bad_chunk", "The piece goes beyond the announced size.")
         synchronized(locks[sha256.substring(0, 2).toInt(16) % locks.size]) {
             run {
                 completeFile(sha256)?.let { return MediaUpload.Progress(it.fileSize(), true) }
-                val extension = if (mimeType == "video/quicktime") "mov" else "mp4"
+                val extension = when (mimeType) {
+                    "video/quicktime" -> "mov"
+                    SocialVideos.IMAGE_MIME -> "jpg"
+                    else -> "mp4"
+                }
                 val existing = partialFile(sha256)
                 val target = partial.resolve("$sha256-$total-$extension.part")
                 if (existing != null && existing != target) {
@@ -122,9 +136,13 @@ class SocialMediaStore(private val root: Path, private val config: SocialMediaCo
     /** The whole file arrived: its hash, its type, its duration and the absence of metadata are checked before it is kept. */
     private fun finish(sha256: String, file: Path, extension: String, total: Long): MediaUpload = synchronized(checking) {
         val bytes = Files.readAllBytes(file)
+        val image = extension == "jpg"
         val problem = when {
             bytes.size.toLong() != total -> "size_mismatch"
             sha256Hex(bytes) != sha256 -> "hash_mismatch"
+            image && MediaSniffer.kindOf(bytes) != MediaKind.Image(ImageFormat.JPEG) -> "unsupported_type"
+            image && !MetadataStripper.isClean(bytes) -> "not_cleaned"
+            image -> null
             !Mp4Cleaner.isMp4(bytes) -> "unsupported_type"
             Mp4Cleaner.leftovers(bytes).isNotEmpty() -> "not_cleaned"
             (Mp4Cleaner.durationSeconds(bytes) ?: 0) > SocialVideos.MAX_SECONDS -> "too_long"
@@ -165,7 +183,7 @@ class SocialMediaStore(private val root: Path, private val config: SocialMediaCo
         (partial.listDirectoryEntries() + complete.listDirectoryEntries()).filter { it.isRegularFile() }.sumOf { it.fileSize() }
 
     private fun completeFile(sha256: String): Path? =
-        listOf("mp4", "mov").map { complete.resolve("$sha256.$it") }.firstOrNull { it.exists() }
+        listOf("mp4", "mov", "jpg").map { complete.resolve("$sha256.$it") }.firstOrNull { it.exists() }
 
     private fun partialFile(sha256: String): Path? =
         partial.listDirectoryEntries("$sha256-*.part").firstOrNull()

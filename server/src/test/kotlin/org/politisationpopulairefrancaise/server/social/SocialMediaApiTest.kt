@@ -19,6 +19,10 @@ import org.politisationpopulairefrancaise.core.signing.EventKinds
 import org.politisationpopulairefrancaise.core.signing.LocalEventSigner
 import org.politisationpopulairefrancaise.core.signing.sign
 import org.politisationpopulairefrancaise.core.social.SocialVideos
+import org.politisationpopulairefrancaise.core.social.FeedInteractions
+import org.politisationpopulairefrancaise.core.publication.FetchResult
+import org.politisationpopulairefrancaise.core.publication.RemoteFilter
+import org.politisationpopulairefrancaise.core.publication.TagFilter
 import org.politisationpopulairefrancaise.core.social.UploadOutcome
 import org.politisationpopulairefrancaise.core.social.VideoUploader
 import org.politisationpopulairefrancaise.server.TEST_RELAY
@@ -129,6 +133,28 @@ class SocialMediaApiTest {
         // A day later, the unfinished upload goes.
         assertEquals(1, store.cleanup(Instant.now().plusSeconds(config.orphanSeconds + 60)) { false })
         assertEquals(null, store.state(sha))
+    }
+
+    @Test
+    fun likesAndCommentsGoThroughTheServerAndComeBackCounted() = testApplication {
+        start()
+        val port = ServerPublicationPort(client, "")
+        val reader = LocalEventSigner(IdentityKeys.generate())
+        val post = author.sign(kind = EventKinds.TEXT_NOTE, content = "Assemblée générale jeudi")
+        assertIs<PublicationResult.Accepted>(port.publish(post))
+        val like = reader.sign(kind = FeedInteractions.REACTION, content = "+", tags = FeedInteractions.likeTags(post))
+        val authorLike = author.sign(kind = FeedInteractions.REACTION, content = "+", tags = FeedInteractions.likeTags(post))
+        val comment = reader.sign(kind = EventKinds.TEXT_NOTE, content = "J’y serai", tags = FeedInteractions.commentTags(post))
+        listOf(like, authorLike, comment).forEach { assertIs<PublicationResult.Accepted>(port.publish(it)) }
+        // The author takes their like back.
+        val takeBack = author.sign(kind = EventKinds.DELETION_REQUEST, content = "", tags = FeedInteractions.deletionTags(authorLike))
+        assertIs<PublicationResult.Accepted>(port.publish(takeBack))
+        // What a device pulls (the same kinds as the content library), then counts.
+        val reactions = assertIs<FetchResult.Events>(port.fetch(RemoteFilter(kinds = listOf(FeedInteractions.REACTION)))).events
+        val deletions = assertIs<FetchResult.Events>(port.fetch(RemoteFilter(kinds = listOf(EventKinds.DELETION_REQUEST)))).events
+        assertEquals(mapOf(post.id to setOf(reader.publicKey.hex)), FeedInteractions.likers(reactions, deletions))
+        val notes = assertIs<FetchResult.Events>(port.fetchByTags(listOf(TagFilter("e", post.id)), RemoteFilter(kinds = listOf(EventKinds.TEXT_NOTE)))).events
+        assertEquals(mapOf(post.id to listOf(comment)), FeedInteractions.comments(notes))
     }
 
     @Test

@@ -43,7 +43,9 @@ class ContentLibraryFollowTest {
         val published = mutableListOf<SignedEvent>()
 
         val byAuthors: List<RemoteFilter> get() = filters.filter { it.authors.isNotEmpty() }
-        val general: List<RemoteFilter> get() = filters.filter { it.authors.isEmpty() }
+        /** The general pass of the publications; the public likes (D-280) have a pass of their own, without author either. */
+        val general: List<RemoteFilter> get() = filters.filter { it.authors.isEmpty() && EventKinds.TEXT_NOTE in it.kinds }
+        val all: List<RemoteFilter> get() = filters.filter { it.authors.isEmpty() }
 
         override suspend fun publish(event: SignedEvent): PublicationResult {
             published += event
@@ -94,6 +96,7 @@ class ContentLibraryFollowTest {
         assertNotEquals(stored, expected)
         // The general pass (guides and notes of everyone) carries no author: the list never travels whole.
         assertEquals(1, remote.general.size)
+        assertTrue(remote.all.all { it.authors.isEmpty() })
         // Guides, notes, and the comments of the debates of the demands (kind 1111).
         assertEquals(listOf(Article.KIND, EventKinds.TEXT_NOTE, DemandDebate.KIND), remote.general.single().kinds)
     }

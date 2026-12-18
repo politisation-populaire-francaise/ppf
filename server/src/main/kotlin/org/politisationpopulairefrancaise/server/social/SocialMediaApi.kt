@@ -165,8 +165,8 @@ fun socialMediaRefusal(store: SocialMediaStore?): (SignedEvent) -> PublicationPo
     when {
         hashes.isEmpty() -> null
         store == null -> PublicationPolicy.Decision.Refused(503, "media_unavailable", "This server does not receive videos.")
-        hashes.size > 1 -> PublicationPolicy.Decision.Refused(400, "too_many_videos", "A publication carries one video.")
-        !SocialVideos.hasIndexedVideo(event) -> PublicationPolicy.Decision.Refused(400, "video_not_indexed", "The hash of the video is repeated in an x tag.")
+        hashes.size > 1 -> PublicationPolicy.Decision.Refused(400, "too_many_videos", "A publication carries one video or one photo.")
+        !SocialVideos.hasIndexedMedia(event) -> PublicationPolicy.Decision.Refused(400, "video_not_indexed", "The hash of the video is repeated in an x tag.")
         hashes.any { store.state(it)?.complete != true } -> PublicationPolicy.Decision.Refused(409, "missing_media", "Send the video before the publication that shows it.")
         else -> null
     }

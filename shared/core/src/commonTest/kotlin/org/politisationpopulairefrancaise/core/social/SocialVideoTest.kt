@@ -44,10 +44,10 @@ class SocialVideoTest {
         assertEquals(attachment, SocialVideos.firstVideo(event))
         assertTrue(SocialVideos.hasIndexedVideo(event))
         assertEquals(listOf(attachment.sha256), event.tagValues("x"))
-        // An imeta without its x tag is not indexed; a picture or a malformed one is not a video.
+        // An imeta without its x tag is not indexed; a PNG (photos leave as JPEG) or a malformed one is refused.
         val unindexed = signer.sign(kind = EventKinds.TEXT_NOTE, content = "", tags = listOf(attachment.toTag()))
         assertEquals(false, SocialVideos.hasIndexedVideo(unindexed))
-        assertEquals(null, SocialVideos.parse(listOf("imeta", "m image/jpeg", "x ${attachment.sha256}", "size 10")))
+        assertEquals(null, SocialVideos.parse(listOf("imeta", "m image/png", "x ${attachment.sha256}", "size 10")))
         assertEquals(null, SocialVideos.parse(listOf("imeta", "m video/mp4", "x nothex", "size 10")))
     }
 

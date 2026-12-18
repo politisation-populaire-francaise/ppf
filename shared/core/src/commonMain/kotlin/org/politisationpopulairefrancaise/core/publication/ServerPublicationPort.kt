@@ -430,6 +430,15 @@ class ServerPublicationPort(
 
     override fun videoUrl(sha256: String): String = "$baseUrl${SocialVideos.PATH}/$sha256"
 
+    override suspend fun fetchMedia(sha256: String): ByteArray? = try {
+        val response = client.get(videoUrl(sha256))
+        if (response.status.value in 200..299) response.bodyAsBytes().takeIf { it.size <= SocialVideos.MAX_IMAGE_BYTES } else null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     /** `GET /api/v1/social/media/{sha256}/upload`: where an upload stands (404: nothing received yet). */
     override suspend fun uploadState(sha256: String): UploadAnswer = try {
         val response = client.get("${videoUrl(sha256)}/upload")
