@@ -128,7 +128,7 @@ class ProgrammeComparison(
     val query: String,
 ) {
     /** True when no candidate compared has a measure in the data yet. */
-    val nothingIntegrated: Boolean get() = persons.isNotEmpty() && blocks.all { b -> b.states.all { it == ProgrammeCellState.NOT_INTEGRATED } }
+    val nothingIntegrated: Boolean get() = persons.isNotEmpty() && persons.all { it.programme.measures.isEmpty() }
 
     /** How many measures are shown, all candidates together. */
     val shownCount: Int get() = blocks.sumOf { b -> b.rows.sumOf { r -> r.cells.sumOf { it.size } } }

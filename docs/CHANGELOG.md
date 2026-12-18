@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 18 décembre 2026
+- Comparer les programmes (application et site) : après avoir choisi deux candidats ou plus, toutes les mesures de leurs programmes thème par thème, côte à côte en colonnes sur ordinateur et tablette, en onglets par candidat sur téléphone ; filtre par thème, recherche dans les mesures, « Non précisé dans le programme », chiffrage quand le candidat le donne, lien vers la source et la page de chaque mesure. Le comparateur mesure par mesure reste disponible à côté. Format : `themes_programme` dans `mesures.json` et `programme.mesures` dans les fiches (`docs/FORMATS.md`).
+
 ### 17 décembre 2026
 - Revendications relevées par PPF : l'étiquette « Du mouvement » est remplacée, dans l'application et sur le site, par l'organisation nommée dans le contenu (FCPE, FNAUT, Transparency International France, France Assos Santé, Alliance écologique et sociale, Emmaüs Connect, comme les syndicats pour les autres) ; sans organisation nommée, l'ancienne étiquette reste. Aucun contenu signé n'est modifié.
 - Export en données ouvertes : `voir-partis-aides` et `voir-partis-sieges` lisent aussi le paquet réel de Décider (`finances[]` et `elus[]` des fiches des partis), chaque ligne gardant sa source ; `content` vaut `decider-donnees:partis/<slug>` et `version` `decider-donnees:<date des données>`. Jeu fictif de test complété (`parti-fictif-a`).
