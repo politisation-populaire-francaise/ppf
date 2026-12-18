@@ -25,7 +25,7 @@ data class VideoAttachment(
         url?.let { add("url $it") }
         add("m $mimeType")
         add("x $sha256")
-        add("size $size")
+        add("size ${this@VideoAttachment.size}")
         durationSeconds?.let { add("duration $it") }
     }
 
