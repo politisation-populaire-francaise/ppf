@@ -27,6 +27,13 @@ fun livePostsSource(events: EventRepository, isEditor: (String) -> Boolean): Liv
     }.filter { isEditor(it.pubkey) }
 }
 
+/** The publications of the feed that show a video (D-280), newest first; the repository never serves a withheld one. */
+fun videoPostsSource(events: EventRepository): org.politisationpopulairefrancaise.web.VideoPostsSource = org.politisationpopulairefrancaise.web.VideoPostsSource {
+    withContext(Dispatchers.IO) {
+        events.query(EventFilter(kinds = listOf(EventKinds.TEXT_NOTE), limit = EventFilter.MAX_LIMIT))
+    }.filter(org.politisationpopulairefrancaise.core.social.SocialVideos::hasIndexedVideo)
+}
+
 /**
  * The package `semaine` of the folder of open data (`PPF_OPEN_DATA_DIR`, written by the import tool), read again
  * only when the file changes: « En direct » is the home of the site. Null without the folder.

@@ -94,6 +94,9 @@ data class FeedPost(
     val id: String get() = event.id
     val topics: List<String> get() = event.tagValues("t")
 
+    /** The video of the publication (D-280), when it carries one. */
+    val video: org.politisationpopulairefrancaise.core.social.VideoAttachment? get() = org.politisationpopulairefrancaise.core.social.SocialVideos.firstVideo(event)
+
     /** Example contents carry the marker required by the cahier des charges; it is shown as a badge. */
     val example: Boolean get() = event.content.trimStart().startsWith(EXAMPLE_MARKER)
 
@@ -388,6 +391,43 @@ class ContentLibrary(
             reload(store)
         }
         return true
+    }
+
+    /** Where the videos go and come from: the server, when one is configured (D-280). */
+    private val videoClient: org.politisationpopulairefrancaise.core.social.VideoUploadClient?
+        get() = remote as? org.politisationpopulairefrancaise.core.social.VideoUploadClient
+
+    /** True when this device can send a video (a server is configured). */
+    val canSendVideos: Boolean get() = store != null && videoClient != null
+
+    /** The address a player reads a video from; null without a server. */
+    fun videoUrl(sha256: String): String? = videoClient?.videoUrl(sha256)
+
+    /**
+     * Sends a prepared video piece by piece (it resumes where the server stopped), then signs and
+     * publishes the publication that shows it: the server refuses a publication whose video it does
+     * not hold, so the order matters. The text may be empty.
+     */
+    suspend fun publishVideo(
+        signer: EventSigner,
+        text: String,
+        video: org.politisationpopulairefrancaise.core.social.SocialVideos.Prepared,
+        uploader: org.politisationpopulairefrancaise.core.social.VideoUploader? = null,
+        onProgress: (sent: Long, total: Long) -> Unit = { _, _ -> },
+    ): org.politisationpopulairefrancaise.core.social.UploadOutcome {
+        val store = store ?: return org.politisationpopulairefrancaise.core.social.UploadOutcome.Refused("no_store")
+        val client = videoClient ?: return org.politisationpopulairefrancaise.core.social.UploadOutcome.Refused("no_server")
+        val outcome = (uploader ?: org.politisationpopulairefrancaise.core.social.VideoUploader(client)).upload(video, signer, onProgress)
+        if (outcome != org.politisationpopulairefrancaise.core.social.UploadOutcome.Done) return outcome
+        val attachment = video.attachment.copy(url = client.videoUrl(video.attachment.sha256))
+        val event = signer.sign(kind = EventKinds.TEXT_NOTE, content = text.trim(), tags = attachment.tags())
+        withContext(Dispatchers.Default) { store.store(event, pending = true) }
+        reload(store)
+        remote?.let { remote ->
+            SyncService(store, remote).publishPending()
+            reload(store)
+        }
+        return outcome
     }
 
     private suspend fun importBundledContents(store: LocalEventStore) {
