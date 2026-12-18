@@ -132,7 +132,7 @@ class SocialMediaStore(private val root: Path, private val config: SocialMediaCo
         }
         if (problem != null) {
             Files.deleteIfExists(file)
-            return when (problem) {
+            return@synchronized when (problem) {
                 "not_cleaned" -> refused(422, problem, "The video still carries metadata: it must be cleaned on the device before it is sent.")
                 "too_long" -> refused(422, problem, "A video lasts at most ${SocialVideos.MAX_SECONDS} seconds.")
                 "unsupported_type" -> refused(415, problem, "Only MP4 and QuickTime videos are accepted.")

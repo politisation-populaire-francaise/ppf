@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 18 décembre 2026
+- Vidéos du réseau social (D-280) : publier une vidéo MP4 ou MOV depuis Android ou l'ordinateur (60 Mo et 3 minutes au plus) ; lieu, date, modèle du téléphone et XMP retirés sur l'appareil avant l'envoi, sans changer la taille du fichier ; envoi par morceaux de 512 Ko signés (NIP-98) qui reprend là où il s'est arrêté, avec un message clair et « Reprendre l'envoi » ; le serveur relit le fichier (empreinte, nettoyage, durée), le garde sur son disque (`PPF_SOCIAL_MEDIA_DIR`) et ne le sert, par plages, que tant qu'une publication non masquée le montre ; fichiers orphelins effacés après 24 heures. Lecture dans le fil et dans la vue « Vidéos » (lecteur du système sur Android, lecteur de l'ordinateur sur bureau, rien n'est téléchargé avant « Lire ») et sur le site (`/fil/videos`, sans JavaScript).
+
 ### 17 décembre 2026
 - Revendications relevées par PPF : l'étiquette « Du mouvement » est remplacée, dans l'application et sur le site, par l'organisation nommée dans le contenu (FCPE, FNAUT, Transparency International France, France Assos Santé, Alliance écologique et sociale, Emmaüs Connect, comme les syndicats pour les autres) ; sans organisation nommée, l'ancienne étiquette reste. Aucun contenu signé n'est modifié.
 - Export en données ouvertes : `voir-partis-aides` et `voir-partis-sieges` lisent aussi le paquet réel de Décider (`finances[]` et `elus[]` des fiches des partis), chaque ligne gardant sa source ; `content` vaut `decider-donnees:partis/<slug>` et `version` `decider-donnees:<date des données>`. Jeu fictif de test complété (`parti-fictif-a`).

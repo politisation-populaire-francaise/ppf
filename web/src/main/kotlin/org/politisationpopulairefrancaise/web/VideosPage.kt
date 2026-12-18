@@ -67,8 +67,9 @@ fun Route.videosPage(source: VideoPostsSource?) {
                                 attributes["src"] = "${SocialVideos.PATH}/${video.sha256}"
                                 attributes["type"] = video.mimeType
                                 // Shown by browsers that cannot play the file.
-                                a(href = "${SocialVideos.PATH}/${video.sha256}") { +"Télécharger la vidéo" }
+                                +"Votre navigateur ne lit pas cette vidéo."
                             }
+                            p(classes = "muted") { a(href = "${SocialVideos.PATH}/${video.sha256}") { +"Télécharger la vidéo" } }
                             if (event.content.isNotBlank()) p(classes = "video-caption") { +event.content.trim() }
                             p(classes = "muted") {
                                 +(video.durationSeconds?.let { "Durée : ${it / 60} min ${(it % 60).toString().padStart(2, '0')} s · " } ?: "")
