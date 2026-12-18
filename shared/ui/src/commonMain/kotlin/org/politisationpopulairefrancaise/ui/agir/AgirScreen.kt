@@ -166,6 +166,9 @@ enum class AgirDeepLink(val route: AgirRoute) {
 
     /** « Appels à témoins »: the wall of calls filtered on the calls for witnesses. */
     WITNESS_CALLS(AgirRoute.CALLS),
+
+    /** « Mes témoignages »: the follow-up of the user's testimonies, shown first in « Témoigner ». */
+    MY_TESTIMONIES(AgirRoute.TESTIFY),
 }
 
 /** A screen of another block plugged into "Agir": it fills [modifier] and offers a way back with [onBack]. */
@@ -237,6 +240,9 @@ fun AgirScreen(
     var solidarityTab by remember { mutableStateOf<SolidarityTab?>(null) }
     // « Appels à témoins » of the menu: the wall of calls filtered on them, applied below once the calls exist.
     var witnessCalls by remember { mutableStateOf(false) }
+    // « Mes témoignages » from the menu: the follow-up list comes before the form, until « Témoigner » is left.
+    var mineFirst by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(route) { if (route != AgirRoute.TESTIFY) mineFirst = false }
     LaunchedEffect(requestedRoute, requestedLink) {
         if (requestedRoute != null || requestedLink != null) {
             route = requestedLink?.route ?: requestedRoute ?: route
@@ -246,6 +252,7 @@ fun AgirScreen(
                 AgirDeepLink.MISSIONS -> solidarityTab = SolidarityTab.MISSIONS
                 AgirDeepLink.FUNDS -> solidarityTab = SolidarityTab.FUNDS
                 AgirDeepLink.WITNESS_CALLS -> witnessCalls = true
+                AgirDeepLink.MY_TESTIMONIES -> mineFirst = true
                 null -> Unit
             }
             onRouteRequestHandled()
@@ -646,6 +653,7 @@ fun AgirScreen(
                     onCreateAccount = { onNavigate(Space.MON_ESPACE) },
                     camera = camera,
                     onOpenPublished = { openPublished(null) },
+                    mineFirst = mineFirst,
                 )
                 AgirRoute.TESTIMONIES -> {
                     // The title of the call a testimony answers comes from the calls of the device.

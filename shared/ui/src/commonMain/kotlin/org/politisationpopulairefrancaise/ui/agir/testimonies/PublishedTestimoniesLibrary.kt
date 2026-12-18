@@ -229,6 +229,9 @@ fun rememberPublishedTestimoniesLibrary(dependencies: AppDependencies, start: Bo
             remote = dependencies.remote,
             scope = scope,
             codec = platformImageCodec(),
+            photoSource = (dependencies.remote as? org.politisationpopulairefrancaise.core.publication.ServerPublicationPort)
+                ?.let(org.politisationpopulairefrancaise.core.agir.testimonies.ServerTestimonyTransport::of)
+                ?.let { transport -> { sha: String -> transport.publishedPhoto(sha) } },
         ).also { if (start) it.start() }
     }
 }

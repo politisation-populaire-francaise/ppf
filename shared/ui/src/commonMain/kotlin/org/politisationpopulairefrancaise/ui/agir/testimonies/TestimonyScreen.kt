@@ -201,6 +201,8 @@ fun TestimonyScreen(
     camera: ProtectedCameraState? = null,
     /** Opens « Témoignages publiés » (AG-07); null: no link. */
     onOpenPublished: (() -> Unit)? = null,
+    /** « Mes témoignages » from the menu: the follow-up list first (phone and tablet). */
+    mineFirst: Boolean = false,
 ) {
     LaunchedEffect(library) { library.start() }
     val chooser = picker ?: rememberImagePicker { result ->
@@ -247,9 +249,15 @@ fun TestimonyScreen(
             }
         } else {
             Column(Modifier.readingWidth()) {
+                if (mineFirst) {
+                    Mine(library)
+                    Spacer(Modifier.height(24.dp))
+                }
                 Form(library, session, chooser, onCreateAccount, camera, openCamera)
-                Spacer(Modifier.height(24.dp))
-                Mine(library)
+                if (!mineFirst) {
+                    Spacer(Modifier.height(24.dp))
+                    Mine(library)
+                }
             }
         }
     }

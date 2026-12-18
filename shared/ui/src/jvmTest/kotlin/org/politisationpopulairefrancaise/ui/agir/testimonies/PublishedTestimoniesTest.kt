@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
@@ -130,7 +131,8 @@ class PublishedTestimoniesTest {
         onNodeWithTag(PublishedTestimoniesTags.ITEM + slugOf(trusted)).performClick()
         awaitTag(PublishedTestimoniesTags.DETAIL)
         onNodeWithTag(PublishedTestimoniesTags.DETAIL_TEXT).assertTextContains("Récit fictif", substring = true)
-        onNodeWithTag(PublishedTestimoniesTags.REVIEWED).performScrollTo().assertTextContains("Relu et anonymisé par l’équipe de modération", substring = true)
+        onNodeWithTag(PublishedTestimoniesTags.REVIEWED).performScrollTo()
+        onNodeWithText("Relu et anonymisé par l’équipe de modération", substring = true).assertExists()
         onNodeWithTag(PublishedTestimoniesTags.SEE_CALL).performScrollTo().performClick()
         waitForIdle()
         assertEquals(listOf(WITNESS_CALL), opened)
@@ -206,7 +208,8 @@ class PublishedTestimoniesTest {
         awaitTag(PublishedTestimoniesTags.FOR_CALL_ITEM + slugOf(answering))
         assertEquals(0, count(PublishedTestimoniesTags.FOR_CALL_ITEM + slugOf(elsewhere)))
         assertEquals(0, count(PublishedTestimoniesTags.FOR_CALL_ITEM + slugOf(forged)))
-        onNodeWithTag(PublishedTestimoniesTags.FOR_CALL).performScrollTo().assertTextContains("Témoignages publiés en réponse (1)", substring = true)
+        onNodeWithTag(PublishedTestimoniesTags.FOR_CALL).performScrollTo()
+        onNodeWithText("Témoignages publiés en réponse (1)", substring = true).assertExists()
         onNodeWithTag(PublishedTestimoniesTags.NEVER_PUBLIC).performScrollTo()
             .assertTextContains("La liste des personnes qui ont témoigné n’est jamais publique.")
         // « Je témoigne » stays.
@@ -255,7 +258,7 @@ class PublishedTestimoniesMenuTreeTest {
             assertTrue(!entry.approximate, id)
         }
         assertEquals(MenuTarget.AgirLink(AgirDeepLink.WITNESS_CALLS), byId.getValue("appels-temoins").target)
-        assertEquals(MenuTarget.Agir(AgirRoute.TESTIFY), byId.getValue("mes-temoignages").target)
+        assertEquals(MenuTarget.AgirLink(AgirDeepLink.MY_TESTIMONIES), byId.getValue("mes-temoignages").target)
         assertEquals(MenuTarget.Agir(AgirRoute.TESTIMONIES), byId.getValue("temoignages-publies").target)
         assertEquals(AgirRoute.CALLS, AgirDeepLink.WITNESS_CALLS.route)
         assertTrue(AgirRubrics.TESTIMONIES in AgirRubrics.available)

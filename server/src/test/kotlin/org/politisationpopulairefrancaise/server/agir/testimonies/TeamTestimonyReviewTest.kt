@@ -185,7 +185,7 @@ class TeamTestimonyReviewTest {
         // An emergency cut stops it too.
         links.set(member.account.id, app.publicKey.hex, clock.instant())
         sessions.open(member.account.id, app.publicKey.hex)
-        bo.emergencyCut(BackOfficeTestData.auth(bo, member), member.account.id, null)
+        bo.operatorCut("Camille", null)
         assertEquals(TeamReviewAnswer.NoSession, remote.pending(app))
 
         // A member without the permission of the queue never reviews, even with a session.

@@ -90,7 +90,8 @@ fun Route.testimonyPages(testimonies: TestimoniesSource?, calls: CallsSource?) {
     }
     if (testimonies != null) {
         get(TestimonyPaths.PUBLISHED) {
-            call.respondHtml { testimoniesDocument(testimonies.testimonies()) }
+            val all = testimonies.testimonies()
+            call.respondHtml { testimoniesDocument(all) }
         }
         get("${TestimonyPaths.PUBLISHED}/{slug}") {
             val found = testimonyBySlug(call.parameters["slug"].orEmpty(), testimonies.testimonies())

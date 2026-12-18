@@ -179,7 +179,7 @@ object FullMenu {
                 // The wall of calls filtered on the calls for witnesses.
                 e("appels-temoins", Res.string.menu_appels_temoins, MenuTarget.AgirLink(AgirDeepLink.WITNESS_CALLS)),
                 // « Mes témoignages » lives in « Témoigner », beside its form.
-                e("mes-temoignages", Res.string.menu_mes_temoignages, MenuTarget.Agir(AgirRoute.TESTIFY)),
+                e("mes-temoignages", Res.string.menu_mes_temoignages, MenuTarget.AgirLink(AgirDeepLink.MY_TESTIMONIES)),
                 e("camera", Res.string.menu_camera, MenuTarget.AgirLink(AgirDeepLink.CAMERA)),
                 e("harcelement", Res.string.menu_harcelement, MenuTarget.HarassmentKit),
                 e("manifestation", Res.string.menu_manifestation, MenuTarget.Agir(AgirRoute.MANIFESTATION)),
