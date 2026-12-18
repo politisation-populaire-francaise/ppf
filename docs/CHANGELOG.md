@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 18 décembre 2026
+- Exemples retirés là où du réel existe (demande de la propriétaire) : la pétition locale [EXEMPLE] quitte le paquet livré de « Décider » (elle reste dans `content/tests/exemples` pour les tests) ; « En direct » et l'accueil, dans l'application et sur le site, ne montrent plus les appels [EXEMPLE] (bloc « Appels qui pressent » et titres à la une), qui restent dans leur rubrique « Appels ». Restent [EXEMPLE], faute de donnée réelle dans leur rubrique : appels, solidarité, transparence, communiqué de presse, Parlement embarqué.
+
 ### 17 décembre 2026
 - Revendications relevées par PPF : l'étiquette « Du mouvement » est remplacée, dans l'application et sur le site, par l'organisation nommée dans le contenu (FCPE, FNAUT, Transparency International France, France Assos Santé, Alliance écologique et sociale, Emmaüs Connect, comme les syndicats pour les autres) ; sans organisation nommée, l'ancienne étiquette reste. Aucun contenu signé n'est modifié.
 - Export en données ouvertes : `voir-partis-aides` et `voir-partis-sieges` lisent aussi le paquet réel de Décider (`finances[]` et `elus[]` des fiches des partis), chaque ligne gardant sa source ; `content` vaut `decider-donnees:partis/<slug>` et `version` `decider-donnees:<date des données>`. Jeu fictif de test complété (`parti-fictif-a`).
