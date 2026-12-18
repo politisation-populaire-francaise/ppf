@@ -70,6 +70,18 @@ class ProgrammePagesTest {
     }
 
     @Test
+    fun aSheetWithMeasuresShowsThemInsteadOfTheOldPoints() {
+        val html = render { candidateDocument(data, data.person("alex-modele")!!) }
+        assertTrue(html.contains("4 mesures citées mot pour mot"))
+        assertTrue(html.contains("href=\"/decider/comparer/programmes?c=alex-modele\""))
+        assertFalse(html.contains("Son programme en"))
+        assertFalse(html.contains("programme-points"))
+        // One candidate alone: all of their programme, theme by theme.
+        val one = page(listOf("alex-modele"))
+        assertTrue(one.contains("[EXEMPLE] Ouvrir 10 000 lits à l’hôpital public."))
+    }
+
+    @Test
     fun theLinksKeepTheCandidatesAndTheSearch() {
         assertEquals("/decider/comparer/programmes?c=a&c=b&t=sante&q=h%C3%B4pital+public", ProgrammeLinks.of(listOf("a", "b"), "sante", "hôpital public"))
     }

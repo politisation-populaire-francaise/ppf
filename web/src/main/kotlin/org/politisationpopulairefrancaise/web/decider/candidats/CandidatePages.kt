@@ -498,6 +498,18 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
             status.detail?.let { p { +it } }
             p { a(href = "/decider#pacte") { +"Lire la Constitution Citoyenne et Démocratique" } }
         }
+        val measures = person.programme.measures
+        // All the measures of the programme, quoted word for word, take the place of the old ten points.
+        if (measures.isNotEmpty()) foldSection("programme", "Son programme", plural(measures.size, "mesure citée mot pour mot", "mesures citées mot pour mot"), emptyList(), open = true) { _ ->
+            p(classes = "muted") { +"Chaque mesure est citée mot pour mot du programme, avec sa source ; seul le classement par thème est fait par l’IA, en cours de relecture." }
+            ul {
+                data.programmeThemes.themes.forEach { t ->
+                    val n = measures.count { it.theme == t.id }
+                    if (n > 0) li { a(href = ProgrammeLinks.of(listOf(person.slug), t.id, "")) { +t.title }; +" : ${plural(n, "mesure", "mesures")}" }
+                }
+            }
+            p { a(href = ProgrammeLinks.of(listOf(person.slug), null, "")) { +"Lire toutes ses mesures, thème par thème" } }
+        } else {
         val programmeLine = if (points.isEmpty()) "aucun point relevé à ce jour" else plural(points.size, "point relevé", "points relevés")
         foldSection("programme", if (points.size >= Programme.MIN_POINTS) "Son programme en ${points.size} points" else "Son programme", programmeLine, groupedSources(points.map { it.source }), open = true) { notes ->
             if (points.size < Programme.MIN_POINTS) p(classes = "notice") { +(PROGRAMME_WORDS[person.programme.statusId] ?: "Moins de dix points relevés à ce jour.") }
@@ -506,7 +518,7 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
                 ol(classes = "programme-points") {
                     points.forEach { point ->
                         li {
-                            p { point.theme?.let { span(classes = "muted") { +"$it · " } }; strong { +point.title } }
+                            p { point.theme?.let { span(classes = "muted") { +"$it · " } }; strong { +quoted(point.title) } }
                             point.detail?.let { p { +it } }
                             point.quote?.let { blockQuote { +quoted(it) } }
                             notes.of(point.source)?.let { p(classes = "muted") { +"source $it" } }
@@ -514,6 +526,7 @@ fun HTML.candidateDocument(data: DeciderData, person: PersonSheet) {
                     }
                 }
             }
+        }
         }
         foldSection("votes", "Ses votes au Parlement", if (votes.isEmpty()) "aucun vote relevé" else plural(votes.size, "vote relevé", "votes relevés")) { _ ->
             if (votes.isEmpty()) p(classes = "muted") { +"Aucun vote relevé à ce jour. Sans mandat parlementaire, il n’y a pas de vote à relever." }

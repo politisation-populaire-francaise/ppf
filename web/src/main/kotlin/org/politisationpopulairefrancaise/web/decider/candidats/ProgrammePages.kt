@@ -75,7 +75,9 @@ fun Route.programmePages(data: () -> DeciderData) {
         val current = data()
         val parameters = call.request.queryParameters
         val selected = current.selection(parameters.getAll(CandidateLinks.CANDIDATE_PARAMETER).orEmpty().toSet())
-        if (selected.size < ProgrammeComparator.MIN_CANDIDATES) {
+        // Two candidates to compare, or one to read all of their programme (from their sheet).
+        val readable = selected.size >= ProgrammeComparator.MIN_CANDIDATES || (selected.size == 1 && selected[0].programme.measures.isNotEmpty())
+        if (!readable) {
             call.respondHtml { pickerDocument(current, needTwo = true) }
             return@get
         }
