@@ -138,10 +138,10 @@ class ContentLibrary(
     private val remote: RemoteEvents?,
     private val scope: CoroutineScope,
     private val follows: FollowStore? = null,
-    /** The publications saved for later (S-07), on the device only; null keeps them in memory (tests, previews). */
-    private val saves: org.politisationpopulairefrancaise.core.social.SavedPostStore? = null,
     /** Shuffles the followed keys before batching them; injectable so that tests can check the order. */
     private val random: Random = Random.Default,
+    /** The publications saved for later (S-07), on the device only; null keeps them in memory (tests, previews). */
+    private val saves: org.politisationpopulairefrancaise.core.social.SavedPostStore? = null,
 ) {
     /** Writes to the device's list of followed accounts happen one at a time, in the order the user acted. */
     private val followWrites = Mutex()
