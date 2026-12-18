@@ -152,8 +152,9 @@ private const val BLOCK_ITEMS: Int = 3
 fun UrgentCallsBlock(calls: CallsLibrary, modifier: Modifier = Modifier, onOpen: (Call) -> Unit) {
     LaunchedEffect(calls) { calls.start() }
     val now = calls.now()
+    // « En direct » holds real contents: a fictional call stays in its own rubric, « Appels ».
     val urgent = calls.calls
-        .filter { it.isOpen && (it.deadline == null || it.deadline!! >= now) }
+        .filter { !it.isExample && it.isOpen && (it.deadline == null || it.deadline!! >= now) }
         .sortedBy { it.dueAt ?: Long.MAX_VALUE }
         .take(BLOCK_ITEMS)
     Column(modifier.testTag(LiveBoardTags.CALLS)) {
