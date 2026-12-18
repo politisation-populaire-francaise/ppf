@@ -7,6 +7,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsBytes
@@ -47,6 +48,9 @@ import org.politisationpopulairefrancaise.core.signing.EventSigner
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
 import org.politisationpopulairefrancaise.core.urne.Nip98
+import org.politisationpopulairefrancaise.core.social.SocialVideos
+import org.politisationpopulairefrancaise.core.social.UploadAnswer
+import org.politisationpopulairefrancaise.core.social.VideoUploadClient
 import org.politisationpopulairefrancaise.core.voir.parlement.ParliamentFormat
 import org.politisationpopulairefrancaise.core.territoires.TerritoiresReader
 
@@ -61,7 +65,7 @@ class ServerPublicationPort(
     internal val client: HttpClient,
     /** Origin of the server, without trailing slash, e.g. "https://politisation-populaire-francaise.org". */
     internal val baseUrl: String,
-) : RemoteEvents, ProposalStatusSource, HeldStatusSource, CompromisedRefusals, CaseSender, SlotClient {
+) : RemoteEvents, ProposalStatusSource, HeldStatusSource, CompromisedRefusals, CaseSender, SlotClient, VideoUploadClient {
 
     private val refused = MutableStateFlow<Set<String>>(emptySet())
     override val refusedAsCompromised: StateFlow<Set<String>> get() = refused
@@ -424,6 +428,34 @@ class ServerPublicationPort(
         return parliamentAnswer(response.status.value, body, response.headers[HttpHeaders.ETag], isPackage = name != null)
     }
 
+    override fun videoUrl(sha256: String): String = "$baseUrl${SocialVideos.PATH}/$sha256"
+
+    /** `GET /api/v1/social/media/{sha256}/upload`: where an upload stands (404: nothing received yet). */
+    override suspend fun uploadState(sha256: String): UploadAnswer = try {
+        val response = client.get("${videoUrl(sha256)}/upload")
+        uploadAnswer(response.status.value, runCatching { response.bodyAsText() }.getOrNull(), response.headers[HttpHeaders.RetryAfter], absentIsEmpty = true)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        UploadAnswer.Unreachable()
+    }
+
+    /** `PUT /api/v1/social/media/{sha256}?offset=&total=&type=`: one piece, signed by its author (NIP-98, the URL and the piece's hash). */
+    override suspend fun sendChunk(sha256: String, mimeType: String, offset: Long, total: Long, chunk: ByteArray, signer: EventSigner): UploadAnswer = try {
+        val url = "${videoUrl(sha256)}?offset=$offset&total=$total&type=${mimeType.replace("/", "%2F")}"
+        val authorization = Nip98.authorization(signer, url, "PUT", chunk, currentEpochSeconds())
+        val response = client.put(url) {
+            header(HttpHeaders.Authorization, authorization)
+            contentType(ContentType.Application.OctetStream)
+            setBody(chunk)
+        }
+        uploadAnswer(response.status.value, runCatching { response.bodyAsText() }.getOrNull(), response.headers[HttpHeaders.RetryAfter], absentIsEmpty = false)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        UploadAnswer.Unreachable()
+    }
+
     override suspend fun fetchComparatorPhoto(sha256: String): ByteArray? {
         require(ComparatorPhotos.isSha256(sha256)) { "Not a SHA-256: $sha256" }
         return try {
@@ -546,6 +578,25 @@ class ServerPublicationPort(
         /** The address of the index ([name] null) or of one package of the parliamentary open data. */
         internal fun parliamentUrl(baseUrl: String, name: String?): String =
             if (name == null) "$baseUrl/api/v1/parlement" else "$baseUrl/api/v1/parlement/$name"
+
+        @Serializable
+        internal class UploadStateBody(val received: Long = 0, val complete: Boolean = false, val error: String? = null)
+
+        /**
+         * The answer of the server to a piece or a question about an upload. 200/201 and 409 (`offset_mismatch`,
+         * which says where the server stands) give the progress; 404 before any piece is "nothing yet"; 429 and
+         * 5xx are pauses; any other refusal is final.
+         */
+        internal fun uploadAnswer(status: Int, body: String?, retryAfter: String?, absentIsEmpty: Boolean): UploadAnswer {
+            val parsed = body?.let { runCatching { json.decodeFromString(UploadStateBody.serializer(), it) }.getOrNull() }
+            return when {
+                status in 200..299 && parsed != null -> UploadAnswer.Progress(parsed.received, parsed.complete)
+                status == 409 && parsed != null && parsed.error == "offset_mismatch" -> UploadAnswer.Progress(parsed.received, parsed.complete)
+                status == 404 && absentIsEmpty -> UploadAnswer.Progress(0, false)
+                status == 429 || status >= 500 -> UploadAnswer.Unreachable(retryAfter?.trim()?.toLongOrNull())
+                else -> UploadAnswer.Refused(parsed?.error ?: "http_$status")
+            }
+        }
 
         /** Like [elusAnswer], for the parliamentary open data. */
         internal fun parliamentAnswer(status: Int, body: ByteArray?, etag: String?, isPackage: Boolean): OpenDataDownload = when {

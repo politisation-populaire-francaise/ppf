@@ -104,6 +104,8 @@ fun Route.eventsApi(
     deliberation: DeliberationSubmissions? = null,
     /** Refuses the comparators and positions of an election while it is frozen (DE-16, Q4 option A). */
     comparatorFreeze: ComparatorFreeze? = null,
+    /** A publication naming a video the server does not hold yet is refused (D-280). */
+    mediaRefusal: (SignedEvent) -> PublicationPolicy.Decision.Refused? = { null },
 ) {
     if (repository == null) {
         route("/api/v1/{...}") {
@@ -170,6 +172,7 @@ fun Route.eventsApi(
                 PublicationPolicy.Decision.Allowed -> Unit
             }
             comparatorFreeze?.refusal(event)?.let { return@post call.refuse(it) }
+            withContext(Dispatchers.IO) { mediaRefusal(event) }?.let { return@post call.refuse(it) }
             accountTypes?.let { types -> withContext(Dispatchers.IO) { types.check(event) } }?.let { return@post call.refuse(it) }
             // A recovery commitment (1776) or a compromise notice (1777): checked and stored together, under the lock of the account.
             if (recovery.concerns(event)) {

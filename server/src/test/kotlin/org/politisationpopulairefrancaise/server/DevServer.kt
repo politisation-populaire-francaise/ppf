@@ -119,6 +119,10 @@ fun main() {
     val testimonies = TestimonySpace(
         TestimonyStore(dataSource, testimonyConfig.directory!!), testimonyConfig, repository, PublicationPolicy(editors), testimonySetup.clock, testimonySetup.timestamping,
     )
+    // Videos of the feed (D-280): a temporary folder unless PPF_SOCIAL_MEDIA_DIR is set.
+    val socialMedia = org.politisationpopulairefrancaise.server.social.SocialMediaConfig.fromEnvironment().let { config ->
+        config.copy(directory = config.directory ?: java.nio.file.Files.createTempDirectory("ppf-dev-videos"))
+    }
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     println(
         "Development server: ${seeded.size} bundled content(s) loaded, example rooms \"$DEMO_GROUP_ID\" and \"atelier-logement-lyon\" loaded, " +
@@ -126,6 +130,7 @@ fun main() {
     )
     println("Agir space: ${BundledContents.AGIR_FILES.joinToString { "$it ${bundled[it].orEmpty().size}" }}, review of held contents at /dev/held.")
     println("Testimonies: encrypted for the example keys, review at /dev/testimonies.")
+    println("Videos of the feed: files in ${socialMedia.directory}, site page at http://localhost:$port/fil/videos")
     println("Voir: ${bundled[BundledContents.VOIR_FILE].orEmpty().size} block(s) of ${BundledContents.VOIR_FILE}, pages at http://localhost:$port/voir")
     println("Comprendre: ${(listOf("fiches.json") + BundledContents.COMPRENDRE_FILES).joinToString { "$it ${bundled[it].orEmpty().size}" }}, pages at http://localhost:$port/comprendre")
     println("Décider: ${bundled[BundledContents.DECIDER_FILE].orEmpty().size} content(s) of ${BundledContents.DECIDER_FILE}, pages at http://localhost:$port/decider")
@@ -153,7 +158,7 @@ fun main() {
             }
         },
     ) {
-        module(dataSource, PublicationPolicy(editors), revendications = revendications, testimonies = testimonySetup, backOffice = backOffice)
+        module(dataSource, PublicationPolicy(editors), revendications = revendications, testimonies = testimonySetup, socialMedia = socialMedia, backOffice = backOffice)
         routing {
             // The stand-ins of the review answer on the public port only, never on the back-office port.
             publicPort(backOffice?.config?.port) {

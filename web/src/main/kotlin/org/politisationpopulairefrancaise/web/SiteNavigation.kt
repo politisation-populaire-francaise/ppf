@@ -181,13 +181,13 @@ object SiteNavigation {
             "ensemble", "Ensemble", "users-round", "/${Space.FIL.id}", setOf(Space.FIL, Space.MESSAGES),
             views = listOf(
                 NavView("fil", "Fil", "/${Space.FIL.id}"),
-                NavView("videos", "Vidéos", null),
+                NavView("videos", "Vidéos", VIDEOS_PATH),
                 NavView("messages", "Messages", "/${Space.MESSAGES.id}"),
                 NavView("collectifs", "Collectifs", "/agir/collectifs"),
             ),
             groups = listOf(
                 NavGroup("Fil", "/${Space.FIL.id}"),
-                NavGroup("Vidéos", null),
+                NavGroup("Vidéos", VIDEOS_PATH),
                 NavGroup("Messages", "/${Space.MESSAGES.id}"),
                 NavGroup("Collectifs", "/agir/collectifs"),
             ),

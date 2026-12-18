@@ -3,6 +3,9 @@ package org.politisationpopulairefrancaise.ui.feed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import org.politisationpopulairefrancaise.ui.media.VideoPlayer
+import org.politisationpopulairefrancaise.ui.media.VideoPoster
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -111,10 +114,16 @@ data class PostView(
     val verified: Boolean = false,
     val example: Boolean = false,
     val pending: Boolean = false,
+    /** The video of the publication (D-280), shown instead of the slides. */
+    val video: PostVideo? = null,
 )
+
+/** A video in a publication: [url] is null when no server answers (the frame says it will come). */
+data class PostVideo(val url: String?, val description: String, val details: String, val offlineLabel: String)
 
 object PostTags {
     const val MEDIA = "post-media-" // followed by the key of the publication
+    const val VIDEO = "post-video-" // the frame of the video of the publication
     const val TEXT = "post-text-" // the caption, or the text itself when there is no media
     const val MORE = "post-more-" // « plus » / « moins » under a long caption
     const val MENU = "post-menu-" // the « … » of the author row
@@ -151,7 +160,7 @@ fun PostItem(
     var open by rememberSaveable(post.key) { mutableStateOf(false) }
     var overflows by remember(post.key) { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { post.slides.size })
-    val hasMedia = post.slides.isNotEmpty()
+    val hasMedia = post.slides.isNotEmpty() || post.video != null
 
     Column(modifier.fillMaxWidth()) {
         // Author row: avatar and name open the author box; « Suivre » is a quiet word, the rest sits behind « … ».
@@ -228,7 +237,18 @@ fun PostItem(
             }
         }
 
-        if (hasMedia) {
+        if (post.video != null) {
+            Spacer(Modifier.height(6.dp))
+            // A video goes edge to edge on a phone, in a 4:5 frame (the format of vertical phone videos, cropped by the player's own fit).
+            Box(Modifier.fillMaxWidth().padding(horizontal = if (wide) 16.dp else 0.dp).aspectRatio(4f / 5f).clip(RoundedCornerShape(if (wide) 12.dp else 0.dp)).testTag(PostTags.VIDEO + post.key)) {
+                val video = post.video
+                if (video.url != null) {
+                    VideoPlayer(video.url, video.description, Modifier.fillMaxSize())
+                } else {
+                    VideoPoster(video.offlineLabel, video.description, onPlay = null, modifier = Modifier.fillMaxSize())
+                }
+            }
+        } else if (hasMedia) {
             Spacer(Modifier.height(6.dp))
             PostMedia(post, pagerState.currentPage, wide) { mediaModifier ->
                 if (post.slides.size == 1) {
