@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The comparator of the programmes: every measure of each programme, theme by theme, side by side. -->
+<resources>
+    <string name="prog_go">Comparer les programmes</string>
+    <string name="prog_need_two">Cochez au moins deux candidats pour comparer leurs programmes.</string>
+    <string name="prog_title">Les programmes, thème par thème</string>
+    <string name="prog_mention">Chaque mesure est reprise fidèlement du programme du candidat, avec les mots exacts du document et sa source. Rédigé par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique.</string>
+    <string name="prog_positions">Voir les positions sur les mesures comparées</string>
+    <string name="prog_to_programmes">Voir les programmes complets</string>
+    <string name="prog_search">Chercher dans les mesures</string>
+    <string name="prog_search_clear">Effacer la recherche</string>
+    <string name="prog_all_themes">Tous les thèmes</string>
+    <string name="prog_unspecified">Non précisé dans le programme</string>
+    <string name="prog_no_match">Aucune mesure de ce thème avec ces mots</string>
+    <string name="prog_not_integrated">Programme pas encore intégré : rien n’en est déduit.</string>
+    <string name="prog_nothing_integrated">Aucun des programmes choisis n’est encore intégré. Ils le seront dès que leurs documents auront été relus mesure par mesure.</string>
+    <string name="prog_nothing_found">Aucune mesure ne contient « %1$s ».</string>
+    <string name="prog_shown">%1$d mesures affichées</string>
+    <string name="prog_one_measure">1 mesure</string>
+    <string name="prog_measures">%1$d mesures</string>
+    <string name="prog_count_line">%1$s : %2$s</string>
+    <string name="prog_costing">Chiffrage donné par le candidat : %1$s</string>
+    <string name="prog_source">Source : %1$s</string>
+    <string name="prog_source_page">Source : %1$s, page %2$s</string>
+    <string name="prog_source_describe">Ouvrir la source de la mesure : %1$s</string>
+    <string name="prog_scroll_hint">Faites défiler de côté pour voir tous les candidats.</string>
+    <string name="prog_candidate_tabs">Programme de chaque candidat</string>
+</resources>

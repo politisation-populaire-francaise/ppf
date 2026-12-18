@@ -1751,6 +1751,103 @@ a.gloss:hover {
 
 /* « En direct »: the posts of PPF; « En cours » in the accent colour, as in the application. */
 
+
+/* Comparer les programmes : une colonne par candidat, défilement de côté sur un écran étroit, sans script. */
+.picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+main form button[type="submit"].secondary {
+  border: 1px solid var(--border-strong, var(--border));
+  background: transparent;
+  color: var(--ink);
+}
+
+.programme-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0;
+}
+
+.programme-search label {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.programme-search input[type="search"] {
+  flex: 1 1 16rem;
+  max-width: 32rem;
+}
+
+.programme-theme {
+  margin-top: 2rem;
+}
+
+.programme-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.programme-table caption {
+  text-align: left;
+  color: var(--ink-muted);
+  padding-bottom: 0.5rem;
+}
+
+.programme-table th,
+.programme-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.programme-table thead th,
+.programme-table td {
+  min-width: 17rem;
+}
+
+.programme-table thead th:first-child,
+.programme-table tbody th {
+  min-width: 8rem;
+  width: 11rem;
+  color: var(--ink-muted);
+}
+
+.programme-state {
+  display: block;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.programme-measures {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.programme-measures li {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.programme-measures li:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.programme-measures p {
+  margin: 0 0 0.25rem;
+}
+
+
 @media print {
   .topbar,
   .rubrics,

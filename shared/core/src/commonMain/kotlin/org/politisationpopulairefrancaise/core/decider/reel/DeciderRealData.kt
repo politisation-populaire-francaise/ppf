@@ -354,7 +354,15 @@ data class Candidacy(val status: CandidacyStatus, val declaredOn: CivilDate?, va
 data class PartyRef(val slug: String, val name: String)
 
 /** What was read of the programme: its points when ten at least were found, and what the team says of the rest. */
-data class Programme(val statusId: String, val note: String?, val points: List<ProgrammePoint>) {
+data class Programme(
+    val statusId: String,
+    val note: String?,
+    val points: List<ProgrammePoint>,
+    /** Every measure of the programme, by common theme and sub-theme (`programme.mesures`); empty until integrated. */
+    val measures: List<ProgrammeMeasure> = emptyList(),
+    /** How many measures of the file were left out because they are not well formed (no source, unknown theme…). */
+    val refusedMeasures: Int = 0,
+) {
     /** D-246: « en 10 points minimum ». */
     val complete: Boolean get() = points.size >= MIN_POINTS
 
@@ -482,6 +490,8 @@ class DeciderData(
     val dataDate: CivilDate?,
     val isExample: Boolean,
     val refused: List<RefusedFile> = emptyList(),
+    /** The themes and sub-themes common to every programme (`themes_programme` of `mesures.json`). */
+    val programmeThemes: ProgrammeThemes = ProgrammeThemes.EMPTY,
 ) {
     private val bySlug = persons.associateBy { it.slug }
 
@@ -532,15 +542,17 @@ class DeciderData(
             if (index.string("schema") != SCHEMA) throw DeciderDataException("index.json : schéma inconnu (attendu : $SCHEMA).")
             val acts = file("actes.json")?.let(ActsCatalog::parse) ?: throw DeciderDataException("actes.json est absent ou n’est pas au format ${ActsCatalog.FORMAT}.")
             val refused = mutableListOf<RefusedFile>()
+            val measuresFile = file("mesures.json")?.let(::parseObject)
+            val themes = ProgrammeThemes.read(measuresFile)
             val persons = index.objects("personnes").mapNotNull { entry ->
                 val name = entry.string("fichier") ?: return@mapNotNull null
-                sheet(name, file, refused) { person(it) }
+                sheet(name, file, refused) { person(it, themes) }
             }
             val parties = index.objects("partis").mapNotNull { entry ->
                 val name = entry.string("fichier") ?: return@mapNotNull null
                 sheet(name, file, refused) { party(it) }
             }
-            val propositions = file("mesures.json")?.let(::parseObject)?.objects("mesures").orEmpty()
+            val propositions = measuresFile?.objects("mesures").orEmpty()
                 .mapNotNull { m -> m.string("id")?.let { id -> m.string("proposition")?.let { id to it } } }.toMap()
             return DeciderData(
                 persons = persons.distinctBy { it.slug },
@@ -550,6 +562,7 @@ class DeciderData(
                 dataDate = CivilDate.parseIso(index.string("consulte_le")),
                 isExample = acts.isExample,
                 refused = refused,
+                programmeThemes = themes,
             )
         }
 
@@ -560,10 +573,11 @@ class DeciderData(
             return parse(root) ?: run { refused += RefusedFile(name, "champ obligatoire absent (slug, nom ou candidature)"); null }
         }
 
-        private fun person(o: JsonObject): PersonSheet? {
+        private fun person(o: JsonObject, themes: ProgrammeThemes): PersonSheet? {
             val slug = o.string("slug")?.takeIf(::isSlug) ?: return null
             val candidature = o["candidature"] as? JsonObject ?: return null
             val programme = o["programme"] as? JsonObject
+            val (measures, refusedMeasures) = themes.measures(programme)
             return PersonSheet(
                 slug = slug,
                 name = o.string("nom") ?: return null,
@@ -582,6 +596,8 @@ class DeciderData(
                         val source = (p["source"] as? JsonObject)?.let(::source) ?: return@mapNotNull null
                         ProgrammePoint(p.string("resume") ?: p.string("titre") ?: return@mapNotNull null, p.string("detail"), p.string("citation")?.takeIf { it.length <= ActsCatalog.MAX_QUOTE }, p.string("theme"), source)
                     },
+                    measures = measures,
+                    refusedMeasures = refusedMeasures,
                 ),
                 acts = o.objects("actes").mapNotNull(::personAct),
                 contradictedStatements = o.objects("declarations_contredites_par_des_faits").mapNotNull { d ->

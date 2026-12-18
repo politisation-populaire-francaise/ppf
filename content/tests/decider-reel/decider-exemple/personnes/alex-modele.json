@@ -33,7 +33,69 @@
     "statut": "publie",
     "note": "[EXEMPLE] Points repris du programme fictif publié par le candidat.",
     "source_de_la_note": null,
-    "points": []
+    "points": [],
+    "mesures": [
+      {
+        "id": "alex-modele-m1",
+        "theme": "institutions",
+        "sous_theme": "referendum-participation",
+        "texte": "[EXEMPLE] Créer un référendum d’initiative citoyenne.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 1",
+        "source": {
+          "editeur": "[EXEMPLE] alex-modele.example",
+          "titre": "[EXEMPLE] Programme de alex-modele",
+          "url": "https://example.org/exemple/alex-modele-programme",
+          "consulte_le": "2026-12-18",
+          "page": "4"
+        }
+      },
+      {
+        "id": "alex-modele-m2",
+        "theme": "sante",
+        "sous_theme": "hopital",
+        "texte": "[EXEMPLE] Ouvrir 10 000 lits à l’hôpital public.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 2",
+        "source": {
+          "editeur": "[EXEMPLE] alex-modele.example",
+          "titre": "[EXEMPLE] Programme de alex-modele",
+          "url": "https://example.org/exemple/alex-modele-programme",
+          "consulte_le": "2026-12-18",
+          "page": "9"
+        },
+        "chiffrage": {
+          "montant": "[EXEMPLE] 2 milliards d’euros par an"
+        }
+      },
+      {
+        "id": "alex-modele-m3",
+        "theme": "sante",
+        "sous_theme": "acces-soins",
+        "texte": "[EXEMPLE] Ouvrir un centre de santé dans chaque canton.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 3",
+        "source": {
+          "editeur": "[EXEMPLE] alex-modele.example",
+          "titre": "[EXEMPLE] Programme de alex-modele",
+          "url": "https://example.org/exemple/alex-modele-programme",
+          "consulte_le": "2026-12-18",
+          "page": "9"
+        }
+      },
+      {
+        "id": "alex-modele-m4",
+        "theme": "logement",
+        "sous_theme": "loyers-acces",
+        "texte": "[EXEMPLE] Encadrer les loyers dans les grandes villes.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 4",
+        "source": {
+          "editeur": "[EXEMPLE] alex-modele.example",
+          "titre": "[EXEMPLE] Programme de alex-modele",
+          "url": "https://example.org/exemple/alex-modele-programme",
+          "consulte_le": "2026-12-18",
+          "page": "12"
+        }
+      }
+    ],
+    "mesures_integrees_le": "2026-12-18"
   },
   "actes": [
     {
