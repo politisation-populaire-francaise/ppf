@@ -1,6 +1,8 @@
 package org.politisationpopulairefrancaise.server.agir.testimonies
 
 import kotlinx.html.FlowContent
+import org.politisationpopulairefrancaise.server.backoffice.sectionPath
+import kotlinx.html.a
 import kotlinx.html.dd
 import kotlinx.html.div
 import kotlinx.html.dl
@@ -69,7 +71,11 @@ class TestimonyQueue(private val space: TestimonySpace) : BackOfficeQueue {
             dt { +ORIGINAL }
             dd { +(if (testimony.evidenceId != null) ORIGINAL_GIVEN else ORIGINAL_NOT_GIVEN) }
         }
-        html.p { +HOW_TO_PUBLISH }
+        html.p {
+            +HOW_TO_PUBLISH
+            +" "
+            a(href = sectionPath(TestimonyReviewSection.ID)) { +REVIEW_LINK }
+        }
     }
 
     override fun actions(itemId: String): List<QueueAction> {
@@ -109,8 +115,9 @@ class TestimonyQueue(private val space: TestimonySpace) : BackOfficeQueue {
             "Le serveur ne peut pas lire ce témoignage : il est chiffré sur l’appareil du témoin pour la clé de l’équipe de modération. " +
                 "Seules les informations ci-dessous sont connues du serveur."
         const val HOW_TO_PUBLISH: String =
-            "La lecture et la publication de la version publique se feront avec le client de l’équipe, qui déchiffre sur vos appareils " +
-                "et fait signer la version publique par une clé éditoriale. Ici, vous pouvez seulement refuser, avec un motif qui sera montré au témoin."
+            "Pour lire, anonymiser et publier ce témoignage : ouvrez une séance dans « Relire les témoignages », puis relisez dans l’application de l’équipe, " +
+                "qui le déchiffre sur votre appareil. Ici, vous pouvez aussi le refuser, avec un motif qui sera montré au témoin."
+        const val REVIEW_LINK: String = "Ouvrir « Relire les témoignages »"
         const val FILES: String = "Photos"
         const val ORIGINAL: String = "Original pour les avocats"
         const val ORIGINAL_GIVEN: String = "Original confié aux avocats"

@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 18 décembre 2026
+- Témoigner et appels à témoins, de bout en bout : l’équipe de modération lit, anonymise, publie ou refuse les témoignages dans son application (« Mon espace », « Équipe PPF », « Relire les témoignages »), avec la clé de modération saisie pour la séance et jamais enregistrée ; séance de deux heures ouverte dans le back-office (section « Relire les témoignages », clé d’accès) ; API `/api/v1/team/testimonies` signée NIP-98 ; chaque lecture et décision au journal. Les témoignages publiés s’affichent dans l’application et sur le site (`/agir/temoigner`, `/agir/temoignages`), et sous l’appel à témoins auquel ils répondent ; les entrées « Appels à témoins » et « Mes témoignages » du menu sont actives.
+
 ### 17 décembre 2026
 - Revendications relevées par PPF : l'étiquette « Du mouvement » est remplacée, dans l'application et sur le site, par l'organisation nommée dans le contenu (FCPE, FNAUT, Transparency International France, France Assos Santé, Alliance écologique et sociale, Emmaüs Connect, comme les syndicats pour les autres) ; sans organisation nommée, l'ancienne étiquette reste. Aucun contenu signé n'est modifié.
 - Export en données ouvertes : `voir-partis-aides` et `voir-partis-sieges` lisent aussi le paquet réel de Décider (`finances[]` et `elus[]` des fiches des partis), chaque ligne gardant sa source ; `content` vaut `decider-donnees:partis/<slug>` et `version` `decider-donnees:<date des données>`. Jeu fictif de test complété (`parti-fictif-a`).

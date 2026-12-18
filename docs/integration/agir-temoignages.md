@@ -174,3 +174,26 @@ C2PA (Coalition for Content Provenance and Authenticity) décrit un « manifeste
 Décision du chef d'équipe (8 novembre 2026) : un contenu en attente signé après la date « compromis depuis » de sa clé ne peut qu'être refusé ; signé avant, il reste en file avec une mention. Pour les témoignages, **le serveur ne peut pas l'appliquer, et c'est voulu** : l'enveloppe NIP-59 est signée par une clé jetable, le serveur ne connaît jamais le compte du témoin et ne doit jamais relier un témoignage à un compte (D-051). La file `agir.testimonies` reste donc sans mention.
 - Sur l'appareil, un compte déclaré compromis ne peut plus envoyer de témoignage : le bouton « Envoyer » lit `LocalCanPublish` et affiche `PublishBlockedNotice()`.
 - **À faire par le client de l'équipe** (quand il existera) : après le déchiffrement, lire la clé qui signe le témoignage, demander `GET /api/v1/accounts/{pubkey}/status`, puis appliquer la même règle (refus seulement si le témoignage a été signé après « compromis depuis » ; sinon une mention visible) avant toute publication. La requête révèle la clé au serveur : la faire par lots mélangés, comme les appareils pour leurs contacts (`docs/integration/compte-compromis.md`).
+## 11. Relecture dans l’application de l’équipe (18 décembre 2026)
+
+Le serveur ne lit jamais un témoignage : la lecture et la publication se font dans l’application du modérateur (D-052, point 2 : déchiffrement sur l’appareil des modérateurs).
+
+1. Une fois : le membre relie son application à son compte (« Mon application », D-258).
+2. À chaque relecture : dans le back-office, section « Relire les témoignages » (`/equipe/sections/relecture-temoignages`, permission `queue.agir.testimonies.decide`), il ouvre une **séance de deux heures** (clé d’accès vérifiée depuis moins de cinq minutes). La séance vaut pour la seule clé de l’application reliée ; elle vit en mémoire du serveur (un redémarrage la ferme) ; « Fermer la séance maintenant » l’arrête.
+3. Dans l’application : « Mon espace », « Équipe PPF », « Relire les témoignages ». Il saisit la clé de modération (douze mots ou `nsec`), vérifiée contre la clé publique des témoignages, gardée en mémoire, oubliée à la fermeture ; captures d’écran refusées là où le système le permet.
+4. L’application liste les témoignages en attente, les ouvre sur l’appareil, déchiffre les photos ; le modérateur écrit un titre et le texte public (sans rien qui identifie quelqu’un), garde ou retire la photo, puis publie (version publique `30023` signée par la clé du compte de l’application, qui doit être une clé éditoriale du serveur, `PPF_EDITOR_KEYS` ou certificat de la plateforme), ou refuse avec un motif montré au témoin.
+
+API, sur le port public, chaque requête signée NIP-98 par la clé de l’application (code commun `core/team/TeamTestimonies.kt`, serveur `TestimonyReview.kt`) :
+
+| Requête | Réponse |
+|---|---|
+| `GET /api/v1/team/testimonies` | `200 [{"id","received_at","envelope","files","original_given"}]` |
+| `GET /api/v1/team/testimonies/files/{sha256}` | `200` le fichier chiffré d’un témoignage en attente ; `404 not_found` |
+| `POST /api/v1/team/testimonies/{id}/approve` (`{"published", "photos": [base64]}`, 24 Mo au plus) | `200 {"id","status":"approved","published_id"}` ; `400 refused` (signature non éditoriale, photo avec métadonnées…) ; `404` ; `409 already_decided` |
+| `POST /api/v1/team/testimonies/{id}/reject` (`{"reason"}`) | `200 {"id","status":"rejected"}` ; `400 reason_required` ; `404` ; `409` |
+
+Toute requête sans séance valable (clé inconnue, séance expirée, lien déplacé, compte coupé, permission retirée) répond `403 no_review_session`. Journal : `section.relecture-temoignages.session_opened`, `.session_closed`, `.listed`, `.file_read`, `.approve`, `.reject` (avec le résultat et le motif d’un refus).
+
+Témoignages publiés : application (rubrique « Témoigner », fiche du témoignage, liste « Témoignages publiés en réponse » sous un appel à témoins) et site (`/agir/temoigner`, `/agir/temoignages`, `/agir/temoignages/{d}`, section sous la page d’un appel à témoins). Le site ne reçoit jamais de témoignage : sans JavaScript, il ne peut pas chiffrer ; il renvoie vers l’application.
+
+Pas encore fait : vérifier le statut « compromis » de la clé du témoin avant publication (section 10) ; floutage supplémentaire par le modérateur ; original pour les avocats (clé hors ligne, AG-08) ; vidéo et son (D-052, point 4) ; retrait par le témoin (D-052, point 7).

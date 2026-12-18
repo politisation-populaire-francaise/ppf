@@ -270,6 +270,16 @@ Détail : `docs/integration/agir-temoignages.md`. Un témoignage révèle des op
 
 Rien de la requête n’est gardé (ni adresse IP, ni en-tête, ni appareil). Les journaux ne reçoivent que des nombres. L’application ne lit jamais la position du téléphone : le lieu est écrit par le témoin. La clé qui signe la déclaration de provenance est créée pour la seule photo et détruite aussitôt. Aucun tiers : la photo est choisie par le sélecteur du système (Android) ou la boîte de dialogue des fichiers (ordinateur), sans permission. Vidéos et sons : refusés pour l’instant (aucune donnée).
 
+## Ajout du 18 décembre 2026 : relecture des témoignages dans l’application de l’équipe (M5, AG-07)
+
+Aucune nouvelle donnée de citoyen n’est gardée.
+
+| Donnée | Finalité | Où | Durée | Accès |
+|---|---|---|---|---|
+| Séance de relecture : compte de l’équipe, clé publique de son application reliée, heure de fin | Autoriser la relecture depuis l’application | Mémoire du serveur seulement | Deux heures au plus ; un redémarrage l’efface | Le serveur |
+| Lignes du journal d’audit (séance ouverte ou fermée, liste consultée, fichier chiffré ouvert, publication ou refus, motif du refus) au nom du membre | Traçabilité des actions de modération (cahier des charges, section 5) | Journal d’audit du back-office | Comme le journal | `audit.read` |
+| Clé de modération, témoignages et photos déchiffrés | Relire et préparer la version publique | Mémoire de l’application du modérateur seulement, jamais écrits | Jusqu’à « Oublier la clé » ou la fermeture de l’écran | Le modérateur |
+
 ## Ajout du 7 novembre 2026 : bouton AIDE et mode manifestation (M25 : AG-13, AG-27 première version, AG-36)
 
 Détail : `docs/integration/agir-manifestation.md`. Rien n'est envoyé au serveur : les numéros sont composés par le système, les fiches et l'annuaire sont ceux que l'appareil détient.

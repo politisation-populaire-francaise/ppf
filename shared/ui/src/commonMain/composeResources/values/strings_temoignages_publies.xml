@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Témoignages publiés » (AG-07, VO-08): the testimonies the team published after its review, and their link to the calls for witnesses. -->
+<resources>
+    <string name="temoignages_publies_title">Témoignages publiés</string>
+    <string name="temoignages_publies_intro">Les témoignages envoyés par des citoyens, relus et anonymisés par l’équipe avant leur publication.</string>
+    <string name="temoignages_publies_rubric_text">Lire les témoignages relus et anonymisés, et l’appel à témoins auquel ils répondent.</string>
+    <string name="temoignages_publies_menu">Témoignages publiés</string>
+    <plurals name="temoignages_publies_count">
+        <item quantity="one">%1$d témoignage publié</item>
+        <item quantity="other">%1$d témoignages publiés</item>
+    </plurals>
+    <string name="temoignages_publies_empty">Aucun témoignage publié pour l’instant.</string>
+    <string name="temoignages_publies_unavailable">Les témoignages publiés ne peuvent pas être lus sur cet appareil.</string>
+    <string name="temoignages_publies_unreachable">Le serveur ne répond pas : voici les témoignages déjà enregistrés sur cet appareil.</string>
+    <string name="temoignages_publies_back">Retour</string>
+    <string name="temoignages_publies_back_list">Retour à la liste des témoignages</string>
+    <string name="temoignages_publies_testify">Témoigner</string>
+    <string name="temoignages_publies_mine">Témoigner ou suivre mes témoignages</string>
+    <string name="temoignages_publies_refresh">Actualiser</string>
+    <string name="temoignages_publies_open">Voir les témoignages publiés</string>
+    <string name="temoignages_publies_reviewed">Relu et anonymisé par l’équipe de modération avant publication.</string>
+    <string name="temoignages_publies_fact_date">Date des faits : %1$s</string>
+    <string name="temoignages_publies_fact_time">Heure : %1$s</string>
+    <string name="temoignages_publies_place">Lieu : %1$s</string>
+    <string name="temoignages_publies_published_on">Publié le %1$s</string>
+    <plurals name="temoignages_publies_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="temoignages_publies_photo_description">Photo %1$d du témoignage « %2$s »</string>
+    <string name="temoignages_publies_photo_not_loaded">Photo publiée, vérifiée par l’équipe. Elle n’est pas encore affichée dans l’application.</string>
+    <string name="temoignages_publies_photo_loading">Chargement de la photo…</string>
+    <string name="temoignages_publies_call">En réponse à l’appel à témoins « %1$s »</string>
+    <string name="temoignages_publies_call_unknown">En réponse à un appel à témoins qui n’est pas sur cet appareil.</string>
+    <string name="temoignages_publies_see_call">Voir l’appel à témoins</string>
+    <string name="temoignages_publies_for_call">Témoignages publiés en réponse (%1$d)</string>
+    <string name="temoignages_publies_for_call_empty">Aucun témoignage publié pour l’instant.</string>
+    <string name="temoignages_publies_never_public">La liste des personnes qui ont témoigné n’est jamais publique.</string>
+</resources>

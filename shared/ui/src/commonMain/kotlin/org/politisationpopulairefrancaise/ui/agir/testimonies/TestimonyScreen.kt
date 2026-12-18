@@ -199,6 +199,8 @@ fun TestimonyScreen(
     modifier: Modifier = Modifier,
     picker: ImagePicker? = null,
     camera: ProtectedCameraState? = null,
+    /** Opens « Témoignages publiés » (AG-07); null: no link. */
+    onOpenPublished: (() -> Unit)? = null,
 ) {
     LaunchedEffect(library) { library.start() }
     val chooser = picker ?: rememberImagePicker { result ->
@@ -233,6 +235,10 @@ fun TestimonyScreen(
         PpfIconButton(Lucide.ArrowLeft, stringResource(Res.string.temoignages_back), onBack, Modifier.testTag(TestimonyTags.BACK), tint = PpfTheme.palette.ink)
         Spacer(Modifier.height(8.dp))
         PageHeader(stringResource(Res.string.temoignages_title), stringResource(Res.string.temoignages_intro))
+        onOpenPublished?.let {
+            Spacer(Modifier.height(8.dp))
+            PublishedTestimoniesLink(it)
+        }
         Spacer(Modifier.height(16.dp))
         if (expanded) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {

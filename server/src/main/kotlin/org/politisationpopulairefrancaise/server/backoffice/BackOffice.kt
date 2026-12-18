@@ -431,6 +431,20 @@ class BackOffice(
         return Authenticated(session, token, account, actor, keys, sections.linksFor(actor), nav)
     }
 
+    /**
+     * The member of an ACTIVE account as the back-office would see them now (live roles, backup-key rule), for the
+     * few doors that act for a member outside a session of the back-office (a review session opened here first,
+     * then used by their application); null for an unknown, suspended or removed account.
+     */
+    fun activeActor(accountId: UUID): TeamActor? {
+        val now = clock.instant()
+        val account = accounts.find(accountId)?.takeIf { it.status == AccountStatus.ACTIVE } ?: return null
+        val (roles, keys) = dataSource.connection.use { connection ->
+            grants.live(connection, account.id, now).map { it.role }.toSet() to accounts.credentialCount(connection, account.id)
+        }
+        return TeamActor.of(account.id, account.pseudonym, roles, keys)
+    }
+
     fun signOut(auth: Authenticated) {
         sessions.close(auth.session.tokenHash)
         audit.record(AuditEntry(AuditActor.of(auth.actor), "auth.logout", TARGET_ACCOUNT, auth.account.id.toString()))

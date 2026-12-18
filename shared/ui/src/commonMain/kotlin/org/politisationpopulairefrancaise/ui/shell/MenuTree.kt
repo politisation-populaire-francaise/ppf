@@ -175,8 +175,11 @@ object FullMenu {
                 e("federer", Res.string.menu_federer, MenuTarget.Agir(AgirRoute.FEDERER)),
                 e("proches", Res.string.menu_proches, MenuTarget.Agir(AgirRoute.PROCHES)),
                 e("temoigner", Res.string.menu_envoyer_temoignage, MenuTarget.Agir(AgirRoute.TESTIFY)),
-                e("appels-temoins", Res.string.menu_appels_temoins, MenuTarget.Soon),
-                e("mes-temoignages", Res.string.menu_mes_temoignages, MenuTarget.Soon),
+                e("temoignages-publies", Res.string.temoignages_publies_menu, MenuTarget.Agir(AgirRoute.TESTIMONIES)),
+                // The wall of calls filtered on the calls for witnesses.
+                e("appels-temoins", Res.string.menu_appels_temoins, MenuTarget.AgirLink(AgirDeepLink.WITNESS_CALLS)),
+                // « Mes témoignages » lives in « Témoigner », beside its form.
+                e("mes-temoignages", Res.string.menu_mes_temoignages, MenuTarget.Agir(AgirRoute.TESTIFY)),
                 e("camera", Res.string.menu_camera, MenuTarget.AgirLink(AgirDeepLink.CAMERA)),
                 e("harcelement", Res.string.menu_harcelement, MenuTarget.HarassmentKit),
                 e("manifestation", Res.string.menu_manifestation, MenuTarget.Agir(AgirRoute.MANIFESTATION)),

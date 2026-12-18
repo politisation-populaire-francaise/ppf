@@ -155,6 +155,9 @@ fun TeamAccessCard(session: AccountSession) {
                 SelectionContainer { Text(current, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace) }
             }
             Spacer(Modifier.height(8.dp))
+            // The moderators read and publish the testimonies here, on their own device (M5).
+            TestimonyReviewEntry(session.signer)
+            Spacer(Modifier.height(8.dp))
             PpfSecondaryButton(
                 onClick = {
                     access.deactivate()

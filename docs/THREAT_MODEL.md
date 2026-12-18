@@ -281,6 +281,20 @@ Détail : `docs/integration/agir-temoignages.md`.
 | Téléphone saisi ou perdu : la liste « Mes témoignages » révèle qu’on a témoigné | Ni texte, ni photo, ni lieu dans la liste ; effacée avec les clés ; bouton « Effacer cette liste » | Verrouillage de l’application (S-43) |
 | Publication de l’identité d’agents d’unités protégées (loi de 1881, article 39 sexies) ou d’une accusation non établie | Relecture humaine, motifs de refus, distinction établi, allégué, en cours d’enquête (méthode de M17) ; file `agir.testimonies` du back-office (refus avec motif, inscrit au journal par le socle ; le serveur n’y montre que la date, le nombre de photos et la présence d’un original) | Lecture et publication par le client de l’équipe, qui déchiffre sur ses appareils ; grille de relecture ; avis d’un avocat |
 
+## Ajout du 18 décembre 2026 : relecture des témoignages dans l’application de l’équipe (M5, AG-07)
+
+Détail : `docs/integration/agir-temoignages.md`, section 11. Nouvelle surface : une API de relecture sur le port public (`/api/v1/team/testimonies`), parce que l’application ne passe pas par le tunnel de l’équipe.
+
+| Menace | Parade en place | Reste à faire |
+|---|---|---|
+| Un inconnu lit les témoignages chiffrés ou décide à la place de l’équipe | Requêtes signées NIP-98 (une minute, une seule fois) par la clé de l’application reliée à un compte actif de l’équipe (D-258), qui a la permission de la file `agir.testimonies`, pendant une séance de deux heures ouverte dans le back-office avec une clé d’accès vérifiée depuis moins de cinq minutes ; sinon `403 no_review_session`, la même réponse quoi qu’il manque ; de toute façon le contenu reste chiffré | Décision de la propriétaire sur ce choix (rapport du 18 décembre) |
+| Téléphone d’un modérateur volé | La séance s’ouvre seulement depuis le back-office (tunnel et clé d’accès) ; sans la clé de modération, rien n’est lisible ; la clé n’est jamais enregistrée (mémoire seulement, oubliée à la fermeture de l’écran), captures d’écran refusées là où le système le permet ; coupure d’urgence ou retrait du lien : la séance s’arrête à la requête suivante | Aucun |
+| Fuite de la clé de modération par saisie dans une page web ou un message | Saisie seulement dans l’application ; rappel dans le back-office | Garde des clés (D-052, point 2) à organiser |
+| Inondation de la route d’approbation (envois jusqu’à 24 Mo) | Corps lu seulement si la clé qui signe a une séance ouverte ; 120 requêtes par minute et par clé | Aucun |
+| Publication d’une photo encore porteuse de métadonnées ou d’un visage reconnaissable | Le serveur refuse toute photo dont les métadonnées ne sont pas propres ; le modérateur décide de publier ou non la photo, avec le rappel sur les visages | Floutage supplémentaire dans l’écran de relecture (l’outil du témoin existe, à brancher) |
+| Publication sans traçabilité | Chaque liste, chaque fichier ouvert et chaque décision entrent au journal d’audit, au nom du membre ; jamais la clé de l’application | Aucun |
+| Témoignage d’un compte déclaré compromis | Non traité dans l’écran de relecture | Vérifier le statut de la clé du témoin avant publication (note, section 10) |
+
 ## Ajout du 7 novembre 2026 : bouton AIDE et mode manifestation (M25 : AG-13, AG-27 première version, AG-36)
 
 Détail : `docs/integration/agir-manifestation.md` ; conception de l'alerte aux street medics, avec ses menaces propres : `docs/integration/agir-secours-conception.md`.

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Relecture des témoignages par l’équipe de modération, dans son application (M5, AG-07). -->
+<resources>
+    <string name="team_review_open">Relire les témoignages</string>
+    <string name="team_review_title">Relire les témoignages</string>
+    <string name="team_review_close">Fermer la relecture</string>
+    <string name="team_review_key_intro">Saisissez la clé de modération : ses douze mots, ou sa clé secrète qui commence par nsec1. Elle sert seulement à ouvrir les témoignages sur cet appareil. Une séance de relecture doit être ouverte dans l’espace de l’équipe.</string>
+    <string name="team_review_example_key">Version de développement : les témoignages sont chiffrés pour la clé d’EXEMPLE, que tout le monde peut ouvrir. Aucun vrai témoignage ne doit être envoyé ici.</string>
+    <string name="team_review_key_placeholder">Clé de modération (douze mots ou nsec1…)</string>
+    <string name="team_review_unlock">Ouvrir avec cette clé</string>
+    <string name="team_review_key_unreadable">Cette clé n’est pas lisible : vérifiez les douze mots, dans l’ordre.</string>
+    <string name="team_review_key_wrong">Cette clé n’est pas celle de la modération des témoignages.</string>
+    <string name="team_review_key_privacy">La clé reste dans la mémoire de l’application le temps de cette relecture : elle n’est jamais enregistrée ni envoyée. Elle est oubliée dès que vous fermez cet écran.</string>
+    <string name="team_review_loading">Chargement des témoignages…</string>
+    <string name="team_review_no_session">Aucune séance de relecture ouverte pour cette application. Ouvrez-en une dans l’espace de l’équipe, rubrique « Relire les témoignages », puis touchez « Actualiser ».</string>
+    <string name="team_review_unreachable">Le serveur ne répond pas. Réessayez dans un moment.</string>
+    <string name="team_review_empty">Aucun témoignage en attente de relecture.</string>
+    <string name="team_review_refresh">Actualiser</string>
+    <string name="team_review_lock">Oublier la clé</string>
+    <string name="team_review_count">Témoignages en attente : %1$d</string>
+    <string name="team_review_unopenable">Ce témoignage ne s’ouvre pas avec cette clé. Vous pouvez seulement le refuser.</string>
+    <string name="team_review_photos">Photos : %1$d</string>
+    <string name="team_review_answers_call">Répond à un appel à témoins</string>
+    <string name="team_review_original_given">Original confié aux avocats</string>
+    <string name="team_review_back">Retour à la liste</string>
+    <string name="team_review_witness_text">Récit du témoin</string>
+    <string name="team_review_photos_loading">Ouverture des photos…</string>
+    <string name="team_review_photo_description">Photo envoyée par le témoin, déjà sans métadonnées</string>
+    <string name="team_review_keep_photos">Publier la photo</string>
+    <string name="team_review_photo_check">Les métadonnées ont été retirées sur le téléphone du témoin et le serveur le vérifie encore. Si un visage de passant ou de victime reste reconnaissable, ne publiez pas la photo.</string>
+    <string name="team_review_public_title">Version publique</string>
+    <string name="team_review_public_help">Donnez un titre factuel. Retirez du texte tout ce qui permettrait d’identifier le témoin ou une autre personne (nom, adresse, plaque, signe distinctif). Ne nommez personne sans source.</string>
+    <string name="team_review_field_title">Titre public</string>
+    <string name="team_review_field_text">Texte public</string>
+    <string name="team_review_publish">Publier ce témoignage</string>
+    <string name="team_review_reject_title">Refuser</string>
+    <string name="team_review_field_reason">Motif du refus, montré au témoin</string>
+    <string name="team_review_reject">Refuser avec ce motif</string>
+    <string name="team_review_published">Témoignage publié. Le témoin le voit dans « Mes témoignages ».</string>
+    <string name="team_review_rejected">Témoignage refusé. Le témoin verra le motif.</string>
+    <string name="team_review_refused">Le serveur a refusé cette version (photo avec des métadonnées, ou clé de l’application qui n’est pas une clé éditoriale).</string>
+    <string name="team_review_already_decided">Ce témoignage a déjà été décidé par quelqu’un d’autre.</string>
+    <string name="team_review_title_needed">Donnez un titre public.</string>
+    <string name="team_review_text_needed">Le texte public ne peut pas être vide.</string>
+    <string name="team_review_reason_needed">Écrivez le motif du refus.</string>
+</resources>
