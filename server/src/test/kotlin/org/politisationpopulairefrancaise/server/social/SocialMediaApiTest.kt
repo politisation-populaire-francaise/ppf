@@ -158,6 +158,15 @@ class SocialMediaApiTest {
     }
 
     @Test
+    fun aFolderTheServerCannotWriteInClosesTheVideosNotTheServer() = testApplication {
+        // A file where the folder should be: nothing can be created inside.
+        val blocked = Files.createTempFile("ppf-not-a-folder", ".txt")
+        application { module(TestDatabase.dataSource, PublicationPolicy(emptySet()), TEST_RELAY, testRevendications(), socialMedia = SocialMediaConfig(directory = blocked)) }
+        assertEquals(HttpStatusCode.OK, client.get("/health").status)
+        assertEquals(HttpStatusCode.ServiceUnavailable, client.get("${SocialVideos.PATH}/${"a".repeat(64)}/upload").status)
+    }
+
+    @Test
     fun rangesAreReadLikeBrowsersSendThem() {
         assertEquals(0L..99L, mediaRange("bytes=0-99", 1_000))
         assertEquals(900L..999L, mediaRange("bytes=900-", 1_000))

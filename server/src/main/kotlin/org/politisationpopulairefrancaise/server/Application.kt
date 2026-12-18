@@ -415,8 +415,12 @@ fun Application.module(
     // Testimonies: encrypted envelopes and files only, open when a folder is configured (docs/integration/agir-temoignages.md).
     val testimonySpace = if (dataSource != null && repository != null) TestimonySpace.start(this, dataSource, repository, policy, testimonies) else null
     // The videos of the feed (D-280): kept on the disk, served while a publication names them, orphans deleted after a day.
-    val socialMediaStore = socialMedia.directory?.let { org.politisationpopulairefrancaise.server.social.SocialMediaStore(it, socialMedia) }
-        ?.also { it.startCleanup(this, repository, log = log) }
+    // A folder the server cannot write in closes the videos (503), never the whole server.
+    val socialMediaStore = socialMedia.directory?.let { directory ->
+        runCatching { org.politisationpopulairefrancaise.server.social.SocialMediaStore(directory, socialMedia) }
+            .onFailure { log.warn("Videos of the feed: closed, the folder of PPF_SOCIAL_MEDIA_DIR is not writable (${it.javaClass.simpleName}).") }
+            .getOrNull()
+    }?.also { it.startCleanup(this, repository, log = log) }
     // Cases of contact, tickets and claims (M30, D-140): unreadable envelopes and follow-up metadata, nightly retention.
     val contactSpace = dataSource?.let { ContactSpace.start(this, it, contact) }
     if (repository == null) {
