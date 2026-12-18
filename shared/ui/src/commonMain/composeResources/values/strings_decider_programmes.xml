@@ -4,7 +4,7 @@
     <string name="prog_go">Comparer les programmes</string>
     <string name="prog_need_two">Cochez au moins deux candidats pour comparer leurs programmes.</string>
     <string name="prog_title">Les programmes, thème par thème</string>
-    <string name="prog_mention">Chaque mesure est reprise fidèlement du programme du candidat, avec les mots exacts du document et sa source. Rédigé par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique.</string>
+    <string name="prog_mention">Le texte de chaque mesure est cité mot pour mot du programme du candidat, sans reformulation, avec sa source. Seul le classement par thème et sous-thème est fait par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique.</string>
     <string name="prog_positions">Voir les positions sur les mesures comparées</string>
     <string name="prog_to_programmes">Voir les programmes complets</string>
     <string name="prog_search">Chercher dans les mesures</string>

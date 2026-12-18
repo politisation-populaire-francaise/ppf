@@ -1277,8 +1277,7 @@ Dans la fiche d'une personne, `programme.mesures` :
 ```json
 "mesures": [
   {"id": "nom-prenom-3f9a1c0b2d", "theme": "institutions", "sous_theme": "referendum-participation",
-   "texte": "Créer un référendum d'initiative citoyenne.",
-   "citation": "mots exacts du document",
+   "texte": "Nous créerons un référendum d'initiative citoyenne.",
    "chiffrage": {"montant": "montant donné par le candidat", "detail": "facultatif", "source": {"titre": "…", "url": "https://…"}},
    "source": {"editeur": "site du candidat", "titre": "Programme 2027", "url": "https://…", "page": "12", "publie_le": null, "consulte_le": "2026-12-18"}}
 ],
@@ -1291,14 +1290,16 @@ Dans la fiche d'une personne, `programme.mesures` :
 |---|---|---|
 | `themes_programme[].id`, `sous_themes[].id` | oui | lettres minuscules, chiffres et tirets ; un thème sans sous-thème est écarté |
 | `themes_programme[].titre`, `sous_themes[].titre` | oui | libellé affiché |
-| `mesures[].id` | oui | identifiant stable (slug de la personne et empreinte de l'adresse de la source et de la citation) : relancer l'intégration ne crée jamais de doublon |
+| `mesures[].id` | oui | identifiant stable (slug de la personne et empreinte de l'adresse de la source et du passage cité) : relancer l'intégration ne crée jamais de doublon |
 | `mesures[].theme`, `sous_theme` | oui | un couple présent dans `themes_programme`, sinon la mesure est écartée |
-| `mesures[].texte` | oui | la mesure reprise fidèlement, sans reformulation orientée, 800 caractères au plus ; rédigée par l'IA |
-| `mesures[].citation` | recommandé | les mots exacts du document (300 caractères au plus), retrouvés par script dans le document téléchargé |
+| `mesures[].texte` | oui | **les mots exacts du programme, cités mot pour mot** (consigne de la propriétaire du 18 décembre 2026 : « tu as interdicton de reformuler les programmes des candidats ») : ni résumé, ni reformulation, ni préfixe ajouté, ni fusion de plusieurs phrases ; la phrase ou l'élément de liste entier qui porte la mesure, ou, quand une phrase énumère plusieurs mesures, le membre de phrase de chacune ; 800 caractères au plus. Seuls les espaces, les coupures de fin de ligne et la forme des apostrophes peuvent différer du document. Les règles d'écriture de PPF (tiret cadratin, mot « mensonge ») ne s'appliquent pas à ces mots, qui sont ceux du candidat |
+| `mesures[].citation` | non (ancien) | lu pour les anciens paquets, plus affiché ni écrit : le texte est désormais la citation |
 | `mesures[].chiffrage` | non | seulement quand le candidat donne lui-même un coût ou un montant ; `montant` obligatoire |
 | `mesures[].source` | oui | adresse web et titre (ou éditeur) ; `page` pour un document paginé ; une mesure sans source est écartée |
 
-Ce que l'application et le site en tirent (`ProgrammeComparator`, `shared/core`) : les candidats choisis dans l'ordre de l'index (alphabétique), les thèmes dans l'ordre du fichier ; pour chaque thème et chaque candidat, ses mesures sous-thème par sous-thème, « Non précisé dans le programme » quand son programme intégré ne dit rien sur ce thème, « Programme pas encore intégré » quand aucune de ses mesures n'est encore dans les données (rien n'en est déduit) ; un filtre par thème et une recherche sans tenir compte des majuscules ni des accents (texte, citation, chiffrage, sous-thème). Aucune note, aucun score, aucun classement. Site : `/decider/comparer/programmes?c=<slug>&c=<slug>&t=<thème>&q=<mots>`, lisible sans JavaScript.
+Contrôle hors dépôt : `programme.py integrate` ne garde que le passage du document téléchargé lui-même (jamais la rédaction du brouillon) et refuse une mesure introuvable mot pour mot ; `programme.py check` et `check_reader.py` refusent toute mesure dont le texte n'est pas présent mot pour mot dans son document source (aux espaces et césures près).
+
+Ce que l'application et le site en tirent (`ProgrammeComparator`, `shared/core`) : les candidats choisis dans l'ordre de l'index (alphabétique), les thèmes dans l'ordre du fichier ; pour chaque thème et chaque candidat, ses mesures sous-thème par sous-thème, « Non précisé dans le programme » quand son programme intégré ne dit rien sur ce thème, « Programme pas encore intégré » quand aucune de ses mesures n'est encore dans les données (rien n'en est déduit) ; un filtre par thème et une recherche sans tenir compte des majuscules ni des accents (texte, chiffrage, sous-thème). Le texte s'affiche entre guillemets ; la mention dit que le texte est cité du programme et que seul le classement par thème et sous-thème est fait par l'IA (la mention « Rédigé par l'IA » ne porte plus sur le texte). Aucune note, aucun score, aucun classement. Site : `/decider/comparer/programmes?c=<slug>&c=<slug>&t=<thème>&q=<mots>`, lisible sans JavaScript.
 
 ## 5. API du serveur (version 1)
 
