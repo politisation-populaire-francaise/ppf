@@ -330,7 +330,8 @@ fun agirHeadlines(
             ),
         )
     }
-    calls.filter { it.isOpen && (it.deadline == null || it.deadline!! >= now) }.minByOrNull { it.dueAt ?: Long.MAX_VALUE }?.let { call ->
+    // No fictional call among the real headlines: it stays in its own rubric, « Appels ».
+    calls.filter { !it.isExample && it.isOpen && (it.deadline == null || it.deadline!! >= now) }.minByOrNull { it.dueAt ?: Long.MAX_VALUE }?.let { call ->
         add(
             LiveHeadline(
                 id = "call-" + call.title,

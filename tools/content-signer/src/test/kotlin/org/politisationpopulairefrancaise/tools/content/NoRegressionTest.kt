@@ -45,11 +45,11 @@ class NoRegressionTest {
     /**
      * No fictional person nor party is bundled (D-279): the fictional sheets of « Voir », the comparator, the pact, the
      * answers and the candidacies of the examples are signed for the tests only. Still [EXEMPLE] in the bundle: the
-     * data of the association PPF (not declared yet) and the local petition, which name no person nor party.
+     * data of the association PPF (not declared yet), which name no person nor party.
      */
     @Test
     fun noFictionalPersonNorPartyIsBundled() {
-        val allowed = setOf("petition-locale-exemple", "communique-ouverture-plateforme") // and the transparency of PPF
+        val allowed = setOf("communique-ouverture-plateforme") // and the transparency of PPF
         for (file in listOf("voir.json", "decider.json", "elections.json")) {
             val examples = read(file).filter { it.firstTagValue("title").orEmpty().trimStart().startsWith("[EXEMPLE]") }
                 .mapNotNull { it.firstTagValue("d") }.filterNot { it in allowed || it.startsWith("transparence-") }

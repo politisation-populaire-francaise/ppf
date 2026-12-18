@@ -1259,6 +1259,47 @@ finances[]          { annee (requis), aide_publique_euros, recettes_euros, depen
 personnes[].fonction rôle dans le parti (« Présidente », « Porte-parole »)
 ```
 
+### Mesures des programmes : toutes les mesures, par thème commun (`ppf-decider-reel/1`, 18 décembre 2026)
+
+Pour comparer les programmes mesure par mesure entre deux candidats ou plus, deux champs facultatifs s'ajoutent. Un fichier qui ne les porte pas se lit comme avant ; le programme « en dix points » (`programme.points`) reste tel quel.
+
+Dans `mesures.json`, la liste des thèmes et sous-thèmes communs à tous les candidats, dans un ordre fixe et neutre (21 thèmes, chacun avec un sous-thème `autres`) :
+
+```json
+"themes_programme": [
+  {"id": "institutions", "titre": "Institutions et démocratie",
+   "sous_themes": [{"id": "referendum-participation", "titre": "Référendum et participation des citoyens"}, {"id": "autres", "titre": "Autres mesures"}]}
+]
+```
+
+Dans la fiche d'une personne, `programme.mesures` :
+
+```json
+"mesures": [
+  {"id": "nom-prenom-3f9a1c0b2d", "theme": "institutions", "sous_theme": "referendum-participation",
+   "texte": "Créer un référendum d'initiative citoyenne.",
+   "citation": "mots exacts du document",
+   "chiffrage": {"montant": "montant donné par le candidat", "detail": "facultatif", "source": {"titre": "…", "url": "https://…"}},
+   "source": {"editeur": "site du candidat", "titre": "Programme 2027", "url": "https://…", "page": "12", "publie_le": null, "consulte_le": "2026-12-18"}}
+],
+"sources_programme": [{"editeur": "…", "titre": "…", "url": "https://…", "consulte_le": "2026-12-18"}],
+"mesures_integrees_le": "2026-12-18",
+"mesures_note": "…"
+```
+
+| Champ | Obligatoire | Valeurs et règles |
+|---|---|---|
+| `themes_programme[].id`, `sous_themes[].id` | oui | lettres minuscules, chiffres et tirets ; un thème sans sous-thème est écarté |
+| `themes_programme[].titre`, `sous_themes[].titre` | oui | libellé affiché |
+| `mesures[].id` | oui | identifiant stable (slug de la personne et empreinte de l'adresse de la source et de la citation) : relancer l'intégration ne crée jamais de doublon |
+| `mesures[].theme`, `sous_theme` | oui | un couple présent dans `themes_programme`, sinon la mesure est écartée |
+| `mesures[].texte` | oui | la mesure reprise fidèlement, sans reformulation orientée, 800 caractères au plus ; rédigée par l'IA |
+| `mesures[].citation` | recommandé | les mots exacts du document (300 caractères au plus), retrouvés par script dans le document téléchargé |
+| `mesures[].chiffrage` | non | seulement quand le candidat donne lui-même un coût ou un montant ; `montant` obligatoire |
+| `mesures[].source` | oui | adresse web et titre (ou éditeur) ; `page` pour un document paginé ; une mesure sans source est écartée |
+
+Ce que l'application et le site en tirent (`ProgrammeComparator`, `shared/core`) : les candidats choisis dans l'ordre de l'index (alphabétique), les thèmes dans l'ordre du fichier ; pour chaque thème et chaque candidat, ses mesures sous-thème par sous-thème, « Non précisé dans le programme » quand son programme intégré ne dit rien sur ce thème, « Programme pas encore intégré » quand aucune de ses mesures n'est encore dans les données (rien n'en est déduit) ; un filtre par thème et une recherche sans tenir compte des majuscules ni des accents (texte, citation, chiffrage, sous-thème). Aucune note, aucun score, aucun classement. Site : `/decider/comparer/programmes?c=<slug>&c=<slug>&t=<thème>&q=<mots>`, lisible sans JavaScript.
+
 ## 5. API du serveur (version 1)
 
 Toutes les réponses sont en JSON. Aucune information sur l'expéditeur n'est journalisée.

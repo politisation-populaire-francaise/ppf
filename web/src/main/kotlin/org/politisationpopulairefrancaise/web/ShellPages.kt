@@ -169,8 +169,9 @@ private suspend fun liveContents(
         }.orEmpty(),
         cap = comprendreCatalog?.capTexts?.maxByOrNull { it.article.publishedAt ?: 0L }?.article,
         alerts = voirCatalog?.let { VoirAlert.of(it, today) }.orEmpty(),
+        // « En direct » holds real contents: a fictional call stays in its own rubric, /agir/appels.
         calls = calls?.calls().orEmpty()
-            .filter { it.isOpen && (it.deadline == null || it.deadline!! >= now) }
+            .filter { !it.isExample && it.isOpen && (it.deadline == null || it.deadline!! >= now) }
             .sortedBy { it.dueAt ?: Long.MAX_VALUE }
             .take(LIVE_ITEMS),
         headline = decider?.demands()?.let(::demandOfTheMoment),
