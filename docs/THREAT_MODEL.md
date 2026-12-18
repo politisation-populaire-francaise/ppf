@@ -293,6 +293,7 @@ Détail : `docs/integration/agir-temoignages.md`, section 11. Nouvelle surface :
 | Inondation de la route d’approbation (envois jusqu’à 24 Mo) | Corps lu seulement si la clé qui signe a une séance ouverte ; 120 requêtes par minute et par clé | Aucun |
 | Publication d’une photo encore porteuse de métadonnées ou d’un visage reconnaissable | Le serveur refuse toute photo dont les métadonnées ne sont pas propres ; le modérateur décide de publier ou non la photo, avec le rappel sur les visages | Floutage supplémentaire dans l’écran de relecture (l’outil du témoin existe, à brancher) |
 | Publication sans traçabilité | Chaque liste, chaque fichier ouvert et chaque décision entrent au journal d’audit, au nom du membre ; jamais la clé de l’application | Aucun |
+| Clé d’un modérateur révoquée (départ, vol) | La séance s’arrête dès la requête suivante ; la clé n’est plus éditoriale | Les témoignages qu’elle a signés disparaissent de l’affichage jusqu’à une nouvelle signature : choix de la clé qui signe à confirmer (D-291) |
 | Témoignage d’un compte déclaré compromis | Non traité dans l’écran de relecture | Vérifier le statut de la clé du témoin avant publication (note, section 10) |
 
 ## Ajout du 7 novembre 2026 : bouton AIDE et mode manifestation (M25 : AG-13, AG-27 première version, AG-36)

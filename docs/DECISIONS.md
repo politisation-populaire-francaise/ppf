@@ -1981,3 +1981,20 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
 - Restent [EXEMPLE] dans le paquet livré : les données de l'association PPF dans Voir (transparence, communiqué), tant qu'elle n'est pas déclarée, et la pétition locale d'exemple de Décider ; elles ne nomment aucune personne ni aucun parti.
 - Voir et Élections suivent la colonne de lecture commune (`components/PpfPageLayout.kt`, PR 27).
 
+
+## D-290 (2026-12-18) Relecture des témoignages depuis l'application : séance ouverte dans le back-office (À CONFIRMER par la propriétaire)
+
+- Contexte : le serveur ne peut pas lire un témoignage (chiffré pour la clé de modération, D-051) ; D-052, point 2 : déchiffrement sur l'appareil des modérateurs. Il fallait un chemin entre l'application du modérateur et les témoignages en attente. Détail : `docs/integration/agir-temoignages.md`, section 11 ; menaces : `docs/THREAT_MODEL.md`, ajout du 18 décembre 2026.
+- Options :
+  - A (codée, PR 41) : API de relecture sur le port public, signée NIP-98 par l'application reliée au compte (D-258), acceptée seulement pendant une séance de deux heures que le membre ouvre dans le back-office (tunnel, clé d'accès vérifiée depuis moins de cinq minutes ; un compte qui n'a qu'une clé d'accès n'a pas la permission). Avantage : relecture possible depuis le téléphone ou l'ordinateur sans tunnel. Inconvénient : une route de l'équipe sur le port public (fermée hors séance).
+  - B : même API, mais sur le port de l'équipe seulement (tunnel WireGuard obligatoire sur l'appareil qui relit). Plus fermé, moins pratique sur téléphone ; changement court (déplacer la route).
+  - C : aucun échange direct : le modérateur télécharge le dossier chiffré dans le back-office, l'ouvre dans l'application, renvoie la version publique par un fichier. Aucune nouvelle route, mais lourd à l'usage et sans téléphone.
+- Recommandation : A. En attente de la réponse de la propriétaire.
+
+## D-291 (2026-12-18) Clé qui signe la version publique d'un témoignage (À CONFIRMER par la propriétaire)
+
+- Contexte : le serveur publie un témoignage seulement s'il est signé par une clé éditoriale (`TestimonySpace.approve`) ; la clé de la plateforme ne vit jamais sur le serveur.
+- Options :
+  - A (codée, PR 41) : la clé du compte de l'application du modérateur, déclarée clé éditoriale (`PPF_EDITOR_KEYS`). Simple. Conséquence : si cette clé est retirée des clés éditoriales (départ, vol), le site et les applications cessent d'afficher les témoignages qu'elle a signés, jusqu'à ce qu'ils soient signés à nouveau par une autre clé éditoriale.
+  - B : le service de signature de la plateforme (D-129) signe la version préparée par le modérateur, comme les contenus éditoriaux. Les témoignages publiés ne dépendent plus d'une personne ; demande de brancher la relecture sur le circuit d'approbation du service (quelques jours).
+- Recommandation : A pour la bêta, B avant l'ouverture publique.
