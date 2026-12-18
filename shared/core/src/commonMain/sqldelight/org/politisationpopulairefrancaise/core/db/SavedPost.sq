@@ -1,0 +1,21 @@
+-- The publications the user saves for later (S-07, « Enregistrer »). The list is private: it stays on the
+-- device and is never sent to the server (protected by default, principle 10). Only the id of each
+-- publication is kept here; the publication itself is in the local copy of the events.
+-- Added in schema version 21: existing databases get it through migrations/20.sqm.
+
+CREATE TABLE saved_post (
+    event_id TEXT NOT NULL PRIMARY KEY,
+    saved_at INTEGER NOT NULL
+);
+
+insert:
+INSERT OR IGNORE INTO saved_post(event_id, saved_at) VALUES (?, ?);
+
+deleteById:
+DELETE FROM saved_post WHERE event_id = ?;
+
+deleteAll:
+DELETE FROM saved_post;
+
+selectAll:
+SELECT event_id FROM saved_post ORDER BY saved_at DESC, event_id ASC;

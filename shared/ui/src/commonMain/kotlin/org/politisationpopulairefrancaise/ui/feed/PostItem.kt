@@ -78,6 +78,9 @@ import org.politisationpopulairefrancaise.ui.resources.feed_like
 import org.politisationpopulairefrancaise.ui.resources.feed_not_followed
 import org.politisationpopulairefrancaise.ui.resources.feed_pending
 import org.politisationpopulairefrancaise.ui.resources.feed_relay
+import org.politisationpopulairefrancaise.ui.resources.feed_relay_undo
+import org.politisationpopulairefrancaise.ui.resources.feed_relayed_by
+import org.politisationpopulairefrancaise.ui.resources.feed_save_undo
 import org.politisationpopulairefrancaise.ui.resources.feed_share
 import org.politisationpopulairefrancaise.ui.resources.feed_verified
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -132,6 +135,9 @@ object PostTags {
     const val COMMENTS = "post-comments-" // the comment button
     const val IMAGE = "post-image-" // the photo of the publication
     const val SHARE = "post-share-" // the share button
+    const val RELAY = "post-relay-" // the relay button
+    const val SAVE = "post-save-" // the save button
+    const val RELAYED_BY = "post-relayed-by-" // « Relayé par … » above a relay
     const val TEXT = "post-text-" // the caption, or the text itself when there is no media
     const val MORE = "post-more-" // « plus » / « moins » under a long caption
     const val MENU = "post-menu-" // the « … » of the author row
@@ -169,6 +175,16 @@ fun PostItem(
     onComment: (() -> Unit)? = null,
     /** Shares the text through the system; null where the platform has no sharing. */
     onShare: (() -> Unit)? = null,
+    /** « Relayé par … » above the publication when it is shown as a relay (NIP-18). */
+    relayedBy: String? = null,
+    /** Whether the user relays it, and how many accounts do. */
+    relayed: Boolean = false,
+    relayCount: Int = 0,
+    /** Relays it, or takes the relay back; without an account the screen explains why it cannot. */
+    onRelay: () -> Unit = { },
+    /** Whether it is saved on this device (S-07), and the action that saves it or removes it. */
+    saved: Boolean = false,
+    onSave: () -> Unit = { },
 ) {
     val palette = PpfTheme.palette
     val soon = stringResource(Res.string.ensemble_soon)
@@ -178,6 +194,13 @@ fun PostItem(
     val hasMedia = post.slides.isNotEmpty() || post.video != null || post.image != null
 
     Column(modifier.fillMaxWidth()) {
+        if (relayedBy != null) {
+            Row(Modifier.padding(start = 28.dp, end = 16.dp, top = 8.dp).testTag(PostTags.RELAYED_BY + post.key), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Lucide.Repeat2, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(Res.string.feed_relayed_by, relayedBy), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         // Author row: avatar and name open the author box; « Suivre » is a quiet word, the rest sits behind « … ».
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -340,9 +363,22 @@ fun PostItem(
                 } else {
                     PpfIconAction(Lucide.MessageCircle, stringResource(Res.string.feed_comment), onClick = { }, enabled = false, state = soon)
                 }
-                PpfIconAction(Lucide.Repeat2, stringResource(Res.string.feed_relay), onClick = { }, enabled = false, state = soon)
+                PpfIconAction(
+                    icon = Lucide.Repeat2,
+                    description = stringResource(if (relayed) Res.string.feed_relay_undo else Res.string.feed_relay),
+                    onClick = onRelay,
+                    active = relayed,
+                    count = relayCount.takeIf { it > 0 }?.toString(),
+                    modifier = Modifier.testTag(PostTags.RELAY + post.key),
+                )
                 Spacer(Modifier.weight(1f))
-                PpfIconAction(Lucide.Bookmark, stringResource(Res.string.ensemble_save), onClick = { }, enabled = false, state = soon)
+                PpfIconAction(
+                    icon = Lucide.Bookmark,
+                    description = stringResource(if (saved) Res.string.feed_save_undo else Res.string.ensemble_save),
+                    onClick = onSave,
+                    active = saved,
+                    modifier = Modifier.testTag(PostTags.SAVE + post.key),
+                )
                 if (onShare != null) {
                     PpfIconAction(Lucide.Share2, stringResource(Res.string.feed_share), onClick = onShare, modifier = Modifier.testTag(PostTags.SHARE + post.key))
                 } else {

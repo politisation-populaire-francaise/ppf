@@ -737,6 +737,7 @@ fun Application.module(
                 parliament = parliamentWeekSource(),
                 candidates = { candidateData },
                 videos = repository?.let(::videoPostsSource),
+                profiles = repository?.let(::profileSource),
             )
         }
         if (backOffice != null && teamBackOffice != null) {

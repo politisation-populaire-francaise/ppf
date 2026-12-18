@@ -105,6 +105,9 @@ import org.politisationpopulairefrancaise.ui.resources.feed_tab_followed
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_mine
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_ppf
 import org.politisationpopulairefrancaise.ui.resources.feed_tab_revendications
+import org.politisationpopulairefrancaise.ui.resources.feed_tab_saved
+import org.politisationpopulairefrancaise.ui.resources.saved_empty
+import org.politisationpopulairefrancaise.ui.resources.saved_private
 import org.politisationpopulairefrancaise.ui.resources.feed_title
 import org.politisationpopulairefrancaise.ui.resources.feed_visibility_public
 import org.politisationpopulairefrancaise.ui.resources.revendications_intro
@@ -142,7 +145,7 @@ object FeedTags {
 }
 
 /** The views of the feed, swiped from one to the next. More will come with circles, collectives and the map. */
-enum class FeedFilter(val id: String) { ALL("tout"), FOLLOWED("suivis"), PPF("ppf"), REVENDICATIONS("revendications"), MINE("moi") }
+enum class FeedFilter(val id: String) { ALL("tout"), FOLLOWED("suivis"), PPF("ppf"), REVENDICATIONS("revendications"), MINE("moi"), SAVED("enregistres") }
 
 /** Topic of the publications that feed the live banner. */
 const val LIVE_TOPIC = "en-direct"
@@ -177,15 +180,9 @@ fun FeedScreen(
     val filters = if (account != null) FeedFilter.entries else FeedFilter.entries.filter { it != FeedFilter.MINE }
     val pagerState = rememberPagerState(pageCount = { filters.size })
     val live = library.posts.firstOrNull { LIVE_TOPIC in it.topics }
-    // The author whose box is open (public key), shared by every view.
-    var shownAuthor by remember { mutableStateOf<FeedPost?>(null) }
-    // The publication whose comments are open.
-    var commentedPost by remember { mutableStateOf<FeedPost?>(null) }
-    val sharer = rememberTextSharer(stringResource(Res.string.feed_share_title))
-    val onLike: (FeedPost) -> Unit = { post ->
-        val signer = session.signer
-        if (signer == null) library.toggleLike(post.id) else scope.launch { library.toggleLike(signer, post.event) }
-    }
+    // The profile page, the comments and the « compte requis » box: shared by every view (S-123).
+    val pages = remember { SocialPages() }
+    val actions = rememberFeedActions(library, session, compact, pages)
     // The video of the composer (D-280): cleaned on the device when chosen, sent when published.
     val videoDraft = remember { VideoDraft() }
     val videoPicker = rememberVideoPicker { result -> scope.launch { videoDraft.onPicked(result) } }
@@ -263,12 +260,7 @@ fun FeedScreen(
                         onAddPhoto = onAddPhoto,
                         showInvitation = account == null && !withAside,
                         onNavigate = onNavigate,
-                        onOpenAuthor = { shownAuthor = it },
-                        onLike = onLike,
-                        onComment = { commentedPost = it },
-                        onShare = sharer,
-                        compact = compact,
-                        now = now,
+                        actions = actions,
                     )
                 }
             }
@@ -291,28 +283,8 @@ fun FeedScreen(
 
     }
 
-    commentedPost?.let { post ->
-        CommentsDialog(post.event, library, session.signer, myKey, onDismiss = { commentedPost = null })
-    }
-
-    shownAuthor?.let { post ->
-        val pubkey = post.event.pubkey
-        val mine = pubkey == myKey
-        AuthorDialog(
-            pubkeyHex = pubkey,
-            title = when {
-                post.editorial -> stringResource(Res.string.app_name)
-                mine -> stringResource(Res.string.feed_badge_you)
-                else -> shortNpub(pubkey)
-            },
-            followed = if (mine) null else library.isFollowed(pubkey),
-            onToggleFollow = {
-                library.toggleFollow(pubkey)
-                shownAuthor = null
-            },
-            onDismiss = { shownAuthor = null },
-            editorial = post.editorial,
-        )
+    androidx.compose.runtime.CompositionLocalProvider(LocalMediaLoader provides library::fetchMedia) {
+        SocialPagesHost(pages, actions, session, windowClass, onCreateAccount = { onNavigate(Space.MON_ESPACE) })
     }
 }
 
@@ -322,6 +294,7 @@ private fun FeedFilter.label() = when (this) {
     FeedFilter.PPF -> Res.string.feed_tab_ppf
     FeedFilter.REVENDICATIONS -> Res.string.feed_tab_revendications
     FeedFilter.MINE -> Res.string.feed_tab_mine
+    FeedFilter.SAVED -> Res.string.feed_tab_saved
 }
 
 /** One view of the feed: a scrolling list with the banner, the composer and the publications it shows. */
@@ -339,19 +312,16 @@ private fun FeedPage(
     onAddPhoto: (() -> Unit)?,
     showInvitation: Boolean,
     onNavigate: (Space) -> Unit,
-    onOpenAuthor: (FeedPost) -> Unit,
-    onLike: (FeedPost) -> Unit,
-    onComment: (FeedPost) -> Unit,
-    onShare: ((String) -> Unit)?,
-    compact: Boolean,
-    now: Long,
+    actions: FeedActions,
 ) {
     val palette = PpfTheme.palette
     val posts = when (filter) {
         FeedFilter.ALL -> library.posts
         FeedFilter.FOLLOWED -> library.followedPosts
-        FeedFilter.PPF -> library.posts.filter { it.editorial }
-        FeedFilter.MINE -> library.posts.filter { it.event.pubkey == myKey }
+        FeedFilter.PPF -> library.posts.filter { it.editorial && it.repostedBy == null }
+        // The user's own publications and relays.
+        FeedFilter.MINE -> library.posts.filter { it.shownBy == myKey }
+        FeedFilter.SAVED -> library.savedPosts
         FeedFilter.REVENDICATIONS -> emptyList()
     }
     // Text sits 16 dp from the edges; the media of a publication goes edge to edge.
@@ -399,6 +369,9 @@ private fun FeedPage(
         if (filter == FeedFilter.FOLLOWED) {
             item { PpfQuietNote(stringResource(Res.string.feed_followed_private), inset.padding(top = 12.dp, bottom = 4.dp), icon = Lucide.Lock) }
         }
+        if (filter == FeedFilter.SAVED) {
+            item { PpfQuietNote(stringResource(Res.string.saved_private), inset.padding(top = 12.dp, bottom = 4.dp), icon = Lucide.Lock) }
+        }
         if (posts.isEmpty() && library.status != LibraryStatus.Loading) {
             item {
                 Text(
@@ -407,6 +380,7 @@ private fun FeedPage(
                             filter == FeedFilter.FOLLOWED && library.followed.isEmpty() -> Res.string.feed_followed_empty
                             filter == FeedFilter.FOLLOWED -> Res.string.feed_followed_no_posts
                             filter == FeedFilter.ALL -> Res.string.feed_empty
+                            filter == FeedFilter.SAVED -> Res.string.saved_empty
                             else -> Res.string.feed_empty_filter
                         },
                     ),
@@ -416,33 +390,7 @@ private fun FeedPage(
                 )
             }
         }
-        items(posts, key = { it.id }) { post ->
-            val mine = myKey == post.event.pubkey
-            val suffix = post.id.take(8)
-            val view = post.toView(mine, now, post.video?.let { library.videoUrl(it.sha256) })
-            val shareText = stringResource(Res.string.feed_share_text, post.text, view.authorName)
-            Column(Modifier.testTag(FeedTags.POST + suffix)) {
-                PostItem(
-                    post = view,
-                    liked = post.id in library.liked,
-                    onLike = { onLike(post) },
-                    likeCount = library.likeCount(post.id),
-                    commentCount = library.comments[post.id]?.size ?: 0,
-                    onComment = { onComment(post) },
-                    onShare = onShare?.let { share -> { share(shareText) } },
-                    followed = if (mine) null else library.isFollowed(post.event.pubkey),
-                    onToggleFollow = { library.toggleFollow(post.event.pubkey) },
-                    onOpenAuthor = { onOpenAuthor(post) },
-                    // S-38, D-234: someone else's post may be reported to the team.
-                    reportAddress = if (!mine && !post.editorial) ContentReports.eventAddress(post.event.kind, post.event.id) else null,
-                    wide = !compact,
-                    likeTag = FeedTags.LIKE + suffix,
-                    followTag = FeedTags.FOLLOW + suffix,
-                    authorTag = FeedTags.AUTHOR + suffix,
-                )
-                HorizontalDivider(color = palette.border)
-            }
-        }
+        items(posts, key = { it.key }) { post -> FeedPostRow(post, actions) }
         if (filter == FeedFilter.ALL) {
             // What this prototype does and the state of the synchronisation: a quiet line at the very end.
             item {
@@ -457,15 +405,97 @@ private fun FeedPage(
     }
 }
 
+/**
+ * What the feed needs to act on a publication, wherever it is shown (the feed, a profile page, the saved
+ * ones): the library, the account of the device and the actions that need the screen (S-123).
+ */
+@androidx.compose.runtime.Stable
+class FeedActions internal constructor(
+    val library: ContentLibrary,
+    val myKey: String?,
+    val now: Long,
+    val compact: Boolean,
+    val pages: SocialPages,
+    val onLike: (FeedPost) -> Unit,
+    val onRelay: (FeedPost) -> Unit,
+    val onShare: ((String) -> Unit)?,
+)
+
+@Composable
+fun rememberFeedActions(library: ContentLibrary, session: AccountSession, compact: Boolean, pages: SocialPages): FeedActions {
+    val scope = rememberCoroutineScope()
+    val sharer = rememberTextSharer(stringResource(Res.string.feed_share_title))
+    val myKey = (session.state as? AccountUiState.Ready)?.publicKey?.hex
+    return FeedActions(
+        library = library,
+        myKey = myKey,
+        now = currentEpochSeconds(),
+        compact = compact,
+        pages = pages,
+        onLike = { post ->
+            val signer = session.signer
+            if (signer == null) library.toggleLike(post.id) else scope.launch { library.toggleLike(signer, post.event) }
+        },
+        // A relay is public and signed (NIP-18): without an account, a box says so instead.
+        onRelay = { post ->
+            val signer = session.signer
+            if (signer == null) pages.askAccount = true else scope.launch { library.toggleRepost(signer, post.event) }
+        },
+        onShare = sharer,
+    )
+}
+
+/** The name shown for an account: PPF for an editorial one, « Vous », its published pseudonym, or the short form of its key. */
+@Composable
+internal fun accountName(library: ContentLibrary, pubkey: String, myKey: String?): String = when {
+    library.isEditorial(pubkey) -> stringResource(Res.string.app_name)
+    pubkey == myKey -> stringResource(Res.string.feed_badge_you)
+    else -> library.profiles[pubkey]?.name?.takeIf { it.isNotBlank() } ?: shortNpub(pubkey)
+}
+
+/** One publication of a list, with every action of the feed, and the hairline under it. */
+@Composable
+fun FeedPostRow(post: FeedPost, actions: FeedActions) {
+    val library = actions.library
+    val myKey = actions.myKey
+    val mine = myKey == post.event.pubkey
+    val suffix = post.key.take(8)
+    val view = post.toView(accountName(library, post.event.pubkey, myKey), actions.now, post.video?.let { library.videoUrl(it.sha256) })
+    val shareText = stringResource(Res.string.feed_share_text, post.text, view.authorName)
+    val relayedBy = post.repostedBy?.let { by -> if (by == myKey) stringResource(Res.string.feed_badge_you).lowercase() else accountName(library, by, myKey) }
+    Column(Modifier.testTag(FeedTags.POST + suffix)) {
+        PostItem(
+            post = view,
+            liked = post.id in library.liked,
+            onLike = { actions.onLike(post) },
+            likeCount = library.likeCount(post.id),
+            commentCount = library.comments[post.id]?.size ?: 0,
+            onComment = { actions.pages.commented = post },
+            onShare = actions.onShare?.let { share -> { share(shareText) } },
+            followed = if (mine) null else library.isFollowed(post.event.pubkey),
+            onToggleFollow = { library.toggleFollow(post.event.pubkey) },
+            onOpenAuthor = { actions.pages.profile = post.event.pubkey },
+            // S-38, D-234: someone else's post may be reported to the team; a relay reports the publication it shows.
+            reportAddress = if (!mine && !post.editorial) ContentReports.eventAddress(post.event.kind, post.event.id) else null,
+            wide = !actions.compact,
+            likeTag = FeedTags.LIKE + suffix,
+            followTag = FeedTags.FOLLOW + suffix,
+            authorTag = FeedTags.AUTHOR + suffix,
+            relayedBy = relayedBy,
+            relayed = post.id in library.reposted,
+            relayCount = library.repostCount(post.id),
+            onRelay = { actions.onRelay(post) },
+            saved = library.isSaved(post.id),
+            onSave = { library.toggleSave(post.id) },
+        )
+        HorizontalDivider(color = PpfTheme.palette.border)
+    }
+}
+
 /** What the feed shows of one publication: who, when, the text and, for the bundled examples, their slides. */
 @Composable
-private fun FeedPost.toView(mine: Boolean, now: Long, videoUrl: String? = null): PostView {
+private fun FeedPost.toView(author: String, now: Long, videoUrl: String? = null): PostView {
     val time = RelativeTime.between(event.createdAt, now).label()
-    val author = when {
-        editorial -> stringResource(Res.string.app_name)
-        mine -> stringResource(Res.string.feed_badge_you)
-        else -> shortNpub(event.pubkey)
-    }
     return PostView(
         image = SocialVideos.firstImage(event)?.let { attachment ->
             PostImage(attachment.sha256, stringResource(Res.string.photo_description, author))
@@ -478,12 +508,8 @@ private fun FeedPost.toView(mine: Boolean, now: Long, videoUrl: String? = null):
                 offlineLabel = stringResource(Res.string.video_offline),
             )
         },
-        key = id.take(8),
-        authorName = when {
-            editorial -> stringResource(Res.string.app_name)
-            mine -> stringResource(Res.string.feed_badge_you)
-            else -> shortNpub(event.pubkey)
-        },
+        key = key.take(8),
+        authorName = author,
         authorSeed = event.pubkey,
         authorLetters = if (editorial) "PPF" else avatarLetters(event.pubkey),
         meta = stringResource(if (editorial) Res.string.ensemble_meta_verified else Res.string.ensemble_meta_public, time),

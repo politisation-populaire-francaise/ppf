@@ -365,6 +365,8 @@ fun AdaptiveShell(dependencies: AppDependencies) {
     // AG-63 « Mes proches à mobiliser »: the private list of relatives, on the device only; « Effacer mes clés » erases it too.
     val proches = rememberProchesState(dependencies, accountSession)
     RegisterErasable(dependencies, ProchesState.ERASABLE_ID) { proches.eraseFromDevice() }
+    // « Enregistrés » (S-07): the publications saved on the device only.
+    RegisterErasable(dependencies, "social-saved") { contentLibrary.clearSaved() }
     // Communauté (S-44): the messages and checked contacts, the joined rooms, the notifications and push registrations.
     dependencies.database?.let { database ->
         val communaute = remember(database) { CommunauteDeviceData(database) }
@@ -1028,7 +1030,20 @@ private fun SpaceContent(
             onOpenParty = onOpenPartyFromElections,
             onNavigate = onNavigate,
         )
-        Space.MON_ESPACE -> MySpaceScreen(accountSession, windowClass, modifier, mailbox = mailboxSetting, notifications = notificationsSettings, dashboard = true)
+        Space.MON_ESPACE -> {
+            // « Mon profil » and « Enregistrés » (S-13, S-07) open above « Mon espace », with every action of the feed.
+            val pages = androidx.compose.runtime.remember { org.politisationpopulairefrancaise.ui.feed.SocialPages() }
+            val actions = org.politisationpopulairefrancaise.ui.feed.rememberFeedActions(contentLibrary, accountSession, windowClass.width == org.politisationpopulairefrancaise.core.WindowWidthClass.COMPACT, pages)
+            val myKey = (accountSession.state as? AccountUiState.Ready)?.publicKey?.hex
+            MySpaceScreen(
+                accountSession, windowClass, modifier, mailbox = mailboxSetting, notifications = notificationsSettings, dashboard = true,
+                onOpenProfile = myKey?.let { key -> { pages.profile = key } },
+                onOpenSaved = { pages.savedOpen = true },
+            )
+            androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.feed.LocalMediaLoader provides contentLibrary::fetchMedia) {
+                org.politisationpopulairefrancaise.ui.feed.SocialPagesHost(pages, actions, accountSession, windowClass, onCreateAccount = { pages.profile = null; pages.savedOpen = false })
+            }
+        }
         Space.MESSAGES -> MessagesScreen(
             dependencies, accountSession, contentLibrary, messaging, windowClass, modifier, onNavigate, groups = groupsLibrary,
             requestedView = messagesView,
