@@ -866,7 +866,7 @@ private fun SpaceContent(
     // The organisers of the agenda are named after the directory when they are verified organisations.
     val organisationName: (String) -> String? = { key -> organisationsLibrary.verified.organisationFor(key)?.name }
     when (selected) {
-        Space.FIL -> if (videosOpen) VideosScreen(windowClass, modifier) else FeedScreen(contentLibrary, accountSession, windowClass, onNavigate, modifier)
+        Space.FIL -> if (videosOpen) VideosScreen(windowClass, modifier, contentLibrary) else FeedScreen(contentLibrary, accountSession, windowClass, onNavigate, modifier)
         Space.EN_DIRECT -> {
           // « Mon territoire »: the commune of « Mes élus » (on the device), chosen here with the same dialog.
           val elusLibrary = comprendreLibrary.elus

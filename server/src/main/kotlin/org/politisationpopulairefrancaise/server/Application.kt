@@ -44,6 +44,9 @@ import org.politisationpopulairefrancaise.server.agir.testimonies.teamTestimonyA
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonySetup
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonySpace
 import org.politisationpopulairefrancaise.server.agir.testimonies.testimonyApi
+import org.politisationpopulairefrancaise.server.social.socialMediaApi
+import org.politisationpopulairefrancaise.server.social.socialMediaRefusal
+import org.politisationpopulairefrancaise.server.social.startCleanup
 import org.politisationpopulairefrancaise.server.api.ApiError
 import org.politisationpopulairefrancaise.server.api.PostLimits
 import org.politisationpopulairefrancaise.server.api.accountsApi
@@ -353,6 +356,8 @@ fun Application.module(
     archive: ArchiveSetup = ArchiveSetup.fromEnvironment(),
     territoires: TerritoiresSetup = TerritoiresSetup.fromEnvironment(),
     testimonies: TestimonySetup = TestimonySetup.fromEnvironment(),
+    /** The videos of the feed (D-280): files in PPF_SOCIAL_MEDIA_DIR; without it, the routes answer 503. */
+    socialMedia: org.politisationpopulairefrancaise.server.social.SocialMediaConfig = org.politisationpopulairefrancaise.server.social.SocialMediaConfig.fromEnvironment(),
     /** Contact, claims and case follow-up (M30): envelopes and metadata only, open when an inbox key is set. */
     contact: ContactSetup = ContactSetup.fromEnvironment(),
     backOffice: BackOfficeSetup? = BackOfficeSetup.fromEnvironment(ServerConfig.environment, ServerConfig.port),
@@ -414,6 +419,13 @@ fun Application.module(
     val slotSignups = if (dataSource != null && repository != null && agirSpace != null) SlotSignupStore(dataSource, repository).also { it.startPurge(this, 1.hours, log) } else null
     // Testimonies: encrypted envelopes and files only, open when a folder is configured (docs/integration/agir-temoignages.md).
     val testimonySpace = if (dataSource != null && repository != null) TestimonySpace.start(this, dataSource, repository, policy, testimonies) else null
+    // The videos of the feed (D-280): kept on the disk, served while a publication names them, orphans deleted after a day.
+    // A folder the server cannot write in closes the videos (503), never the whole server.
+    val socialMediaStore = socialMedia.directory?.let { directory ->
+        runCatching { org.politisationpopulairefrancaise.server.social.SocialMediaStore(directory, socialMedia) }
+            .onFailure { log.warn("Videos of the feed: closed, the folder of PPF_SOCIAL_MEDIA_DIR is not writable (${it.javaClass.simpleName}).") }
+            .getOrNull()
+    }?.also { it.startCleanup(this, repository, log = log) }
     // Cases of contact, tickets and claims (M30, D-140): unreadable envelopes and follow-up metadata, nightly retention.
     val contactSpace = dataSource?.let { ContactSpace.start(this, it, contact) }
     if (repository == null) {
@@ -658,7 +670,9 @@ fun Application.module(
                 compromised = compromised,
                 deliberation = deliberationSubmissions,
                 comparatorFreeze = comparatorFreeze,
+                mediaRefusal = socialMediaRefusal(socialMediaStore),
             )
+            socialMediaApi(socialMediaStore, repository, socialMedia)
             accountsApi(compromised)
             pushApi(pushService, isCompromised = { key -> compromised?.isCompromised(key) == true })
             deliberationApi(deliberationSubmissions)
@@ -722,6 +736,7 @@ fun Application.module(
                 posts = repository?.let { livePostsSource(it, policy::isEditor) },
                 parliament = parliamentWeekSource(),
                 candidates = { candidateData },
+                videos = repository?.let(::videoPostsSource),
             )
         }
         if (backOffice != null && teamBackOffice != null) {

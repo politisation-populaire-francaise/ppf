@@ -37,8 +37,8 @@ class SiteLayoutTest {
         assertTrue(Regex("<details class=\"menu-rubric\" open").findAll(html).count() == 1)
         assertTrue(html.contains("<a href=\"/agir\" aria-current=\"page\">Pour moi</a>"))
         assertTrue(html.contains("<a href=\"/agenda\">Agenda</a>"))
-        // What only comes later is announced, without a link.
-        assertTrue(render(Space.FIL).contains("Vidéos<span class=\"soon\"> · Bientôt</span>"))
+        // « Vidéos » is open since D-280: a real link, no longer « Bientôt ».
+        assertTrue(render(Space.FIL).contains("<a href=\"/fil/videos\">Vidéos</a>"))
         // A page without a rubric (legal pages) has no tabs.
         assertFalse(render().contains("class=\"view-tabs\""))
     }
