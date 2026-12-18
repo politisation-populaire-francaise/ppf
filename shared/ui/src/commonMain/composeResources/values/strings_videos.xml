@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Videos of the feed (D-280): choosing, sending, playing. -->
+    <string name="video_pick_title">Choisir une vidéo</string>
+    <string name="video_add">Ajouter une vidéo</string>
+    <string name="video_remove">Retirer la vidéo</string>
+    <string name="video_preparing">Préparation de la vidéo : les informations cachées (lieu, date, modèle du téléphone) sont retirées…</string>
+    <string name="video_attached">Vidéo jointe · %1$s · %2$s Mo. Lieu, date et modèle du téléphone retirés.</string>
+    <string name="video_uploading">Envoi de la vidéo : %1$s</string>
+    <string name="video_paused">Connexion interrompue à %1$s. Rien n’est perdu : l’envoi reprendra là où il s’est arrêté.</string>
+    <string name="video_resume">Reprendre l’envoi</string>
+    <string name="video_too_large">Cette vidéo dépasse 60 Mo. Raccourcissez-la ou filmez en qualité 720p (réglage de l’appareil photo), puis choisissez-la à nouveau.</string>
+    <string name="video_too_long">Cette vidéo dure plus de 3 minutes. Raccourcissez-la avec l’outil de découpe de votre téléphone, puis choisissez-la à nouveau.</string>
+    <string name="video_not_mp4">Ce format n’est pas pris en charge. Choisissez une vidéo MP4 ou MOV, le format habituel des téléphones.</string>
+    <string name="video_unreadable">La vidéo n’a pas pu être lue. Essayez-en une autre.</string>
+    <string name="video_no_server">Le serveur ne répond pas : la vidéo partira quand la connexion reviendra. Gardez cet écran ouvert ou réessayez plus tard.</string>
+    <string name="video_storage_full">Le serveur n’a plus de place pour les vidéos pour le moment. Réessayez plus tard.</string>
+    <string name="video_refused">Le serveur a refusé cette vidéo (%1$s).</string>
+    <string name="video_unavailable_here">Les vidéos ne peuvent pas encore être choisies sur cet appareil.</string>
+    <string name="video_play">Lire la vidéo</string>
+    <string name="video_play_details">Lire la vidéo · %1$s</string>
+    <string name="video_description">Vidéo publiée par %1$s</string>
+    <string name="video_downloading">Téléchargement de la vidéo…</string>
+    <string name="video_opened">Vidéo ouverte dans le lecteur de l’ordinateur.</string>
+    <string name="video_failed">La vidéo n’a pas pu être lue. Appuyez pour réessayer.</string>
+    <string name="video_offline">Vidéo visible quand le serveur répond.</string>
+    <string name="video_not_on_ios">La lecture des vidéos arrive avec l’application iPhone. En attendant, regardez-la sur le site.</string>
+    <string name="photo_add">Ajouter une photo</string>
+    <string name="photo_attached">Photo jointe · %1$s Mo. Lieu, date et modèle du téléphone retirés.</string>
+    <string name="photo_too_large">Cette photo est trop lourde (plus de 25 Mo). Choisissez-en une autre.</string>
+    <string name="photo_not_image">Cette photo n’a pas pu être lue. Choisissez une photo JPEG, PNG, WebP ou HEIC.</string>
+    <string name="photo_description">Photo publiée par %1$s</string>
+    <string name="photo_loading">Chargement de la photo…</string>
+    <string name="videos_examples">Exemples</string>
+    <string name="videos_none_yet">Aucune vidéo publiée pour l’instant. Publiez la première depuis le fil, avec le bouton vidéo.</string>
+</resources>

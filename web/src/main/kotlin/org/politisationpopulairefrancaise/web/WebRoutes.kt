@@ -65,6 +65,8 @@ fun Route.webRoutes(
      * without it, no sheet (the pages say so).
      */
     candidates: (() -> DeciderData)? = null,
+    /** « Vidéos » of « Ensemble » (D-280): the publications of the feed that show a video. */
+    videos: VideoPostsSource? = null,
 ) {
     staticResources("/static", "static")
     // Browsers ask for /favicon.ico at the root by themselves: the same file as in /static.
@@ -87,6 +89,7 @@ fun Route.webRoutes(
     searchPage(voir, comprendre, decider, agirSearch)
     // « Élections »: the list of the ballots and one page per ballot (12 November 2026).
     electionsPages()
+    videosPage(videos)
 
     Space.entries.filter { it != Space.EN_DIRECT && it != Space.ELECTIONS && it !in appSpaces }.filter { (voir == null || it != Space.VOIR) && (comprendre == null || it != Space.COMPRENDRE) && (decider == null || (it != Space.DECIDER && it != Space.REVENDICATIONS)) }.forEach { space ->
         get("/${space.id}") {

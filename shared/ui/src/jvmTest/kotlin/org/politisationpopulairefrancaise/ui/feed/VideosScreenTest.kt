@@ -21,7 +21,7 @@ import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** « Vidéos » (D-247): a finite series of [EXEMPLE] posters, marked « Bientôt » until playback exists. */
+/** « Vidéos » (D-247, D-280): without a published video, a finite series of [EXEMPLE] posters marked « Exemples ». */
 @OptIn(ExperimentalTestApi::class)
 class VideosScreenTest {
 
@@ -29,7 +29,7 @@ class VideosScreenTest {
     fun theViewSaysBientotAndWhereWeAreInTheFiniteSeries() = runComposeUiTest {
         setContent { Box(Modifier.requiredSize(360.dp, 760.dp)) { PpfTheme(darkTheme = false) { VideosScreen(WindowClass.of(360f, 760f)) } } }
         waitForIdle()
-        onNodeWithTag(VideosTags.SOON).assert(hasText("Bientôt", substring = true))
+        onNodeWithTag(VideosTags.SOON).assert(hasText("Exemples", substring = true))
         onNodeWithTag(VideosTags.POSITION + 0).assert(hasText("Sous-titres activés · vidéo 1 sur 3"))
         // Nothing plays yet: no action is open.
         onAllNodesWithContentDescription("J’aime").onFirst().assertIsNotEnabled()

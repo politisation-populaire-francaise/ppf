@@ -3,6 +3,9 @@ package org.politisationpopulairefrancaise.ui.feed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import org.politisationpopulairefrancaise.ui.media.VideoPlayer
+import org.politisationpopulairefrancaise.ui.media.VideoPoster
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -111,10 +114,24 @@ data class PostView(
     val verified: Boolean = false,
     val example: Boolean = false,
     val pending: Boolean = false,
+    /** The video of the publication (D-280), shown instead of the slides. */
+    val video: PostVideo? = null,
+    /** The photo of the publication (D-280), shown instead of the slides. */
+    val image: PostImage? = null,
 )
+
+/** A photo in a publication, fetched from our server by its SHA-256. */
+data class PostImage(val sha256: String, val description: String)
+
+/** A video in a publication: [url] is null when no server answers (the frame says it will come). */
+data class PostVideo(val url: String?, val description: String, val details: String, val offlineLabel: String)
 
 object PostTags {
     const val MEDIA = "post-media-" // followed by the key of the publication
+    const val VIDEO = "post-video-" // the frame of the video of the publication
+    const val COMMENTS = "post-comments-" // the comment button
+    const val IMAGE = "post-image-" // the photo of the publication
+    const val SHARE = "post-share-" // the share button
     const val TEXT = "post-text-" // the caption, or the text itself when there is no media
     const val MORE = "post-more-" // « plus » / « moins » under a long caption
     const val MENU = "post-menu-" // the « … » of the author row
@@ -145,13 +162,20 @@ fun PostItem(
     likeTag: String? = null,
     followTag: String? = null,
     authorTag: String? = null,
+    /** How many accounts like it (public likes, D-132); null shows no count beyond the user's own. */
+    likeCount: Int? = null,
+    commentCount: Int = 0,
+    /** Opens the comments; null keeps the button closed (« Bientôt »). */
+    onComment: (() -> Unit)? = null,
+    /** Shares the text through the system; null where the platform has no sharing. */
+    onShare: (() -> Unit)? = null,
 ) {
     val palette = PpfTheme.palette
     val soon = stringResource(Res.string.ensemble_soon)
     var open by rememberSaveable(post.key) { mutableStateOf(false) }
     var overflows by remember(post.key) { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { post.slides.size })
-    val hasMedia = post.slides.isNotEmpty()
+    val hasMedia = post.slides.isNotEmpty() || post.video != null || post.image != null
 
     Column(modifier.fillMaxWidth()) {
         // Author row: avatar and name open the author box; « Suivre » is a quiet word, the rest sits behind « … ».
@@ -228,7 +252,25 @@ fun PostItem(
             }
         }
 
-        if (hasMedia) {
+        if (post.image != null && post.video == null) {
+            Spacer(Modifier.height(6.dp))
+            RemoteImage(
+                sha256 = post.image.sha256,
+                description = post.image.description,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = if (wide) 16.dp else 0.dp).clip(RoundedCornerShape(if (wide) 12.dp else 0.dp)).testTag(PostTags.IMAGE + post.key),
+            )
+        } else if (post.video != null) {
+            Spacer(Modifier.height(6.dp))
+            // A video goes edge to edge on a phone, in a 4:5 frame (the format of vertical phone videos, cropped by the player's own fit).
+            Box(Modifier.fillMaxWidth().padding(horizontal = if (wide) 16.dp else 0.dp).aspectRatio(4f / 5f).clip(RoundedCornerShape(if (wide) 12.dp else 0.dp)).testTag(PostTags.VIDEO + post.key)) {
+                val video = post.video
+                if (video.url != null) {
+                    VideoPlayer(video.url, video.description, Modifier.fillMaxSize())
+                } else {
+                    VideoPoster(video.offlineLabel, video.description, onPlay = null, modifier = Modifier.fillMaxSize())
+                }
+            }
+        } else if (hasMedia) {
             Spacer(Modifier.height(6.dp))
             PostMedia(post, pagerState.currentPage, wide) { mediaModifier ->
                 if (post.slides.size == 1) {
@@ -284,14 +326,28 @@ fun PostItem(
                     description = stringResource(Res.string.feed_like),
                     onClick = onLike,
                     active = liked,
-                    count = if (liked) "1" else null,
+                    count = (likeCount ?: if (liked) 1 else 0).takeIf { it > 0 }?.toString(),
                     modifier = if (likeTag != null) Modifier.testTag(likeTag) else Modifier,
                 )
-                PpfIconAction(Lucide.MessageCircle, stringResource(Res.string.feed_comment), onClick = { }, enabled = false, state = soon)
+                if (onComment != null) {
+                    PpfIconAction(
+                        Lucide.MessageCircle,
+                        stringResource(Res.string.feed_comment),
+                        onClick = onComment,
+                        count = commentCount.takeIf { it > 0 }?.toString(),
+                        modifier = Modifier.testTag(PostTags.COMMENTS + post.key),
+                    )
+                } else {
+                    PpfIconAction(Lucide.MessageCircle, stringResource(Res.string.feed_comment), onClick = { }, enabled = false, state = soon)
+                }
                 PpfIconAction(Lucide.Repeat2, stringResource(Res.string.feed_relay), onClick = { }, enabled = false, state = soon)
                 Spacer(Modifier.weight(1f))
                 PpfIconAction(Lucide.Bookmark, stringResource(Res.string.ensemble_save), onClick = { }, enabled = false, state = soon)
-                PpfIconAction(Lucide.Share2, stringResource(Res.string.feed_share), onClick = { }, enabled = false, state = soon)
+                if (onShare != null) {
+                    PpfIconAction(Lucide.Share2, stringResource(Res.string.feed_share), onClick = onShare, modifier = Modifier.testTag(PostTags.SHARE + post.key))
+                } else {
+                    PpfIconAction(Lucide.Share2, stringResource(Res.string.feed_share), onClick = { }, enabled = false, state = soon)
+                }
             }
             if (post.slides.size > 1 && !wide) PpfPageDots(post.slides.size, pagerState.currentPage, Modifier.align(Alignment.Center))
         }

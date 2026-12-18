@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Likes, comments and sharing of the feed (D-132, question 25; S-37, S-39). -->
+    <string name="comments_title">Commentaires</string>
+    <string name="comments_empty">Pas encore de commentaire. Soyez la première personne à réagir.</string>
+    <string name="comments_hint">Écrire un commentaire</string>
+    <string name="comments_send">Commenter</string>
+    <string name="comments_close">Fermer</string>
+    <string name="comments_public">Votre commentaire est public et signé de votre pseudonyme, comme une publication.</string>
+    <string name="comments_need_account">Créez un compte dans « Mon espace » pour commenter. La lecture reste libre.</string>
+    <string name="feed_share_title">Partager la publication</string>
+    <string name="feed_share_text">%1$s · %2$s, sur Politisation Populaire Française</string>
+    <string name="feed_likes_public">Vos « j’aime » sont publics et signés de votre pseudonyme.</string>
+</resources>

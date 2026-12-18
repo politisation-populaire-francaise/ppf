@@ -46,7 +46,17 @@ import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.badge_example
-import org.politisationpopulairefrancaise.ui.resources.ensemble_soon
+import org.politisationpopulairefrancaise.ui.resources.videos_examples
+import org.politisationpopulairefrancaise.ui.resources.videos_none_yet
+import org.politisationpopulairefrancaise.ui.resources.video_description
+import org.politisationpopulairefrancaise.ui.resources.video_offline
+import org.politisationpopulairefrancaise.ui.resources.app_name
+import org.politisationpopulairefrancaise.ui.content.ContentLibrary
+import org.politisationpopulairefrancaise.ui.content.FeedPost
+import org.politisationpopulairefrancaise.ui.components.shortNpub
+import org.politisationpopulairefrancaise.ui.components.avatarLetters
+import org.politisationpopulairefrancaise.ui.media.VideoPlayer
+import org.politisationpopulairefrancaise.ui.media.VideoPoster
 import org.politisationpopulairefrancaise.ui.resources.ensemble_video_1_author
 import org.politisationpopulairefrancaise.ui.resources.ensemble_video_1_caption
 import org.politisationpopulairefrancaise.ui.resources.ensemble_video_1_title
@@ -61,7 +71,6 @@ import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_keep
 import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_next
 import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_position
 import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_previous
-import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_soon_detail
 import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_subtitles
 import org.politisationpopulairefrancaise.ui.resources.ensemble_videos_title
 import org.politisationpopulairefrancaise.ui.resources.feed_comment
@@ -88,7 +97,13 @@ private class ExampleVideo(val author: String, val title: String, val caption: S
  * and has no video library behind it. The page is dark whatever the theme, as a video screen is.
  */
 @Composable
-fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
+fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier, library: ContentLibrary? = null) {
+    // The published videos (D-280), newest first; the example posters stay while none is published.
+    val published = library?.posts.orEmpty().filter { it.video != null }
+    if (library != null && published.isNotEmpty()) {
+        PublishedVideos(published, library, windowClass, modifier)
+        return
+    }
     val dark = DarkPalette
     val scope = rememberCoroutineScope()
     val videos = listOf(
@@ -98,7 +113,8 @@ fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
     )
     val pagerState = rememberPagerState(pageCount = { videos.size })
     val compact = windowClass.width == WindowWidthClass.COMPACT
-    val soon = stringResource(Res.string.ensemble_soon)
+    // The posters are examples: what the view looks like until the first video is published.
+    val soon = stringResource(Res.string.videos_examples)
 
     if (!compact) {
         // Tablets and computers (owner, 16 December 2026: the preview was « peu soigné »): the page keeps the colours of
@@ -121,7 +137,7 @@ fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
                     Text("· $soon", style = MaterialTheme.typography.titleMedium, color = palette.inkMuted, modifier = Modifier.testTag(VideosTags.SOON))
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.ensemble_videos_soon_detail), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
+                Text(stringResource(Res.string.videos_none_yet), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
                 Spacer(Modifier.height(PpfTheme.spacing.md))
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -177,7 +193,7 @@ fun VideosScreen(windowClass: WindowClass, modifier: Modifier = Modifier) {
                         .testTag(VideosTags.SOON),
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.ensemble_videos_soon_detail), style = MaterialTheme.typography.bodySmall, color = dark.inkMuted)
+                Text(stringResource(Res.string.videos_none_yet), style = MaterialTheme.typography.bodySmall, color = dark.inkMuted)
             }
         }
     }
@@ -237,6 +253,71 @@ private fun VideoPage(video: ExampleVideo, index: Int, total: Int, soon: String)
         // Where we are in the finite series.
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(dark.border).semantics { stateDescription = position }) {
             Box(Modifier.fillMaxWidth((index + 1f) / total).height(3.dp).background(dark.ink))
+        }
+    }
+}
+
+/**
+ * The published videos, one per screen in a finite series (S-145): the player of the platform fills
+ * the page, nothing starts by itself, the author and the caption sit at the bottom.
+ */
+@Composable
+private fun PublishedVideos(posts: List<FeedPost>, library: ContentLibrary, windowClass: WindowClass, modifier: Modifier) {
+    val dark = DarkPalette
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState(pageCount = { posts.size })
+    val compact = windowClass.width == WindowWidthClass.COMPACT
+    Row(modifier.fillMaxSize().background(dark.surface0), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.widthIn(max = 440.dp).fillMaxHeight()) {
+            VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize().testTag(VideosTags.PAGER)) { page ->
+                val post = posts[page]
+                val video = post.video ?: return@VerticalPager
+                val author = if (post.editorial) stringResource(Res.string.app_name) else shortNpub(post.event.pubkey)
+                val description = stringResource(Res.string.video_description, author)
+                val position = stringResource(Res.string.ensemble_videos_position, page + 1, posts.size)
+                Box(Modifier.fillMaxSize()) {
+                    val url = library.videoUrl(video.sha256)
+                    if (url != null) {
+                        VideoPlayer(url, description, Modifier.fillMaxSize())
+                    } else {
+                        VideoPoster(stringResource(Res.string.video_offline), description, onPlay = null, modifier = Modifier.fillMaxSize())
+                    }
+                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Avatar(seed = post.event.pubkey, letters = if (post.editorial) "PPF" else avatarLetters(post.event.pubkey), size = 30.dp, color = LightPalette.brand, modifier = Modifier.clearAndSetSemantics { })
+                            Spacer(Modifier.width(8.dp))
+                            Text(author, style = MaterialTheme.typography.titleSmall, color = dark.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (post.text.isNotBlank()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(post.text, style = MaterialTheme.typography.bodyMedium, color = dark.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        }
+                        Text(position, style = MaterialTheme.typography.bodySmall, color = dark.inkMuted, modifier = Modifier.testTag(VideosTags.POSITION + page))
+                        if (page == posts.lastIndex) Text(stringResource(Res.string.ensemble_videos_end), style = MaterialTheme.typography.bodySmall, color = dark.inkMuted)
+                    }
+                }
+            }
+        }
+        if (!compact) {
+            // With a mouse or a keyboard nothing swipes: two plain arrows.
+            Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PpfIconButton(
+                    icon = Lucide.ChevronUp,
+                    contentDescription = stringResource(Res.string.ensemble_videos_previous),
+                    onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                    enabled = pagerState.currentPage > 0,
+                    tint = dark.ink,
+                    modifier = Modifier.testTag(VideosTags.PREVIOUS),
+                )
+                PpfIconButton(
+                    icon = Lucide.ChevronDown,
+                    contentDescription = stringResource(Res.string.ensemble_videos_next),
+                    onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+                    enabled = pagerState.currentPage < posts.lastIndex,
+                    tint = dark.ink,
+                    modifier = Modifier.testTag(VideosTags.NEXT),
+                )
+            }
         }
     }
 }
