@@ -21,8 +21,9 @@ data class ProgrammeTheme(val id: String, val title: String, val subthemes: List
 data class Costing(val amount: String, val detail: String?, val source: SourceRef?)
 
 /**
- * One measure of a programme: its [text] restates the programme faithfully (written by the AI, never oriented),
- * [quote] is the exact words of the document when they were kept, [source] the document and its page.
+ * One measure of a programme: its [text] is the exact words of the programme, quoted as they are, never reworded
+ * (only the theme and sub-theme are ours); [quote] is read for older packages only and no longer shown;
+ * [source] the document and its page.
  */
 data class ProgrammeMeasure(
     val id: String,

@@ -75,7 +75,9 @@ fun Route.programmePages(data: () -> DeciderData) {
         val current = data()
         val parameters = call.request.queryParameters
         val selected = current.selection(parameters.getAll(CandidateLinks.CANDIDATE_PARAMETER).orEmpty().toSet())
-        if (selected.size < ProgrammeComparator.MIN_CANDIDATES) {
+        // Two candidates to compare, or one to read all of their programme (from their sheet).
+        val readable = selected.size >= ProgrammeComparator.MIN_CANDIDATES || (selected.size == 1 && selected[0].programme.measures.isNotEmpty())
+        if (!readable) {
             call.respondHtml { pickerDocument(current, needTwo = true) }
             return@get
         }
@@ -94,7 +96,8 @@ fun HTML.programmesDocument(data: DeciderData, comparison: ProgrammeComparison, 
         pageTitle = "Comparer les programmes",
         currentSpace = Space.DECIDER,
         currentPath = CandidateLinks.ELECTIONS,
-        personData = PersonDataNotice(data.dataDate, data.isExample),
+        // The measures are the programmes' own words: only their sorting by theme is the AI's, said by the mention below.
+        personData = PersonDataNotice(data.dataDate, data.isExample, aiWritten = false),
         wide = true,
     ) {
         p {
@@ -106,8 +109,8 @@ fun HTML.programmesDocument(data: DeciderData, comparison: ProgrammeComparison, 
         }
         h1 { +"Les programmes, thème par thème" }
         p(classes = "muted") {
-            +"Chaque mesure est reprise fidèlement du programme du candidat, avec les mots exacts du document et sa source. "
-            +"Rédigé par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique, thèmes dans un ordre fixe."
+            +"Le texte de chaque mesure est cité mot pour mot du programme du candidat, sans reformulation, avec sa source. "
+            +"Seul le classement par thème et sous-thème est fait par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique, thèmes dans un ordre fixe."
         }
         form(action = ProgrammeLinks.PATH, method = FormMethod.get, classes = "programme-search") {
             attributes["role"] = "search"
@@ -164,7 +167,7 @@ private fun FlowContent.themeSection(block: ProgrammeThemeBlock, persons: List<P
                 caption { +"${block.theme.title}, candidat par candidat et sous-thème par sous-thème" }
                 thead {
                     tr {
-                        th(scope = ThScope.col) { +"Sous-thème" }
+                        th(scope = ThScope.col) { +"Sous-thème (classement par l’IA)" }
                         persons.forEachIndexed { i, person ->
                             th(scope = ThScope.col) {
                                 a(href = CandidateLinks.candidate(person.slug)) { +person.name }
@@ -191,8 +194,8 @@ private fun FlowContent.themeSection(block: ProgrammeThemeBlock, persons: List<P
 }
 
 private fun FlowContent.measure(m: ProgrammeMeasure) {
-    p { id = "mesure-${m.id}"; +m.text }
-    m.quote?.let { p(classes = "muted") { +"« $it »" } }
+    // The text is the programme's own words, quoted as they are.
+    p { id = "mesure-${m.id}"; +"« ${m.text} »" }
     m.costing?.let { c -> p { +"Chiffrage donné par le candidat : ${listOfNotNull(c.amount, c.detail).joinToString(", ")}" } }
     val s = m.source
     p(classes = "act-source") {

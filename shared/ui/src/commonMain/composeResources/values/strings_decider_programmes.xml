@@ -4,7 +4,7 @@
     <string name="prog_go">Comparer les programmes</string>
     <string name="prog_need_two">Cochez au moins deux candidats pour comparer leurs programmes.</string>
     <string name="prog_title">Les programmes, thème par thème</string>
-    <string name="prog_mention">Chaque mesure est reprise fidèlement du programme du candidat, avec les mots exacts du document et sa source. Rédigé par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique.</string>
+    <string name="prog_mention">Le texte de chaque mesure est cité mot pour mot du programme du candidat, sans reformulation, avec sa source. Seul le classement par thème et sous-thème est fait par l’IA, en cours de relecture. Ni note, ni classement : candidats par ordre alphabétique.</string>
     <string name="prog_positions">Voir les positions sur les mesures comparées</string>
     <string name="prog_to_programmes">Voir les programmes complets</string>
     <string name="prog_search">Chercher dans les mesures</string>
@@ -25,4 +25,9 @@
     <string name="prog_source_describe">Ouvrir la source de la mesure : %1$s</string>
     <string name="prog_scroll_hint">Faites défiler de côté pour voir tous les candidats.</string>
     <string name="prog_candidate_tabs">Programme de chaque candidat</string>
+    <string name="prog_sheet_one">1 mesure citée mot pour mot</string>
+    <string name="prog_sheet_many">%1$d mesures citées mot pour mot</string>
+    <string name="prog_sheet_mention">Chaque mesure est citée mot pour mot du programme, avec sa source ; seul le classement par thème est fait par l’IA, en cours de relecture.</string>
+    <string name="prog_sheet_theme">%1$s : %2$d</string>
+    <string name="prog_sheet_hint">Pour lire chaque mesure et sa source : onglet Comparer, puis Comparer les programmes.</string>
 </resources>

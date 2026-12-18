@@ -108,8 +108,9 @@ class CandidatePagesTest {
         val positions = titles.map { html.indexOf("<h2>$it") }
         assertTrue(positions.all { it > 0 } && positions == positions.sorted(), "$titles: $positions")
         assertTrue(html.contains("A signé le "))
-        assertTrue(Regex("<ol class=\"programme-points\">").containsMatchIn(html))
-        assertTrue(html.substringAfter("<ol class=\"programme-points\">").substringBefore("</ol>").split("<li>").size - 1 >= 10)
+        // Camille has the measures of the programme, quoted word for word: they take the place of the old points.
+        assertTrue(html.contains("3 mesures citées mot pour mot"))
+        assertFalse(html.contains("<ol class=\"programme-points\">"))
         assertTrue(html.contains("href=\"/decider/partis/parti-fictif-b\""))
         // Justice: the status of the procedure and the presumption of innocence, whenever a case is not final.
         data.persons.filter { p -> p.justice.any { !it.final } }.forEach { p ->

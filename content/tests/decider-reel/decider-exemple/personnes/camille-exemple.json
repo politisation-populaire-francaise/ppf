@@ -40,7 +40,6 @@
         "theme": "institutions",
         "sous_theme": "elections",
         "texte": "[EXEMPLE] Élire les députés à la proportionnelle.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 1",
         "source": {
           "editeur": "[EXEMPLE] camille-exemple.example",
           "titre": "[EXEMPLE] Programme de camille-exemple",
@@ -54,7 +53,6 @@
         "theme": "institutions",
         "sous_theme": "referendum-participation",
         "texte": "[EXEMPLE] Organiser un référendum chaque année.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 2",
         "source": {
           "editeur": "[EXEMPLE] camille-exemple.example",
           "titre": "[EXEMPLE] Programme de camille-exemple",
@@ -68,7 +66,6 @@
         "theme": "sante",
         "sous_theme": "hopital",
         "texte": "[EXEMPLE] Recruter des soignants à l’hôpital.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 3",
         "source": {
           "editeur": "[EXEMPLE] camille-exemple.example",
           "titre": "[EXEMPLE] Programme de camille-exemple",

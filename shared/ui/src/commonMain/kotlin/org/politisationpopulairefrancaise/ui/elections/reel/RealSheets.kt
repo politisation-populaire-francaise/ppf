@@ -327,6 +327,25 @@ fun RealPersonSheet(data: DeciderData, acts: ActsCatalog, person: PersonSheet, a
 
 @Composable
 private fun ProgrammeSection(data: DeciderData, person: PersonSheet) {
+    val measures = person.programme.measures
+    // All the measures of the programme, quoted word for word, take the place of the old ten points.
+    if (measures.isNotEmpty()) {
+        FoldSection(
+            id = "programme",
+            title = stringResource(Res.string.reel_programme),
+            summary = if (measures.size == 1) stringResource(Res.string.prog_sheet_one) else stringResource(Res.string.prog_sheet_many, measures.size),
+            sources = emptyList(),
+            content = { _ ->
+                Body(stringResource(Res.string.prog_sheet_mention), muted = true)
+                data.programmeThemes.themes.forEach { t ->
+                    val n = measures.count { it.theme == t.id }
+                    if (n > 0) Body(stringResource(Res.string.prog_sheet_theme, t.title, n))
+                }
+                Body(stringResource(Res.string.prog_sheet_hint), muted = true)
+            },
+        )
+        return
+    }
     val points = data.programmePoints(person)
     val summary = when (points.size) {
         0 -> person.programme.note ?: stringResource(Res.string.reel_programme_none)
@@ -341,7 +360,7 @@ private fun ProgrammeSection(data: DeciderData, person: PersonSheet) {
         content = if (points.isEmpty()) null else { notes ->
             person.programme.note?.let { Body(it, muted = true) }
             points.forEachIndexed { index, point ->
-                Fact("${index + 1}. ${point.title}", listOf(point.detail, point.quote?.let { "«\u00A0$it\u00A0»" }), notes.of(point.source), muted = listOf(point.theme))
+                Fact("${index + 1}. «\u00A0${point.title}\u00A0»", listOf(point.detail, point.quote?.let { "«\u00A0$it\u00A0»" }), notes.of(point.source), muted = listOf(point.theme))
             }
         },
     )
