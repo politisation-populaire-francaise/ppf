@@ -58,6 +58,8 @@ import org.politisationpopulairefrancaise.ui.components.PpfBackHeader
 import org.politisationpopulairefrancaise.ui.components.PpfCheckRow
 import org.politisationpopulairefrancaise.ui.components.PpfListRow
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
+import org.politisationpopulairefrancaise.ui.components.PpfSecondaryButton
+import org.politisationpopulairefrancaise.core.decider.reel.ProgrammeComparator
 import org.politisationpopulairefrancaise.ui.components.PpfSectionHeader
 import org.politisationpopulairefrancaise.ui.components.PpfTextLink
 import org.politisationpopulairefrancaise.ui.components.PpfTextTab
@@ -176,6 +178,18 @@ class RealDeciderState {
     var comparing: Boolean by mutableStateOf(false)
     var measure: String? by mutableStateOf(null)
 
+    /** The comparison shows every measure of the programmes (else the positions on the measures compared). */
+    var programmes: Boolean by mutableStateOf(false)
+
+    /** The one theme of the programmes shown; null: all of them. */
+    var programmeTheme: String? by mutableStateOf(null)
+
+    /** The words searched in the measures of the programmes: never sent anywhere. */
+    var programmeQuery: String by mutableStateOf("")
+
+    /** On a phone, the candidate whose programme is shown, by its place in the comparison. */
+    var programmeCandidate: Int by mutableStateOf(0)
+
     fun open(page: RealPage) {
         stack += page
     }
@@ -231,6 +245,10 @@ private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenE
         val tabs = listOf(Res.string.reel_tab_persons, Res.string.reel_tab_parties, Res.string.reel_tab_compare)
         PpfTextTabs(tabs = tabs.mapIndexed { index, label -> PpfTextTab(stringResource(label), RealTags.tab(index)) }, selected = state.tab, onSelect = { state.tab = it })
         HorizontalDivider(color = palette.border)
+        if (state.tab == 2 && state.comparing && state.programmes) {
+            ProgrammesResult(data, state, Modifier.weight(1f))
+            return@Column
+        }
         if (state.tab == 2 && state.comparing) {
             val candidates = data.selection(state.chosen).map { ActsCandidate(it.slug, it.name) }
             MeasuresResult(
@@ -240,7 +258,12 @@ private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenE
                 onMeasure = { state.measure = it },
                 onOpenActs = { candidate, measure -> state.open(RealPage.Acts(candidate, measure)) },
                 modifier = Modifier.weight(1f),
-                header = { PpfTextLink(stringResource(Res.string.reel_compare_change), { state.comparing = false }, Modifier.testTag(RealTags.COMPARE_CHANGE)) },
+                header = {
+                    PpfTextLink(stringResource(Res.string.reel_compare_change), { state.comparing = false }, Modifier.testTag(RealTags.COMPARE_CHANGE))
+                    if (state.chosen.size >= ProgrammeComparator.MIN_CANDIDATES) {
+                        PpfTextLink(stringResource(Res.string.prog_to_programmes), { state.programmes = true }, Modifier.testTag(ProgrammeTags.TO_PROGRAMMES))
+                    }
+                },
             )
             return@Column
         }
@@ -266,13 +289,21 @@ private fun RealHome(sheets: RealDeciderSheets, state: RealDeciderState, onOpenE
                     item("go") {
                         Spacer(Modifier.height(12.dp))
                         PpfPrimaryButton(
-                            onClick = { state.measure = null; state.comparing = true },
+                            onClick = { state.programmeCandidate = 0; state.programmes = true; state.comparing = true },
+                            text = stringResource(Res.string.prog_go),
+                            enabled = state.chosen.size >= ProgrammeComparator.MIN_CANDIDATES,
+                            modifier = Modifier.fillMaxWidth().testTag(ProgrammeTags.GO),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        PpfSecondaryButton(
+                            onClick = { state.measure = null; state.programmes = false; state.comparing = true },
                             text = stringResource(Res.string.reel_compare_go),
                             enabled = state.chosen.isNotEmpty(),
                             modifier = Modifier.fillMaxWidth().testTag(RealTags.COMPARE_GO),
                         )
-                        if (state.chosen.isEmpty()) {
-                            Text(stringResource(Res.string.reel_compare_none), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 6.dp))
+                        when (state.chosen.size) {
+                            0 -> Text(stringResource(Res.string.reel_compare_none), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 6.dp))
+                            1 -> Text(stringResource(Res.string.prog_need_two), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }

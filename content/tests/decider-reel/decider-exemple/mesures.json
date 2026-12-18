@@ -38,5 +38,517 @@
       "titre": "Un salaire minimum à 1 600 euros net",
       "proposition": "[EXEMPLE] Porter le salaire minimum à 1 600 euros net."
     }
+  ],
+  "themes_programme": [
+    {
+      "id": "institutions",
+      "titre": "Institutions et démocratie",
+      "sous_themes": [
+        {
+          "id": "constitution",
+          "titre": "Constitution et équilibre des pouvoirs"
+        },
+        {
+          "id": "referendum-participation",
+          "titre": "Référendum et participation des citoyens"
+        },
+        {
+          "id": "elections",
+          "titre": "Élections et mode de scrutin"
+        },
+        {
+          "id": "parlement",
+          "titre": "Parlement"
+        },
+        {
+          "id": "probite",
+          "titre": "Probité et vie publique"
+        },
+        {
+          "id": "decentralisation",
+          "titre": "Collectivités et décentralisation"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "travail-pouvoir-achat",
+      "titre": "Travail, salaires et pouvoir d'achat",
+      "sous_themes": [
+        {
+          "id": "salaires",
+          "titre": "Salaires et SMIC"
+        },
+        {
+          "id": "prix",
+          "titre": "Prix et coût de la vie"
+        },
+        {
+          "id": "conditions-travail",
+          "titre": "Temps et conditions de travail"
+        },
+        {
+          "id": "emploi-chomage",
+          "titre": "Emploi et chômage"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "retraites",
+      "titre": "Retraites",
+      "sous_themes": [
+        {
+          "id": "age-duree",
+          "titre": "Âge de départ et durée de cotisation"
+        },
+        {
+          "id": "pensions",
+          "titre": "Montant des pensions"
+        },
+        {
+          "id": "financement",
+          "titre": "Financement du système"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "impots-finances-publiques",
+      "titre": "Impôts et finances publiques",
+      "sous_themes": [
+        {
+          "id": "impots-menages",
+          "titre": "Impôts des ménages"
+        },
+        {
+          "id": "impots-entreprises",
+          "titre": "Impôts des entreprises"
+        },
+        {
+          "id": "patrimoine-heritage",
+          "titre": "Patrimoine et héritage"
+        },
+        {
+          "id": "fraude-evasion",
+          "titre": "Fraude et évasion fiscales"
+        },
+        {
+          "id": "dette-depenses",
+          "titre": "Dette et dépenses publiques"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "economie-industrie",
+      "titre": "Économie, industrie et entreprises",
+      "sous_themes": [
+        {
+          "id": "industrie",
+          "titre": "Industrie et production"
+        },
+        {
+          "id": "entreprises-commerce",
+          "titre": "Entreprises, commerce et artisanat"
+        },
+        {
+          "id": "numerique-innovation",
+          "titre": "Numérique et innovation"
+        },
+        {
+          "id": "banques-finance",
+          "titre": "Banques et finance"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "protection-sociale",
+      "titre": "Protection sociale et solidarités",
+      "sous_themes": [
+        {
+          "id": "allocations-minima",
+          "titre": "Allocations et minima sociaux"
+        },
+        {
+          "id": "famille",
+          "titre": "Famille et enfance"
+        },
+        {
+          "id": "handicap-autonomie",
+          "titre": "Handicap, grand âge et autonomie"
+        },
+        {
+          "id": "pauvrete",
+          "titre": "Pauvreté et exclusion"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "sante",
+      "titre": "Santé",
+      "sous_themes": [
+        {
+          "id": "hopital",
+          "titre": "Hôpital"
+        },
+        {
+          "id": "acces-soins",
+          "titre": "Accès aux soins et médecine de ville"
+        },
+        {
+          "id": "medicaments-prevention",
+          "titre": "Médicaments et prévention"
+        },
+        {
+          "id": "assurance-maladie",
+          "titre": "Assurance maladie"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "education-recherche",
+      "titre": "Éducation, recherche et jeunesse",
+      "sous_themes": [
+        {
+          "id": "ecole",
+          "titre": "École, collège et lycée"
+        },
+        {
+          "id": "enseignants",
+          "titre": "Enseignants"
+        },
+        {
+          "id": "superieur-recherche",
+          "titre": "Enseignement supérieur et recherche"
+        },
+        {
+          "id": "jeunesse",
+          "titre": "Jeunesse"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "logement",
+      "titre": "Logement",
+      "sous_themes": [
+        {
+          "id": "logement-social",
+          "titre": "Logement social"
+        },
+        {
+          "id": "loyers-acces",
+          "titre": "Loyers et accès au logement"
+        },
+        {
+          "id": "construction-renovation",
+          "titre": "Construction et rénovation"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "environnement",
+      "titre": "Environnement et climat",
+      "sous_themes": [
+        {
+          "id": "climat",
+          "titre": "Climat"
+        },
+        {
+          "id": "biodiversite-eau",
+          "titre": "Biodiversité, eau et forêts"
+        },
+        {
+          "id": "pollutions",
+          "titre": "Pollutions et déchets"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "energie",
+      "titre": "Énergie",
+      "sous_themes": [
+        {
+          "id": "nucleaire",
+          "titre": "Nucléaire"
+        },
+        {
+          "id": "renouvelables",
+          "titre": "Énergies renouvelables"
+        },
+        {
+          "id": "prix-energie",
+          "titre": "Prix de l'énergie"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "transports",
+      "titre": "Transports",
+      "sous_themes": [
+        {
+          "id": "ferroviaire",
+          "titre": "Train"
+        },
+        {
+          "id": "quotidien",
+          "titre": "Transports du quotidien"
+        },
+        {
+          "id": "route-automobile",
+          "titre": "Route et automobile"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "agriculture-alimentation",
+      "titre": "Agriculture et alimentation",
+      "sous_themes": [
+        {
+          "id": "revenus-agricoles",
+          "titre": "Revenus des agriculteurs"
+        },
+        {
+          "id": "modele-agricole",
+          "titre": "Modèle agricole"
+        },
+        {
+          "id": "alimentation",
+          "titre": "Alimentation"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "securite",
+      "titre": "Sécurité",
+      "sous_themes": [
+        {
+          "id": "police-gendarmerie",
+          "titre": "Police et gendarmerie"
+        },
+        {
+          "id": "delinquance-trafics",
+          "titre": "Délinquance et trafics"
+        },
+        {
+          "id": "terrorisme",
+          "titre": "Terrorisme"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "justice",
+      "titre": "Justice",
+      "sous_themes": [
+        {
+          "id": "moyens-justice",
+          "titre": "Moyens et fonctionnement de la justice"
+        },
+        {
+          "id": "peines-prisons",
+          "titre": "Peines et prisons"
+        },
+        {
+          "id": "mineurs",
+          "titre": "Justice des mineurs"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "immigration-nationalite",
+      "titre": "Immigration et nationalité",
+      "sous_themes": [
+        {
+          "id": "entrees-sejour",
+          "titre": "Entrées et titres de séjour"
+        },
+        {
+          "id": "asile",
+          "titre": "Asile"
+        },
+        {
+          "id": "eloignements",
+          "titre": "Éloignements"
+        },
+        {
+          "id": "nationalite",
+          "titre": "Nationalité"
+        },
+        {
+          "id": "integration",
+          "titre": "Accueil et intégration"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "societe-libertes",
+      "titre": "Société, droits et libertés",
+      "sous_themes": [
+        {
+          "id": "egalite",
+          "titre": "Égalité femmes-hommes et lutte contre les discriminations"
+        },
+        {
+          "id": "laicite",
+          "titre": "Laïcité et cultes"
+        },
+        {
+          "id": "libertes",
+          "titre": "Libertés publiques"
+        },
+        {
+          "id": "bioethique-fin-de-vie",
+          "titre": "Bioéthique et fin de vie"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "culture-medias-sport",
+      "titre": "Culture, médias et sport",
+      "sous_themes": [
+        {
+          "id": "culture",
+          "titre": "Culture et patrimoine"
+        },
+        {
+          "id": "medias",
+          "titre": "Médias et audiovisuel public"
+        },
+        {
+          "id": "sport",
+          "titre": "Sport"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "services-publics-territoires",
+      "titre": "Services publics et territoires",
+      "sous_themes": [
+        {
+          "id": "services-publics",
+          "titre": "Services publics"
+        },
+        {
+          "id": "ruralite",
+          "titre": "Ruralité et villes moyennes"
+        },
+        {
+          "id": "outre-mer",
+          "titre": "Outre-mer"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "europe",
+      "titre": "Europe",
+      "sous_themes": [
+        {
+          "id": "traites-institutions",
+          "titre": "Traités et institutions européennes"
+        },
+        {
+          "id": "politiques-europeennes",
+          "titre": "Politiques européennes"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    },
+    {
+      "id": "defense-international",
+      "titre": "Défense et relations internationales",
+      "sous_themes": [
+        {
+          "id": "armees",
+          "titre": "Armées et défense"
+        },
+        {
+          "id": "diplomatie",
+          "titre": "Diplomatie et alliances"
+        },
+        {
+          "id": "cooperation",
+          "titre": "Aide au développement et coopération"
+        },
+        {
+          "id": "autres",
+          "titre": "Autres mesures"
+        }
+      ]
+    }
   ]
 }
