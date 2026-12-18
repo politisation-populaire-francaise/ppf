@@ -15,7 +15,6 @@ import kotlinx.html.time
 import org.politisationpopulairefrancaise.core.Space
 import org.politisationpopulairefrancaise.core.identity.PublicKey
 import org.politisationpopulairefrancaise.core.signing.SignedEvent
-import org.politisationpopulairefrancaise.core.signing.isLowercaseHex
 import org.politisationpopulairefrancaise.core.social.SocialProfile
 import org.politisationpopulairefrancaise.core.social.SocialVideos
 import java.time.Instant
@@ -108,7 +107,7 @@ fun Route.profilePage(source: ProfileSource?) {
 
 /** The hex key named by an `npub1…` or a 64-character hex key; null for anything else. */
 internal fun keyOf(value: String): String? = when {
-    isLowercaseHex(value, 64) -> value
+    value.length == 64 && value.all { it in '0'..'9' || it in 'a'..'f' } -> value
     value.startsWith("npub1") -> runCatching { PublicKey.fromNpub(value).hex }.getOrNull()
     else -> null
 }

@@ -115,6 +115,7 @@ object SavedTags {
 object RelayTags {
     const val NEED_ACCOUNT = "relay-need-account"
     const val CREATE = "relay-need-account-create"
+    const val CANCEL = "relay-need-account-cancel"
 }
 
 /**
@@ -168,7 +169,7 @@ fun SocialPagesHost(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pages.askAccount = false }) { Text(stringResource(Res.string.social_cancel), color = palette.inkMuted) }
+                TextButton(onClick = { pages.askAccount = false }, modifier = Modifier.testTag(RelayTags.CANCEL)) { Text(stringResource(Res.string.social_cancel), color = palette.inkMuted) }
             },
         )
     }

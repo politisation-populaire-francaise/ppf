@@ -37,4 +37,26 @@ class FeedInteractionsTest {
         assertFalse(FeedInteractions.isComment(post))
         assertEquals(mapOf(post.id to listOf(first, second)), FeedInteractions.comments(listOf(second, post, first, first)))
     }
+
+    @Test
+    fun aRelayNamesThePublicationWithoutCopyingItAndCanBeTakenBack() = runTest {
+        val post = alice.sign(kind = EventKinds.TEXT_NOTE, content = "Grève jeudi")
+        val relay = bob.sign(kind = FeedInteractions.REPOST, content = "", tags = FeedInteractions.repostTags(post))
+        // NIP-18: `e` and `p` of the publication; the text itself is never copied into the relay.
+        assertEquals(post.id, FeedInteractions.repostedPost(relay))
+        assertEquals(listOf("p", post.pubkey), relay.tags[1])
+        assertEquals("", relay.content)
+        val again = bob.sign(kind = FeedInteractions.REPOST, content = "", tags = FeedInteractions.repostTags(post), createdAt = relay.createdAt + 5)
+        assertEquals(listOf(again), FeedInteractions.activeReposts(listOf(relay, again), emptyList()))
+        assertEquals(mapOf(post.id to setOf(bob.publicKey.hex)), FeedInteractions.reposters(listOf(relay, again), emptyList()))
+        // Bob takes both back; Alice cannot take Bob's relay back.
+        val aliceForges = alice.sign(kind = EventKinds.DELETION_REQUEST, content = "", tags = FeedInteractions.deletionTags(again))
+        assertEquals(1, FeedInteractions.activeReposts(listOf(relay, again), listOf(aliceForges)).size)
+        val takeBack = listOf(relay, again).map { bob.sign(kind = EventKinds.DELETION_REQUEST, content = "", tags = FeedInteractions.deletionTags(it)) }
+        assertEquals(listOf("k", "6"), takeBack.first().tags[1])
+        assertEquals(emptyMap(), FeedInteractions.reposters(listOf(relay, again), takeBack))
+        // A like is not a relay.
+        val like = bob.sign(kind = FeedInteractions.REACTION, content = "+", tags = FeedInteractions.likeTags(post))
+        assertEquals(null, FeedInteractions.repostedPost(like))
+    }
 }

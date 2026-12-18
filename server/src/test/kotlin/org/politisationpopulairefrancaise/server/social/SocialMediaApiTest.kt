@@ -37,6 +37,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The videos of the feed from end to end (D-280): pieces, publication, playback by ranges, refusals. */
@@ -155,6 +156,30 @@ class SocialMediaApiTest {
         assertEquals(mapOf(post.id to setOf(reader.publicKey.hex)), FeedInteractions.likers(reactions, deletions))
         val notes = assertIs<FetchResult.Events>(port.fetchByTags(listOf(TagFilter("e", post.id)), RemoteFilter(kinds = listOf(EventKinds.TEXT_NOTE)))).events
         assertEquals(mapOf(post.id to listOf(comment)), FeedInteractions.comments(notes))
+    }
+
+    @Test
+    fun aProfileAndARelayGoThroughTheServerAndTheSiteShowsThePageOfTheAccount() = testApplication {
+        start()
+        val port = ServerPublicationPort(client, "")
+        val reader = LocalEventSigner(IdentityKeys.generate())
+        val post = author.sign(kind = EventKinds.TEXT_NOTE, content = "Assemblée générale jeudi")
+        val profile = reader.sign(kind = EventKinds.METADATA, content = org.politisationpopulairefrancaise.core.social.SocialProfile.content("[EXEMPLE] Camille", "Je relaie les AG du quartier."))
+        val own = reader.sign(kind = EventKinds.TEXT_NOTE, content = "Ma première publication")
+        val relay = reader.sign(kind = FeedInteractions.REPOST, content = "", tags = FeedInteractions.repostTags(post))
+        listOf(post, profile, own, relay).forEach { assertIs<PublicationResult.Accepted>(port.publish(it)) }
+
+        val page = client.get(org.politisationpopulairefrancaise.web.profilePath(reader.publicKey.hex)).bodyAsText()
+        assertTrue("[EXEMPLE] Camille" in page)
+        assertTrue("Je relaie les AG du quartier." in page)
+        assertTrue("Ma première publication" in page)
+        // The relayed publication, with a link to the page of its author.
+        assertTrue("Assemblée générale jeudi" in page && "Relayé" in page)
+        assertTrue(org.politisationpopulairefrancaise.web.profilePath(author.publicKey.hex) in page)
+        // Taken back, the relay leaves the page.
+        assertIs<PublicationResult.Accepted>(port.publish(reader.sign(kind = EventKinds.DELETION_REQUEST, content = "", tags = FeedInteractions.deletionTags(relay))))
+        assertFalse("Assemblée générale jeudi" in client.get(org.politisationpopulairefrancaise.web.profilePath(reader.publicKey.hex)).bodyAsText())
+        assertEquals(io.ktor.http.HttpStatusCode.NotFound, client.get("/fil/profil/pas-une-cle").status)
     }
 
     @Test
