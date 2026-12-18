@@ -119,6 +119,7 @@ fun Route.candidatePages(data: () -> DeciderData) {
         val party = current.party(call.parameters["slug"])
         if (party == null) call.respondHtml(HttpStatusCode.NotFound) { candidateNotFoundDocument() } else call.respondHtml { partyDocument(current, party) }
     }
+    programmePages(data)
 }
 
 private fun notice(data: DeciderData, person: PersonSheet? = null) = PersonDataNotice(person?.consultedOn ?: data.dataDate, data.isExample)
@@ -255,11 +256,12 @@ fun HTML.electionsDocument(data: DeciderData) {
 // Comparator
 
 /** The choice of the candidates: a form sent by GET, without script. */
-fun HTML.pickerDocument(data: DeciderData, nothingKnown: Boolean = false) {
+fun HTML.pickerDocument(data: DeciderData, nothingKnown: Boolean = false, needTwo: Boolean = false) {
     siteLayout(pageTitle = "Comparer les candidats", currentSpace = Space.DECIDER, currentPath = CandidateLinks.ELECTIONS, personData = notice(data)) {
         h1 { +"Comparer les candidats" }
         if (nothingKnown) p(classes = "notice") { +"Aucun des candidats demandés n’est dans les données. Choisissez-les dans la liste." }
-        if (data.comparable.isEmpty() || data.acts.measures.isEmpty()) {
+        if (needTwo) p(classes = "notice") { +"Cochez au moins deux candidats pour comparer leurs programmes." }
+        if (data.comparable.isEmpty() || (data.acts.measures.isEmpty() && data.programmeThemes.themes.isEmpty())) {
             p(classes = "muted") { +"Aucune donnée de comparaison publiée pour l’instant." }
             return@siteLayout
         }
@@ -277,9 +279,19 @@ fun HTML.pickerDocument(data: DeciderData, nothingKnown: Boolean = false) {
                     }
                 }
             }
-            button(type = ButtonType.submit) { +"Comparer" }
+            div(classes = "picker-actions") {
+                if (data.programmeThemes.themes.isNotEmpty()) {
+                    button(type = ButtonType.submit) {
+                        attributes["formaction"] = ProgrammeLinks.PATH
+                        +"Comparer les programmes"
+                    }
+                    +" "
+                }
+                if (data.acts.measures.isNotEmpty()) button(type = ButtonType.submit, classes = if (data.programmeThemes.themes.isNotEmpty()) "secondary" else null) { +"Comparer mesure par mesure" }
+            }
         }
-        p(classes = "muted") { +"${plural(data.acts.measures.size, "mesure", "mesures")}, une à la fois. $METHOD_LINE" }
+        if (data.programmeThemes.themes.isNotEmpty()) p(classes = "muted") { +"Comparer les programmes : toutes les mesures de chaque programme, thème par thème, pour deux candidats ou plus." }
+        if (data.acts.measures.isNotEmpty()) p(classes = "muted") { +"Mesure par mesure : ${plural(data.acts.measures.size, "mesure", "mesures")}, une à la fois. $METHOD_LINE" }
     }
 }
 

@@ -33,7 +33,52 @@
     "statut": "publie",
     "note": "[EXEMPLE] Points repris du programme fictif publié par le candidat.",
     "source_de_la_note": null,
-    "points": []
+    "points": [],
+    "mesures": [
+      {
+        "id": "camille-exemple-m1",
+        "theme": "institutions",
+        "sous_theme": "elections",
+        "texte": "[EXEMPLE] Élire les députés à la proportionnelle.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 1",
+        "source": {
+          "editeur": "[EXEMPLE] camille-exemple.example",
+          "titre": "[EXEMPLE] Programme de camille-exemple",
+          "url": "https://example.org/exemple/camille-exemple-programme",
+          "consulte_le": "2026-12-18",
+          "page": "3"
+        }
+      },
+      {
+        "id": "camille-exemple-m2",
+        "theme": "institutions",
+        "sous_theme": "referendum-participation",
+        "texte": "[EXEMPLE] Organiser un référendum chaque année.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 2",
+        "source": {
+          "editeur": "[EXEMPLE] camille-exemple.example",
+          "titre": "[EXEMPLE] Programme de camille-exemple",
+          "url": "https://example.org/exemple/camille-exemple-programme",
+          "consulte_le": "2026-12-18",
+          "page": "3"
+        }
+      },
+      {
+        "id": "camille-exemple-m3",
+        "theme": "sante",
+        "sous_theme": "hopital",
+        "texte": "[EXEMPLE] Recruter des soignants à l’hôpital.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 3",
+        "source": {
+          "editeur": "[EXEMPLE] camille-exemple.example",
+          "titre": "[EXEMPLE] Programme de camille-exemple",
+          "url": "https://example.org/exemple/camille-exemple-programme",
+          "consulte_le": "2026-12-18",
+          "page": "7"
+        }
+      }
+    ],
+    "mesures_integrees_le": "2026-12-18"
   },
   "actes": [
     {
