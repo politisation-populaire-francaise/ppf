@@ -5,6 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### 18 décembre 2026
+- Comparer les programmes (application et site) : après avoir choisi deux candidats ou plus, toutes les mesures de leurs programmes thème par thème, côte à côte en colonnes sur ordinateur et tablette, en onglets par candidat sur téléphone ; filtre par thème, recherche dans les mesures, « Non précisé dans le programme », chiffrage quand le candidat le donne, lien vers la source et la page de chaque mesure. Le comparateur mesure par mesure reste disponible à côté. Format : `themes_programme` dans `mesures.json` et `programme.mesures` dans les fiches (`docs/FORMATS.md`).
 - Exemples retirés là où du réel existe (demande de la propriétaire) : la pétition locale [EXEMPLE] quitte le paquet livré de « Décider » (elle reste dans `content/tests/exemples` pour les tests) ; « En direct » et l'accueil, dans l'application et sur le site, ne montrent plus les appels [EXEMPLE] (bloc « Appels qui pressent » et titres à la une), qui restent dans leur rubrique « Appels ». Restent [EXEMPLE], faute de donnée réelle dans leur rubrique : appels, solidarité, transparence, communiqué de presse, Parlement embarqué.
 
 ### 17 décembre 2026

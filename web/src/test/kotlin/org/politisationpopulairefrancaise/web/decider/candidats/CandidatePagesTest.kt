@@ -79,8 +79,9 @@ class CandidatePagesTest {
         assertTrue(html.contains("method=\"get\""))
         assertEquals(4, Regex("<input type=\"checkbox\" name=\"c\"").findAll(html).count(), "the declared candidates only")
         assertFalse(html.contains("value=\"morgan-specimen\""))
-        assertEquals(1, Regex("<button").findAll(html).count(), "one button on the page")
-        assertTrue(html.contains("<button type=\"submit\">Comparer</button>"))
+        assertEquals(2, Regex("<button").findAll(html).count(), "the two comparisons, nothing else")
+        assertTrue(html.contains(">Comparer les programmes</button>"))
+        assertTrue(html.contains(">Comparer mesure par mesure</button>"))
     }
 
     @Test

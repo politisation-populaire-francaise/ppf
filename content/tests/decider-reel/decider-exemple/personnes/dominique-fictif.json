@@ -30,7 +30,27 @@
     "statut": "publie",
     "note": "[EXEMPLE] Programme fictif en douze points.",
     "source_de_la_note": null,
-    "points": []
+    "points": [],
+    "mesures": [
+      {
+        "id": "dominique-fictif-m1",
+        "theme": "energie",
+        "sous_theme": "nucleaire",
+        "texte": "[EXEMPLE] Construire de nouveaux réacteurs nucléaires.",
+        "citation": "[EXEMPLE] mots exacts du programme, mesure 1",
+        "source": {
+          "editeur": "[EXEMPLE] dominique-fictif.example",
+          "titre": "[EXEMPLE] Programme de dominique-fictif",
+          "url": "https://example.org/exemple/dominique-fictif-programme",
+          "consulte_le": "2026-12-18",
+          "page": "2"
+        },
+        "chiffrage": {
+          "montant": "[EXEMPLE] 50 milliards d’euros sur quinze ans"
+        }
+      }
+    ],
+    "mesures_integrees_le": "2026-12-18"
   },
   "actes": [
     {
