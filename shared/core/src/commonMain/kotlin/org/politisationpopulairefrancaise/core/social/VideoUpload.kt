@@ -28,6 +28,9 @@ interface VideoUploadClient {
 
     /** The address a player reads the file from. */
     fun videoUrl(sha256: String): String
+
+    /** The bytes of a published photo (at most [SocialVideos.MAX_IMAGE_BYTES]); null when absent or unreachable. */
+    suspend fun fetchMedia(sha256: String): ByteArray? = null
 }
 
 /** How an upload ended. */

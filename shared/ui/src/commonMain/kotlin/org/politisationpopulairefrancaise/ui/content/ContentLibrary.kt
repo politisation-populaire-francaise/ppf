@@ -187,9 +187,30 @@ class ContentLibrary(
     var deliberations: List<org.politisationpopulairefrancaise.core.decider.DeliberationBoard> by mutableStateOf(emptyList())
         private set
 
-    /** [EXEMPLE] Reactions stay on the device until their privacy design is settled (M18). */
+    /**
+     * The publications the user likes. With an account, likes are public and signed (D-132, question 25:
+     * « On met en public les j'aime »), sent to the server and counted from it; without an account they
+     * stay on the device, as before.
+     */
     var liked: Set<String> by mutableStateOf(emptySet())
         private set
+
+    /** Likes kept on the device by someone without an account. */
+    private var localLikes: Set<String> = emptySet()
+
+    /** The key that signed the user's likes, when the account was not announced by [setAccount] (tests, previews). */
+    private var likeKey: String? = null
+
+    /** Who likes each publication (public keys), counted from the public reactions the device holds. */
+    var likers: Map<String, Set<String>> by mutableStateOf(emptyMap())
+        private set
+
+    /** The comments of each publication (public, signed, moderated: D-132), oldest first. */
+    var comments: Map<String, List<SignedEvent>> by mutableStateOf(emptyMap())
+        private set
+
+    /** How many accounts like [postId]; a like kept on the device counts for one. */
+    fun likeCount(postId: String): Int = (likers[postId]?.size ?: 0) + if (postId in localLikes && accountKey !in likers[postId].orEmpty()) 1 else 0
 
     /** Public keys (lowercase hex) of the accounts the user follows. Private: never sent as a list. */
     var followed: Set<String> by mutableStateOf(emptySet())
@@ -374,8 +395,53 @@ class ContentLibrary(
         selectedRevendication = null
     }
 
+    /** Without an account: a like on the device only. */
     fun toggleLike(postId: String) {
+        localLikes = if (postId in localLikes) localLikes - postId else localLikes + postId
         liked = if (postId in liked) liked - postId else liked + postId
+    }
+
+    /**
+     * With an account: a public like (NIP-25) or, when the user already likes it, the deletion of their
+     * reactions (NIP-09). Kept on the device first, sent as soon as the server answers.
+     */
+    suspend fun toggleLike(signer: EventSigner, post: SignedEvent) {
+        val store = store ?: return toggleLike(post.id)
+        val me = signer.publicKey.hex
+        likeKey = me
+        val mine = withContext(Dispatchers.Default) {
+            store.byTag(listOf(org.politisationpopulairefrancaise.core.social.FeedInteractions.REACTION), "e", post.id, limit = 50)
+                .filter { it.pubkey == me && org.politisationpopulairefrancaise.core.social.FeedInteractions.likedPost(it) == post.id }
+        }
+        if (me in likers[post.id].orEmpty() || post.id in liked) {
+            for (reaction in mine) {
+                val deletion = signer.sign(kind = EventKinds.DELETION_REQUEST, content = "", tags = org.politisationpopulairefrancaise.core.social.FeedInteractions.deletionTags(reaction))
+                withContext(Dispatchers.Default) { store.store(deletion, pending = true) }
+            }
+        } else {
+            val like = signer.sign(kind = org.politisationpopulairefrancaise.core.social.FeedInteractions.REACTION, content = org.politisationpopulairefrancaise.core.social.FeedInteractions.LIKE, tags = org.politisationpopulairefrancaise.core.social.FeedInteractions.likeTags(post))
+            withContext(Dispatchers.Default) { store.store(like, pending = true) }
+        }
+        reload(store)
+        remote?.let { remote ->
+            SyncService(store, remote).publishPending()
+            reload(store)
+        }
+    }
+
+    /** A public comment under [post] (NIP-10), sent as soon as the server answers. False when empty or too long. */
+    suspend fun comment(signer: EventSigner, post: SignedEvent, text: String): Boolean {
+        val store = store ?: return false
+        val content = text.trim()
+        if (content.isEmpty() || content.length > org.politisationpopulairefrancaise.core.social.FeedInteractions.MAX_COMMENT_LENGTH) return false
+        val event = signer.sign(kind = EventKinds.TEXT_NOTE, content = content, tags = org.politisationpopulairefrancaise.core.social.FeedInteractions.commentTags(post))
+        withContext(Dispatchers.Default) { store.store(event, pending = true) }
+        reload(store)
+        remote?.let { remote ->
+            SyncService(store, remote).publishPending()
+            reload(store)
+        }
+        return true
     }
 
     /** Signs and stores a short note; it leaves for the server as soon as one answers. */
@@ -399,6 +465,19 @@ class ContentLibrary(
 
     /** True when this device can send a video (a server is configured). */
     val canSendVideos: Boolean get() = store != null && videoClient != null
+
+    /** The photos already fetched, by SHA-256 (named by their content, they never change); a few only. */
+    private val mediaCache = LinkedHashMap<String, ByteArray>()
+
+    /** The bytes of a published photo, from the cache or the server; null without a server or an answer. */
+    suspend fun fetchMedia(sha256: String): ByteArray? {
+        mediaCache[sha256]?.let { return it }
+        val bytes = videoClient?.fetchMedia(sha256) ?: return null
+        if (org.politisationpopulairefrancaise.core.media.MediaDigest.sha256Hex(bytes) != sha256) return null
+        mediaCache[sha256] = bytes
+        while (mediaCache.size > 24) mediaCache.remove(mediaCache.keys.first())
+        return bytes
+    }
 
     /** The address a player reads a video from; null without a server. */
     fun videoUrl(sha256: String): String? = videoClient?.videoUrl(sha256)
@@ -446,6 +525,8 @@ class ContentLibrary(
         val up = sync.publishPending()
         // The comments of the debates (DE-20) come with the contents, for the counts of the wall.
         var report = up + sync.pull(kinds = listOf(Article.KIND, EventKinds.TEXT_NOTE, org.politisationpopulairefrancaise.core.revendications.DemandDebate.KIND))
+        // The public likes and their withdrawals (D-132), counted on the device.
+        report += sync.pull(kinds = listOf(org.politisationpopulairefrancaise.core.social.FeedInteractions.REACTION, EventKinds.DELETION_REQUEST))
         // The batches of followed authors never travel in the same pass as a publication of the user:
         // a server could otherwise tie them to its author. After a publication they wait for the next refresh.
         if (up.reachable && up.published == 0) report += pullFollowed(store, remote)
@@ -533,8 +614,15 @@ class ContentLibrary(
             // Someone else's demand reaches the device only from the server, which serves published demands
             // only; the user's own are shown on the wall once published.
             val demands = all.filter { it.author != key || it.event.id in publishedOwn }
-            val posts = store.recent(kinds = listOf(EventKinds.TEXT_NOTE), limit = 100)
+            val notes = store.recent(kinds = listOf(EventKinds.TEXT_NOTE), limit = 1_000)
+            // Comments answer a publication: they are shown under it, never as publications of the feed.
+            val posts = notes.filterNot(org.politisationpopulairefrancaise.core.social.FeedInteractions::isComment).take(100)
                 .map { FeedPost(it, editorial = trust.isTrusted(it.pubkey), pending = it.id in pendingIds) }
+            val comments = org.politisationpopulairefrancaise.core.social.FeedInteractions.comments(notes)
+            val likers = org.politisationpopulairefrancaise.core.social.FeedInteractions.likers(
+                store.recent(kinds = listOf(org.politisationpopulairefrancaise.core.social.FeedInteractions.REACTION), limit = 5_000),
+                store.recent(kinds = listOf(EventKinds.DELETION_REQUEST), limit = 5_000),
+            )
             // "Voir" shows only what the editorial team signed: no one else can publish a fact about a person.
             val voirBlocks = VoirCatalog.TYPES.flatMap { type -> store.byTag(listOf(Article.KIND), Article.TAG_TYPE, type.tagValue, limit = VOIR_LIMIT) }
                 .filter { trust.isTrusted(it.pubkey) }
@@ -550,7 +638,7 @@ class ContentLibrary(
             val debate = org.politisationpopulairefrancaise.core.revendications.DemandDebate
             val debateCounts = store.recent(kinds = listOf(debate.KIND), limit = 5_000).mapNotNull(debate::parse)
                 .distinctBy { it.id }.groupingBy { it.demand.toString() }.eachCount()
-            Reloaded(guides, demands, own, posts, VoirCatalog.from(voirBlocks), DeciderCatalog.from(deciderBlocks), deliberations, debateCounts)
+            Reloaded(guides, demands, own, posts, VoirCatalog.from(voirBlocks), DeciderCatalog.from(deciderBlocks), deliberations, debateCounts, comments, likers)
         }
         val freshGuides = fresh.guides
         val freshDemands = fresh.demands to fresh.own
@@ -562,6 +650,10 @@ class ContentLibrary(
         decider = fresh.decider
         deliberations = fresh.deliberations
         debateCounts = fresh.debateCounts
+        comments = fresh.comments
+        likers = fresh.likers
+        val key = accountKey ?: likeKey
+        liked = if (key == null) localLikes else fresh.likers.filterValues { key in it }.keys + localLikes
         selected = selected?.let { current -> freshGuides.firstOrNull { it.address == current.address } }
         selectedRevendication = selectedRevendication?.let { current ->
             freshDemands.first.firstOrNull { it.address == current.address } ?: freshDemands.second.firstOrNull { it.article.address == current.address }?.article
@@ -615,6 +707,8 @@ private class Reloaded(
     val decider: DeciderCatalog,
     val deliberations: List<org.politisationpopulairefrancaise.core.decider.DeliberationBoard> = emptyList(),
     val debateCounts: Map<String, Int> = emptyMap(),
+    val comments: Map<String, List<SignedEvent>> = emptyMap(),
+    val likers: Map<String, Set<String>> = emptyMap(),
 )
 
 @Composable

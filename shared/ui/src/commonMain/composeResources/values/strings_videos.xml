@@ -25,6 +25,12 @@
     <string name="video_failed">La vidéo n’a pas pu être lue. Appuyez pour réessayer.</string>
     <string name="video_offline">Vidéo visible quand le serveur répond.</string>
     <string name="video_not_on_ios">La lecture des vidéos arrive avec l’application iPhone. En attendant, regardez-la sur le site.</string>
+    <string name="photo_add">Ajouter une photo</string>
+    <string name="photo_attached">Photo jointe · %1$s Mo. Lieu, date et modèle du téléphone retirés.</string>
+    <string name="photo_too_large">Cette photo est trop lourde (plus de 25 Mo). Choisissez-en une autre.</string>
+    <string name="photo_not_image">Cette photo n’a pas pu être lue. Choisissez une photo JPEG, PNG, WebP ou HEIC.</string>
+    <string name="photo_description">Photo publiée par %1$s</string>
+    <string name="photo_loading">Chargement de la photo…</string>
     <string name="videos_examples">Exemples</string>
     <string name="videos_none_yet">Aucune vidéo publiée pour l’instant. Publiez la première depuis le fil, avec le bouton vidéo.</string>
 </resources>

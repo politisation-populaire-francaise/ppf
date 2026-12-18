@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.politisationpopulairefrancaise.core.Space
+import org.politisationpopulairefrancaise.core.social.SocialVideos
 import org.politisationpopulairefrancaise.core.WindowClass
 import org.politisationpopulairefrancaise.core.WindowWidthClass
 import org.politisationpopulairefrancaise.core.time.currentEpochSeconds
@@ -64,6 +65,13 @@ import org.politisationpopulairefrancaise.ui.components.LiveCard
 import org.politisationpopulairefrancaise.ui.components.PpfPrimaryButton
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
 import org.politisationpopulairefrancaise.ui.media.rememberVideoPicker
+import org.politisationpopulairefrancaise.ui.media.rememberImagePicker
+import org.politisationpopulairefrancaise.ui.media.platformImageCodec
+import org.politisationpopulairefrancaise.ui.resources.photo_add
+import org.politisationpopulairefrancaise.ui.resources.photo_description
+import org.politisationpopulairefrancaise.ui.crash.rememberTextSharer
+import org.politisationpopulairefrancaise.ui.resources.feed_share_title
+import org.politisationpopulairefrancaise.ui.resources.feed_share_text
 import org.politisationpopulairefrancaise.ui.resources.video_add
 import org.politisationpopulairefrancaise.ui.resources.video_description
 import org.politisationpopulairefrancaise.ui.resources.video_offline
@@ -171,10 +179,21 @@ fun FeedScreen(
     val live = library.posts.firstOrNull { LIVE_TOPIC in it.topics }
     // The author whose box is open (public key), shared by every view.
     var shownAuthor by remember { mutableStateOf<FeedPost?>(null) }
+    // The publication whose comments are open.
+    var commentedPost by remember { mutableStateOf<FeedPost?>(null) }
+    val sharer = rememberTextSharer(stringResource(Res.string.feed_share_title))
+    val onLike: (FeedPost) -> Unit = { post ->
+        val signer = session.signer
+        if (signer == null) library.toggleLike(post.id) else scope.launch { library.toggleLike(signer, post.event) }
+    }
     // The video of the composer (D-280): cleaned on the device when chosen, sent when published.
     val videoDraft = remember { VideoDraft() }
     val videoPicker = rememberVideoPicker { result -> scope.launch { videoDraft.onPicked(result) } }
     val onAddVideo: (() -> Unit)? = if (videoPicker.available && library.canSendVideos) videoPicker::pick else null
+    // A photo follows the same path (D-280): encoded again on the device, then sent and published.
+    val imageCodec = remember { platformImageCodec() }
+    val imagePicker = rememberImagePicker { result -> scope.launch { videoDraft.onPicked(result, imageCodec, image = true) } }
+    val onAddPhoto: (() -> Unit)? = if (imagePicker.available && imageCodec != null && library.canSendVideos) imagePicker::pick else null
     val onPublish: () -> Unit = {
         val signer = session.signer
         val text = draft
@@ -223,6 +242,7 @@ fun FeedScreen(
         }
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalMediaLoader provides library::fetchMedia) {
     BoxWithConstraints(modifier.fillMaxSize().background(palette.surface0)) {
         val withAside = maxWidth >= 980.dp
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
@@ -240,9 +260,13 @@ fun FeedScreen(
                         onPublish = onPublish,
                         videoDraft = videoDraft,
                         onAddVideo = onAddVideo,
+                        onAddPhoto = onAddPhoto,
                         showInvitation = account == null && !withAside,
                         onNavigate = onNavigate,
                         onOpenAuthor = { shownAuthor = it },
+                        onLike = onLike,
+                        onComment = { commentedPost = it },
+                        onShare = sharer,
                         compact = compact,
                         now = now,
                     )
@@ -263,6 +287,12 @@ fun FeedScreen(
                 }
             }
         }
+    }
+
+    }
+
+    commentedPost?.let { post ->
+        CommentsDialog(post.event, library, session.signer, myKey, onDismiss = { commentedPost = null })
     }
 
     shownAuthor?.let { post ->
@@ -306,9 +336,13 @@ private fun FeedPage(
     onPublish: () -> Unit,
     videoDraft: VideoDraft,
     onAddVideo: (() -> Unit)?,
+    onAddPhoto: (() -> Unit)?,
     showInvitation: Boolean,
     onNavigate: (Space) -> Unit,
     onOpenAuthor: (FeedPost) -> Unit,
+    onLike: (FeedPost) -> Unit,
+    onComment: (FeedPost) -> Unit,
+    onShare: ((String) -> Unit)?,
     compact: Boolean,
     now: Long,
 ) {
@@ -355,7 +389,7 @@ private fun FeedPage(
             item { LiveBanner(live.text, onClick = { onNavigate(Space.EN_DIRECT) }, inset.padding(top = 12.dp).testTag(FeedTags.LIVE)) }
         }
         if (myKey != null) {
-            item { Composer(myKey, draft, onDraftChange, onPublish, videoDraft, onAddVideo) }
+            item { Composer(myKey, draft, onDraftChange, onPublish, videoDraft, onAddVideo, onAddPhoto) }
         } else if (showInvitation) {
             item { Invitation(onCreate = { onNavigate(Space.MON_ESPACE) }, inset.padding(top = 12.dp)) }
         }
@@ -385,11 +419,17 @@ private fun FeedPage(
         items(posts, key = { it.id }) { post ->
             val mine = myKey == post.event.pubkey
             val suffix = post.id.take(8)
+            val view = post.toView(mine, now, post.video?.let { library.videoUrl(it.sha256) })
+            val shareText = stringResource(Res.string.feed_share_text, post.text, view.authorName)
             Column(Modifier.testTag(FeedTags.POST + suffix)) {
                 PostItem(
-                    post = post.toView(mine, now, post.video?.let { library.videoUrl(it.sha256) }),
+                    post = view,
                     liked = post.id in library.liked,
-                    onLike = { library.toggleLike(post.id) },
+                    onLike = { onLike(post) },
+                    likeCount = library.likeCount(post.id),
+                    commentCount = library.comments[post.id]?.size ?: 0,
+                    onComment = { onComment(post) },
+                    onShare = onShare?.let { share -> { share(shareText) } },
                     followed = if (mine) null else library.isFollowed(post.event.pubkey),
                     onToggleFollow = { library.toggleFollow(post.event.pubkey) },
                     onOpenAuthor = { onOpenAuthor(post) },
@@ -427,6 +467,9 @@ private fun FeedPost.toView(mine: Boolean, now: Long, videoUrl: String? = null):
         else -> shortNpub(event.pubkey)
     }
     return PostView(
+        image = SocialVideos.firstImage(event)?.let { attachment ->
+            PostImage(attachment.sha256, stringResource(Res.string.photo_description, author))
+        },
         video = video?.let { attachment ->
             PostVideo(
                 url = videoUrl,
@@ -506,6 +549,7 @@ private fun Composer(
     onPublish: () -> Unit,
     videoDraft: VideoDraft,
     onAddVideo: (() -> Unit)?,
+    onAddPhoto: (() -> Unit)?,
 ) {
     val palette = PpfTheme.palette
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
@@ -524,6 +568,16 @@ private fun Composer(
             Icon(Lucide.Globe, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(Res.string.feed_visibility_public), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.weight(1f))
+            if (onAddPhoto != null && videoDraft.prepared == null) {
+                PpfIconButton(
+                    icon = Lucide.Camera,
+                    contentDescription = stringResource(Res.string.photo_add),
+                    onClick = onAddPhoto,
+                    enabled = !videoDraft.busy,
+                    tint = palette.brand,
+                    modifier = Modifier.testTag(VideoComposerTags.ADD_PHOTO),
+                )
+            }
             if (onAddVideo != null && videoDraft.prepared == null) {
                 PpfIconButton(
                     icon = Lucide.Video,

@@ -24,7 +24,11 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import org.politisationpopulairefrancaise.core.media.ImageCodec
 import org.politisationpopulairefrancaise.core.signing.EventSigner
+import org.politisationpopulairefrancaise.ui.resources.photo_attached
+import org.politisationpopulairefrancaise.ui.resources.photo_not_image
+import org.politisationpopulairefrancaise.ui.resources.photo_too_large
 import org.politisationpopulairefrancaise.core.social.SocialVideos
 import org.politisationpopulairefrancaise.core.social.UploadOutcome
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
@@ -49,7 +53,7 @@ import org.politisationpopulairefrancaise.ui.resources.video_uploading
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
 
 /** What went wrong with a video, said in plain words under the composer. */
-enum class VideoProblem { TOO_LARGE, TOO_LONG, NOT_MP4, UNREADABLE, NO_SERVER, STORAGE_FULL, REFUSED }
+enum class VideoProblem { TOO_LARGE, TOO_LONG, NOT_MP4, UNREADABLE, NO_SERVER, STORAGE_FULL, REFUSED, IMAGE_TOO_LARGE, NOT_IMAGE }
 
 /** Where the video of the composer stands. */
 sealed interface VideoPhase {
@@ -76,22 +80,28 @@ class VideoDraft {
 
     val busy: Boolean get() = phase is VideoPhase.Preparing || phase is VideoPhase.Uploading
 
-    /** Cleans and checks what the picker returned; the work runs away from the main thread. */
-    suspend fun onPicked(result: PickResult) {
+    /**
+     * Cleans and checks what the picker returned; the work runs away from the main thread. A photo
+     * ([imageCodec] given) is encoded again as JPEG on the device; a video is cleaned in place.
+     */
+    suspend fun onPicked(result: PickResult, imageCodec: ImageCodec? = null, image: Boolean = false) {
         when (result) {
             PickResult.Cancelled -> return
-            PickResult.TooLarge -> return fail(VideoProblem.TOO_LARGE)
+            PickResult.TooLarge -> return fail(if (image) VideoProblem.IMAGE_TOO_LARGE else VideoProblem.TOO_LARGE)
             PickResult.Failed -> return fail(VideoProblem.UNREADABLE)
             is PickResult.Picked -> {
                 problem = null
                 phase = VideoPhase.Preparing
-                val preparation = withContext(Dispatchers.Default) { SocialVideos.prepare(result.file.bytes) }
+                val preparation = withContext(Dispatchers.Default) {
+                    if (image) SocialVideos.prepareImage(result.file.bytes, imageCodec) else SocialVideos.prepare(result.file.bytes)
+                }
                 phase = VideoPhase.Idle
                 when (preparation) {
                     is SocialVideos.Preparation.Ready -> prepared = preparation.video
                     is SocialVideos.Preparation.Refused -> fail(
                         when (preparation.reason) {
-                            SocialVideos.Refusal.TOO_LARGE -> VideoProblem.TOO_LARGE
+                            SocialVideos.Refusal.TOO_LARGE -> if (image) VideoProblem.IMAGE_TOO_LARGE else VideoProblem.TOO_LARGE
+                            SocialVideos.Refusal.NOT_IMAGE -> VideoProblem.NOT_IMAGE
                             SocialVideos.Refusal.TOO_LONG -> VideoProblem.TOO_LONG
                             SocialVideos.Refusal.NOT_MP4 -> VideoProblem.NOT_MP4
                             SocialVideos.Refusal.EMPTY -> VideoProblem.UNREADABLE
@@ -158,6 +168,7 @@ class VideoDraft {
 
 object VideoComposerTags {
     const val ADD = "feed-video-add"
+    const val ADD_PHOTO = "feed-photo-add"
     const val ATTACHED = "feed-video-attached"
     const val REMOVE = "feed-video-remove"
     const val PROGRESS = "feed-video-progress"
@@ -199,7 +210,11 @@ fun VideoDraftLines(draft: VideoDraft, onResume: () -> Unit, modifier: Modifier 
         if (video != null && draft.phase !is VideoPhase.Uploading) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag(VideoComposerTags.ATTACHED)) {
                 Text(
-                    stringResource(Res.string.video_attached, VideoDraft.duration(video.attachment.durationSeconds), VideoDraft.megabytes(video.attachment.size)),
+                    if (video.attachment.isImage) {
+                        stringResource(Res.string.photo_attached, VideoDraft.megabytes(video.attachment.size))
+                    } else {
+                        stringResource(Res.string.video_attached, VideoDraft.duration(video.attachment.durationSeconds), VideoDraft.megabytes(video.attachment.size))
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.inkMuted,
                     modifier = Modifier.weight(1f),
@@ -224,6 +239,8 @@ fun VideoDraftLines(draft: VideoDraft, onResume: () -> Unit, modifier: Modifier 
                     VideoProblem.NO_SERVER -> stringResource(Res.string.video_no_server)
                     VideoProblem.STORAGE_FULL -> stringResource(Res.string.video_storage_full)
                     VideoProblem.REFUSED -> stringResource(Res.string.video_refused, draft.refusalCode.orEmpty())
+                    VideoProblem.IMAGE_TOO_LARGE -> stringResource(Res.string.photo_too_large)
+                    VideoProblem.NOT_IMAGE -> stringResource(Res.string.photo_not_image)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.accentStrong,
