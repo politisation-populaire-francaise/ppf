@@ -80,6 +80,15 @@ import org.politisationpopulairefrancaise.ui.agir.testimonies.ProvideTestify
 import org.politisationpopulairefrancaise.ui.agir.testimonies.TestimonyLibrary
 import org.politisationpopulairefrancaise.ui.agir.testimonies.TestimonyScreen
 import org.politisationpopulairefrancaise.ui.agir.testimonies.rememberTestimonyLibrary
+import org.politisationpopulairefrancaise.ui.agir.testimonies.LocalPublishedTestimonies
+import org.politisationpopulairefrancaise.ui.agir.testimonies.PublishedTestimoniesAccess
+import org.politisationpopulairefrancaise.ui.agir.testimonies.PublishedTestimoniesLibrary
+import org.politisationpopulairefrancaise.ui.agir.testimonies.PublishedTestimoniesScreen
+import org.politisationpopulairefrancaise.ui.agir.testimonies.rememberPublishedTestimoniesLibrary
+import org.politisationpopulairefrancaise.ui.agir.calls.CallsTab
+import org.politisationpopulairefrancaise.core.agir.calls.CallQuery
+import org.politisationpopulairefrancaise.core.agir.calls.CallType
+import org.politisationpopulairefrancaise.core.agir.testimonies.PublicTestimony
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.PageHeader
 import org.politisationpopulairefrancaise.ui.components.PpfIconButton
@@ -111,6 +120,9 @@ enum class AgirRoute(val id: String) {
     /** The plain rooms of "Messages" (salons), open to all, reached from the directory of the collectifs (M24). */
     ROOMS("salons"),
     TESTIFY("temoigner"),
+
+    /** « Témoignages publiés » (AG-07, VO-08): the testimonies the team published, linked to their call for witnesses. */
+    TESTIMONIES("temoignages-publies"),
     MANIFESTATION("mode-manifestation"),
 
     /** M35: the solidarity funds (AG-10) and the volunteer missions (AG-12), one rubric with tabs. */
@@ -151,6 +163,12 @@ enum class AgirDeepLink(val route: AgirRoute) {
 
     /** The solidarity funds of the solidarity rubric (AG-10). */
     FUNDS(AgirRoute.SOLIDARITY),
+
+    /** « Appels à témoins »: the wall of calls filtered on the calls for witnesses. */
+    WITNESS_CALLS(AgirRoute.CALLS),
+
+    /** « Mes témoignages »: the follow-up of the user's testimonies, shown first in « Témoigner ». */
+    MY_TESTIMONIES(AgirRoute.TESTIFY),
 }
 
 /** A screen of another block plugged into "Agir": it fills [modifier] and offers a way back with [onBack]. */
@@ -186,6 +204,8 @@ fun AgirScreen(
     organisationAgenda: (@Composable (pubkeyHex: String, modifier: Modifier) -> Unit)? = null,
     /** "Témoigner" (AG-07); null builds one for as long as "Agir" is shown. */
     testimonies: TestimonyLibrary? = null,
+    /** « Témoignages publiés » (AG-07); null builds one for as long as "Agir" is shown. */
+    publishedTestimonies: PublishedTestimoniesLibrary? = null,
     /** Solidarity and "Je veux aider" (M35); null builds one for as long as "Agir" is shown. */
     solidarity: SolidarityLibrary? = null,
     /** The agenda and the calls of the shell, whose events and calls may be a collectif's (M24); null builds them. */
@@ -218,6 +238,11 @@ fun AgirScreen(
     var manifestationPage by remember { mutableStateOf<ManifestationPage?>(null) }
     // The tab asked inside the solidarity rubric, applied below once its library exists.
     var solidarityTab by remember { mutableStateOf<SolidarityTab?>(null) }
+    // « Appels à témoins » of the menu: the wall of calls filtered on them, applied below once the calls exist.
+    var witnessCalls by remember { mutableStateOf(false) }
+    // « Mes témoignages » from the menu: the follow-up list comes before the form, until « Témoigner » is left.
+    var mineFirst by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(route) { if (route != AgirRoute.TESTIFY) mineFirst = false }
     LaunchedEffect(requestedRoute, requestedLink) {
         if (requestedRoute != null || requestedLink != null) {
             route = requestedLink?.route ?: requestedRoute ?: route
@@ -226,6 +251,8 @@ fun AgirScreen(
                 AgirDeepLink.TIMER -> manifestationPage = ManifestationPage.TIMER
                 AgirDeepLink.MISSIONS -> solidarityTab = SolidarityTab.MISSIONS
                 AgirDeepLink.FUNDS -> solidarityTab = SolidarityTab.FUNDS
+                AgirDeepLink.WITNESS_CALLS -> witnessCalls = true
+                AgirDeepLink.MY_TESTIMONIES -> mineFirst = true
                 null -> Unit
             }
             onRouteRequestHandled()
@@ -266,6 +293,27 @@ fun AgirScreen(
     LaunchedEffect(Unit) {
         if (route == AgirRoute.HOME && requestedRoute == null && callsOfCollectives.selected != null) route = AgirRoute.CALLS
     }
+    LaunchedEffect(witnessCalls) {
+        if (witnessCalls) {
+            callsOfCollectives.close()
+            callsOfCollectives.tab = CallsTab.ALL
+            callsOfCollectives.query = CallQuery(types = setOf(CallType.TEMOINS))
+            witnessCalls = false
+        }
+    }
+    // The published testimonies (AG-07), and where their page leads back: the call it was opened from, « Témoigner » or the home.
+    val published = publishedTestimonies ?: rememberPublishedTestimoniesLibrary(dependencies, start = false)
+    var testimoniesReturn by rememberSaveable { mutableStateOf<AgirRoute?>(null) }
+    val openPublished: (PublicTestimony?) -> Unit = { testimony ->
+        if (route != AgirRoute.TESTIMONIES) testimoniesReturn = route.takeIf { it == AgirRoute.CALLS || it == AgirRoute.TESTIFY }
+        if (testimony != null) published.open(testimony) else published.close()
+        route = AgirRoute.TESTIMONIES
+    }
+    val leavePublished: () -> Unit = {
+        published.close()
+        route = testimoniesReturn ?: AgirRoute.HOME
+        testimoniesReturn = null
+    }
     // ...and from the agenda of "Agir" (its poster scanner selects the call): the calls take over.
     LaunchedEffect(callsOfCollectives.selected?.address) {
         if (route == AgirRoute.AGENDA && callsOfCollectives.selected != null) route = AgirRoute.CALLS
@@ -301,6 +349,9 @@ fun AgirScreen(
                 returnTo?.let { route = it }
                 returnTo = null
             }
+        } else if (route == AgirRoute.TESTIMONIES) {
+            // The page of a testimony closes back to the list, unless it was opened from a call: back to the call.
+            if (published.selected != null && testimoniesReturn != AgirRoute.CALLS) published.close() else leavePublished()
         } else if (route == AgirRoute.TESTIFY && returnTo != null) {
             route = returnTo ?: AgirRoute.HOME
             returnTo = null
@@ -334,6 +385,7 @@ fun AgirScreen(
             AgirRubrics.ORGANISATIONS.id -> route = AgirRoute.ORGANISATIONS
             AgirRubrics.COLLECTIVES.id -> route = AgirRoute.COLLECTIVES
             AgirRubrics.TESTIFY.id -> route = AgirRoute.TESTIFY
+            AgirRubrics.TESTIMONIES.id -> openPublished(null)
             AgirRubrics.MANIFESTATION.id -> route = AgirRoute.MANIFESTATION
             AgirRubrics.SOLIDARITY.id -> {
                 solidarityLibrary.selectTab(SolidarityTab.FUNDS)
@@ -366,8 +418,12 @@ fun AgirScreen(
         returnTo = AgirRoute.CALLS
         openRubric(rubric)
     }
+    val publishedAccess = remember(published) { PublishedTestimoniesAccess(published) { openPublished(it) } }
     ProvideTestify(testify) {
-        androidx.compose.runtime.CompositionLocalProvider(org.politisationpopulairefrancaise.ui.agir.calls.LocalCallHelp provides callHelp) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            org.politisationpopulairefrancaise.ui.agir.calls.LocalCallHelp provides callHelp,
+            LocalPublishedTestimonies provides publishedAccess,
+        ) {
         Box(modifier.fillMaxSize().background(PpfTheme.palette.surface0)) {
             when (route) {
                 AgirRoute.HOME -> {
@@ -596,7 +652,30 @@ fun AgirScreen(
                     },
                     onCreateAccount = { onNavigate(Space.MON_ESPACE) },
                     camera = camera,
+                    onOpenPublished = { openPublished(null) },
+                    mineFirst = mineFirst,
                 )
+                AgirRoute.TESTIMONIES -> {
+                    // The title of the call a testimony answers comes from the calls of the device.
+                    LaunchedEffect(Unit) { callsOfCollectives.start() }
+                    PublishedTestimoniesScreen(
+                        library = published,
+                        windowClass = windowClass,
+                        onBack = leavePublished,
+                        onTestify = {
+                            returnTo = AgirRoute.TESTIMONIES
+                            route = AgirRoute.TESTIFY
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        callTitle = { address -> callsOfCollectives.calls.firstOrNull { it.address.toString() == address }?.displayTitle },
+                        onOpenCall = { address ->
+                            published.close()
+                            testimoniesReturn = null
+                            callsOfCollectives.openAddress(address)
+                            route = AgirRoute.CALLS
+                        },
+                    )
+                }
             }
         }
         }

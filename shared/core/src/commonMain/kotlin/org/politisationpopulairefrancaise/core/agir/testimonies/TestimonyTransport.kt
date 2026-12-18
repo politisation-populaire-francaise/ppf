@@ -5,6 +5,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -131,7 +132,27 @@ class ServerTestimonyTransport(private val client: HttpClient, private val baseU
     @Serializable
     private data class ErrorBody(val error: String)
 
+    /**
+     * A published photo (`GET /api/v1/media/<sha256>`), or null when the server does not answer it. The caller checks
+     * the SHA-256 of what it receives before showing it: the address names the content.
+     */
+    suspend fun publishedPhoto(sha256: String): ByteArray? = try {
+        if (sha256.length != 64 || !sha256.all { it in '0'..'9' || it in 'a'..'f' }) {
+            null
+        } else {
+            val response = client.get("$baseUrl${TestimonyFormats.MEDIA_PATH}$sha256")
+            if (response.status.value == 200) response.bodyAsBytes().takeIf { it.size <= MAX_PUBLISHED_PHOTO_BYTES } else null
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
     companion object {
+        /** A published photo is a cleaned copy of 2048 pixels at most: a few megabytes. */
+        const val MAX_PUBLISHED_PHOTO_BYTES: Int = 16 * 1024 * 1024
+
         /** The transport of the server the application already publishes to. */
         fun of(port: ServerPublicationPort): ServerTestimonyTransport = ServerTestimonyTransport(port.client, port.baseUrl)
     }

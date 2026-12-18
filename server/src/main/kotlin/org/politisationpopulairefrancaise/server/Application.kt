@@ -33,9 +33,14 @@ import org.politisationpopulairefrancaise.server.agir.callsSource
 import org.politisationpopulairefrancaise.server.agir.collectivesSource
 import org.politisationpopulairefrancaise.server.agir.fundsSource
 import org.politisationpopulairefrancaise.server.agir.organisationsSource
+import org.politisationpopulairefrancaise.server.agir.testimoniesSource
 import org.politisationpopulairefrancaise.server.agir.agirApi
 import org.politisationpopulairefrancaise.server.agir.collectives.CollectiveRules
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonyQueue
+import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonyReviewJournal
+import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonyReviewSection
+import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonyReviewSessions
+import org.politisationpopulairefrancaise.server.agir.testimonies.teamTestimonyApi
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonySetup
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonySpace
 import org.politisationpopulairefrancaise.server.agir.testimonies.testimonyApi
@@ -445,6 +450,9 @@ fun Application.module(
     if (teamBackOffice != null && teamAppLinks != null && teamAppLinkCodes != null) teamBackOffice.sections.register(TeamAppLinkSection(teamAppLinks, teamAppLinkCodes))
     // The testimonies wait in the queue agir.testimonies (refusal only: the server cannot read them).
     testimonySpace?.let { teamBackOffice?.queues?.register(TestimonyQueue(it)) }
+    // Their reading and publication happen in the moderators' application, during a review session opened here (M5).
+    val testimonyReviews = if (testimonySpace != null && teamBackOffice != null && teamAppLinks != null) TestimonyReviewSessions(teamBackOffice.clock) else null
+    if (testimonyReviews != null && teamBackOffice != null && teamAppLinks != null) teamBackOffice.sections.register(TestimonyReviewSection(teamAppLinks, testimonyReviews))
     // The inbox of the team for the cases (M30): a section of the back-office, metadata only; alerts for the legal holds to review.
     // The requests of verification of Comprendre (CO-18, D-143) have their own section, for the fact-checking team.
     if (teamBackOffice != null && contactSpace != null) {
@@ -683,6 +691,14 @@ fun Application.module(
                     teamBackOffice.recordSectionAction(TeamActor.of(member.id, member.pseudonym, emptySet(), 0), TeamAppLinkSection.ID, "linked", member.id.toString(), null, emptyMap())
                 }
             })
+            teamTestimonyApi(
+                testimonySpace, testimonyReviews, teamAppLinks,
+                actorOf = { account -> teamBackOffice?.activeActor(account) },
+                journal = TestimonyReviewJournal { actor, action, target, reason, details ->
+                    teamBackOffice?.recordSectionAction(actor, TestimonyReviewSection.ID, action, target, reason, details)
+                },
+                publicUrl = urne.publicUrl,
+            )
             archivesApi(archives)
             transparencyApi(dataSource) // Requisitions answered per month only (D-077).
             exportApi(openExport) // The open export and its datasets (M34, S-48).
@@ -690,7 +706,11 @@ fun Application.module(
             openExport?.let { openDataPage(it.pageSource()) } // The page /donnees of the site.
             openExport?.let { export -> verifyPages(ContentVerifier { export.check(it) }) } // « Vérifier un contenu PPF » (S-141).
             agirSpace?.let { agendaPage(it.agendaSource()) }
-            agirPages(repository?.takeIf { agirSpace != null }?.let(::callsSource), repository?.let { organisationsSource(it, policy::isEditor) }) // /agir/appels, /agir/appels/…, /organisations.
+            agirPages(
+                repository?.takeIf { agirSpace != null }?.let(::callsSource),
+                repository?.let { organisationsSource(it, policy::isEditor) },
+                repository?.let { testimoniesSource(it, policy::isEditor) },
+            ) // /agir/appels, /agir/appels/…, /organisations, /agir/temoigner, /agir/temoignages, /agir/temoignages/….
             // S'engager en politique, solidarité, collectifs, kits d'action citoyenne: the rubric pages of « Agir » on the site.
             agirRubricPages(
                 comprendre = comprendre ?: repository?.let { EditorialComprendreSource(it, policy) },

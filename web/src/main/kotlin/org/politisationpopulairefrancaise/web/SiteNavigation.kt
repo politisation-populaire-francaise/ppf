@@ -130,9 +130,11 @@ object SiteNavigation {
                 NavGroup("Kits", "/agir/kits", listOf(
                     NavLink("Simulateur du gréviste", "/agir"),
                 )),
-                NavGroup("Témoigner", "/agir#temoigner", listOf(
-                    NavLink("Appels à témoins", null),
-                    NavLink("Mes témoignages", null),
+                NavGroup("Témoigner", TestimonyPaths.TESTIFY, listOf(
+                    NavLink("Témoigner", TestimonyPaths.TESTIFY),
+                    NavLink("Appels à témoins", TestimonyPaths.CALLS_FOR_WITNESSES),
+                    NavLink("Témoignages publiés", TestimonyPaths.PUBLISHED),
+                    NavLink("Mes témoignages", "${TestimonyPaths.TESTIFY}#${TestimonyPaths.FOLLOW_UP_ANCHOR}"),
                 )),
                 NavGroup("Se protéger", HELP_PATH, listOf(
                     NavLink("Mode manifestation", "/agir#mode-manifestation"),

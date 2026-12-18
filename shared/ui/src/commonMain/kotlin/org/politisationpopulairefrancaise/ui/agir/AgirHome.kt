@@ -62,6 +62,9 @@ object AgirRubrics {
     val GUIDES = AgirRubric("guides", Res.string.agir_guides_title, Res.string.agir_guides_text, Lucide.BookOpen)
     val TESTIFY = AgirRubric("temoigner", Res.string.agir_testify_title, Res.string.agir_testify_text, Lucide.Camera)
 
+    /** « Témoignages publiés » (AG-07, VO-08): the testimonies the team published after its review. */
+    val TESTIMONIES = AgirRubric("temoignages-publies", Res.string.temoignages_publies_title, Res.string.temoignages_publies_rubric_text, Lucide.Eye)
+
     /** The protest mode (AG-13, M25): prepare a protest, offline. */
     val MANIFESTATION = AgirRubric("mode-manifestation", Res.string.agir_protest_mode_title, Res.string.agir_protest_mode_text, Lucide.HandFist)
 
@@ -98,7 +101,7 @@ object AgirRubrics {
         AgirSection("se-mobiliser", Res.string.agir_section_mobilize, listOf(AGENDA, CALLS, GATHER, COLLECTIVES, ORGANISATIONS)),
         AgirSection("tenir", Res.string.agir_section_hold, listOf(SOLIDARITY, HELP, STRIKE, GUIDES)),
         AgirSection("federer", Res.string.agir_section_federate, listOf(FEDERER, PROCHES)),
-        AgirSection("se-proteger", Res.string.agir_section_protect, listOf(MANIFESTATION, HARASSMENT, TESTIFY)),
+        AgirSection("se-proteger", Res.string.agir_section_protect, listOf(MANIFESTATION, HARASSMENT, TESTIFY, TESTIMONIES)),
     )
 
     /** « Kits d'action citoyenne » (D-232): a card of its own under the highlight, above the sections. */

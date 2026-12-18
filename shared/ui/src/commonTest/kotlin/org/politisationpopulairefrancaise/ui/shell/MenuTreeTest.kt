@@ -104,7 +104,7 @@ class MenuTreeTest {
         // The AIDE sheet is not a page of the menu: it has its button in the top bar.
         assertFalse(FullMenu.entries.any { it.target == MenuTarget.HelpSheet })
         // What is announced but not built, and what still opens the page that holds it: known, and no more.
-        assertEquals(setOf("appels-temoins", "mes-temoignages"), FullMenu.entries.filter { it.target == MenuTarget.Soon }.map { it.id }.toSet())
+        assertEquals(emptySet(), FullMenu.entries.filter { it.target == MenuTarget.Soon }.map { it.id }.toSet())
         assertEquals(setOf("dossiers", "preparer-telephone"), FullMenu.entries.filter { it.approximate }.map { it.id }.toSet())
     }
 

@@ -43,6 +43,7 @@ import org.politisationpopulairefrancaise.core.agir.calls.CallType
 import org.politisationpopulairefrancaise.core.agir.calls.slots
 import org.politisationpopulairefrancaise.core.agir.organisations.Organisation
 import org.politisationpopulairefrancaise.core.agir.poster.AgirLinks
+import org.politisationpopulairefrancaise.core.agir.testimonies.PublicTestimony
 import org.politisationpopulairefrancaise.core.editorial.ContentOrigin
 import org.politisationpopulairefrancaise.core.voir.FrenchNumbers
 import java.time.Instant
@@ -103,7 +104,8 @@ fun callPath(call: Call): String = AgirLinks.pathOf(call)
  * posters) and the directory of the organisations (`/organisations`). Only what the server published: the calls held
  * for review never show. Links lead out of the site only to web addresses, marked as such.
  */
-fun Route.agirPages(calls: CallsSource?, organisations: OrganisationsSource?) {
+fun Route.agirPages(calls: CallsSource?, organisations: OrganisationsSource?, testimonies: TestimoniesSource? = null) {
+    testimonyPages(testimonies, calls) // /agir/temoigner, /agir/temoignages, /agir/temoignages/….
     if (calls != null) {
         get(AgirLinks.CALLS) {
             val parameters = call.request.queryParameters
@@ -124,7 +126,12 @@ fun Route.agirPages(calls: CallsSource?, organisations: OrganisationsSource?) {
             if (found == null) {
                 call.respondHtml(HttpStatusCode.NotFound) { notFoundDocument() }
             } else {
-                call.respondHtml { callDocument(found) }
+                val answers = if (found.asksForTestimonies() && testimonies != null) {
+                    PublicTestimony.answering(found.address.toString(), testimonies.testimonies())
+                } else {
+                    emptyList()
+                }
+                call.respondHtml { callDocument(found, answers) }
             }
         }
     }
@@ -249,9 +256,10 @@ fun HTML.callsDocument(type: CallType?, territory: String?, calls: List<Call>) {
 
 /**
  * The page of one call (D-246): its cover, what, when, where, who; « En bref » always shown whole, then the
- * long text behind « Tout lire »; the key figures; the legal notice of a call to block (D-199).
+ * long text behind « Tout lire »; the key figures; the legal notice of a call to block (D-199); for a call for
+ * witnesses, the [testimonies] published in answer and « Je témoigne ».
  */
-fun HTML.callDocument(item: Call) {
+fun HTML.callDocument(item: Call, testimonies: List<PublicTestimony> = emptyList()) {
     siteLayout(pageTitle = item.title.trim(), currentSpace = Space.AGIR, currentPath = AgirLinks.CALLS) {
         p { a(href = AgirLinks.CALLS) { +"Tous les appels" } }
         article(classes = "object-card") {
@@ -303,6 +311,7 @@ fun HTML.callDocument(item: Call) {
                 }
             }
         }
+        if (item.asksForTestimonies()) callTestimoniesSection(item, testimonies)
         item.report?.let { report ->
             section {
                 h2 { +"Bilan" }

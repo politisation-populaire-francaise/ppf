@@ -58,6 +58,7 @@ import org.politisationpopulairefrancaise.ui.agir.AgirRubric
 import org.politisationpopulairefrancaise.ui.agir.AgirRubrics
 import org.politisationpopulairefrancaise.ui.agir.poster.PosterTags
 import org.politisationpopulairefrancaise.ui.agir.testimonies.LocalTestify
+import org.politisationpopulairefrancaise.ui.agir.testimonies.PublishedTestimoniesForCall
 import org.politisationpopulairefrancaise.ui.components.InfoBox
 import org.politisationpopulairefrancaise.ui.components.LeaveDialogTags
 import org.politisationpopulairefrancaise.ui.components.LeavePpfDialog
@@ -405,6 +406,11 @@ private fun Answer(call: Call, library: CallsLibrary) {
             else -> Res.string.appels_answer_private
         }
         Text(stringResource(note), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle, modifier = Modifier.testTag(CallTags.ANSWER_NOTE))
+        // The testimonies the team published in answer to this call (AG-07), where Agir plugs them in.
+        if (testify) {
+            Spacer(Modifier.height(16.dp))
+            PublishedTestimoniesForCall(call.address.toString())
+        }
     }
 }
 

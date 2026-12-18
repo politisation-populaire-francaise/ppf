@@ -92,7 +92,8 @@ class ShellPagesTest {
     fun everyLineOfTheFullMenuLeadsSomewhereOnTheSite() {
         val lines = SiteNavigation.rubrics.flatMap { rubric -> rubric.groups.flatMap { group -> listOf(group.href) + group.links.map { it.href } } + rubric.views.map { it.href } }
         assertTrue(lines.filterNotNull().all { it.startsWith("/") && !it.startsWith("//") }, lines.toString())
-        // What is not built yet stays announced, never hidden (D-210).
-        assertTrue(lines.any { it == null })
+        // What is not built yet would stay announced, never hidden (D-210); since « Témoigner » (18 December 2026),
+        // every announced line has its page.
+        assertTrue(lines.none { it == null }, lines.toString())
     }
 }
