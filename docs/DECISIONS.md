@@ -2007,3 +2007,14 @@ Format : D-numéro, date, titre ; contexte ; options ; décision ; raison ; cons
   - B : le service de signature de la plateforme (D-129) signe la version préparée par le modérateur, comme les contenus éditoriaux. Les témoignages publiés ne dépendent plus d'une personne ; demande de brancher la relecture sur le circuit d'approbation du service (quelques jours).
 - Recommandation : A pour la bêta, B avant l'ouverture publique.
 - Décision : option A validée par la propriétaire le 18 décembre 2026 pour la version d'essai (« Oui, je valide »), à réexaminer avant l'ouverture au public (limite de la révocation d'une clé de modérateur).
+
+## D-292 (2026-12-18) Retrait d'un témoignage par son auteur : ce qui est effacé (À CONFIRMER par la propriétaire)
+
+- Contexte : demande de la propriétaire (« retrait d'un témoignage par son auteur »). Un témoignage peut être accompagné de l'original de la photo, chiffré pour la clé « avocats » et gardé 90 jours (AG-08, D-051). Le retrait doit être signé par le témoin sans révéler qui il est. Détail : `docs/integration/agir-temoignages.md`, section 12.
+- Options sur l'original destiné aux avocats :
+  - A (codée, la plus protectrice pour le témoin) : le retrait efface tout, l'original compris, tout de suite.
+  - B : le retrait efface le témoignage, mais l'original reste jusqu'à la fin de ses 90 jours, au cas où une procédure en aurait besoin ; le témoin en est prévenu dans la mise en garde.
+  - C : l'original reste seulement si l'équipe l'a déjà signalé comme utile à une procédure (une case dans la relecture) ; sinon il part avec le reste.
+- Options sur le délai : effacement immédiat (codé) ; ou délai de grâce de 7 jours pendant lequel le témoin peut annuler (plus d'erreurs rattrapables, mais la donnée reste plus longtemps).
+- Signature de la demande (choix technique, pas à valider) : une clé tirée de celle du témoin pour ce seul témoignage (HKDF), déclarée à l'envoi ; ni le serveur ni l'équipe ne peuvent la relier au compte.
+- Recommandation : A et effacement immédiat. En attente de la réponse de la propriétaire.

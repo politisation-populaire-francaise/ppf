@@ -197,3 +197,20 @@ Toute requête sans séance valable (clé inconnue, séance expirée, lien dépl
 Témoignages publiés : application (rubrique « Témoigner », fiche du témoignage, liste « Témoignages publiés en réponse » sous un appel à témoins) et site (`/agir/temoigner`, `/agir/temoignages`, `/agir/temoignages/{d}`, section sous la page d’un appel à témoins). Le site ne reçoit jamais de témoignage : sans JavaScript, il ne peut pas chiffrer ; il renvoie vers l’application.
 
 Pas encore fait : vérifier le statut « compromis » de la clé du témoin avant publication (section 10) ; floutage supplémentaire par le modérateur ; original pour les avocats (clé hors ligne, AG-08) ; vidéo et son (D-052, point 4) ; retrait par le témoin (D-052, point 7).
+
+## 12. Floutage par le modérateur et retrait par le témoin (18 décembre 2026)
+
+**Floutage.** Pendant la relecture, chaque photo s'ouvre dans l'outil de floutage du témoin (`BlurEditor`) : zones posées au doigt ou par boutons, déplacées, agrandies. À la publication, `PhotoPipeline.blurForPublication` décode la copie nettoyée, floute les zones dans les pixels, encode de nouveau en JPEG et vérifie qu'il ne reste aucune métadonnée ; si l'appareil ne sait pas décoder, rien n'est publié avec des zones (message « n'a pas pu être floutée »). L'original n'est jamais publié. L'approbation porte `blurred_zones` (un nombre), inscrit au journal avec le nombre de photos.
+
+**Retrait.** À l'envoi, le téléphone tire de la clé du témoin, pour ce seul témoignage, une clé de retrait (`TestimonyWithdrawal.keysFor`, HKDF) et en déclare la clé publique (`withdrawal_key` de la demande). Depuis « Mes témoignages », « Retirer ce témoignage » affiche une mise en garde selon l'état (pas encore envoyé, en attente ou refusé, publié), avec « Retirer » et « Annuler ».
+
+| Route | Rôle |
+|---|---|
+| `POST /api/v1/testimonies/{id}/withdraw` | Signée NIP-98 par la clé de retrait, corps vide. `{id}` : numéro de l'enveloppe, ou identifiant de la publication une fois l'enveloppe effacée (après 30 jours). `200 {"status":"withdrawn"}`, `404 not_found`, `401` (autre clé, rejeu), `429`. |
+| `GET /api/v1/testimonies/withdrawn` | Identifiants publics des témoignages publiés puis retirés. |
+
+Effets : en attente ou refusé, le témoignage, ses fichiers chiffrés et l'original pour les avocats sont effacés (D-292) ; publié, le contenu est supprimé des événements (application, site, liste sous l'appel), ses photos sont effacées, son identifiant est listé comme retiré et tout nouvel envoi de ce contenu est refusé (`410 withdrawn`). Les applications effacent leur copie à leur prochain rafraîchissement.
+
+Ce qui reste hors d'atteinte (la mise en garde le dit, sans promettre plus) : copies enregistrées par d'autres (captures, partages), téléphones restés hors connexion jusqu'à leur prochain rafraîchissement, sauvegardes chiffrées du serveur jusqu'à leur rotation, horodatages déjà faits (empreintes seulement, sans contenu). Les témoignages envoyés avant le 18 décembre n'ont pas de clé de retrait : le témoin passe par « Contact ».
+
+Migration : `V25__testimony_withdrawal.sql` (numéro à confirmer à l'entrée dans `main`).

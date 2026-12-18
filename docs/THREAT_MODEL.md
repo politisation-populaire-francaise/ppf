@@ -601,3 +601,12 @@ Quand la préproduction est ouverte (`ppf-preprod-access open`), le site `prepro
 | Référencement ou reprise d'une démonstration | En-tête `X-Robots-Tag: noindex, nofollow` sur chaque réponse, `robots.txt` qui refuse tout | Une personne invitée peut copier ou capturer une page |
 | Contenu faux ou diffamatoire sur une personne ou un parti réel (« Rédigé par l'IA », pas encore relu) | Méthode M17 (sources, présomption d'innocence, aucun score ni classement), mention « Rédigé par l'IA, en cours de relecture », « Signaler une erreur », pages hors des moteurs de recherche | La relecture humaine et par un avocat reste à faire ; montrer la démonstration à plusieurs personnes est déjà une diffusion |
 | Fichiers nominatifs publiés par erreur dans le dépôt public | Fichiers gardés hors du dépôt, déposés à part sur le serveur, montés en lecture seule (`PPF_DECIDER_DATA_DIR`) | Erreur de manipulation : vérifier avant chaque commit |
+
+## Ajout du 18 décembre 2026 : retrait d'un témoignage, floutage par le modérateur (AG-07)
+
+| Menace | Réponse | Reste |
+|---|---|---|
+| Quelqu'un retire le témoignage d'un autre (il en connaît le numéro, ou c'est un membre de l'équipe) | La demande est signée (NIP-98) par la clé de retrait déclarée à l'envoi, tirée de la clé du témoin ; protection contre le rejeu, plafond de requêtes | Un téléphone volé et déverrouillé peut retirer les témoignages de son compte |
+| Le retrait révèle qui a témoigné | La clé de retrait est propre au témoignage et ne se relie pas au compte ; aucune adresse IP n'est journalisée | Le serveur voit qu'une demande de retrait arrive, comme un envoi |
+| Un témoignage retiré est republié par quelqu'un qui en garde une copie signée | Les événements refusent son identifiant (`410 withdrawn`) ; les applications effacent leur copie au rafraîchissement suivant | Captures d'écran et copies hors de la plateforme : impossible à reprendre, la mise en garde le dit |
+| Un visage reste reconnaissable sur une photo publiée | Floutage par le modérateur sur son appareil, dans les pixels de la copie publiée (pas un calque), photo revérifiée sans métadonnées ; l'original n'est jamais publié | Floutage à la main : un oubli reste possible ; si l'appareil ne sait pas flouter, la publication avec zones est refusée |

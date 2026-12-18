@@ -178,7 +178,7 @@ class TestimonyReviewScreenTest {
     fun theModeratorBlursAZoneOfThePhotoBeforePublishing() = runComposeUiTest {
         val (built, witnessCopy) = testimonyWithPhoto("[EXEMPLE] Une photo où un passant reste reconnaissable.")
         val remote = FakeReview(listOf(built))
-        val state = show(remote, height = 1400)
+        val state = show(remote, height = 760)
         onNodeWithTag(TestimonyReviewTags.KEY).performTextInput(moderationNsec)
         onNodeWithTag(TestimonyReviewTags.UNLOCK).performClick()
         awaitTag(TestimonyReviewTags.ITEM + built.id)

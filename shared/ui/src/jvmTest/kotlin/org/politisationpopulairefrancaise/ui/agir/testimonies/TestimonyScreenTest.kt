@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -249,7 +248,7 @@ class TestimonyScreenTest {
         // The warning says what happens; « Annuler » changes nothing.
         awaitTag(TestimonyTags.WITHDRAW + id)
         onNodeWithTag(TestimonyTags.WITHDRAW + id).performScrollTo().performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_TEXT) and hasText("effacé du serveur", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_TEXT) and hasText("effacé du serveur", substring = true), useUnmergedTree = false).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(TestimonyTags.WITHDRAW_CANCEL).performClick()
         waitForIdle()
         assertTrue(transport.withdrawn.isEmpty())
@@ -260,7 +259,7 @@ class TestimonyScreenTest {
         onNodeWithTag(TestimonyTags.WITHDRAW + id).performScrollTo().performClick()
         onNodeWithTag(TestimonyTags.WITHDRAW_CONFIRM).performClick()
         awaitTag(TestimonyTags.WITHDRAW_MESSAGE)
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_MESSAGE) and hasText("ne répond pas", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_MESSAGE) and hasText("ne répond pas", substring = true), useUnmergedTree = false).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, harness.testimonies.mine.size)
 
         // Confirmed with the network: withdrawn on the server (signed by the key declared with it), gone from the list.
@@ -269,7 +268,7 @@ class TestimonyScreenTest {
         onNodeWithTag(TestimonyTags.WITHDRAW_CONFIRM).performClick()
         waitUntil(timeoutMillis = 10_000) { harness.testimonies.mine.isEmpty() }
         assertEquals(listOf(id), transport.withdrawn)
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_MESSAGE) and hasText("Témoignage retiré", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_MESSAGE) and hasText("Témoignage retiré", substring = true), useUnmergedTree = false).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
