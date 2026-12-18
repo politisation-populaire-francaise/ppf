@@ -311,6 +311,8 @@ EOF
     install -d -m 0755 -o root -g root "$dir/decider_data"
     # Testimonies (Agir, M5): encrypted files written by the server only.
     install -d -m 0700 -o "$server_uid" -g "$server_uid" "$dir/testimonies"
+    # Videos and photos of the feed (D-280): written and served by the server only.
+    install -d -m 0700 -o "$server_uid" -g "$server_uid" "$dir/social_media"
     grep -q '^PPF_MODERATION_KEY=' "$dir/.env" || echo "PPF_MODERATION_KEY=" >> "$dir/.env"
     grep -q '^PPF_EVIDENCE_KEY=' "$dir/.env" || echo "PPF_EVIDENCE_KEY=" >> "$dir/.env"
     # Contact and claims (M30): the public key of the inbox of the team, empty until it is created (cases closed).

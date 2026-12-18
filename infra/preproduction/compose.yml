@@ -70,6 +70,10 @@ services:
       # Root of this environment (D-079), the same as the signing service's: what the server accepts back from it.
       PPF_SIGNER_ROOT_PUBKEY: ${PPF_SIGNER_ROOT_PUBKEY:-}
       PPF_TESTIMONY_DIR: /data/testimonies
+      # Videos and photos of the feed (D-280): cleaned on the device, checked and kept here by the server only,
+      # named by their SHA-256 (no author, no address, no date beside them); orphans deleted after 24 hours.
+      PPF_SOCIAL_MEDIA_DIR: /data/social_media
+      PPF_SOCIAL_MEDIA_MAX_DISK_MB: ${PPF_SOCIAL_MEDIA_MAX_DISK_MB:-2048}
       PPF_MODERATION_KEY: ${PPF_MODERATION_KEY:-}
       PPF_EVIDENCE_KEY: ${PPF_EVIDENCE_KEY:-}
       # Contact and claims (M30, D-140): public key of the inbox of the team, the one built into the app;
@@ -106,6 +110,7 @@ services:
       - /srv/ppf/preproduction/open-data:/data/open-data:ro
       - /srv/ppf/preproduction/vote_seeds:/run/ppf/vote_seeds:ro
       - /srv/ppf/preproduction/testimonies:/data/testimonies
+      - /srv/ppf/preproduction/social_media:/data/social_media
       - /srv/ppf/preproduction/decider_photos:/data/decider_photos:ro
       - /srv/ppf/preproduction/decider_data:/data/decider_data:ro
     networks:
