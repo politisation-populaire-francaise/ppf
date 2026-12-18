@@ -32,7 +32,10 @@ class ProgrammePagesTest {
     fun theProgrammesAreSideBySideThemeByThemeInAlphabeticalOrder() {
         val html = page(listOf("dominique-fictif", "alex-modele", "camille-exemple", "sacha-temoin"))
         checkPage(html)
-        assertTrue(html.contains("Rédigé par l’IA, en cours de relecture"))
+        assertTrue(html.contains("cité mot pour mot du programme"))
+        assertTrue(html.contains("Seul le classement par thème et sous-thème est fait par l’IA"))
+        assertFalse(html.contains("reprise fidèlement"))
+        assertFalse(html.contains("Rédigé par l’IA"), "the text of the measures is quoted, not written")
         // Columns in the order of the index, whatever the order asked.
         val head = html.substringAfter("id=\"theme-institutions\"").substringBefore("</thead>")
         val order = listOf("camille-exemple", "dominique-fictif", "alex-modele", "sacha-temoin").map { head.indexOf("/decider/candidats/$it\"") }
@@ -64,6 +67,18 @@ class ProgrammePagesTest {
         assertTrue(found.contains("value=\"REFERENDUM\""))
         val none = page(listOf("alex-modele", "camille-exemple"), query = "introuvable")
         assertTrue(none.contains("Aucune mesure ne contient « introuvable »."))
+    }
+
+    @Test
+    fun aSheetWithMeasuresShowsThemInsteadOfTheOldPoints() {
+        val html = render { candidateDocument(data, data.person("alex-modele")!!) }
+        assertTrue(html.contains("4 mesures citées mot pour mot"))
+        assertTrue(html.contains("href=\"/decider/comparer/programmes?c=alex-modele\""))
+        assertFalse(html.contains("Son programme en"))
+        assertFalse(html.contains("programme-points"))
+        // One candidate alone: all of their programme, theme by theme.
+        val one = page(listOf("alex-modele"))
+        assertTrue(one.contains("[EXEMPLE] Ouvrir 10 000 lits à l’hôpital public."))
     }
 
     @Test

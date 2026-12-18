@@ -40,7 +40,6 @@
         "theme": "institutions",
         "sous_theme": "referendum-participation",
         "texte": "[EXEMPLE] Créer un référendum d’initiative citoyenne.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 1",
         "source": {
           "editeur": "[EXEMPLE] alex-modele.example",
           "titre": "[EXEMPLE] Programme de alex-modele",
@@ -54,7 +53,6 @@
         "theme": "sante",
         "sous_theme": "hopital",
         "texte": "[EXEMPLE] Ouvrir 10 000 lits à l’hôpital public.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 2",
         "source": {
           "editeur": "[EXEMPLE] alex-modele.example",
           "titre": "[EXEMPLE] Programme de alex-modele",
@@ -71,7 +69,6 @@
         "theme": "sante",
         "sous_theme": "acces-soins",
         "texte": "[EXEMPLE] Ouvrir un centre de santé dans chaque canton.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 3",
         "source": {
           "editeur": "[EXEMPLE] alex-modele.example",
           "titre": "[EXEMPLE] Programme de alex-modele",
@@ -85,7 +82,6 @@
         "theme": "logement",
         "sous_theme": "loyers-acces",
         "texte": "[EXEMPLE] Encadrer les loyers dans les grandes villes.",
-        "citation": "[EXEMPLE] mots exacts du programme, mesure 4",
         "source": {
           "editeur": "[EXEMPLE] alex-modele.example",
           "titre": "[EXEMPLE] Programme de alex-modele",

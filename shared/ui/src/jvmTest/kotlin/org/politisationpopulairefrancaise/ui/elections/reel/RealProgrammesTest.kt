@@ -46,7 +46,7 @@ class RealProgrammesTest {
     ]}"""
 
     private fun measure(slug: String, n: Int, theme: String, sub: String, text: String, costing: String? = null) =
-        """{"id": "$slug-$n", "theme": "$theme", "sous_theme": "$sub", "texte": "$text", "citation": "[EXEMPLE] mots exacts du programme $n",
+        """{"id": "$slug-$n", "theme": "$theme", "sous_theme": "$sub", "texte": "$text", 
           ${costing?.let { "\"chiffrage\": {\"montant\": \"$it\"}," } ?: ""} "source": ${source(slug).dropLast(1)}, "page": "${n + 2}"}}"""
 
     private fun person(slug: String, name: String, measures: List<String>) = """{
@@ -56,7 +56,7 @@ class RealProgrammesTest {
       "justice": []
     }"""
 
-    private val lou = (1..30).map { measure("lou-essai", it, "sante", if (it % 2 == 0) "hopital" else "acces-soins", "[EXEMPLE] Mesure de santé numéro $it de Lou, reprise fidèlement du programme.") } +
+    private val lou = (1..30).map { measure("lou-essai", it, "sante", if (it % 2 == 0) "hopital" else "acces-soins", "[EXEMPLE] Mesure de santé numéro $it de Lou, citée du programme.") } +
         listOf(measure("lou-essai", 31, "institutions", "referendum-participation", "[EXEMPLE] Créer un référendum d’initiative citoyenne.", "[EXEMPLE] 50 millions d’euros par an"))
     private val noa = listOf(
         measure("noa-maquette", 1, "institutions", "elections", "[EXEMPLE] Élire les députés à la proportionnelle."),

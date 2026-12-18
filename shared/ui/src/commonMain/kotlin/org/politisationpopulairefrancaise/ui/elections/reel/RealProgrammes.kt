@@ -253,8 +253,8 @@ private fun Columns(column: Dp, sideways: ScrollState?, modifier: Modifier, cont
 private fun MeasureItem(measure: ProgrammeMeasure, open: (String) -> Unit, modifier: Modifier) {
     val palette = PpfTheme.palette
     Column(modifier.fillMaxWidth().padding(top = 8.dp).testTag(ProgrammeTags.measure(measure.id))) {
-        Text(measure.text, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
-        measure.quote?.let { Text("« $it »", style = MaterialTheme.typography.bodySmall, color = palette.inkMuted, modifier = Modifier.padding(top = 2.dp)) }
+        // The text is the programme's own words, quoted as they are.
+        Text("« ${measure.text} »", style = MaterialTheme.typography.bodyMedium, color = palette.ink)
         measure.costing?.let { c ->
             Text(
                 stringResource(Res.string.prog_costing, listOfNotNull(c.amount, c.detail).joinToString(", ")),
