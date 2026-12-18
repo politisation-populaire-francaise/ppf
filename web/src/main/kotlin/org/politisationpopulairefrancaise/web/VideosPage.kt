@@ -53,7 +53,7 @@ fun Route.videosPage(source: VideoPostsSource?) {
                         val video = SocialVideos.firstVideo(event) ?: continue
                         article(classes = "video-post") {
                             p(classes = "video-meta") {
-                                +shortKey(event.pubkey)
+                                a(href = profilePath(event.pubkey)) { +shortKey(event.pubkey) }
                                 +" · "
                                 time {
                                     attributes["datetime"] = Instant.ofEpochSecond(event.createdAt).toString()

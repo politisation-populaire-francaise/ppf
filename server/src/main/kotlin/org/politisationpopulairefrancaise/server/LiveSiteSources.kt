@@ -35,6 +35,29 @@ fun videoPostsSource(events: EventRepository): org.politisationpopulairefrancais
 }
 
 /**
+ * The page of an account on the site (S-13, S-123): its newest profile, its notes (not its comments) and the
+ * relays it did not take back, each showing the publication it names when the server still serves it.
+ */
+fun profileSource(events: EventRepository): org.politisationpopulairefrancaise.web.ProfileSource = org.politisationpopulairefrancaise.web.ProfileSource { pubkey ->
+    withContext(Dispatchers.IO) {
+        val feed = org.politisationpopulairefrancaise.core.social.FeedInteractions
+        val profile = org.politisationpopulairefrancaise.core.social.SocialProfile.latest(
+            events.query(EventFilter(kinds = listOf(EventKinds.METADATA), authors = listOf(pubkey), limit = 1)),
+        )[pubkey]
+        val own = events.query(EventFilter(kinds = listOf(EventKinds.TEXT_NOTE), authors = listOf(pubkey), limit = 100))
+            .filterNot(feed::isComment)
+            .map { org.politisationpopulairefrancaise.web.ProfileItem(it) }
+        val reposts = events.query(EventFilter(kinds = listOf(feed.REPOST), authors = listOf(pubkey), limit = 100))
+        val deletions = events.query(EventFilter(kinds = listOf(EventKinds.DELETION_REQUEST), authors = listOf(pubkey), tags = mapOf("k" to listOf(feed.REPOST.toString())), limit = EventFilter.MAX_LIMIT))
+        val relayed = feed.activeReposts(reposts, deletions).mapNotNull { repost ->
+            val original = feed.repostedPost(repost)?.let(events::find)?.takeIf { it.kind == EventKinds.TEXT_NOTE && !feed.isComment(it) }
+            original?.let { org.politisationpopulairefrancaise.web.ProfileItem(it, relayedAt = repost.createdAt) }
+        }
+        org.politisationpopulairefrancaise.web.SiteProfile(pubkey, profile?.takeIf { !it.isEmpty }, (own + relayed).sortedByDescending { it.shownAt })
+    }
+}
+
+/**
  * The package `semaine` of the folder of open data (`PPF_OPEN_DATA_DIR`, written by the import tool), read again
  * only when the file changes: « En direct » is the home of the site. Null without the folder.
  */

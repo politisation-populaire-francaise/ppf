@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Relays (NIP-18), saved publications (S-07) and the profile page (S-13, S-123). -->
+    <string name="feed_relay_undo">Retirer le relais</string>
+    <string name="feed_relayed_by">Relayé par %1$s</string>
+    <string name="feed_save_undo">Retirer des enregistrés</string>
+    <string name="relay_need_account_title">Relayer demande un compte</string>
+    <string name="relay_need_account">Un relais est public et signé par votre compte, comme une publication. Créez d’abord votre compte dans « Mon espace » : douze mots, aucun e-mail, aucun téléphone. La lecture reste libre.</string>
+    <string name="relay_public">Vos relais sont publics et signés de votre pseudonyme. Touchez à nouveau pour retirer un relais.</string>
+    <string name="social_cancel">Annuler</string>
+
+    <string name="feed_tab_saved">Enregistrés</string>
+    <string name="saved_title">Enregistrés</string>
+    <string name="saved_private">Vos enregistrés restent sur cet appareil : rien n’est envoyé au serveur, personne d’autre ne les voit.</string>
+    <string name="saved_empty">Aucune publication enregistrée. Touchez le marque-page sous une publication pour la retrouver ici.</string>
+    <string name="saved_missing">%1$d publication(s) enregistrée(s) ne sont plus sur cet appareil. Elles reviendront à la prochaine synchronisation si elles sont toujours publiées.</string>
+    <string name="saved_open_detail">Publications gardées sur cet appareil</string>
+
+    <string name="profile_title">Profil</string>
+    <string name="profile_open_mine">Mon profil</string>
+    <string name="profile_open_mine_detail">Pseudonyme, présentation, publications et relais</string>
+    <string name="profile_close">Fermer</string>
+    <string name="profile_posts">Publications et relais</string>
+    <string name="profile_no_posts">Aucune publication de ce compte sur cet appareil pour l’instant.</string>
+    <string name="profile_loading">Chargement des publications…</string>
+    <string name="profile_never_visible">Ses votes, ses soutiens, les comptes qu’il suit et ses enregistrés : jamais visibles. Ils restent sur ses appareils.</string>
+    <string name="profile_never_visible_mine">Vos votes, vos soutiens, les comptes que vous suivez et vos enregistrés : jamais visibles. Ils restent sur vos appareils.</string>
+    <string name="profile_default_note">Par défaut, les autres ne voient que votre avatar et le début de votre clé. Vous pouvez publier un pseudonyme et une courte présentation, et les retirer quand vous voulez.</string>
+    <string name="profile_edit">Modifier mon profil</string>
+    <string name="profile_name_label">Pseudonyme (50 caractères au plus)</string>
+    <string name="profile_about_label">Présentation (300 caractères au plus)</string>
+    <string name="profile_publish">Publier mon profil</string>
+    <string name="profile_remove">Retirer mon profil public</string>
+    <string name="profile_too_long">Pseudonyme : 50 caractères au plus. Présentation : 300 caractères au plus.</string>
+    <string name="profile_sent">Profil publié. Il apparaît sur vos publications et sur le site.</string>
+    <string name="profile_removed">Profil retiré. Les autres ne voient plus que votre avatar et le début de votre clé.</string>
+    <string name="profile_no_account">Créez un compte dans « Mon espace » pour avoir un profil.</string>
+    <string name="profile_warning_title">Rendre ces informations publiques ?</string>
+    <string name="profile_warning_text">Votre pseudonyme et votre présentation seront publics et signés par votre compte : tout le monde pourra les lire, dans l’application comme sur le site, et d’autres applications compatibles pourront en garder une copie. N’y mettez ni votre nom réel, ni votre ville, ni rien qui permette de vous reconnaître. Vous pourrez les retirer à tout moment.</string>
+    <string name="profile_warning_confirm">Publier</string>
+    <string name="profile_key_label">Clé publique du compte</string>
+</resources>

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -134,7 +135,9 @@ class PostItemTest {
         waitForIdle()
         onNodeWithTag("like").assertIsSelected()
         onNodeWithContentDescription("Commenter").assertIsNotEnabled().assert(state("Bientôt"))
-        onNodeWithContentDescription("Enregistrer").assertIsNotEnabled().assert(state("Bientôt"))
+        // Relaying and saving are open (18 December 2026): no « Bientôt » any more.
+        onNodeWithContentDescription("Enregistrer").assertIsEnabled()
+        onNodeWithContentDescription("Relayer").assertIsEnabled()
         onNodeWithTag("follow").assert(hasText("Suivre"))
     }
 }
