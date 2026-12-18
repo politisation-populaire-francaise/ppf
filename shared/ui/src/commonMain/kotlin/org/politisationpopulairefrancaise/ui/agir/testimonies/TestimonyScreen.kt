@@ -67,6 +67,20 @@ import org.politisationpopulairefrancaise.ui.media.PickResult
 import org.politisationpopulairefrancaise.ui.media.RemovedMetadataList
 import org.politisationpopulairefrancaise.ui.media.rememberImagePicker
 import org.politisationpopulairefrancaise.ui.resources.Res
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_no_account
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_unreachable
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_not_withdrawable
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_done
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_running
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_confirm
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_text_published
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_text_pending
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_text_unsent
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw_title
+import org.politisationpopulairefrancaise.ui.resources.temoignages_withdraw
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import org.politisationpopulairefrancaise.core.messaging.MessagingSigner
 import org.politisationpopulairefrancaise.ui.resources.media_blur_unavailable
 import org.politisationpopulairefrancaise.ui.resources.media_failed
 import org.politisationpopulairefrancaise.ui.resources.media_malformed
@@ -160,6 +174,11 @@ object TestimonyTags {
     const val SEND = "temoignages-send"
     const val STATE = "temoignages-state"
     const val ACCOUNT_NEEDED = "temoignages-account-needed"
+    const val WITHDRAW = "temoignages-withdraw-"
+    const val WITHDRAW_TEXT = "temoignages-withdraw-text"
+    const val WITHDRAW_CONFIRM = "temoignages-withdraw-confirm"
+    const val WITHDRAW_CANCEL = "temoignages-withdraw-cancel"
+    const val WITHDRAW_MESSAGE = "temoignages-withdraw-message"
     const val CALL = "temoignages-call"
     const val CALL_REMOVE = "temoignages-call-remove"
     const val EXAMPLE_KEY = "temoignages-example-key"
@@ -245,18 +264,18 @@ fun TestimonyScreen(
         if (expanded) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(3f)) { Form(library, session, chooser, onCreateAccount, camera, openCamera) }
-                Column(Modifier.weight(2f)) { Mine(library) }
+                Column(Modifier.weight(2f)) { Mine(library, session.messagingSigner) }
             }
         } else {
             Column(Modifier.readingWidth()) {
                 if (mineFirst) {
-                    Mine(library)
+                    Mine(library, session.messagingSigner)
                     Spacer(Modifier.height(24.dp))
                 }
                 Form(library, session, chooser, onCreateAccount, camera, openCamera)
                 if (!mineFirst) {
                     Spacer(Modifier.height(24.dp))
-                    Mine(library)
+                    Mine(library, session.messagingSigner)
                 }
             }
         }
@@ -488,22 +507,56 @@ private fun PhotoSection(library: TestimonyLibrary, picker: ImagePicker, camera:
 }
 
 @Composable
-private fun Mine(library: TestimonyLibrary) {
+private fun Mine(library: TestimonyLibrary, account: MessagingSigner?) {
     val palette = PpfTheme.palette
     var confirmForget by remember { mutableStateOf(false) }
+    var toWithdraw by remember { mutableStateOf<MyTestimony?>(null) }
     Column(Modifier.testTag(TestimonyTags.MINE), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.temoignages_mine_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(stringResource(Res.string.temoignages_mine_private), style = MaterialTheme.typography.bodySmall, color = palette.inkSubtle)
         if (library.mine.isEmpty()) {
             Text(stringResource(Res.string.temoignages_mine_empty), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
         }
-        for (item in library.mine) MineItem(item)
+        for (item in library.mine) MineItem(item, withdrawing = library.withdrawing == item.id, onWithdraw = { toWithdraw = item })
+        library.withdrawMessage?.let { message ->
+            val (text, done) = when (message) {
+                WithdrawMessage.DONE -> Res.string.temoignages_withdraw_done to true
+                WithdrawMessage.NOT_WITHDRAWABLE -> Res.string.temoignages_withdraw_not_withdrawable to false
+                WithdrawMessage.UNREACHABLE -> Res.string.temoignages_withdraw_unreachable to false
+                WithdrawMessage.NO_ACCOUNT -> Res.string.temoignages_withdraw_no_account to false
+            }
+            Text(
+                stringResource(text),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (done) palette.ink else palette.accentInk,
+                modifier = Modifier.testTag(TestimonyTags.WITHDRAW_MESSAGE).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PpfSecondaryButton(library::refresh, stringResource(Res.string.temoignages_mine_refresh), small = true, icon = Lucide.RefreshCw)
             if (library.mine.isNotEmpty()) {
                 PpfTextButton({ confirmForget = true }, stringResource(Res.string.temoignages_mine_forget), Modifier.testTag(TestimonyTags.MINE_FORGET), color = palette.accentInk)
             }
         }
+    }
+    toWithdraw?.let { item ->
+        val explanation = when (item.progress) {
+            TestimonyProgress.UNSENT -> Res.string.temoignages_withdraw_text_unsent
+            TestimonyProgress.PUBLISHED -> Res.string.temoignages_withdraw_text_published
+            else -> Res.string.temoignages_withdraw_text_pending
+        }
+        AlertDialog(
+            onDismissRequest = { toWithdraw = null },
+            title = { Text(stringResource(Res.string.temoignages_withdraw_title)) },
+            text = { Text(stringResource(explanation), modifier = Modifier.testTag(TestimonyTags.WITHDRAW_TEXT)) },
+            dismissButton = { PpfTextButton({ toWithdraw = null }, stringResource(Res.string.temoignages_original_cancel), Modifier.testTag(TestimonyTags.WITHDRAW_CANCEL)) },
+            confirmButton = {
+                PpfTextButton({
+                    library.withdraw(item, account)
+                    toWithdraw = null
+                }, stringResource(Res.string.temoignages_withdraw_confirm), Modifier.testTag(TestimonyTags.WITHDRAW_CONFIRM), color = palette.accentInk)
+            },
+        )
     }
     if (confirmForget) {
         AlertDialog(
@@ -522,7 +575,7 @@ private fun Mine(library: TestimonyLibrary) {
 }
 
 @Composable
-private fun MineItem(item: MyTestimony) {
+private fun MineItem(item: MyTestimony, withdrawing: Boolean, onWithdraw: () -> Unit) {
     val palette = PpfTheme.palette
     PpfCard(Modifier.fillMaxWidth().testTag(TestimonyTags.MINE_ITEM + item.id)) {
         val date = ParisTime.moment(item.createdAt).date.toFrench()
@@ -544,6 +597,12 @@ private fun MineItem(item: MyTestimony) {
         item.reason?.takeIf { item.progress == TestimonyProgress.REJECTED }?.let {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.temoignages_state_reason, it), style = MaterialTheme.typography.bodySmall)
+        }
+        Spacer(Modifier.height(4.dp))
+        if (withdrawing) {
+            Text(stringResource(Res.string.temoignages_withdraw_running), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        } else {
+            PpfTextButton(onWithdraw, stringResource(Res.string.temoignages_withdraw), Modifier.testTag(TestimonyTags.WITHDRAW + item.id), color = palette.accentInk)
         }
     }
 }

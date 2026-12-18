@@ -108,4 +108,25 @@ class PhotoPipelineTest {
         assertEquals(40, preview.width)
         assertEquals(80, preview.height)
     }
+    @Test
+    fun theModeratorBlursZonesOfTheCleanedPhotoInItsPixels() = runTest {
+        // A detailed picture (stripes of many colours): a blurred zone loses its detail.
+        val image = BufferedImage(64, 64, BufferedImage.TYPE_INT_RGB)
+        for (y in 0 until 64) for (x in 0 until 64) image.setRGB(x, y, if ((x + y) % 2 == 0) 0x000000 else 0xFFFFFF)
+        val jpeg = ByteArrayOutputStream().also { ImageIO.write(image, "jpg", it) }.toByteArray()
+        val withGps = MediaSamples.withMetadata(jpeg, orientation = 1)
+        val cleaned = assertIs<PhotoResult.Ready>(PhotoPipeline.prepare(withGps, provenance(withGps), ImageIoCodec)).photo.published
+
+        // Without zones, the witness's cleaned copy goes as it is.
+        assertTrue(PhotoPipeline.blurForPublication(cleaned, ImageIoCodec, emptyList())!!.bytes.contentEquals(cleaned))
+        val blurred = assertNotNull(PhotoPipeline.blurForPublication(cleaned, ImageIoCodec, listOf(BlurZone(0f, 0f, 1f, 0.5f))))
+        assertTrue(MetadataStripper.isClean(blurred.bytes))
+        assertEquals(64, blurred.width)
+        val decoded = ImageIO.read(ByteArrayInputStream(blurred.bytes))
+        fun spread(rows: IntRange): Int = rows.flatMap { y -> (4 until 60).map { x -> decoded.getRGB(x, y) and 0xFF } }.let { it.max() - it.min() }
+        assertTrue(spread(4 until 28) < 60, "the top half is blurred: ${spread(4 until 28)}")
+        assertTrue(spread(36 until 60) > 150, "the bottom half keeps its detail: ${spread(36 until 60)}")
+        // A platform that cannot decode refuses to pretend: no photo with zones it does not have.
+        assertEquals(null, PhotoPipeline.blurForPublication(cleaned, BlindCodec, listOf(BlurZone(0f, 0f, 1f, 0.5f))))
+    }
 }

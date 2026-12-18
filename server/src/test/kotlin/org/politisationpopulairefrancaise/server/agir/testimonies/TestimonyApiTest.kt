@@ -320,6 +320,8 @@ class TestimonyApiTest {
                 "testimony_file.evidence", "testimony_file.id", "testimony_file.owner", "testimony_file.received_at", "testimony_file.size",
                 "testimony_submission.decided_at", "testimony_submission.envelope", "testimony_submission.evidence_id", "testimony_submission.id",
                 "testimony_submission.published_id", "testimony_submission.reason", "testimony_submission.received_at", "testimony_submission.status",
+                // The withdrawal key: a public key derived for this testimony only, which tells nobody who the witness is.
+                "testimony_submission.withdrawal_key",
             ),
             columns,
         )

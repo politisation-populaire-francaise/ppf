@@ -27,6 +27,9 @@
     <string name="team_review_photos_loading">Ouverture des photos…</string>
     <string name="team_review_photo_description">Photo envoyée par le témoin, déjà sans métadonnées</string>
     <string name="team_review_keep_photos">Publier la photo</string>
+    <string name="team_review_blur_note">Floutez tout ce qui permet de reconnaître quelqu’un : visages, plaques, tatouages, noms. Le flou remplace les pixels dans la copie publiée, il ne s’enlève pas. La photo d’origine n’est jamais publiée.</string>
+    <string name="team_review_blur_unavailable">Cet appareil ne peut pas flouter cette photo. Ne la publiez que si personne n’y est reconnaissable, sinon décochez « Publier la photo ».</string>
+    <string name="team_review_blur_failed">La photo n’a pas pu être floutée sur cet appareil : rien n’a été publié. Décochez « Publier la photo » ou réessayez sur un autre appareil.</string>
     <string name="team_review_photo_check">Les métadonnées ont été retirées sur le téléphone du témoin et le serveur le vérifie encore. Si un visage de passant ou de victime reste reconnaissable, ne publiez pas la photo.</string>
     <string name="team_review_public_title">Version publique</string>
     <string name="team_review_public_help">Donnez un titre factuel. Retirez du texte tout ce qui permettrait d’identifier le témoin ou une autre personne (nom, adresse, plaque, signe distinctif). Ne nommez personne sans source.</string>

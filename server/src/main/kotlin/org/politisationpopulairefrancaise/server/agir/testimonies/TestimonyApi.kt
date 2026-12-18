@@ -5,6 +5,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.contentLength
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.request.uri
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
@@ -22,8 +23,11 @@ import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyJson
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonySubmission
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyTransport
 import org.politisationpopulairefrancaise.core.media.MediaDigest
+import org.politisationpopulairefrancaise.core.urne.Nip98
+import org.politisationpopulairefrancaise.core.urne.Nip98ReplayGuard
 import org.politisationpopulairefrancaise.server.api.ApiError
 import org.politisationpopulairefrancaise.server.relay.RateLimiter
+import java.time.Clock
 
 @Serializable
 data class FileAnswer(val id: String)
@@ -32,7 +36,14 @@ data class FileAnswer(val id: String)
 data class TestimonyAnswer(val id: String, val status: String)
 
 /** In-memory ceilings for the whole server (one-time keys sign the envelopes: no per-key budget is possible), never tied to an address. */
-class TestimonyLimits(val files: RateLimiter = RateLimiter(120, maxTrackedKeys = 1), val submissions: RateLimiter = RateLimiter(60, maxTrackedKeys = 1))
+class TestimonyLimits(
+    val files: RateLimiter = RateLimiter(120, maxTrackedKeys = 1),
+    val submissions: RateLimiter = RateLimiter(60, maxTrackedKeys = 1),
+    val withdrawals: RateLimiter = RateLimiter(60, maxTrackedKeys = 1),
+)
+
+@Serializable
+data class WithdrawAnswer(val status: String)
 
 /**
  * The testimony routes (docs/integration/agir-temoignages.md, section 3):
@@ -47,13 +58,58 @@ class TestimonyLimits(val files: RateLimiter = RateLimiter(120, maxTrackedKeys =
  * - GET /api/v1/testimonies/status?id=<hex>&id=<hex>: 1 to 20 envelope ids; the known ones, in the
  *   order asked, as [org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyState];
  *   `Cache-Control: no-store`. No authentication: only the witness knows the id of their envelope.
+ * - POST /api/v1/testimonies/{id}/withdraw: withdrawal by the witness ([TestimonyWithdrawal]); `{id}` is the envelope
+ *   id, or the published id once the envelope is gone; NIP-98 signed by the withdrawal key declared with the
+ *   testimony, empty body. `200 {"status":"withdrawn"}`; `404 not_found` (nothing to withdraw, or no key declared);
+ *   `401` for an authorization missing, invalid, of another key or replayed; `429 rate_limited`.
+ * - GET /api/v1/testimonies/withdrawn: the published ids withdrawn (public), so that applications drop their copies.
  * - GET /api/v1/media/{sha256}: a photo of a published testimony; `404` otherwise.
  *
  * When the testimonies are closed (no folder, or example keys in production), every route answers
  * `503 testimonies_unavailable`. Nothing of a request is logged or kept.
  */
-fun Route.testimonyApi(space: TestimonySpace?, maxFileBytes: Long, limits: TestimonyLimits = TestimonyLimits()) {
+fun Route.testimonyApi(
+    space: TestimonySpace?,
+    maxFileBytes: Long,
+    limits: TestimonyLimits = TestimonyLimits(),
+    /** The public address of the server (`https://…`), against which NIP-98 `u` tags are checked; the path alone without it. */
+    publicUrl: String? = null,
+    clock: Clock = Clock.systemUTC(),
+) {
+    val replay = Nip98ReplayGuard()
     route("/api/v1/testimonies") {
+        post("{id}/withdraw") {
+            space ?: return@post call.unavailable()
+            val id = call.parameters["id"].orEmpty()
+            if (!MediaDigest.isHex(id)) return@post call.respond(HttpStatusCode.NotFound, ApiError("not_found", "Nothing to withdraw."))
+            if (limits.withdrawals.tryAcquire(GLOBAL) is RateLimiter.Outcome.Limited) return@post call.limited()
+            val key = withContext(Dispatchers.IO) { space.withdrawalKey(id) }
+                ?: return@post call.respond(HttpStatusCode.NotFound, ApiError("not_found", "Nothing to withdraw."))
+            val now = clock.instant().epochSecond
+            val path = call.request.uri
+            val result = Nip98.verify(
+                call.request.headers[HttpHeaders.Authorization],
+                { u -> publicUrl?.let { u == it + path } ?: (u.substringAfter("://").substringAfter('/', "").let { "/$it" } == path) },
+                "POST", ByteArray(0), now,
+                acceptsSigner = { signer -> signer == key },
+            )
+            val valid = result as? Nip98.Result.Valid
+                ?: return@post call.respond(HttpStatusCode.Unauthorized, ApiError((result as Nip98.Result.Invalid).reason, "Only the witness can withdraw this testimony."))
+            if (!synchronized(replay) { replay.firstUse(valid.eventId, now) }) {
+                return@post call.respond(HttpStatusCode.Unauthorized, ApiError("replayed_authorization", "This authorization was already used."))
+            }
+            call.response.header(HttpHeaders.CacheControl, "no-store")
+            if (withContext(Dispatchers.IO) { space.withdraw(id, key) }) {
+                call.respond(WithdrawAnswer("withdrawn"))
+            } else {
+                call.respond(HttpStatusCode.NotFound, ApiError("not_found", "Nothing to withdraw."))
+            }
+        }
+        get("withdrawn") {
+            space ?: return@get call.unavailable()
+            call.response.header(HttpHeaders.CacheControl, "public, max-age=300")
+            call.respond(withContext(Dispatchers.IO) { space.withdrawnPublished() })
+        }
         post("files") {
             space ?: return@post call.unavailable()
             val declared = call.request.contentLength()

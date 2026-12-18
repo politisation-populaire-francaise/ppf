@@ -25,6 +25,8 @@ data class StoredTestimony(
     val files: List<String>,
     /** The envelope for the evidence key sent with it, if the witness gave the original. */
     val evidenceId: String?,
+    /** The key that may withdraw it (hex), declared when it was sent; null for testimonies sent before withdrawals. */
+    val withdrawalKey: String? = null,
 ) {
     fun state(): TestimonyState = TestimonyState(id, status, receivedAt, decidedAt, reason, publishedId)
 }
@@ -101,7 +103,7 @@ class TestimonyStore(private val dataSource: DataSource, private val directory: 
     }
 
     /** Stores a testimony and claims its files, in one transaction. */
-    fun insert(envelope: SignedEvent, files: List<String>, evidence: SignedEvent?, evidenceFiles: List<String>, receivedAt: Long, evidenceExpiresAt: Long): Insert =
+    fun insert(envelope: SignedEvent, files: List<String>, evidence: SignedEvent?, evidenceFiles: List<String>, receivedAt: Long, evidenceExpiresAt: Long, withdrawalKey: String? = null): Insert =
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             try {
@@ -129,11 +131,12 @@ class TestimonyStore(private val dataSource: DataSource, private val directory: 
                         return@use Insert.FileTaken
                     }
                 }
-                connection.prepareStatement("INSERT INTO testimony_submission (id, envelope, status, received_at, evidence_id) VALUES (?, ?, 'pending', ?, ?)").use { statement ->
+                connection.prepareStatement("INSERT INTO testimony_submission (id, envelope, status, received_at, evidence_id, withdrawal_key) VALUES (?, ?, 'pending', ?, ?, ?)").use { statement ->
                     statement.setString(1, envelope.id)
                     statement.setString(2, envelope.toJson())
                     statement.setLong(3, receivedAt)
                     if (evidence == null) statement.setNull(4, Types.VARCHAR) else statement.setString(4, evidence.id)
+                    if (withdrawalKey == null) statement.setNull(5, Types.VARCHAR) else statement.setString(5, withdrawalKey)
                     statement.executeUpdate()
                 }
                 if (evidence != null) {
@@ -191,6 +194,79 @@ class TestimonyStore(private val dataSource: DataSource, private val directory: 
             statement.executeUpdate() == 1
         }
     }
+
+    // --- Withdrawal by the witness ----------------------------------------------------------------
+
+    /** Keeps the withdrawal key of a published testimony as long as the publication (the submission goes earlier). */
+    fun keepPublishedKey(publishedId: String, withdrawalKey: String) {
+        dataSource.connection.use { connection ->
+            connection.prepareStatement("INSERT INTO published_testimony_key (published_id, withdrawal_key) VALUES (?, ?) ON CONFLICT (published_id) DO NOTHING").use { statement ->
+                statement.setString(1, publishedId)
+                statement.setString(2, withdrawalKey)
+                statement.executeUpdate()
+            }
+        }
+    }
+
+    /** What a withdrawal is about: a submission ([submissionId]) and/or a publication ([publishedId]), and the key allowed. */
+    data class Withdrawable(val submissionId: String?, val publishedId: String?, val withdrawalKey: String)
+
+    /** The testimony [id] names (an envelope id, or the id of its publication once the envelope is gone), or null. */
+    fun withdrawable(id: String): Withdrawable? {
+        query("SELECT withdrawal_key, published_id FROM testimony_submission WHERE id = ?", id) { rows -> rows.getString(1) to rows.getString(2) }
+            .firstOrNull()?.let { (key, published) -> return key?.let { Withdrawable(id, published, it) } }
+        return query("SELECT withdrawal_key FROM published_testimony_key WHERE published_id = ?", id) { it.getString(1) }
+            .firstOrNull()?.let { Withdrawable(null, id, it) }
+    }
+
+    /** What was erased by a withdrawal, for the files on disk and the published content. */
+    class Erased(val files: List<String>, val publicPhotos: List<String>, val publishedId: String?)
+
+    /**
+     * Erases [target] in one transaction: the submission, its encrypted files and the original for the lawyers (D-292);
+     * for a publication, its photos and its key, and records it as withdrawn (at [withdrawnAt], rounded to the hour).
+     */
+    fun withdraw(target: Withdrawable, withdrawnAt: Long): Erased = dataSource.connection.use { connection ->
+        connection.autoCommit = false
+        try {
+            val files = mutableListOf<String>()
+            var publicPhotos = emptyList<String>()
+            target.submissionId?.let { id ->
+                val evidence = query(connection, "SELECT evidence_id FROM testimony_submission WHERE id = ?", id) { it.getString(1) }.firstOrNull()
+                for (owner in listOfNotNull(id, evidence)) files += query(connection, "SELECT id FROM testimony_file WHERE owner = ?", owner) { it.getString(1) }
+                evidence?.let { update(connection, "DELETE FROM testimony_evidence WHERE id = ?", it) }
+                update(connection, "DELETE FROM testimony_submission WHERE id = ?", id)
+            }
+            target.publishedId?.let { published ->
+                publicPhotos = query(connection, "SELECT sha256 FROM published_media WHERE event_id = ?", published) { it.getString(1) }
+                for (sha in publicPhotos) update(connection, "DELETE FROM published_media WHERE sha256 = ?", sha)
+                update(connection, "DELETE FROM published_testimony_key WHERE published_id = ?", published)
+                connection.prepareStatement("INSERT INTO testimony_withdrawn (published_id, withdrawn_at) VALUES (?, ?) ON CONFLICT (published_id) DO NOTHING").use { statement ->
+                    statement.setString(1, published)
+                    statement.setLong(2, withdrawnAt)
+                    statement.executeUpdate()
+                }
+            }
+            for (file in files.distinct()) update(connection, "DELETE FROM testimony_file WHERE id = ?", file)
+            connection.commit()
+            Erased(files.distinct(), publicPhotos, target.publishedId)
+        } catch (e: Exception) {
+            connection.rollback()
+            throw e
+        } finally {
+            connection.autoCommit = true
+        }
+    }.also { erased ->
+        for (id in erased.files) Files.deleteIfExists(directory.fileOf(FILES, id))
+        for (sha in erased.publicPhotos) Files.deleteIfExists(directory.fileOf(PUBLIC, sha))
+    }
+
+    /** The published testimonies withdrawn, newest first. */
+    fun withdrawnPublished(limit: Int = 5000): List<String> =
+        query("SELECT published_id FROM testimony_withdrawn ORDER BY withdrawn_at DESC, published_id LIMIT $limit") { it.getString(1) }
+
+    fun isWithdrawn(publishedId: String): Boolean =
+        query("SELECT 1 FROM testimony_withdrawn WHERE published_id = ?", publishedId) { true }.isNotEmpty()
 
     // --- Published photos ------------------------------------------------------------------------
 
@@ -251,7 +327,7 @@ class TestimonyStore(private val dataSource: DataSource, private val directory: 
     private fun ResultSet.toTestimony(connection: Connection): StoredTestimony {
         val id = getString(1)
         val files = query(connection, "SELECT id FROM testimony_file WHERE owner = ? ORDER BY id", id) { it.getString(1) }
-        return StoredTestimony(id, SignedEvent.fromJson(getString(2)), statusOf(getString(3)), getLong(4), nullableLong(5), getString(6), getString(7), files, getString(8))
+        return StoredTestimony(id, SignedEvent.fromJson(getString(2)), statusOf(getString(3)), getLong(4), nullableLong(5), getString(6), getString(7), files, getString(8), getString(9))
     }
 
     private fun <T> query(sql: String, vararg parameters: Any, map: (ResultSet) -> T): List<T> =
@@ -283,7 +359,7 @@ class TestimonyStore(private val dataSource: DataSource, private val directory: 
     private fun statusOf(column: String): HeldStatus = HeldStatus.entries.first { it.name.lowercase() == column }
 
     companion object {
-        private const val SELECT_TESTIMONY = "SELECT id, envelope, status, received_at, decided_at, reason, published_id, evidence_id FROM testimony_submission"
+        private const val SELECT_TESTIMONY = "SELECT id, envelope, status, received_at, decided_at, reason, published_id, evidence_id, withdrawal_key FROM testimony_submission"
         const val FILES: String = "files"
         const val PUBLIC: String = "public"
     }

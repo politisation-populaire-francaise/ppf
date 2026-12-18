@@ -66,4 +66,15 @@
     <string name="temoignages_mine_forget_text">La liste disparaît de cet appareil, ainsi que les témoignages encore en attente de réseau, qui ne partiront pas. Les témoignages déjà reçus par l’équipe ne sont pas effacés.</string>
     <string name="temoignages_mine_forget_confirm">Effacer</string>
     <string name="temoignages_call_note">Votre témoignage est chiffré pour la seule équipe de modération et relu avant publication.</string>
+    <string name="temoignages_withdraw">Retirer ce témoignage</string>
+    <string name="temoignages_withdraw_title">Retirer ce témoignage ?</string>
+    <string name="temoignages_withdraw_text_unsent">Il n’est pas encore parti : il sera effacé de ce téléphone et ne sera jamais envoyé.</string>
+    <string name="temoignages_withdraw_text_pending">Il sera effacé du serveur, avec sa photo et, si vous l’aviez confié, l’original destiné aux avocats. L’équipe ne pourra plus le lire. C’est définitif.</string>
+    <string name="temoignages_withdraw_text_published">Il ne sera plus affiché dans l’application, sur le site ni sous l’appel à témoins, et sa photo sera effacée du serveur. Les copies que d’autres personnes ont déjà enregistrées (captures d’écran, partages, téléphones restés hors connexion) ne peuvent pas être reprises. C’est définitif.</string>
+    <string name="temoignages_withdraw_confirm">Retirer</string>
+    <string name="temoignages_withdraw_running">Retrait en cours…</string>
+    <string name="temoignages_withdraw_done">Témoignage retiré.</string>
+    <string name="temoignages_withdraw_not_withdrawable">Ce témoignage a été envoyé avant que le retrait existe, ou depuis un autre compte : demandez son retrait à l’équipe par la page « Contact ».</string>
+    <string name="temoignages_withdraw_unreachable">Le serveur ne répond pas : rien n’a changé, réessayez plus tard.</string>
+    <string name="temoignages_withdraw_no_account">Ouvrez sur ce téléphone le compte qui a témoigné pour retirer ce témoignage.</string>
 </resources>

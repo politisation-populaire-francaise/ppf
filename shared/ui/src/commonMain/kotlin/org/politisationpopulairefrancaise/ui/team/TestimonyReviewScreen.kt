@@ -53,6 +53,7 @@ import org.politisationpopulairefrancaise.ui.components.PpfTextField
 import org.politisationpopulairefrancaise.ui.icons.Lucide
 import org.politisationpopulairefrancaise.ui.media.platformImageCodec
 import org.politisationpopulairefrancaise.ui.media.toImageBitmap
+import org.politisationpopulairefrancaise.ui.media.BlurEditor
 import org.politisationpopulairefrancaise.ui.resources.Res
 import org.politisationpopulairefrancaise.ui.resources.*
 import org.politisationpopulairefrancaise.ui.theme.PpfTheme
@@ -74,6 +75,7 @@ object TestimonyReviewTags {
     const val TEXT = "review-text"
     const val TITLE = "review-title"
     const val KEEP_PHOTOS = "review-keep-photos"
+    const val BLUR = "review-blur"
     const val PUBLISH = "review-publish"
     const val REASON = "review-reason"
     const val REJECT = "review-reject"
@@ -242,10 +244,30 @@ private fun ItemStep(state: TestimonyReviewState, account: EventSigner) {
             photos == null && opened.media.isNotEmpty() -> Text(stringResource(Res.string.team_review_photos_loading), style = MaterialTheme.typography.bodyMedium, color = palette.inkMuted)
             photos != null && photos.isNotEmpty() -> {
                 val codec = remember { platformImageCodec() }
-                for (bytes in photos) {
-                    val bitmap = remember(bytes) { codec?.decode(bytes, 1200)?.toImageBitmap() }
-                    if (bitmap != null) {
-                        Image(bitmap, contentDescription = stringResource(Res.string.team_review_photo_description), modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp))
+                for ((index, bytes) in photos.withIndex()) {
+                    val preview = state.previews.getOrNull(index)
+                    val previewBitmap = remember(preview) { preview?.let { runCatching { it.toImageBitmap() }.getOrNull() } }
+                    if (preview != null && previewBitmap != null) {
+                        // The witness's own tool: zones drawn here are blurred in the pixels of the published copy only.
+                        BlurEditor(
+                            preview = previewBitmap,
+                            aspectRatio = preview.width.toFloat() / preview.height,
+                            zones = state.zonesOf(index),
+                            onTap = { x, y -> state.addZoneAt(index, x, y) },
+                            onAddInCentre = { state.addZoneAt(index, 0.5f, 0.5f) },
+                            onMove = { dx, dy -> state.moveLastZone(index, dx, dy) },
+                            onResize = { scale -> state.resizeLastZone(index, scale) },
+                            onRemoveLast = { state.removeLastZone(index) },
+                            step = TestimonyReviewState.MOVE_STEP,
+                            modifier = Modifier.testTag("${TestimonyReviewTags.BLUR}-$index"),
+                        )
+                        Text(stringResource(Res.string.team_review_blur_note), style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+                    } else {
+                        val bitmap = remember(bytes) { codec?.decode(bytes, 1200)?.toImageBitmap() }
+                        if (bitmap != null) {
+                            Image(bitmap, contentDescription = stringResource(Res.string.team_review_photo_description), modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp))
+                        }
+                        Text(stringResource(Res.string.team_review_blur_unavailable), style = MaterialTheme.typography.bodySmall, color = palette.accentInk)
                     }
                 }
                 Row(
@@ -295,6 +317,7 @@ private fun Message(message: DecisionMessage) {
         DecisionMessage.TITLE_NEEDED -> Res.string.team_review_title_needed to false
         DecisionMessage.TEXT_NEEDED -> Res.string.team_review_text_needed to false
         DecisionMessage.REASON_NEEDED -> Res.string.team_review_reason_needed to false
+        DecisionMessage.BLUR_FAILED -> Res.string.team_review_blur_failed to false
     }
     Text(
         stringResource(text),

@@ -69,11 +69,16 @@ data class TeamPendingTestimony(
 
 /** `POST …/{id}/approve`: the public version signed by an editorial key, and the photos it names (base64). */
 @Serializable
-data class TeamTestimonyApproval(val published: SignedEvent, val photos: List<String> = emptyList()) {
+data class TeamTestimonyApproval(
+    val published: SignedEvent,
+    val photos: List<String> = emptyList(),
+    /** How many zones the moderator blurred in the photos (for the audit journal: a count, never what they hid). */
+    @SerialName("blurred_zones") val blurredZones: Int = 0,
+) {
     companion object {
         @OptIn(ExperimentalEncodingApi::class)
-        fun of(published: SignedEvent, photos: List<ByteArray>): TeamTestimonyApproval =
-            TeamTestimonyApproval(published, photos.map { Base64.Default.encode(it) })
+        fun of(published: SignedEvent, photos: List<ByteArray>, blurredZones: Int = 0): TeamTestimonyApproval =
+            TeamTestimonyApproval(published, photos.map { Base64.Default.encode(it) }, blurredZones)
     }
 
     @OptIn(ExperimentalEncodingApi::class)

@@ -306,7 +306,7 @@ fun Route.teamTestimonyApi(
 
     suspend fun RoutingCall.tooLarge() = respond(HttpStatusCode.PayloadTooLarge, ApiError("too_large", "The body is too large."))
 
-    suspend fun RoutingCall.decided(id: String, result: DecisionResult, actor: TeamActor, action: String, reason: String?) {
+    suspend fun RoutingCall.decided(id: String, result: DecisionResult, actor: TeamActor, action: String, reason: String?, details: Map<String, String> = emptyMap()) {
         val outcome = when (result) {
             is DecisionResult.Approved -> "approved"
             DecisionResult.Rejected -> "rejected"
@@ -314,7 +314,7 @@ fun Route.teamTestimonyApi(
             DecisionResult.AlreadyDecided -> "already_decided"
             is DecisionResult.Refused -> "refused"
         }
-        withContext(Dispatchers.IO) { journal.record(actor, action, id, reason, mapOf("outcome" to outcome)) }
+        withContext(Dispatchers.IO) { journal.record(actor, action, id, reason, mapOf("outcome" to outcome) + details) }
         when (result) {
             is DecisionResult.Approved -> respond(TeamTestimonyDecision(id, "approved", result.publishedId))
             DecisionResult.Rejected -> respond(TeamTestimonyDecision(id, "rejected"))
@@ -358,7 +358,9 @@ fun Route.teamTestimonyApi(
             return@post call.respond(HttpStatusCode.BadRequest, ApiError("malformed", "The body is not an approval."))
         }
         val result = withContext(Dispatchers.IO) { space.approve(id, approval.published, photos) }
-        call.decided(id, result, actor, "approve", null)
+        // Counts only: how many photos and how many zones the moderator blurred, never what they hid.
+        val counts = mapOf("photos" to photos.size.toString(), "blurred_zones" to approval.blurredZones.coerceIn(0, 999).toString())
+        call.decided(id, result, actor, "approve", null, counts)
     }
 
     post("${TeamTestimonyApi.PATH}/{id}/reject") {

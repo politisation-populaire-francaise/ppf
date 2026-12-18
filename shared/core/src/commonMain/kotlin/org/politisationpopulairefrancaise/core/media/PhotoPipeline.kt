@@ -104,5 +104,23 @@ object PhotoPipeline {
         return PhotoResult.Ready(PreparedPhoto(original, kind, removed, clean.bytes, clean.format, null, null, blurred = false, reencoded = false, provenance = provenance))
     }
 
+    /**
+     * Blurs [zones] of a photo already cleaned by the witness, for its public version (moderation, AG-07): decoded,
+     * turned upright, blurred in the pixels themselves (no layer: what is under a zone is gone from the file), encoded
+     * again as JPEG and checked clean. Without zones the photo is returned as it is, if clean. Null when the platform
+     * cannot decode it or the result is not clean: the photo is then not published with zones it does not have.
+     */
+    fun blurForPublication(cleaned: ByteArray, codec: ImageCodec?, zones: List<BlurZone>): BlurredPhoto? {
+        if (zones.isEmpty()) return if (MetadataStripper.isClean(cleaned)) BlurredPhoto(cleaned, null, null) else null
+        val image = preview(cleaned, codec, ImageTransforms.MAX_PUBLISHED_SIDE) ?: return null
+        val blurred = ImageTransforms.blur(image, zones)
+        val encoded = runCatching { codec!!.encodeJpeg(blurred, JPEG_QUALITY) }.getOrNull() ?: return null
+        val stripped = (MetadataStripper.strip(encoded, keepOrientation = false) as? StripResult.Clean)?.image?.bytes ?: return null
+        return if (MetadataStripper.isClean(stripped)) BlurredPhoto(stripped, blurred.width, blurred.height) else null
+    }
+
     const val MAX_ORIGINAL_BYTES: Int = 25 * 1024 * 1024
 }
+
+/** A photo ready for publication after the moderator's blur; [width] and [height] when it was decoded. */
+class BlurredPhoto(val bytes: ByteArray, val width: Int?, val height: Int?)

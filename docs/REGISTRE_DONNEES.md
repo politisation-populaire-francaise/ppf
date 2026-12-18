@@ -465,3 +465,14 @@ La liste n'est liée à aucun compte et ne passe par aucune requête : rien n'es
 | Sur l'appareil du membre : adresse du back-office, une fois l'accès activé | Afficher et ouvrir l'entrée « Administration » | Un fichier privé de l'application (`team-access`) | Jusqu'à la désactivation, la déconnexion, l'effacement rapide ou le retrait du lien (revérifié à chaque lancement) | Le membre seul |
 
 Le journal de l'équipe garde la demande de code, le lien et son retrait (`section.application.code_issued`, `.linked`, `.removed`) avec le compte du membre, jamais la clé ni une partie d'elle. Les codes à usage unique ne vivent que dix minutes, en mémoire du serveur, sous forme d'empreinte. L'application d'un citoyen n'envoie aucune demande à ce sujet : la vérification ne part qu'après le choix « Activer l'accès à l'administration ».
+
+## Ajout du 18 décembre 2026 : retrait d'un témoignage par son auteur, floutage par le modérateur (AG-07)
+
+| Donnée | Où | Pourquoi | Combien de temps |
+|---|---|---|---|
+| Clé de retrait d'un témoignage (clé publique, `testimony_submission.withdrawal_key`) | Serveur | Vérifier que la demande de retrait vient du témoin | Comme le témoignage |
+| Même clé pour un témoignage publié (`published_testimony_key`) | Serveur | Permettre le retrait après l'effacement de l'enveloppe | Comme la publication ; effacée au retrait |
+| Identifiant public d'un témoignage retiré et date arrondie à l'heure (`testimony_withdrawn`) | Serveur, et liste publique `/api/v1/testimonies/withdrawn` | Que les applications effacent leur copie et que personne ne le republie | Sans limite (identifiant déjà public, aucune donnée sur le témoin) |
+| Nombre de zones floutées par le modérateur | Journal d'audit du back-office | Tracer l'action sans rien de son contenu | Comme le journal d'audit |
+
+La clé de retrait est tirée, sur le téléphone, de la clé du témoin et du numéro du témoignage : elle ne permet ni de retrouver le compte ni de relier deux témoignages du même témoin. Au retrait, sont effacés : le témoignage, ses fichiers chiffrés, l'original destiné aux avocats (D-292, à confirmer), et, s'il était publié, le contenu public et ses photos. Restent hors d'atteinte : les copies déjà enregistrées par d'autres (captures, partages, téléphones restés hors connexion) et les sauvegardes chiffrées du serveur jusqu'à leur rotation.

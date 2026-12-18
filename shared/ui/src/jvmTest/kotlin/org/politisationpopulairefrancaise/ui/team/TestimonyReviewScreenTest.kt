@@ -37,6 +37,14 @@ import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.politisationpopulairefrancaise.core.media.PhotoPipeline
+import org.politisationpopulairefrancaise.core.media.PhotoResult
+import org.politisationpopulairefrancaise.core.media.Provenance
+import org.politisationpopulairefrancaise.core.media.CaptureSource
+import org.politisationpopulairefrancaise.core.media.MetadataStripper
+import org.politisationpopulairefrancaise.core.media.MediaDigest
+import org.politisationpopulairefrancaise.ui.media.MediaTags
+import org.politisationpopulairefrancaise.ui.media.platformImageCodec
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -155,6 +163,42 @@ class TestimonyReviewScreenTest {
         onNodeWithTag(TestimonyReviewTags.LOCK).performClick()
         awaitTag(TestimonyReviewTags.KEY)
         assertTrue(!state.unlocked && state.items.isEmpty())
+    }
+
+    /** A testimony with a detailed photo (stripes), cleaned on the witness's device as the application does. */
+    private fun testimonyWithPhoto(text: String): Pair<TestimonyPackage, ByteArray> = runBlocking {
+        val image = java.awt.image.BufferedImage(96, 64, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        for (y in 0 until 64) for (x in 0 until 96) image.setRGB(x, y, if ((x / 2 + y / 2) % 2 == 0) 0x101010 else 0xF0F0F0)
+        val jpeg = java.io.ByteArrayOutputStream().also { javax.imageio.ImageIO.write(image, "jpg", it) }.toByteArray()
+        val photo = (PhotoPipeline.prepare(jpeg, Provenance.signWithOneTimeKey(jpeg, "image/jpeg", CaptureSource.IMPORT), platformImageCodec()) as PhotoResult.Ready).photo
+        TestimonyComposer.build(TestimonyDraft(text, photo = photo, charterAccepted = true), witness, TestimonyRecipients.EXAMPLE) to photo.published
+    }
+
+    @Test
+    fun theModeratorBlursAZoneOfThePhotoBeforePublishing() = runComposeUiTest {
+        val (built, witnessCopy) = testimonyWithPhoto("[EXEMPLE] Une photo où un passant reste reconnaissable.")
+        val remote = FakeReview(listOf(built))
+        val state = show(remote, height = 760)
+        onNodeWithTag(TestimonyReviewTags.KEY).performTextInput(moderationNsec)
+        onNodeWithTag(TestimonyReviewTags.UNLOCK).performClick()
+        awaitTag(TestimonyReviewTags.ITEM + built.id)
+        onNodeWithTag(TestimonyReviewTags.ITEM + built.id).performClick()
+        awaitTag(MediaTags.ADD_ZONE)
+        // The witness's tool: one zone placed without pointing, then made bigger.
+        onNodeWithTag(MediaTags.ADD_ZONE).performScrollTo().performClick()
+        onNodeWithTag(MediaTags.BIGGER).performScrollTo().performClick()
+        assertEquals(1, state.zonesOf(0).size)
+        onNodeWithTag(TestimonyReviewTags.TITLE).performScrollTo().performTextInput("[EXEMPLE] Photo floutée")
+        onNodeWithTag(TestimonyReviewTags.PUBLISH).performScrollTo().performClick()
+        waitUntil(timeoutMillis = 15_000) { built.id in remote.approved }
+        val approval = remote.approved.getValue(built.id)
+        // The audit journal receives a count, the server a new file: the blurred pixels, without metadata.
+        assertEquals(1, approval.blurredZones)
+        val sent = approval.photoBytes()!!.single()
+        assertTrue(!sent.contentEquals(witnessCopy))
+        assertTrue(MetadataStripper.isClean(sent))
+        val published = assertNotNull(PublicTestimony.from(approval.published))
+        assertEquals(MediaDigest.sha256Hex(sent), published.photos.single().sha256)
     }
 
     @Test

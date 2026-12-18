@@ -27,6 +27,7 @@ import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonySendRes
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyStatuses
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyStore
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyTransport
+import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyWithdrawResult
 import org.politisationpopulairefrancaise.core.media.ArgbImage
 import org.politisationpopulairefrancaise.core.media.BlurZone
 import org.politisationpopulairefrancaise.core.media.CaptureSource
@@ -60,6 +61,9 @@ class AttachedPhoto(
     val preview: ArgbImage?,
     val previewBitmap: ImageBitmap?,
 )
+
+/** Outcome of a withdrawal, said under « Mes témoignages ». */
+enum class WithdrawMessage { DONE, NOT_WITHDRAWABLE, UNREACHABLE, NO_ACCOUNT }
 
 /** Why a chosen file is not attached. */
 enum class PhotoRefusal { VIDEO, AUDIO, HEIF, UNKNOWN, TOO_LARGE, MALFORMED, FAILED }
@@ -121,6 +125,12 @@ class TestimonyLibrary(
         private set
 
     var mine by mutableStateOf<List<MyTestimony>>(emptyList())
+        private set
+
+    /** The testimony being withdrawn (its id), and the outcome of the last withdrawal. */
+    var withdrawing by mutableStateOf<String?>(null)
+        private set
+    var withdrawMessage by mutableStateOf<WithdrawMessage?>(null)
         private set
 
     private var started = false
@@ -363,6 +373,42 @@ class TestimonyLibrary(
 
     private suspend fun reload() {
         mine = withContext(io) { store?.all().orEmpty() }
+    }
+
+    /**
+     * Withdraws [item] after the warning was confirmed (AG-07): not sent yet, it is only erased from this device; sent,
+     * the server erases it (or stops serving it once published), the request signed by a key derived from [account]
+     * for this testimony only, then it leaves this device's list.
+     */
+    fun withdraw(item: MyTestimony, account: MessagingSigner?) {
+        if (withdrawing != null) return
+        withdrawMessage = null
+        if (item.progress == TestimonyProgress.UNSENT) {
+            scope.launch {
+                withContext(io) { store?.forget(item.id) }
+                withdrawMessage = WithdrawMessage.DONE
+                reload()
+            }
+            return
+        }
+        val transport = transport ?: return run { withdrawMessage = WithdrawMessage.UNREACHABLE }
+        if (account == null) return run { withdrawMessage = WithdrawMessage.NO_ACCOUNT }
+        withdrawing = item.id
+        scope.launch {
+            try {
+                withdrawMessage = when (transport.withdraw(item.id, account, item.published)) {
+                    TestimonyWithdrawResult.Withdrawn -> {
+                        withContext(io) { store?.forget(item.id) }
+                        WithdrawMessage.DONE
+                    }
+                    TestimonyWithdrawResult.NotWithdrawable -> WithdrawMessage.NOT_WITHDRAWABLE
+                    TestimonyWithdrawResult.Unavailable -> WithdrawMessage.UNREACHABLE
+                }
+                reload()
+            } finally {
+                withdrawing = null
+            }
+        }
     }
 
     /** Forgets the list on this device (the user's choice after a warning, or the erasure of the keys). */

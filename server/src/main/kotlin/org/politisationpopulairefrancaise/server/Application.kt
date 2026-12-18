@@ -43,6 +43,7 @@ import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonyRevie
 import org.politisationpopulairefrancaise.server.agir.testimonies.teamTestimonyApi
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonySetup
 import org.politisationpopulairefrancaise.server.agir.testimonies.TestimonySpace
+import org.politisationpopulairefrancaise.core.signing.SignedEvent
 import org.politisationpopulairefrancaise.server.agir.testimonies.testimonyApi
 import org.politisationpopulairefrancaise.server.social.socialMediaApi
 import org.politisationpopulairefrancaise.server.social.socialMediaRefusal
@@ -670,7 +671,10 @@ fun Application.module(
                 compromised = compromised,
                 deliberation = deliberationSubmissions,
                 comparatorFreeze = comparatorFreeze,
-                mediaRefusal = socialMediaRefusal(socialMediaStore),
+                mediaRefusal = socialMediaRefusal(socialMediaStore).let { media ->
+                    // A testimony its witness withdrew is never published again, whoever holds a copy of it.
+                    { event: SignedEvent -> if (testimonySpace?.isWithdrawn(event.id) == true) TestimonySpace.WITHDRAWN_REFUSAL else media(event) }
+                },
             )
             socialMediaApi(socialMediaStore, repository, socialMedia)
             accountsApi(compromised)
@@ -680,7 +684,7 @@ fun Application.module(
             revendicationsApi(proposals)
             agirApi(agirSpace)
             slotApi(slotSignups)
-            testimonyApi(testimonySpace, testimonies.config.maxFileBytes)
+            testimonyApi(testimonySpace, testimonies.config.maxFileBytes, publicUrl = urne.publicUrl)
             contactApi(contactSpace) // Cases of contact and claims (M30): 503 contact_not_open without an inbox key.
             elusApi(elusService)
             territoiresApi(territoiresService)

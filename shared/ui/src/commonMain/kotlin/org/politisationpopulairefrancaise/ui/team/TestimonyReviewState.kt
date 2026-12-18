@@ -11,6 +11,10 @@ import org.politisationpopulairefrancaise.core.agir.testimonies.PublishedTestimo
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyReader
 import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyRecipients
 import org.politisationpopulairefrancaise.core.identity.IdentityKeys
+import org.politisationpopulairefrancaise.core.media.ArgbImage
+import org.politisationpopulairefrancaise.core.media.BlurZone
+import org.politisationpopulairefrancaise.core.media.ImageCodec
+import org.politisationpopulairefrancaise.core.media.PhotoPipeline
 import org.politisationpopulairefrancaise.core.identity.RecoveryPhrase
 import org.politisationpopulairefrancaise.core.messaging.LocalMessagingSigner
 import org.politisationpopulairefrancaise.core.signing.EventSigner
@@ -18,6 +22,7 @@ import org.politisationpopulairefrancaise.core.team.TeamPendingTestimony
 import org.politisationpopulairefrancaise.core.team.TeamReviewAnswer
 import org.politisationpopulairefrancaise.core.team.TeamTestimonyApproval
 import org.politisationpopulairefrancaise.core.team.TeamTestimonyRemote
+import org.politisationpopulairefrancaise.ui.media.platformImageCodec
 
 /** Why the moderation key was not accepted. */
 enum class KeyProblem { UNREADABLE, NOT_MODERATION }
@@ -26,7 +31,7 @@ enum class KeyProblem { UNREADABLE, NOT_MODERATION }
 enum class ReviewStatus { IDLE, LOADING, READY, NO_SESSION, UNREACHABLE }
 
 /** Outcome of the last decision, shown under the testimony. */
-enum class DecisionMessage { PUBLISHED, REJECTED, NO_SESSION, UNREACHABLE, REFUSED, ALREADY_DECIDED, TITLE_NEEDED, TEXT_NEEDED, REASON_NEEDED }
+enum class DecisionMessage { PUBLISHED, REJECTED, NO_SESSION, UNREACHABLE, REFUSED, ALREADY_DECIDED, TITLE_NEEDED, TEXT_NEEDED, REASON_NEEDED, BLUR_FAILED }
 
 /** One testimony of the review, opened on the device (or not, when its envelope cannot be read with this key). */
 class ReviewItem(val pending: TeamPendingTestimony, val opened: OpenedTestimony?) {
@@ -43,6 +48,7 @@ class TestimonyReviewState(
     private val remote: TeamTestimonyRemote?,
     private val recipients: TestimonyRecipients = TestimonyRecipients.EXAMPLE,
     private val io: CoroutineDispatcher = Dispatchers.Default,
+    private val codec: ImageCodec? = platformImageCodec(),
 ) {
     private var keys: IdentityKeys? = null
     private var moderation: LocalMessagingSigner? = null
@@ -60,6 +66,14 @@ class TestimonyReviewState(
 
     /** The photos of [selected], decrypted on the device; null while loading. */
     var photos: List<ByteArray>? by mutableStateOf(null)
+        private set
+
+    /** Upright previews of [photos] to draw the zones on (null for one the platform cannot decode: it cannot be blurred). */
+    var previews: List<ArgbImage?> by mutableStateOf(emptyList())
+        private set
+
+    /** The zones the moderator blurs, per photo (index in [photos]); applied to the pixels when publishing. */
+    var zones: Map<Int, List<BlurZone>> by mutableStateOf(emptyMap())
         private set
 
     /** The public version being prepared. */
@@ -150,12 +164,45 @@ class TestimonyReviewState(
                 else -> Unit
             }
         }
-        if (selected?.id == item.id) photos = decrypted
+        if (selected?.id == item.id) {
+            previews = withContext(io) { decrypted.map { bytes -> runCatching { PhotoPipeline.preview(bytes, codec) }.getOrNull() } }
+            zones = emptyMap()
+            photos = decrypted
+        }
     }
+
+    // --- Blur of the photos (on this device; same tool as the witness's) -----------------------------
+
+    fun zonesOf(index: Int): List<BlurZone> = zones[index].orEmpty()
+
+    private fun aspect(index: Int): Float = previews.getOrNull(index)?.let { it.width.toFloat() / it.height } ?: 1f
+
+    private fun setZones(index: Int, list: List<BlurZone>) {
+        zones = zones + (index to list)
+    }
+
+    fun addZoneAt(index: Int, x: Float, y: Float) {
+        if (previews.getOrNull(index) == null) return
+        setZones(index, zonesOf(index) + BlurZone.around(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f), ZONE_SIDE, aspect(index)))
+    }
+
+    fun moveLastZone(index: Int, dx: Float, dy: Float) {
+        val last = zonesOf(index).lastOrNull() ?: return
+        setZones(index, zonesOf(index).dropLast(1) + last.moved(dx = dx, dy = dy))
+    }
+
+    fun resizeLastZone(index: Int, scale: Float) {
+        val last = zonesOf(index).lastOrNull() ?: return
+        setZones(index, zonesOf(index).dropLast(1) + last.moved(scale = scale))
+    }
+
+    fun removeLastZone(index: Int) = setZones(index, zonesOf(index).dropLast(1))
 
     fun close() {
         selected = null
         photos = null
+        previews = emptyList()
+        zones = emptyMap()
         title = ""
         text = ""
         reason = ""
@@ -169,13 +216,18 @@ class TestimonyReviewState(
         val server = remote ?: return
         if (title.isBlank()) return run { message = DecisionMessage.TITLE_NEEDED }
         if (text.isBlank()) return run { message = DecisionMessage.TEXT_NEEDED }
-        val kept = if (keepPhotos) photos.orEmpty() else emptyList()
+        val chosen = if (keepPhotos) photos.orEmpty() else emptyList()
         busy = true
         try {
-            val photoList = kept.map { bytes ->
-                val media = opened.media.firstOrNull()
-                PublishedTestimony.Photo(bytes, media?.width, media?.height)
+            // The blur is applied to the pixels on this device: what a zone hides is not in the published file.
+            val blurred = withContext(io) { chosen.mapIndexed { index, bytes -> PhotoPipeline.blurForPublication(bytes, codec, zonesOf(index)) } }
+            if (blurred.any { it == null }) return run { message = DecisionMessage.BLUR_FAILED }
+            val kept = blurred.map { it!!.bytes }
+            val photoList = blurred.mapIndexed { index, photo ->
+                val media = opened.media.getOrNull(index)
+                PublishedTestimony.Photo(photo!!.bytes, photo.width ?: media?.width, photo.height ?: media?.height)
             }
+            val zoneCount = if (keepPhotos) zones.values.sumOf { it.size } else 0
             val unsigned = PublishedTestimony.unsigned(
                 editor = account.publicKey,
                 title = title.trim(),
@@ -187,7 +239,7 @@ class TestimonyReviewState(
                 photos = photoList,
             )
             val published = account.sign(unsigned)
-            decided(item, server.approve(account, item.id, TeamTestimonyApproval.of(published, kept)), DecisionMessage.PUBLISHED)
+            decided(item, server.approve(account, item.id, TeamTestimonyApproval.of(published, kept, zoneCount)), DecisionMessage.PUBLISHED)
         } finally {
             busy = false
         }
@@ -204,6 +256,14 @@ class TestimonyReviewState(
         } finally {
             busy = false
         }
+    }
+
+    companion object {
+        /** Side of a new zone, as a fraction of the picture (the witness's tool uses the same). */
+        const val ZONE_SIDE: Float = 0.2f
+
+        /** One step of the move buttons. */
+        const val MOVE_STEP: Float = 0.05f
     }
 
     private fun decided(item: ReviewItem, answer: TeamReviewAnswer<*>, success: DecisionMessage) {
