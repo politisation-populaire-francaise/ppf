@@ -40,6 +40,8 @@ class AppDependencies(
      * Null keeps the list in memory for the life of the process only (tests, previews).
      */
     val followStore: FollowStore? = null,
+    /** The publications saved for later (S-07), on the device only; null keeps them in memory (tests, previews). */
+    val savedPostStore: org.politisationpopulairefrancaise.core.social.SavedPostStore? = null,
     /**
      * The local database itself, for the stores that other modules build on it (messages, rooms);
      * null means no local database.
@@ -122,6 +124,7 @@ class AppDependencies(
             editorialTrust = editorialTrust,
             remote = remote,
             followStore = FollowStore(database),
+            savedPostStore = org.politisationpopulairefrancaise.core.social.SavedPostStore(database),
             database = database,
             contentFollowStore = ContentFollowStore(database),
             // The personal reminders of the device (DE-28, S-98) reach the centre with the other novelties.

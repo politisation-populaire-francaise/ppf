@@ -138,12 +138,15 @@ class FollowTest {
         onNodeWithTag(AuthorDialogTags.KEY).assertTextEquals(PublicKey.fromHex(editor).npub)
         onNodeWithTag(AuthorDialogTags.FOLLOW).assert(hasText("Suivre")).performClick()
         waitForIdle()
-        // The box closes and the card reflects the new state.
+        // The profile page stays open and offers to unfollow; the card reflects the new state once it is closed.
+        onNodeWithTag(AuthorDialogTags.FOLLOW).assert(hasText("Ne plus suivre"))
+        waitUntil(timeoutMillis = 5_000) { follows.isFollowed(editor) }
+        onNodeWithTag(AuthorDialogTags.CLOSE).performClick()
+        waitForIdle()
         onNodeWithTag(AuthorDialogTags.KEY).assertDoesNotExist()
         onAllNodesWithTag(FeedTags.FOLLOW + suffix).onFirst().assert(hasText("Suivi"))
-        waitUntil(timeoutMillis = 5_000) { follows.isFollowed(editor) }
 
-        // Opened again, the box offers to unfollow; closing it changes nothing.
+        // Opened again, the page offers to unfollow; closing it changes nothing.
         onAllNodesWithTag(FeedTags.AUTHOR + suffix).onFirst().performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(AuthorDialogTags.FOLLOW).assert(hasText("Ne plus suivre"))
@@ -155,6 +158,8 @@ class FollowTest {
         onAllNodesWithTag(FeedTags.AUTHOR + suffix).onFirst().performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(AuthorDialogTags.FOLLOW).performClick()
+        waitForIdle()
+        onNodeWithTag(AuthorDialogTags.CLOSE).performClick()
         waitForIdle()
         onAllNodesWithTag(FeedTags.FOLLOW + suffix).onFirst().assert(hasText("Suivre"))
         waitUntil(timeoutMillis = 5_000) { !follows.isFollowed(editor) }

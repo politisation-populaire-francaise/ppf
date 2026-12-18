@@ -1,0 +1,7 @@
+-- Schema version 20 to 21 (2026-12-18): the publications saved for later, kept on the device only (S-07). See
+-- SavedPost.sq, the reference for fresh installations; this file must stay identical to its CREATE statement.
+
+CREATE TABLE saved_post (
+    event_id TEXT NOT NULL PRIMARY KEY,
+    saved_at INTEGER NOT NULL
+);

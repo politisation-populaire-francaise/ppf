@@ -108,7 +108,7 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    fun theSchemaIsAtVersion20() {
+    fun theSchemaIsAtVersion21() {
         // 1: events; 2: follow (1.sqm); 3: messaging (2.sqm); 4: sync cursors (3.sqm);
         // 5: views of the demands wall (4.sqm); 6: joined rooms (5.sqm); 7: progress in the courses (6.sqm);
         // 8: followed contents of Voir (7.sqm); 9: agenda answers and proposals (8.sqm);
@@ -120,7 +120,8 @@ class DatabaseMigrationTest {
         // 18: personal reminders, private notes of the letters and requests for documents of Décider (17.sqm).
         // 19: signups to the slots of calls (18.sqm).
         // 20: package of the sheets of Décider downloaded from the server (19.sqm, D-277).
-        assertEquals(20L, PpfDatabase.Schema.version)
+        // 21: publications saved for later, on the device only (20.sqm, S-07).
+        assertEquals(21L, PpfDatabase.Schema.version)
     }
 
     @Test

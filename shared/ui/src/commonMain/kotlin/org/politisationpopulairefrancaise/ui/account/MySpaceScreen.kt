@@ -108,6 +108,8 @@ object MySpaceTags {
     const val TITLE = "my-space-title"
     const val HEADER = "my-space-header"
     const val PSEUDONYM = "my-space-pseudonym"
+    const val PROFILE = "my-space-profile"
+    const val SAVED = "my-space-saved"
     const val TO_SETTINGS = "my-space-to-settings"
     const val SETTINGS = "my-space-settings"
     const val REVEALED = "my-space-revealed"
@@ -152,6 +154,10 @@ fun MySpaceScreen(
     notifications: NotificationsSettingsState? = null,
     /** The personal dashboard on top (E-04, shown by the shell); the account screen alone otherwise. */
     dashboard: Boolean = false,
+    /** Opens one's own profile page (S-13); hidden when null or without an account. */
+    onOpenProfile: (() -> Unit)? = null,
+    /** Opens the publications saved on this device (S-07); hidden when null. */
+    onOpenSaved: (() -> Unit)? = null,
 ) {
     val palette = PpfTheme.palette
     val compact = windowClass.width == WindowWidthClass.COMPACT
@@ -183,6 +189,30 @@ fun MySpaceScreen(
                 )
             }
             IdentityHeader(ready)
+            if ((ready != null && onOpenProfile != null) || onOpenSaved != null) {
+                Column {
+                    if (ready != null && onOpenProfile != null) {
+                        PpfListRow(
+                            title = stringResource(Res.string.profile_open_mine),
+                            detail = stringResource(Res.string.profile_open_mine_detail),
+                            icon = Lucide.CircleUserRound,
+                            onClick = onOpenProfile,
+                            modifier = Modifier.testTag(MySpaceTags.PROFILE),
+                            trailing = { Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(20.dp)) },
+                        )
+                    }
+                    if (onOpenSaved != null) {
+                        PpfListRow(
+                            title = stringResource(Res.string.saved_title),
+                            detail = stringResource(Res.string.saved_open_detail),
+                            icon = Lucide.Bookmark,
+                            onClick = onOpenSaved,
+                            modifier = Modifier.testTag(MySpaceTags.SAVED),
+                            trailing = { Icon(Lucide.ChevronRight, contentDescription = null, tint = palette.inkMuted, modifier = Modifier.size(20.dp)) },
+                        )
+                    }
+                }
+            }
 
             // A task of the account in progress (creating, restoring, protecting the device, a lost account) takes the page.
             val lostControl = session.lostControl.state != null && state != AccountUiState.Loading && state != AccountUiState.Unreadable
