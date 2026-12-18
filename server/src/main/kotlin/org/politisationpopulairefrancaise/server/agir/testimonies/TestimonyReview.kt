@@ -179,7 +179,7 @@ class TestimonyReviewSection(private val links: TeamAppLinks, private val sessio
     }
 
     companion object {
-        const val ID: String = "relecture-temoignages"
+        const val ID: String = "agir.temoignages"
     }
 }
 

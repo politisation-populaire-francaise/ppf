@@ -179,7 +179,7 @@ Décision du chef d'équipe (8 novembre 2026) : un contenu en attente signé apr
 Le serveur ne lit jamais un témoignage : la lecture et la publication se font dans l’application du modérateur (D-052, point 2 : déchiffrement sur l’appareil des modérateurs).
 
 1. Une fois : le membre relie son application à son compte (« Mon application », D-258).
-2. À chaque relecture : dans le back-office, section « Relire les témoignages » (`/equipe/sections/relecture-temoignages`, permission `queue.agir.testimonies.decide`), il ouvre une **séance de deux heures** (clé d’accès vérifiée depuis moins de cinq minutes). La séance vaut pour la seule clé de l’application reliée ; elle vit en mémoire du serveur (un redémarrage la ferme) ; « Fermer la séance maintenant » l’arrête.
+2. À chaque relecture : dans le back-office, section « Relire les témoignages » (`/equipe/sections/agir.temoignages`, permission `queue.agir.testimonies.decide`), il ouvre une **séance de deux heures** (clé d’accès vérifiée depuis moins de cinq minutes). La séance vaut pour la seule clé de l’application reliée ; elle vit en mémoire du serveur (un redémarrage la ferme) ; « Fermer la séance maintenant » l’arrête.
 3. Dans l’application : « Mon espace », « Équipe PPF », « Relire les témoignages ». Il saisit la clé de modération (douze mots ou `nsec`), vérifiée contre la clé publique des témoignages, gardée en mémoire, oubliée à la fermeture ; captures d’écran refusées là où le système le permet.
 4. L’application liste les témoignages en attente, les ouvre sur l’appareil, déchiffre les photos ; le modérateur écrit un titre et le texte public (sans rien qui identifie quelqu’un), garde ou retire la photo, puis publie (version publique `30023` signée par la clé du compte de l’application, qui doit être une clé éditoriale du serveur, `PPF_EDITOR_KEYS` ou certificat de la plateforme), ou refuse avec un motif montré au témoin.
 
@@ -192,7 +192,7 @@ API, sur le port public, chaque requête signée NIP-98 par la clé de l’appli
 | `POST /api/v1/team/testimonies/{id}/approve` (`{"published", "photos": [base64]}`, 24 Mo au plus) | `200 {"id","status":"approved","published_id"}` ; `400 refused` (signature non éditoriale, photo avec métadonnées…) ; `404` ; `409 already_decided` |
 | `POST /api/v1/team/testimonies/{id}/reject` (`{"reason"}`) | `200 {"id","status":"rejected"}` ; `400 reason_required` ; `404` ; `409` |
 
-Toute requête sans séance valable (clé inconnue, séance expirée, lien déplacé, compte coupé, permission retirée) répond `403 no_review_session`. Journal : `section.relecture-temoignages.session_opened`, `.session_closed`, `.listed`, `.file_read`, `.approve`, `.reject` (avec le résultat et le motif d’un refus).
+Toute requête sans séance valable (clé inconnue, séance expirée, lien déplacé, compte coupé, permission retirée) répond `403 no_review_session`. Journal : `section.agir.temoignages.session_opened`, `.session_closed`, `.listed`, `.file_read`, `.approve`, `.reject` (avec le résultat et le motif d’un refus).
 
 Témoignages publiés : application (rubrique « Témoigner », fiche du témoignage, liste « Témoignages publiés en réponse » sous un appel à témoins) et site (`/agir/temoigner`, `/agir/temoignages`, `/agir/temoignages/{d}`, section sous la page d’un appel à témoins). Le site ne reçoit jamais de témoignage : sans JavaScript, il ne peut pas chiffrer ; il renvoie vers l’application.
 

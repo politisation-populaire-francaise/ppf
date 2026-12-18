@@ -163,6 +163,12 @@ class TeamTestimonyReviewTest {
     }
 
     @Test
+    fun theSectionOfTheBackOfficeIsAccepted() {
+        // The back-office refuses to start with a section whose id is not a dotted lowercase identifier.
+        BackOfficeTestData.backOffice(clock).sections.register(TestimonyReviewSection(links, sessions))
+    }
+
+    @Test
     fun theSessionEndsWithItsTimeTheLinkOrTheAccount() = testApplication {
         start()
         val remote = remote(this)
