@@ -80,6 +80,26 @@ class IdentityKeys private constructor(private val secret: ByteArray) {
         return Secp256k1.signSchnorr(message, secret, auxiliaryRandomness)
     }
 
+    /**
+     * The key derived from this one for [purpose] (HKDF-SHA256, salt « ppf/derived-key/v1 »): deterministic, and
+     * unlinkable to this identity without its secret. A candidate outside the curve's range is skipped (counter).
+     */
+    fun derived(purpose: String): IdentityKeys {
+        checkAlive()
+        var counter = 0
+        while (true) {
+            val candidate = org.politisationpopulairefrancaise.core.crypto.HkdfSha256.derive(
+                secret, "ppf/derived-key/v1".encodeToByteArray(), "$purpose#$counter".encodeToByteArray(), 32,
+            )
+            try {
+                if (Secp256k1.secKeyVerify(candidate)) return IdentityKeys(candidate.copyOf())
+            } finally {
+                candidate.fill(0)
+            }
+            counter++
+        }
+    }
+
     /** Overwrites the secret key in memory. The object can no longer sign afterwards. */
     fun destroy() {
         secret.fill(0)

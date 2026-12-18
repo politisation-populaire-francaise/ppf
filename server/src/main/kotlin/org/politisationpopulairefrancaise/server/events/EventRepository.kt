@@ -330,6 +330,14 @@ class EventRepository(internal val dataSource: DataSource, internal val register
         }
     }
 
+    /** Deletes the event [id] (a testimony withdrawn by its witness); true when it was there. */
+    fun deleteById(id: String): Boolean = dataSource.connection.use { connection ->
+        connection.prepareStatement("DELETE FROM events WHERE id = ?").use { statement ->
+            statement.setString(1, id)
+            statement.executeUpdate() == 1
+        }
+    }
+
     /**
      * Keeps only the [keep] most recently received events of [kind] carrying the tag [name] = [value]
      * and deletes the older ones; returns how many were deleted. Bounds the mailbox of one recipient.

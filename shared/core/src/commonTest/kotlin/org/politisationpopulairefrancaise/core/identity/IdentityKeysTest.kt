@@ -93,4 +93,13 @@ class IdentityKeysTest {
         key.bytes[1] = 1
         assertEquals(7, key.bytes[1])
     }
+    @Test
+    fun aDerivedKeyIsStablePerPurposeAndUnlikeTheIdentity() {
+        val keys = IdentityKeys.generate()
+        val first = keys.derived("ppf/testimony-withdrawal/v1/a")
+        assertEquals(first.publicKey, keys.derived("ppf/testimony-withdrawal/v1/a").publicKey)
+        assertNotEquals(first.publicKey, keys.derived("ppf/testimony-withdrawal/v1/b").publicKey)
+        assertNotEquals(keys.publicKey, first.publicKey)
+        assertNotEquals(first.publicKey, IdentityKeys.generate().derived("ppf/testimony-withdrawal/v1/a").publicKey)
+    }
 }

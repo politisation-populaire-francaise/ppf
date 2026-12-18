@@ -93,6 +93,7 @@ class TestimonySpace(
         if (submission.files.size > MAX_FILES || submission.evidenceFiles.size > MAX_FILES || all.toSet().size != all.size) return SubmitOutcome.Refused(BAD_FILES)
         if (all.any { !MediaDigest.isHex(it) }) return SubmitOutcome.Refused(BAD_FILES)
         if (submission.stamps.size > MAX_STAMPS || submission.stamps.any { !MediaDigest.isHex(it) }) return SubmitOutcome.Refused(BAD_STAMPS)
+        if (submission.withdrawalKey?.let(MediaDigest::isHex) == false) return SubmitOutcome.Refused(BAD_WITHDRAWAL_KEY)
         val owners = store.owners(all)
         if (owners.keys != all.toSet()) return SubmitOutcome.Refused(MISSING_FILE)
         val now = nowSeconds()
@@ -103,6 +104,7 @@ class TestimonySpace(
             evidenceFiles = submission.evidenceFiles,
             receivedAt = hour(now),
             evidenceExpiresAt = now + config.evidenceRetention.inWholeSeconds,
+            withdrawalKey = submission.withdrawalKey,
         )
         return when (outcome) {
             TestimonyStore.Insert.Duplicate -> SubmitOutcome.Duplicate(envelope.id)
@@ -176,8 +178,30 @@ class TestimonySpace(
             else -> return DecisionResult.Refused("the content could not be stored (a newer version exists)")
         }
         if (!store.decide(id, HeldStatus.APPROVED, nowSeconds(), null, published.id)) return DecisionResult.AlreadyDecided
+        testimony.withdrawalKey?.let { key -> store.keepPublishedKey(published.id, key) }
         return DecisionResult.Approved(published.id)
     }
+
+    /** The withdrawal key of the testimony [id] (envelope or publication), for the check of the request; null when none. */
+    fun withdrawalKey(id: String): String? = if (MediaDigest.isHex(id)) store.withdrawable(id)?.withdrawalKey else null
+
+    /**
+     * Withdraws the testimony [id] at its witness's request ([withdrawalKey] signed it, checked by the caller): erased
+     * with its files and its original for the lawyers (D-292); once published, the content is deleted from the events,
+     * its photos are erased and its id is listed as withdrawn. False when there is nothing (left) to withdraw.
+     */
+    fun withdraw(id: String, withdrawalKey: String): Boolean {
+        val target = store.withdrawable(id)?.takeIf { it.withdrawalKey == withdrawalKey } ?: return false
+        val erased = store.withdraw(target, hour(nowSeconds()))
+        erased.publishedId?.let { events.deleteById(it) }
+        return true
+    }
+
+    /** The published testimonies withdrawn by their witnesses (public ids). */
+    fun withdrawnPublished(): List<String> = store.withdrawnPublished()
+
+    /** Whether [eventId] is a published testimony its witness withdrew: it is never published again. */
+    fun isWithdrawn(eventId: String): Boolean = MediaDigest.isHex(eventId) && store.isWithdrawn(eventId)
 
     fun reject(id: String, reason: String): DecisionResult {
         require(reason.isNotBlank() && reason.length <= MAX_REASON_LENGTH) { "A reason of 1 to $MAX_REASON_LENGTH characters" }
@@ -212,6 +236,10 @@ class TestimonySpace(
         val BAD_ENVELOPE = TestimonyRefusal(400, "bad_envelope", "A testimony is a gift wrap (kind 1059) with one p tag.")
         val WRONG_RECIPIENT = TestimonyRefusal(400, "wrong_recipient", "The envelope is not encrypted for the key of this server's team.")
         val BAD_EVIDENCE = TestimonyRefusal(400, "bad_evidence", "An original for the lawyers comes with its envelope, and the other way round.")
+        val WITHDRAWN_REFUSAL = org.politisationpopulairefrancaise.server.events.PublicationPolicy.Decision.Refused(
+            410, "withdrawn", "This testimony was withdrawn by its witness; it is not published again.",
+        )
+        val BAD_WITHDRAWAL_KEY = TestimonyRefusal(400, "bad_withdrawal_key", "A withdrawal key is a public key in lowercase hex.")
         val BAD_FILES = TestimonyRefusal(400, "bad_files", "Files are named by distinct SHA-256 digests, $MAX_FILES at most per envelope.")
         val BAD_STAMPS = TestimonyRefusal(400, "bad_stamps", "At most $MAX_STAMPS SHA-256 digests to timestamp.")
         val MISSING_FILE = TestimonyRefusal(404, "missing_file", "A named file has not been sent yet.")

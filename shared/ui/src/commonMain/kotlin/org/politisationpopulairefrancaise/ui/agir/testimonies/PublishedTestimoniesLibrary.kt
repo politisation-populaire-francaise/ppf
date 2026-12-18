@@ -57,6 +57,8 @@ class PublishedTestimoniesLibrary(
     private val codec: ImageCodec? = null,
     /** Draws decoded pixels; replaceable in the tests, which have no screen. */
     private val draw: (ArgbImage) -> ImageBitmap = { it.toImageBitmap() },
+    /** The published testimonies their witnesses withdrew (ids); null when the server does not answer. */
+    private val withdrawnSource: (suspend () -> List<String>?)? = null,
 ) {
     var status: LibraryStatus by mutableStateOf(LibraryStatus.Loading)
         private set
@@ -168,10 +170,24 @@ class PublishedTestimoniesLibrary(
                 val newest = result.events.maxOfOrNull { it.createdAt }
                 val advanceTo = listOfNotNull(newest, since).maxOrNull()?.coerceAtMost(clock())
                 if (advanceTo != null) withContext(Dispatchers.Default) { store.setCursor(CURSOR, advanceTo) }
+                dropWithdrawn(store)
                 reload(store)
                 status = LibraryStatus.Synced(pulled)
             }
         }
+    }
+
+    /** Erases from this device the testimonies their witnesses withdrew (AG-07): they are no longer shown anywhere. */
+    private suspend fun dropWithdrawn(store: LocalEventStore) {
+        val withdrawn = try {
+            withdrawnSource?.invoke()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: return
+        if (withdrawn.isEmpty()) return
+        withContext(Dispatchers.Default) { withdrawn.forEach { id -> store.delete(id) } }
     }
 
     private suspend fun reload(store: LocalEventStore) {
@@ -232,6 +248,9 @@ fun rememberPublishedTestimoniesLibrary(dependencies: AppDependencies, start: Bo
             photoSource = (dependencies.remote as? org.politisationpopulairefrancaise.core.publication.ServerPublicationPort)
                 ?.let(org.politisationpopulairefrancaise.core.agir.testimonies.ServerTestimonyTransport::of)
                 ?.let { transport -> { sha: String -> transport.publishedPhoto(sha) } },
+            withdrawnSource = (dependencies.remote as? org.politisationpopulairefrancaise.core.publication.ServerPublicationPort)
+                ?.let(org.politisationpopulairefrancaise.core.agir.testimonies.ServerTestimonyTransport::of)
+                ?.let { transport -> { transport.withdrawnPublished() } },
         ).also { if (start) it.start() }
     }
 }

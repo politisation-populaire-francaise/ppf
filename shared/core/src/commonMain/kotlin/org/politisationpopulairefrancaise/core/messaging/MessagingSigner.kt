@@ -20,6 +20,13 @@ interface MessagingSigner : EventSigner {
 
     /** NIP-44 decryption of a payload written by [sender] for this key. Throws [Nip44Exception] on anything invalid. */
     fun decrypt(sender: PublicKey, payload: String): String
+
+    /**
+     * A key derived from this identity for one [purpose] (HKDF-SHA256 of the secret key): the same purpose always gives
+     * the same key, and nobody without the secret can link it to this identity. Null when the signer cannot derive
+     * (a remote signer). The caller destroys the keys after use.
+     */
+    fun derivedKeys(purpose: String): IdentityKeys? = null
 }
 
 /** Signs and encrypts with keys held in memory on the device. */
@@ -50,4 +57,6 @@ class LocalMessagingSigner(private val keys: IdentityKeys) : MessagingSigner {
             key.fill(0)
         }
     }
+
+    override fun derivedKeys(purpose: String): IdentityKeys = keys.derived(purpose)
 }

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -37,6 +38,9 @@ import org.politisationpopulairefrancaise.core.local.JvmDatabase
 import org.politisationpopulairefrancaise.core.media.MediaDigest
 import org.politisationpopulairefrancaise.core.messaging.LocalMessagingSigner
 import org.politisationpopulairefrancaise.core.publication.HeldStatus
+import org.politisationpopulairefrancaise.core.messaging.MessagingSigner
+import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyWithdrawResult
+import org.politisationpopulairefrancaise.core.agir.testimonies.TestimonyWithdrawal
 import org.politisationpopulairefrancaise.ui.account.AccountSession
 import org.politisationpopulairefrancaise.ui.account.AccountUiState
 import org.politisationpopulairefrancaise.ui.agir.awaitTag
@@ -97,6 +101,19 @@ private class FakeTransport : TestimonyTransport {
 
     override suspend fun statuses(ids: List<String>): TestimonyStatuses =
         if (reachable) TestimonyStatuses.Known(states.values.filter { it.id in ids }) else TestimonyStatuses.Unavailable()
+
+    val withdrawn = mutableListOf<String>()
+
+    /** As the server: only the key declared with the testimony may withdraw it. */
+    override suspend fun withdraw(id: String, account: MessagingSigner, published: String?): TestimonyWithdrawResult {
+        if (!reachable) return TestimonyWithdrawResult.Unavailable
+        val declared = sent.firstOrNull { it.id == id }?.submission?.withdrawalKey ?: return TestimonyWithdrawResult.NotWithdrawable
+        val keys = TestimonyWithdrawal.keysFor(account, id) ?: return TestimonyWithdrawResult.NotWithdrawable
+        if (keys.publicKey.hex != declared) return TestimonyWithdrawResult.NotWithdrawable
+        withdrawn += id
+        states.remove(id)
+        return TestimonyWithdrawResult.Withdrawn
+    }
 }
 
 private class Harness(val transport: FakeTransport) {
@@ -217,6 +234,42 @@ class TestimonyScreenTest {
         // The draft is gone from memory.
         assertEquals("", harness.testimonies.text)
         assertNull(harness.testimonies.photo)
+    }
+
+    @Test
+    fun theWitnessWithdrawsATestimonyAfterAClearWarning() = runComposeUiTest {
+        val transport = FakeTransport()
+        val harness = showTestimony(transport = transport)
+        onNodeWithTag(TestimonyTags.TEXT).performScrollTo().performTextInput("[EXEMPLE] Un témoignage que son auteur retirera.")
+        onNodeWithTag(TestimonyTags.CHARTER).performScrollTo().performClick()
+        onNodeWithTag(TestimonyTags.SEND).performScrollTo().performClick()
+        waitUntil(timeoutMillis = 10_000) { harness.testimonies.mine.singleOrNull()?.progress?.name == "PENDING" }
+        val id = harness.testimonies.mine.single().id
+
+        // The warning says what happens; « Annuler » changes nothing.
+        awaitTag(TestimonyTags.WITHDRAW + id)
+        onNodeWithTag(TestimonyTags.WITHDRAW + id).performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_TEXT) and hasText("effacé du serveur", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(TestimonyTags.WITHDRAW_CANCEL).performClick()
+        waitForIdle()
+        assertTrue(transport.withdrawn.isEmpty())
+        assertEquals(1, harness.testimonies.mine.size)
+
+        // Without network, nothing changes and the witness is told.
+        transport.reachable = false
+        onNodeWithTag(TestimonyTags.WITHDRAW + id).performScrollTo().performClick()
+        onNodeWithTag(TestimonyTags.WITHDRAW_CONFIRM).performClick()
+        awaitTag(TestimonyTags.WITHDRAW_MESSAGE)
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_MESSAGE) and hasText("ne répond pas", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(1, harness.testimonies.mine.size)
+
+        // Confirmed with the network: withdrawn on the server (signed by the key declared with it), gone from the list.
+        transport.reachable = true
+        onNodeWithTag(TestimonyTags.WITHDRAW + id).performScrollTo().performClick()
+        onNodeWithTag(TestimonyTags.WITHDRAW_CONFIRM).performClick()
+        waitUntil(timeoutMillis = 10_000) { harness.testimonies.mine.isEmpty() }
+        assertEquals(listOf(id), transport.withdrawn)
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(TestimonyTags.WITHDRAW_MESSAGE) and hasText("Témoignage retiré", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

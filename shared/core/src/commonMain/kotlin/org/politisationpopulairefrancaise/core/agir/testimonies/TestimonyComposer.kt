@@ -94,6 +94,8 @@ class TestimonyPackage(
     val callAddress: String?,
     val hasPhoto: Boolean,
     val gaveOriginal: Boolean,
+    /** The key that may withdraw it (hex), or null when the account cannot derive one. */
+    val withdrawalKey: String? = null,
 ) {
     val id: String get() = envelope.id
 
@@ -105,6 +107,7 @@ class TestimonyPackage(
             files = files.map { it.id },
             evidenceFiles = evidenceFiles.map { it.id },
             stamps = stamps,
+            withdrawalKey = withdrawalKey,
         ),
         (files + evidenceFiles).associate { it.id to it.bytes },
     )
@@ -165,6 +168,7 @@ object TestimonyComposer {
                 callAddress = draft.callAddress,
                 hasPhoto = photo != null,
                 gaveOriginal = original != null,
+                withdrawalKey = TestimonyWithdrawal.keysFor(account, envelope.id)?.let { keys -> keys.publicKey.hex.also { keys.destroy() } },
             )
         } finally {
             // The keys of the files now live inside the envelopes only.
