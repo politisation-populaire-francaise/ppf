@@ -130,8 +130,9 @@ class RealProgrammesTest {
         save("comparateur-programmes-telephone")
         onNodeWithTag(ProgrammeTags.candidate(0)).assertExists()
         // Lou says nothing on housing; Noa speaks of it.
-        onNodeWithTag(ProgrammeTags.RESULT).performScrollToNode(hasTestTag(ProgrammeTags.state("logement", "lou-essai")))
+        onNodeWithTag(ProgrammeTags.LIST).performScrollToNode(hasTestTag(ProgrammeTags.state("logement", "lou-essai")))
         onAllNodesWithText("Non précisé dans le programme").fetchSemanticsNodes().let { check(it.isNotEmpty()) }
+        onNodeWithTag(ProgrammeTags.LIST).performScrollToNode(hasTestTag(ProgrammeTags.candidate(2)))
         onNodeWithTag(ProgrammeTags.candidate(2)).performClick()
         waitForIdle()
         onAllNodesWithText("Programme pas encore intégré", substring = true).fetchSemanticsNodes().let { check(it.isNotEmpty()) }
@@ -167,7 +168,7 @@ class RealProgrammesTest {
                 onNodeWithTag(ProgrammeTags.RESULT).assertExists()
                 save(name)
                 // Dozens of measures in one theme stay readable: the theme of health, scrolled to.
-                onNodeWithTag(ProgrammeTags.RESULT).performScrollToNode(hasTestTag(ProgrammeTags.block("sante")))
+                onNodeWithTag(ProgrammeTags.LIST).performScrollToNode(hasTestTag(ProgrammeTags.block("sante")))
                 waitForIdle()
                 save("$name-sante")
             }

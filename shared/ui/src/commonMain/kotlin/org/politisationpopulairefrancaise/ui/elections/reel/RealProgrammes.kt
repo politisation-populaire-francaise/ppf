@@ -57,6 +57,7 @@ import org.politisationpopulairefrancaise.ui.voir.rememberOpenUrl
 
 object ProgrammeTags {
     const val RESULT = "prog-result"
+    const val LIST = "prog-list"
     const val GO = "prog-go"
     const val SEARCH = "prog-search"
     const val TO_POSITIONS = "prog-to-positions"
@@ -97,7 +98,7 @@ internal fun ProgrammesResult(data: DeciderData, state: RealDeciderState, modifi
         val sideways = rememberScrollState()
         val tab = state.programmeCandidate.coerceIn(0, (persons.size - 1).coerceAtLeast(0))
         val side = Modifier.padding(horizontal = margin)
-        LazyColumn(Modifier.fillMaxSize(), state = rememberLazyListState()) {
+        LazyColumn(Modifier.fillMaxSize().testTag(ProgrammeTags.LIST), state = rememberLazyListState()) {
             item("head") { Head(state, comparison, side) }
             if (compact && persons.isNotEmpty()) {
                 item("candidates") {
