@@ -61,9 +61,24 @@ internal const val SHARE_IMAGE_ALT = "Logo de Politisation Populaire Française 
 /** The disclaimer under the menu of the application, word for word. */
 internal const val NAV_DISCLAIMER = "Plateforme citoyenne indépendante, sans lien avec l’État ni le gouvernement."
 
+/**
+ * A short fingerprint of the stylesheet and of the icon sprite, added to their addresses (`?v=`): when one of
+ * them changes, browsers and service workers fetch the new file at once instead of keeping an old copy under
+ * the same address (the cause of the unstyled navigation seen on the staging site on 20 December 2026).
+ */
+internal val assetVersion: String by lazy {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    listOf("static/site.css", "static/icons.svg").forEach { path ->
+        SiteLayoutAssets::class.java.classLoader.getResourceAsStream(path)?.use { digest.update(it.readBytes()) }
+    }
+    digest.digest().take(6).joinToString("") { "%02x".format(it) }
+}
+
+private object SiteLayoutAssets
+
 /** An icon of the site sprite (the Lucide icons of the application), decorative: the text beside it says what it is. */
 internal fun HTMLTag.icon(name: String, classes: String = "icon") {
-    unsafe { +"<svg class=\"$classes\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/static/icons.svg#$name\"></use></svg>" }
+    unsafe { +"<svg class=\"$classes\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/static/icons.svg?v=$assetVersion#$name\"></use></svg>" }
 }
 
 /**
@@ -135,7 +150,7 @@ fun HTML.siteLayout(
         // Nothing is indexed for the moment (decision of the owner, 16 December 2026): to lift at the public opening.
         meta(name = "robots", content = NO_INDEX)
         title { +"$pageTitle | ${AppInfo.NAME}" }
-        link(rel = "stylesheet", href = "/static/site.css")
+        link(rel = "stylesheet", href = "/static/site.css?v=$assetVersion")
         link(rel = "manifest", href = "/static/manifest.webmanifest")
         // The official logo of PPF (design/identite/logo-officiel, D-187), served by our own server only: on a
         // white disc, readable on light and dark tabs; the icon of an iPhone home screen.

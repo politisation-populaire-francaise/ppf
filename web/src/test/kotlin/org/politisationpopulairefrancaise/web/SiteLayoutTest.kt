@@ -55,7 +55,7 @@ class SiteLayoutTest {
         assertTrue(bar.contains("href=\"/mon-espace\""))
         assertFalse(html.contains("<input"))
         // The icons come from our own sprite; the footer is in columns, without the placeholder of phase 0.
-        assertTrue(html.contains("<use href=\"/static/icons.svg#radio\">"))
+        assertTrue(Regex("<use href=\"/static/icons.svg\\?v=[0-9a-f]+#radio\">").containsMatchIn(html))
         assertTrue(javaClass.classLoader.getResource("static/icons.svg") != null)
         assertTrue(html.contains("class=\"footer-columns\""))
         assertFalse(html.contains("[EXEMPLE]"))
