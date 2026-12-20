@@ -4,6 +4,9 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 
 ## Non publié
 
+### 20 décembre 2026
+- Site web : la navigation et le sommaire s’affichaient en liste brute sur le site d’essai parce que le navigateur gardait une ancienne feuille de style et un ancien jeu d’icônes sous la même adresse (le service hors ligne les servait en premier). La feuille de style et les icônes portent maintenant une empreinte dans leur adresse, les fichiers de `/static/` sont revérifiés à chaque visite et le service hors ligne interroge d’abord le réseau. Les pages légales, « Nos victoires » et le tableau de bord ne débordent plus sur téléphone (adresses longues, tableau dans une boîte à défilement). Nouveau test : toute classe de la coquille du site a sa règle dans la feuille de style, toute icône existe.
+
 ### 18 décembre 2026
 - Témoignages : le modérateur floute des zones de la photo avant de publier (dans les pixels de la copie publiée, nombre de zones au journal) ; le témoin retire son témoignage depuis « Mes témoignages », en attente ou publié, par une demande signée qui ne révèle pas qui il est (D-292, à confirmer).
 - Réseau social, ce qui restait « Bientôt » : relayer une publication (relais signé NIP-18, sans copie du texte, compté, retirable, « Relayé par » dans le fil et dans « Mes publications », signalable ; sans compte, une fenêtre explique pourquoi) ; enregistrer une publication (liste gardée sur l'appareil seulement, vue « Enregistrés » du fil et entrée de « Mon espace », retrait en un geste, effacée par l'effacement rapide) ; page de profil (pseudonyme et présentation publiés seulement après une mise en garde, retirables, clé du compte, publications et relais, « Suivre », « Signaler »), aussi sur le site (`/fil/profil/<npub>`, sans JavaScript). Ni les comptes suivis ni les enregistrés d'un compte n'y apparaissent jamais.

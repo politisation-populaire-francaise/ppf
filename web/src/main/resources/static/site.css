@@ -485,6 +485,16 @@ main.wide {
   max-width: 76rem;
 }
 
+/* Une adresse ou un mot très long passe à la ligne au lieu d’élargir la page (pages légales, sources). */
+main a,
+main li,
+main p,
+main td,
+main th,
+main dd {
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 30rem) {
   .brand-name {
     display: inline;

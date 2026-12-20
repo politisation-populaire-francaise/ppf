@@ -10,6 +10,7 @@ import kotlinx.html.InputType
 import kotlinx.html.a
 import kotlinx.html.button
 import kotlinx.html.caption
+import kotlinx.html.div
 import kotlinx.html.form
 import kotlinx.html.h1
 import kotlinx.html.input
@@ -92,20 +93,25 @@ fun HTML.dashboardDocument(dashboard: Dashboard, from: String?, to: String?) {
         val months = dashboard.months.filter { (from == null || it >= from) && (to == null || it <= to) }
         val measured = DashboardMetric.entries.filter { dashboard.series(it).measured }
         if (months.isNotEmpty() && measured.isNotEmpty()) {
-            table(classes = "dashboard-months") {
-                caption { +"Mois par mois : ce que chaque mois a ajouté" }
-                thead {
-                    tr {
-                        th { +"Mois" }
-                        measured.forEach { th { +it.webLabel } }
-                    }
-                }
-                tbody {
-                    months.forEach { month ->
+            div(classes = "table-scroll") {
+                attributes["tabindex"] = "0"
+                attributes["role"] = "region"
+                attributes["aria-label"] = "Chiffres mois par mois, tableau"
+                table(classes = "dashboard-months") {
+                    caption { +"Mois par mois : ce que chaque mois a ajouté" }
+                    thead {
                         tr {
-                            th { +monthLabel(month) }
-                            measured.forEach { metric ->
-                                td { +valueText(metric, dashboard.series(metric).months.firstOrNull { it.month == month }?.added ?: 0) }
+                            th { +"Mois" }
+                            measured.forEach { th { +it.webLabel } }
+                        }
+                    }
+                    tbody {
+                        months.forEach { month ->
+                            tr {
+                                th { +monthLabel(month) }
+                                measured.forEach { metric ->
+                                    td { +valueText(metric, dashboard.series(metric).months.firstOrNull { it.month == month }?.added ?: 0) }
+                                }
                             }
                         }
                     }

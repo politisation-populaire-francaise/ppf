@@ -27,8 +27,8 @@ class SiteStylesheetCoverageTest {
 
     private val pages: List<String> by lazy { Space.entries.map { shell(it) } + shell(null) + menuPage() }
 
-    /** Classes used on purpose without a rule of their own (hooks for scripts, semantic markers). */
-    private val withoutRule: Set<String> = setOf("icon")
+    /** Classes used on purpose without a rule of their own (`menu` is the bare wrapper of the unfolding menu). */
+    private val withoutRule: Set<String> = setOf("icon", "menu")
 
     @Test
     fun everyClassOfTheShellHasARuleInTheStylesheet() {
