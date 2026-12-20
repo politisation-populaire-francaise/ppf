@@ -1,7 +1,7 @@
 // Service worker of Politisation Populaire Française (D-091), written by the server from this template.
 // It keeps the practical guides and the pages of "Comprendre" on the device for offline reading.
 // Same-origin GET requests only; nothing is ever sent anywhere. Pages: network first, kept copy when the
-// network fails. Files of /static/: kept copy first.
+// network fails. Files of /static/: network first too (never an old stylesheet), kept copy offline.
 'use strict';
 
 const VERSION = "__VERSION__";
@@ -49,7 +49,9 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/static/')) {
     event.respondWith(
-      caches.match(request).then((hit) => hit || fetch(request).then((response) => keep(request, response)))
+      fetch(request)
+        .then((response) => keep(request, response))
+        .catch(() => caches.match(request, { ignoreSearch: true }))
     );
     return;
   }

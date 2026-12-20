@@ -22,8 +22,8 @@ import java.security.MessageDigest
  * corrected, the browser installs the new version and keeps the new copy.
  *
  * Rules: same-origin GET requests only; pages are asked to the network first and the kept copy is used
- * only when the network fails (a correction is always seen online); the files of `/static/` are kept
- * first. Nothing is ever sent: the worker only keeps what the site already shows to everyone. Pages are
+ * only when the network fails (a correction is always seen online); the files of `/static/` are asked to the network
+ * first too (a corrected stylesheet or icon is never hidden by an old copy), the kept copy serves offline. Nothing is ever sent: the worker only keeps what the site already shows to everyone. Pages are
  * kept only under [KEPT_PREFIXES], never the API.
  */
 object OfflineWorker {
@@ -35,6 +35,7 @@ object OfflineWorker {
     /** The files of the site kept at installation. */
     val STATIC_FILES: List<String> = listOf(
         "/static/site.css",
+        "/static/icons.svg",
         "/static/fonts/atkinson_hyperlegible_regular.ttf",
         "/static/fonts/atkinson_hyperlegible_bold.ttf",
         "/static/icon-192.png",

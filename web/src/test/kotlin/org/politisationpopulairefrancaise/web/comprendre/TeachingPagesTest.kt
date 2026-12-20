@@ -78,7 +78,7 @@ class TeachingPagesTest {
         // No input at all: the menu of the site is a details element.
         assertFalse(html.contains("<input"))
         // The stylesheet of the site, with its print block.
-        val stylesheet = Regex("<link[^>]*href=\"/static/site.css\"[^>]*>").find(html)?.value.orEmpty()
+        val stylesheet = Regex("<link[^>]*href=\"/static/site.css(\\?v=[0-9a-f]+)?\"[^>]*>").find(html)?.value.orEmpty()
         assertTrue(stylesheet.contains("rel=\"stylesheet\""), stylesheet)
     }
 

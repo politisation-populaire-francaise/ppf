@@ -5,6 +5,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
+import io.ktor.http.CacheControl
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -69,7 +70,11 @@ fun Route.webRoutes(
     videos: VideoPostsSource? = null,
     profiles: ProfileSource? = null,
 ) {
-    staticResources("/static", "static")
+    // Always revalidated (ETag): the stylesheet and the icons are addressed with a fingerprint (`?v=`), the other
+    // files are small and rarely change; no browser keeps an old copy of the site files by itself.
+    staticResources("/static", "static") {
+        cacheControl { listOf(CacheControl.NoCache(null)) }
+    }
     // Browsers ask for /favicon.ico at the root by themselves: the same file as in /static.
     get("/favicon.ico") {
         val icon = Route::class.java.classLoader.getResourceAsStream("static/favicon.ico")?.use { it.readBytes() }
