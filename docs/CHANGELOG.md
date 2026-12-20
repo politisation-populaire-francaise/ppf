@@ -5,6 +5,7 @@ Format inspiré de « Keep a Changelog ». Versions selon la gestion sémantique
 ## Non publié
 
 ### 20 décembre 2026
+- Site web, suite de la revue (20 décembre 2026) : les onglets de chaque rubrique sont alignés sur la largeur du contenu au lieu d’être collés à gauche sur grand écran ; leur contour de focus clavier n’est plus rogné ; le tableau « Les programmes, thème par thème » s’empile sur téléphone (une carte par candidat, citations lisibles) au lieu d’être coupé ; les cases du comparateur gardent leur taille. Mode sombre : contrastes mesurés sur neuf pages, aucun défaut.
 - Site web : la navigation et le sommaire s’affichaient en liste brute sur le site d’essai parce que le navigateur gardait une ancienne feuille de style et un ancien jeu d’icônes sous la même adresse (le service hors ligne les servait en premier). La feuille de style et les icônes portent maintenant une empreinte dans leur adresse, les fichiers de `/static/` sont revérifiés à chaque visite et le service hors ligne interroge d’abord le réseau. Les pages légales, « Nos victoires » et le tableau de bord ne débordent plus sur téléphone (adresses longues, tableau dans une boîte à défilement). Nouveau test : toute classe de la coquille du site a sa règle dans la feuille de style, toute icône existe.
 
 ### 18 décembre 2026
