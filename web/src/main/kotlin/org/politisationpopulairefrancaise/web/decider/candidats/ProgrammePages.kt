@@ -180,8 +180,10 @@ private fun FlowContent.themeSection(block: ProgrammeThemeBlock, persons: List<P
                     block.rows.forEach { row ->
                         tr {
                             th(scope = ThScope.row) { +row.subtheme.title }
-                            row.cells.forEach { measures ->
+                            row.cells.forEachIndexed { i, measures ->
                                 td {
+                                    // The name above the cell when the table is stacked on a phone (site.css).
+                                    attributes["data-label"] = persons[i].name
                                     if (measures.isNotEmpty()) ul(classes = "programme-measures") { measures.forEach { li { measure(it) } } }
                                 }
                             }

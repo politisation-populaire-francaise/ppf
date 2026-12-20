@@ -253,7 +253,7 @@ fun HTML.siteLayout(
             }
             p(classes = "nav-disclaimer") { +NAV_DISCLAIMER }
         }
-        div(classes = "page") {
+        div(classes = if (wide) "page page-wide" else "page") {
             if (rubric != null && rubric.views.isNotEmpty()) {
                 nav(classes = "view-tabs") {
                     attributes["aria-label"] = "Vues de ${rubric.label}"

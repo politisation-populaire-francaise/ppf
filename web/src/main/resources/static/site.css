@@ -437,6 +437,17 @@ summary.menu-line::-webkit-details-marker {
   list-style: none;
 }
 
+/* Les onglets suivent la largeur du contenu : même marge gauche que le titre de la page. */
+.view-tabs ul {
+  max-width: 46rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-wide .view-tabs ul {
+  max-width: 76rem;
+}
+
 .view-tabs a,
 .tab-soon,
 .sub-tabs a {
@@ -447,6 +458,12 @@ summary.menu-line::-webkit-details-marker {
   color: var(--ink-muted);
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* Les onglets défilent (overflow) : un contour extérieur serait rogné, on le trace à l’intérieur. */
+.view-tabs a:focus-visible,
+.sub-tabs a:focus-visible {
+  outline-offset: -3px;
 }
 
 .view-tabs a:hover,
@@ -1515,8 +1532,10 @@ td.num {
 }
 
 .picker-list input {
+  flex: none;
   width: 20px;
   height: 20px;
+  margin: 0;
   accent-color: var(--brand);
 }
 
@@ -1827,6 +1846,46 @@ main form button[type="submit"].secondary {
   min-width: 8rem;
   width: 11rem;
   color: var(--ink-muted);
+}
+
+/* Téléphone : une ligne devient un bloc, chaque cellule porte le nom du candidat au lieu d’un tableau coupé. */
+@media (max-width: 47.99rem) {
+  .programme-table,
+  .programme-table tbody,
+  .programme-table tr,
+  .programme-table th,
+  .programme-table td {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+  .programme-table caption {
+    display: block;
+    width: auto;
+  }
+  .programme-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .programme-table tbody th {
+    width: auto;
+    padding: 1rem 0 0.25rem;
+    border-bottom: 0;
+    color: var(--ink);
+  }
+  .programme-table td {
+    padding: 0.5rem 0 0.75rem;
+  }
+  .programme-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
 }
 
 .programme-state {
